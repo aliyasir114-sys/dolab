@@ -213,9 +213,11 @@ async function check(screen: string, locale: AppLocale, extra?: (width: number) 
     // The option probes are in the page now, so this also asks which font drew every option.
     if (first) found.push(...(await systemFonts()));
     await page.evaluate(removeOptionProbes);
-    for (const f of found) (KNOWN(f, width) ? notes : findings).push({ ...f, screen, locale, width });
-    for (const f of fields.noted) notes.push({ ...f, screen, locale, width });
-    checked.push(`${screen} ${locale} ${width}px: ${found.length ? `${found.length} finding(s)` : "ok"}`);
+    const real = found.filter((f) => !KNOWN(f, width));
+    const noted = [...found.filter((f) => KNOWN(f, width)), ...fields.noted];
+    for (const f of real) findings.push({ ...f, screen, locale, width });
+    for (const f of noted) notes.push({ ...f, screen, locale, width });
+    checked.push(`${screen} ${locale} ${width}px: ${real.length ? `${real.length} finding(s)` : "ok"}${noted.length ? `, ${noted.length} note(s)` : ""}`);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
 }
