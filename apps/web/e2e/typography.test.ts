@@ -91,8 +91,14 @@ async function systemFonts(): Promise<TextFinding[]> {
  * Known and accepted (Ali, 2026-11-29): on a phone narrower than 400px the longest time zone names
  * (such as America/North_Dakota/New_Salem) are wider than the field once chosen; the open list
  * shows them in full. Recorded as notes. From 400px up they must fit.
+ *
  */
-const KNOWN = (f: TextFinding, width: number) => f.kind === "clipped" && f.where.startsWith("select#timezone option") && width < 400;
+// The same rule for both measurements of a time zone: each option drawn in the select's font
+// (measureOptions, "select#timezone option …") and the option the field shows (fieldText,
+// "select#timezone shown option …"). Only a cut at the side: a font, height or visibility problem
+// in this field still fails.
+const KNOWN = (f: TextFinding, width: number) =>
+  f.kind === "clipped" && f.axis === "x" && width < 400 && /^select#timezone (option|shown option) /.test(f.where);
 
 type CdpNode = { nodeId: number; nodeType: number; nodeName: string; nodeValue?: string; attributes?: string[]; children?: CdpNode[]; shadowRoots?: CdpNode[] };
 const FIELD_TYPES_SKIPPED = new Set(["hidden", "file", "checkbox", "radio", "submit", "button", "reset", "image"]);
@@ -101,10 +107,12 @@ const FREE_TEXT = new Set(["text", "search", "email", "password", "tel", "url", 
 /**
  * Text drawn inside the visible form fields: which font drew it, and whether it fits the field's
  * content box (inside its padding and border, so a select's chevron room counts as outside).
+ * Throws, naming each field, when a visible field shows text that could not be measured.
  */
 async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; noted: TextFinding[] }> {
   const found: TextFinding[] = [];
   const noted: TextFinding[] = [];
+  const unmeasured: string[] = [];
   const frames = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   const attr = (n: CdpNode, name: string) => {
     const a = n.attributes ?? [];
@@ -130,7 +138,7 @@ async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; no
   // The text nodes in a field's shadow tree, with the shadow part that holds each one.
   const shadowTexts = (n: CdpNode, part = "value", out: Array<{ node: CdpNode; part: string }> = []) => {
     const pseudo = attr(n, "pseudo");
-    const here = pseudo === "-webkit-input-placeholder" ? "placeholder" : pseudo?.includes("datetime") ? "date" : pseudo === "-internal-select" ? "shown option" : part;
+    const here = pseudo === "-webkit-input-placeholder" ? "placeholder" : pseudo?.includes("datetime") ? "date" : part;
     if (n.nodeType === 3 && n.nodeValue?.trim()) out.push({ node: n, part: here });
     for (const c of n.children ?? []) shadowTexts(c, here, out);
     return out;
@@ -143,19 +151,28 @@ async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; no
       functionDeclaration: `function () {
         const s = getComputedStyle(this), r = this.getBoundingClientRect();
         const shown = s.display !== "none" && s.visibility === "visible" && r.width >= 1 && r.height >= 1 && !this.closest(".visually-hidden, [hidden]");
-        return { shown, id: this.id, kind: this.tagName === "INPUT" ? this.type : this.tagName.toLowerCase() };
+        const kind = this.tagName === "INPUT" ? this.type : this.tagName.toLowerCase();
+        // What the field shows: the date parts, the chosen option, the value, or else the placeholder.
+        let expected = null;
+        if (["date", "time", "month", "week", "datetime-local"].includes(kind)) expected = { parts: true };
+        else if (kind === "select") expected = this.selectedOptions[0] ? { text: this.selectedOptions[0].label } : null;
+        else if (this.value) expected = { text: this.value };
+        else if (this.placeholder) expected = { text: this.placeholder };
+        return { shown, id: this.id, kind, expected };
       }`,
-    })).result.value as { shown: boolean; id: string; kind: string };
+    })).result.value as { shown: boolean; id: string; kind: string; expected: null | { parts: true } | { text: string } };
     if (!info.shown) continue;
     const label = `${info.kind}#${info.id}`;
-    // A visible field whose text the check cannot reach is a failure of the check, not a pass.
-    assert.ok(field.shadowRoots?.length, `${label}: no shadow tree to measure`);
+    const measured: Array<{ part: string; text: string }> = [];
+    const missing: string[] = [];
     if (withFonts) {
       const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId: field.nodeId });
       const system = fonts.filter((f) => !f.isCustomFont);
       if (system.length) found.push({ kind: "system-font", where: label, detail: `system font: ${system.map((f) => `${f.familyName} (${f.glyphCount} glyphs)`).join(", ")}` });
     }
-    for (const { node, part } of (field.shadowRoots ?? []).flatMap((sr) => shadowTexts(sr))) {
+    // All text in a select's shadow tree is the option it shows.
+    const start = info.kind === "select" ? "shown option" : "value";
+    for (const { node, part } of (field.shadowRoots ?? []).flatMap((sr) => shadowTexts(sr, start))) {
       const { object: text } = await cdp.send("DOM.resolveNode", { nodeId: node.nodeId });
       const g = (await cdp.send("Runtime.callFunctionOn", {
         objectId: text.objectId!,
@@ -177,18 +194,33 @@ async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; no
                    firstInside: first.left >= left - 0.5 && first.right <= right + 0.5 };
         }`,
       })).result.value as null | { text: string; left: number; right: number; top: number; bottom: number; b: { left: number; right: number; top: number; bottom: number }; firstInside: boolean };
-      if (!g) continue;
+      if (!g) {
+        missing.push(`${part} "${node.nodeValue}" is in the field but not drawn`);
+        continue;
+      }
+      measured.push({ part, text: g.text });
       const where = `${label} ${part} "${g.text.length > 40 ? `${g.text.slice(0, 40)}…` : g.text}"`;
       const sideways = g.b.left < g.left - 0.5 || g.b.right > g.right + 0.5;
       const detail = `text ${Math.round(g.b.left)}..${Math.round(g.b.right)}, room ${Math.round(g.left)}..${Math.round(g.right)}`;
       if (g.b.top < g.top - 0.5 || g.b.bottom > g.bottom + 0.5) {
-        found.push({ kind: "clipped", where, detail: `text ${Math.round(g.b.top)}..${Math.round(g.b.bottom)} taller than the field ${Math.round(g.top)}..${Math.round(g.bottom)}` });
+        found.push({ kind: "clipped", axis: "y", where, detail: `text ${Math.round(g.b.top)}..${Math.round(g.b.bottom)} taller than the field ${Math.round(g.top)}..${Math.round(g.bottom)}` });
       }
       if (!sideways) continue;
-      if (part === "value" && FREE_TEXT.has(info.kind) && g.firstInside) noted.push({ kind: "clipped", where, detail: `${detail}; longer than the field, scrolls inside it, starts in view` });
-      else found.push({ kind: "clipped", where, detail });
+      if (part === "value" && FREE_TEXT.has(info.kind) && g.firstInside) noted.push({ kind: "clipped", axis: "x", where, detail: `${detail}; longer than the field, scrolls inside it, starts in view` });
+      else found.push({ kind: "clipped", axis: "x", where, detail });
+    }
+    // Every visible field that shows text must have had that text measured: a shadow tree alone,
+    // or a text node that is not drawn, is not a measurement.
+    const same = (a: string, b: string) => a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
+    const expected = info.expected;
+    if (expected && "parts" in expected) {
+      if (!measured.some((m) => m.part === "date")) unmeasured.push(`${label}: no date part measured${missing.length ? ` (${missing.join("; ")})` : ""}`);
+    } else if (expected && !measured.some((m) => same(m.text, expected.text))) {
+      const why = !field.shadowRoots?.length ? "no shadow tree" : missing.length ? missing.join("; ") : "no text node with this text";
+      unmeasured.push(`${label}: "${expected.text}" not measured (${why})`);
     }
   }
+  if (unmeasured.length) throw new Error(`field text not measured:\n${unmeasured.join("\n")}`);
   return { found, noted };
 }
 
@@ -227,7 +259,7 @@ async function open(path: string, heading: string) {
   await page.getByRole("heading", { level: 1, name: heading }).waitFor();
 }
 
-test("the field checks find clipped text, clipped options and system fonts", async () => {
+test("the field checks find clipped text, clipped options and system fonts, and never skip a field", async () => {
   await open("/en/sign-in", en.auth.signInTitle);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.locator("main").evaluate((main) => {
@@ -248,6 +280,36 @@ test("the field checks find clipped text, clipped options and system fonts", asy
   assert.ok(has(noted, "clipped", "#t-long value") && !has(found, "clipped", "#t-long"), JSON.stringify({ found, noted }));
   // The page's own fields have none of these.
   assert.deepEqual(found.filter((f) => !f.where.includes("#t-")), []);
+
+  // A visible field that shows text the check cannot measure fails, naming the field.
+  await page.locator("main").evaluate((main) => {
+    main.insertAdjacentHTML("beforeend", `<input id="t-zero" class="input-field" style="font-size: 0" value="cannot be measured">`);
+  });
+  await assert.rejects(fieldText(false), /text#t-zero: "cannot be measured" not measured/);
+  await page.locator("#t-zero").evaluate((el) => el.remove());
+
+  // The time zone rule is the same for the option the field shows and for every option copy:
+  // a long name cut at the side is known below 400px only; its font is still checked.
+  await page.locator("main").evaluate((main) => {
+    main.insertAdjacentHTML("beforeend", `
+      <select id="timezone" class="input-field" dir="ltr" style="width: 200px; font-family: monospace">
+        <option>UTC</option><option selected>America/North_Dakota/New_Salem</option>
+      </select>`);
+  });
+  const zone = await fieldText(true);
+  const zoneOptions = await page.evaluate(measureOptions);
+  await page.evaluate(removeOptionProbes);
+  const shownCut = zone.found.find((f) => f.where.startsWith("select#timezone shown option") && f.axis === "x");
+  const copyCut = zoneOptions.find((f) => f.where.startsWith("select#timezone option \"America/North_Dakota/New_Salem"));
+  assert.ok(shownCut && copyCut, JSON.stringify({ zone, zoneOptions }));
+  for (const f of [shownCut, copyCut]) {
+    assert.equal(KNOWN(f, 320), true, `known at 320px: ${f.where}`);
+    assert.equal(KNOWN(f, 640), false, `not known at 640px: ${f.where}`);
+  }
+  const font = zone.found.find((f) => f.kind === "system-font" && f.where === "select#timezone");
+  assert.ok(font && !KNOWN(font, 320), "a system font in the time zone field still fails");
+  assert.equal(KNOWN({ ...shownCut, axis: "y" }, 320), false, "a cut above or below still fails");
+  assert.equal(KNOWN({ ...shownCut, where: shownCut.where.replace("timezone", "account-locale") }, 320), false, "only the time zone field");
   await page.reload();
 });
 
@@ -349,7 +411,11 @@ test("signed-in screens, both languages", async () => {
       }));
       assert.ok(zone.top > lang.top && zone.width === lang.width, `${locale}: settings one per row ${JSON.stringify([lang, zone])}`);
     };
+    // The longest time zone name, chosen (not saved): known below 400px, must fit from 400px up.
+    await page.selectOption("#timezone", "America/North_Dakota/New_Salem");
     await check("profile", locale, fullRows);
+    const zoneNotes = notes.filter((n) => n.screen === "profile" && n.locale === locale && n.where.startsWith("select#timezone shown option"));
+    assert.deepEqual(zoneNotes.map((n) => n.width), [320], `${locale}: the chosen long time zone is a note at 320px only`);
     await page.getByRole("button", { name: t.profile.deleteAccount }).click();
     await page.getByRole("dialog", { name: t.profile.deleteAccountTitle }).waitFor();
     await check("profile, delete account dialog", locale);

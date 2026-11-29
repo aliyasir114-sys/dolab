@@ -10,7 +10,13 @@
  * - no line may stick out of its block, and no block may be cut by an overflow it cannot show;
  * - nothing may reach past the screen's edges, and the page must not scroll sideways.
  */
-export type TextFinding = { kind: "sideways" | "outside" | "overflow" | "clipped" | "wrapped" | "long" | "system-font"; where: string; detail: string };
+export type TextFinding = {
+  kind: "sideways" | "outside" | "overflow" | "clipped" | "wrapped" | "long" | "system-font";
+  where: string;
+  detail: string;
+  /** For "clipped" text in a field: cut at the side ("x") or above/below ("y"). */
+  axis?: "x" | "y";
+};
 
 export function measureText(maxChars: number): TextFinding[] {
   const CONTROLS = "button, .btn, .app-nav a, .chip span, .filter-btn, .status-pill, .back-link, .form-links a";
@@ -133,7 +139,7 @@ export function measureOptions(): TextFinding[] {
       select.parentElement!.appendChild(probe);
       const width = probe.getBoundingClientRect().width;
       if (width > room + 0.5) {
-        findings.push({ kind: "clipped", where: `select#${select.id} option "${option.text}"`, detail: `${Math.round(width)}px of text in ${Math.round(room)}px` });
+        findings.push({ kind: "clipped", axis: "x", where: `select#${select.id} option "${option.text}"`, detail: `${Math.round(width)}px of text in ${Math.round(room)}px` });
       }
     }
   }
