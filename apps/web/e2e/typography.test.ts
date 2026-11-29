@@ -109,7 +109,8 @@ const FREE_TEXT = new Set(["text", "search", "email", "password", "tel", "url", 
  * content box (inside its padding and border, so a select's chevron room counts as outside).
  * Throws, naming each field, when a visible field shows text that could not be measured.
  */
-async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; noted: TextFinding[] }> {
+async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; noted: TextFinding[]; measured: Array<{ field: string; part: string; text: string }> }> {
+  const all: Array<{ field: string; part: string; text: string }> = [];
   const found: TextFinding[] = [];
   const noted: TextFinding[] = [];
   const unmeasured: string[] = [];
@@ -164,7 +165,6 @@ async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; no
     if (!info.shown) continue;
     const label = `${info.kind}#${info.id}`;
     const measured: Array<{ part: string; text: string }> = [];
-    const missing: string[] = [];
     if (withFonts) {
       const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId: field.nodeId });
       const system = fonts.filter((f) => !f.isCustomFont);
@@ -179,26 +179,32 @@ async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; no
         returnByValue: true,
         functionDeclaration: `function () {
           const holder = this.parentElement, host = this.getRootNode().host;
-          if (holder) { const hs = getComputedStyle(holder); if (hs.display === "none" || hs.visibility !== "visible") return null; }
+          // Not shown (the placeholder while there is a value): nothing to measure.
+          if (holder && !holder.checkVisibility({ visibilityProperty: true, opacityProperty: false })) return { hidden: true };
           const s = getComputedStyle(host), h = host.getBoundingClientRect();
           const left = h.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft);
           const right = h.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight);
           const range = document.createRange();
           range.selectNodeContents(this);
           const b = range.getBoundingClientRect();
-          if (b.width < 1) return null;
+          // Shown, but nothing drawn that can be measured: the caller fails, naming it.
+          if (b.width < 1 || b.height < 1) return { unmeasurable: true };
           range.setStart(this, 0);
           range.setEnd(this, 1);
           const first = range.getBoundingClientRect();
           return { text: this.data, left, right, top: h.top, bottom: h.bottom, b: { left: b.left, right: b.right, top: b.top, bottom: b.bottom },
                    firstInside: first.left >= left - 0.5 && first.right <= right + 0.5 };
         }`,
-      })).result.value as null | { text: string; left: number; right: number; top: number; bottom: number; b: { left: number; right: number; top: number; bottom: number }; firstInside: boolean };
-      if (!g) {
-        missing.push(`${part} "${node.nodeValue}" is in the field but not drawn`);
+      })).result.value as { hidden: true } | { unmeasurable: true } | { text: string; left: number; right: number; top: number; bottom: number; b: { left: number; right: number; top: number; bottom: number }; firstInside: boolean };
+      if ("hidden" in g) continue;
+      if ("unmeasurable" in g) {
+        // Every shown part counts: one date part (or any other shown text) that cannot be
+        // measured fails the field, even when the others were measured.
+        unmeasured.push(`${label}: ${part} "${node.nodeValue}" is shown but could not be measured`);
         continue;
       }
       measured.push({ part, text: g.text });
+      all.push({ field: label, part, text: g.text });
       const where = `${label} ${part} "${g.text.length > 40 ? `${g.text.slice(0, 40)}…` : g.text}"`;
       const sideways = g.b.left < g.left - 0.5 || g.b.right > g.right + 0.5;
       const detail = `text ${Math.round(g.b.left)}..${Math.round(g.b.right)}, room ${Math.round(g.left)}..${Math.round(g.right)}`;
@@ -214,14 +220,14 @@ async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; no
     const same = (a: string, b: string) => a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
     const expected = info.expected;
     if (expected && "parts" in expected) {
-      if (!measured.some((m) => m.part === "date")) unmeasured.push(`${label}: no date part measured${missing.length ? ` (${missing.join("; ")})` : ""}`);
+      if (!measured.some((m) => m.part === "date")) unmeasured.push(`${label}: no date part measured${field.shadowRoots?.length ? "" : " (no shadow tree)"}`);
     } else if (expected && !measured.some((m) => same(m.text, expected.text))) {
-      const why = !field.shadowRoots?.length ? "no shadow tree" : missing.length ? missing.join("; ") : "no text node with this text";
+      const why = !field.shadowRoots?.length ? "no shadow tree" : "no drawn text node with this text";
       unmeasured.push(`${label}: "${expected.text}" not measured (${why})`);
     }
   }
   if (unmeasured.length) throw new Error(`field text not measured:\n${unmeasured.join("\n")}`);
-  return { found, noted };
+  return { found, noted, measured: all };
 }
 
 /** Measures the screen that is open now, at every width. */
@@ -285,8 +291,31 @@ test("the field checks find clipped text, clipped options and system fonts, and 
   await page.locator("main").evaluate((main) => {
     main.insertAdjacentHTML("beforeend", `<input id="t-zero" class="input-field" style="font-size: 0" value="cannot be measured">`);
   });
-  await assert.rejects(fieldText(false), /text#t-zero: "cannot be measured" not measured/);
+  await assert.rejects(fieldText(false), /text#t-zero: value "cannot be measured" is shown but could not be measured/);
   await page.locator("#t-zero").evaluate((el) => el.remove());
+
+  // A date: every part it shows is measured, the separators too (Chromium draws month, day and
+  // year as separate parts)...
+  await page.locator("main").evaluate((main) => {
+    main.insertAdjacentHTML("beforeend", `<input id="t-date" class="input-field" type="date" value="2025-03-12">`);
+  });
+  const partsOf = (r: Awaited<ReturnType<typeof fieldText>>) =>
+    r.measured.filter((m) => m.field === "date#t-date" && m.part === "date").map((m) => m.text).sort();
+  const date = await fieldText(false);
+  assert.deepEqual(partsOf(date), ["/", "/", "03", "12", "2025"]);
+  assert.deepEqual(date.found.filter((f) => f.where.startsWith("date#t-date")), []);
+  // ...a part that is not shown is not counted (and not measured)...
+  await page.locator("main").evaluate((main) => {
+    main.insertAdjacentHTML("beforeend", `<style id="t-date-style">#t-date::-webkit-datetime-edit-year-field { display: none }</style>`);
+  });
+  assert.deepEqual(partsOf(await fieldText(false)), ["/", "/", "03", "12"]);
+  // ...and a part that is shown but cannot be measured fails, naming the field and the part.
+  await page.locator("#t-date-style").evaluate((el) => { el.textContent = "#t-date { font-size: 0 }"; });
+  await assert.rejects(fieldText(false), (e: Error) => {
+    for (const part of ["03", "12", "2025"]) assert.match(e.message, new RegExp(`date#t-date: date "${part}" is shown but could not be measured`));
+    return true;
+  });
+  await page.locator("#t-date, #t-date-style").evaluateAll((els) => els.forEach((el) => el.remove()));
 
   // The time zone rule is the same for the option the field shows and for every option copy:
   // a long name cut at the side is known below 400px only; its font is still checked.
