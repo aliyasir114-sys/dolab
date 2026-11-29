@@ -43,6 +43,7 @@ type Finding = TextFinding & { screen: string; locale: AppLocale; width: number 
 const findings: Finding[] = [];
 const notes: Finding[] = [];
 const checked: string[] = [];
+const reviewed: string[] = [];
 
 before(async () => {
   mkdirSync(SHOTS, { recursive: true });
@@ -230,6 +231,24 @@ async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; no
   return { found, noted, measured: all };
 }
 
+/**
+ * Screenshots for Gemini's visual review of the design changes in PR #67 and PR #69 (notice #71):
+ * only the states and widths where something changed. Taken after the measurements, into the same
+ * e2e-screenshots artifact as the other e2e files, named review-<screen>-<locale>-<width>.png.
+ */
+const REVIEW: Array<[string, AppLocale, number]> = [
+  ["add item", "ar", 320], // 16px button padding on the phone; Save and Cancel side by side
+  ["item, edit form", "ar", 320], // Cancel on a row of its own instead of a label breaking
+  ["item, edit form", "en", 320],
+  ["item, edit form", "en", 1280], // the Arabic name runs right-to-left on the English page
+  ["wardrobe", "en", 1280], // Arabic on the English page drawn in IBM Plex Sans Arabic
+  ["profile", "ar", 1280], // language and time zone one per row; hints about 75 characters wide
+  ["profile", "en", 1280],
+  ["profile", "ar", 320], // the longest time zone name chosen: the known limit below 400px
+  ["profile", "en", 320],
+  ["profile, delete account dialog", "en", 320], // the dialog's 16px sides on the phone
+];
+
 /** Measures the screen that is open now, at every width. */
 async function check(screen: string, locale: AppLocale, extra?: (width: number) => Promise<void>) {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -255,6 +274,11 @@ async function check(screen: string, locale: AppLocale, extra?: (width: number) 
     const noted = [...found.filter((f) => KNOWN(f, width)), ...fields.noted];
     for (const f of real) findings.push({ ...f, screen, locale, width });
     for (const f of noted) notes.push({ ...f, screen, locale, width });
+    if (REVIEW.some(([sc, lo, w]) => sc === screen && lo === locale && w === width)) {
+      await page.mouse.move(0, 0);
+      await page.screenshot({ path: `${SHOTS}/review-${screen.replace(/[^a-z]+/g, "-")}-${locale}-${width}.png`, fullPage: true });
+      reviewed.push(`${screen}|${locale}|${width}`);
+    }
     checked.push(`${screen} ${locale} ${width}px: ${real.length ? `${real.length} finding(s)` : "ok"}${noted.length ? `, ${noted.length} note(s)` : ""}`);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -458,5 +482,7 @@ test("no text problems on any screen", () => {
   for (const f of notes) console.log(`NOTE ${f.screen} | ${f.locale} | ${f.width}px | ${f.where} | ${f.detail}`);
   for (const f of findings) console.log(`FINDING ${f.kind} | ${f.screen} | ${f.locale} | ${f.width}px | ${f.where} | ${f.detail}`);
   assert.ok(checked.length > 0, "nothing was checked");
+  // Every review screenshot was taken (a renamed screen would otherwise drop it silently).
+  assert.deepEqual(REVIEW.map(([sc, lo, w]) => `${sc}|${lo}|${w}`).filter((k) => !reviewed.includes(k)), [], "review screenshots missing");
   assert.equal(findings.length, 0, `${findings.length} text problem(s); see the lines above`);
 });
