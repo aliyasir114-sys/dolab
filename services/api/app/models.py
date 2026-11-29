@@ -2,11 +2,11 @@ import uuid
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, Numeric, String, UniqueConstraint
+from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from . import clock
-from .db import Base
+from .base import Base
 
 ITEM_STATUSES = ("available", "laundry", "repair", "stored", "for_sale", "donated", "lost")
 # Items in these states have left the wardrobe and are never suggested or counted as usable.
@@ -25,7 +25,7 @@ def utcnow() -> datetime:
 
 
 def as_utc(value: datetime) -> datetime:
-    """SQLite returns naive datetimes; treat them as UTC so comparisons work on every database."""
+    """SQLite returns naive datetimes; treat them as UTC. PostgreSQL columns are timestamptz."""
     return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
 
 
@@ -174,3 +174,81 @@ class DonationItem(Base):
 
     donation_id: Mapped[str] = mapped_column(_ID, ForeignKey("donations.id"), primary_key=True)
     item_id: Mapped[str] = mapped_column(_ID, ForeignKey("items.id"), primary_key=True)
+
+
+class RateLimitEvent(Base):
+    """One counted attempt (sign-in or reset email), shared by every server process (plan 4.7).
+
+    No email or address is stored: key_hash and subject_hash are keyed hashes (HMAC) of them.
+    Rows live at most a few hours and are not linked to an account.
+    """
+
+    __tablename__ = "rate_limit_events"
+    # Counting a key's events in a time window; the name is what the naming convention gives.
+    __table_args__ = (Index("ix_rate_limit_events_scope", "scope", "key_hash", "at"),)
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    scope: Mapped[str] = mapped_column(String(32))
+    key_hash: Mapped[str] = mapped_column(String(64))
+    # The email the event is about, so a password reset can clear every limit for that email.
+    subject_hash: Mapped[str] = mapped_column(String(64), index=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class DeletionIntent(Base):
+    """A deletion the server has started (plan 4.10.1د): written and committed before the ledger
+    entry, removed in the same transaction as the deletion. One left behind means the entry may
+    exist but the deletion did not commit: the reconciliation job completes it from the signed
+    entry and this row together. entry_id is the ledger entry's own id. No foreign keys: the
+    entity is about to go."""
+
+    __tablename__ = "deletion_intents"
+
+    entry_id: Mapped[str] = mapped_column(_ID, primary_key=True)
+    entity_type: Mapped[str] = mapped_column(String(10))
+    entity_id: Mapped[str] = mapped_column(_ID)
+    user_id: Mapped[str] = mapped_column(_ID)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class ReconciledEntry(Base):
+    """A ledger entry whose deletion the reconciliation job completed (plan 4.10.1د): a second
+    call for the same entry answers already_done. Written only by dolab.reconcile_apply."""
+
+    __tablename__ = "reconciled_entries"
+
+    entry_id: Mapped[str] = mapped_column(_ID, primary_key=True)
+    reconciled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class AuditLog(Base):
+    """What the reconciliation job did: one row per entry it acted on or refused (owner
+    mismatch), one per run with counts. Identifiers and counts only: no email, no address, no
+    row data. Written only by the deleter functions; no operating role may read or change it."""
+
+    __tablename__ = "audit_log"
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    actor: Mapped[str] = mapped_column(String(20))
+    action: Mapped[str] = mapped_column(String(40))
+    entry_id: Mapped[str | None] = mapped_column(_ID, nullable=True)
+    entity_type: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    outcome: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    counts: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
+
+class PendingFileDeletion(Base):
+    """A photo file whose database rows are deleted but which may still be in storage (plan
+    4.10.3, layer 2; migration 0007). Queued by the deletion itself, in its own transaction;
+    removed once the file is deleted (by the server right after the commit, or by the queue job
+    later). key is the storage key; last_error is an error class name, never a message."""
+
+    __tablename__ = "pending_file_deletions"
+
+    key: Mapped[str] = mapped_column(String(200), primary_key=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    next_try_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(String(40))
+    lease_token: Mapped[str | None] = mapped_column(String(36))

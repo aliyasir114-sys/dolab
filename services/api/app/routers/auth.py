@@ -1,9 +1,11 @@
 from datetime import timedelta
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
+from fastapi.responses import FileResponse
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
+from .. import clock
 from ..config import settings
 
 from ..deps import CurrentUser, Db, client_ip
@@ -23,12 +25,11 @@ from ..models import (
     new_id,
     utcnow,
 )
-from ..ratelimit import login_limiter, reset_limiter
+from ..ratelimit import export_limiter, login_limiter, reset_limiter
 from ..schemas import (
     AccountPatch,
     ChangePasswordIn,
     ForgotPasswordIn,
-    ItemOut,
     LoginIn,
     ProfileBody,
     RefreshIn,
@@ -37,7 +38,11 @@ from ..schemas import (
     TokenOut,
     UserOut,
 )
-from ..services import delete_photo_files
+from .. import export
+from ..export import export_payload
+from ..deletion import delete_with_ledger
+from ..services import delete_files_after_commit
+from ..storage import StorageUnavailable
 from ..security import create_token, hash_password, new_secret_token, token_hash, verify_password
 
 router = APIRouter(tags=["account"])
@@ -88,46 +93,56 @@ def register(body: RegisterIn, db: Db) -> User:
 
 @router.post("/auth/login", response_model=TokenOut)
 def login(body: LoginIn, db: Db, request: Request) -> TokenOut:
-    ip = client_ip(request)
-    wait = login_limiter.blocked(body.email, ip)
-    if wait is not None:
+    attempt = login_limiter.start(body.email, client_ip(request))
+    if attempt.wait is not None:
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
             "too many failed attempts, try again later",
-            headers={"Retry-After": str(wait)},
+            headers={"Retry-After": str(attempt.wait)},
         )
     user = db.scalar(select(User).where(User.email == body.email))
     # Same answer for an unknown email and a wrong password, so accounts cannot be probed.
     if user is None or not verify_password(body.password, user.password_hash):
-        login_limiter.record_failure(body.email, ip)
+        # The attempt is already recorded: it stays as a failure.
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "wrong email or password")
-    login_limiter.clear_address(body.email, ip)
     tokens = _issue_tokens(db, user)
     db.commit()
+    login_limiter.succeeded(attempt)
     return tokens
 
 
 @router.post("/auth/refresh", response_model=TokenOut)
 def refresh(body: RefreshIn, db: Db) -> TokenOut:
     """Swap a refresh token for a new pair. Each refresh token works once."""
-    stored = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == token_hash(body.refresh_token)))
-    if stored is None:
-        raise _INVALID_REFRESH
-    if stored.revoked_at is not None:
-        # A used token came back: it was copied. End every session descended from that sign-in.
-        db.execute(
-            update(RefreshToken)
-            .where(RefreshToken.family_id == stored.family_id, RefreshToken.revoked_at.is_(None))
-            .values(revoked_at=utcnow())
+    token_hash_value = token_hash(body.refresh_token)
+    now = utcnow()
+    claimed = db.execute(
+        update(RefreshToken)
+        .where(
+            RefreshToken.token_hash == token_hash_value,
+            RefreshToken.revoked_at.is_(None),
+            RefreshToken.expires_at > now,
         )
-        db.commit()
+        .values(revoked_at=now)
+    )
+    if claimed.rowcount != 1:
+        stored = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == token_hash_value))
+        if stored is not None and stored.revoked_at is not None:
+            # A used token came back: it was copied. End every session descended from that sign-in.
+            db.execute(
+                update(RefreshToken)
+                .where(RefreshToken.family_id == stored.family_id, RefreshToken.revoked_at.is_(None))
+                .values(revoked_at=utcnow())
+            )
+            db.commit()
         raise _INVALID_REFRESH
-    if as_utc(stored.expires_at) <= utcnow():
+
+    stored = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == token_hash_value))
+    if stored is None:
         raise _INVALID_REFRESH
     user = db.get(User, stored.user_id)
     if user is None:
         raise _INVALID_REFRESH
-    stored.revoked_at = utcnow()
     tokens = _issue_tokens(db, user, family_id=stored.family_id)
     db.commit()
     return tokens
@@ -151,9 +166,8 @@ def logout(body: RefreshIn, db: Db) -> Response:
 def forgot_password(body: ForgotPasswordIn, db: Db) -> dict[str, str]:
     """Email a single-use reset code. The answer is the same whether or not the email is registered."""
     answer = {"detail": "if this email is registered, a reset code has been sent"}
-    if reset_limiter.blocked(body.email):
+    if not reset_limiter.allow(body.email):
         return answer
-    reset_limiter.record_failure(body.email)
     user = db.scalar(select(User).where(User.email == body.email))
     if user is None:
         return answer
@@ -224,74 +238,67 @@ def update_me(body: AccountPatch, user: CurrentUser, db: Db) -> User:
 @router.get("/me/export")
 def export_data(user: CurrentUser, db: Db) -> dict:
     """Everything DOLAB stores about the signed-in user, as one JSON document (PRD A6)."""
-    profile = db.get(Profile, user.id)
-    items = list(db.scalars(select(Item).where(Item.user_id == user.id).order_by(Item.added_at, Item.id)))
-    wears = db.scalars(select(WearLog).where(WearLog.user_id == user.id).order_by(WearLog.worn_on))
-    changes = db.scalars(
-        select(ItemStatusChange).where(ItemStatusChange.user_id == user.id).order_by(ItemStatusChange.changed_at)
+    return export_payload(db, user)
+
+
+@router.get("/me/export.zip", response_class=FileResponse)
+def export_zip(user: CurrentUser, db: Db) -> FileResponse:
+    """Everything DOLAB stores about the signed-in user, with the photo files, as one ZIP file
+    (plan 4.3): data.json, photos/<item_id>/<photo_id>.<ext>, manifest.json.
+
+    413 over a size limit (checked before any photo is read), 429 after DOLAB_EXPORT_PER_HOUR
+    exports in an hour, 503 when this server already builds DOLAB_EXPORT_CONCURRENCY exports,
+    when the build runs out of time, or when photo storage is unavailable."""
+    user_id = user.id
+    db.close()  # do not hold the request's connection while the file is built
+    try:
+        # One of this instance's places, held until the file has been sent (or the client left).
+        place = export.reserve()
+    except export.ExportBusy as error:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "too many exports in progress, try again shortly",
+                            headers={"Retry-After": "30"}) from error
+    try:
+        attempt = export_limiter.start(user_id)
+        if attempt.wait is not None:
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "too many exports this hour, try again later",
+                                headers={"Retry-After": str(attempt.wait)})
+        try:
+            path = export.build_zip(user_id, path=place)
+        except BaseException as error:
+            # A failed export does not use up the hour (and build_zip gave the place back).
+            export_limiter.forget(attempt)
+            if isinstance(error, export.ExportTooLarge):
+                raise HTTPException(
+                    413,
+                    f"this wardrobe is too large to export at once ({error}); "
+                    "large exports will come later as a background job",
+                ) from error
+            if isinstance(error, export.ExportTimeout):
+                raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "the export took too long, try again later",
+                                    headers={"Retry-After": "60"}) from error
+            if isinstance(error, StorageUnavailable):
+                raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                                    "photo storage is unavailable, try again shortly",
+                                    headers={"Retry-After": "30"}) from error
+            raise
+    except BaseException:
+        export.release_file(place)  # refused or failed: the place is free again at once
+        raise
+    # From here the response owns the place: it gives it back when sending ends.
+    return export.TemporaryFileResponse(
+        path,
+        media_type="application/zip",
+        filename=f"dolab-export-{clock.now().date().isoformat()}.zip",
+        headers={"Cache-Control": "no-store"},
     )
-    donations = []
-    for donation in db.scalars(select(Donation).where(Donation.user_id == user.id).order_by(Donation.confirmed_at)):
-        item_ids = db.scalars(select(DonationItem.item_id).where(DonationItem.donation_id == donation.id))
-        donations.append(
-            {
-                "id": donation.id,
-                "recipient_type": donation.recipient_type,
-                "recipient_name": donation.recipient_name,
-                "confirmed_at": donation.confirmed_at.isoformat(),
-                "item_ids": sorted(item_ids),
-            }
-        )
-    return {
-        "user": UserOut.model_validate(user).model_dump(mode="json"),
-        "profile": ProfileBody.model_validate(profile).model_dump(mode="json") if profile else None,
-        "items": [ItemOut.model_validate(item).model_dump(mode="json") for item in items],
-        "wear_log": [{"item_id": w.item_id, "worn_on": w.worn_on.isoformat()} for w in wears],
-        "status_history": [
-            {
-                "item_id": c.item_id,
-                "from_status": c.from_status,
-                "to_status": c.to_status,
-                "reason": c.reason,
-                "ref_id": c.ref_id,
-                "changed_at": c.changed_at.isoformat(),
-            }
-            for c in changes
-        ],
-        "donations": donations,
-        # Photo files are downloaded through the signed links on each item's photo list.
-        "photos": [
-            {
-                "id": p.id,
-                "item_id": p.item_id,
-                "content_type": p.content_type,
-                "width": p.width,
-                "height": p.height,
-                "size_bytes": p.size_bytes,
-                "created_at": p.created_at.isoformat(),
-            }
-            for p in db.scalars(select(ItemPhoto).where(ItemPhoto.user_id == user.id).order_by(ItemPhoto.created_at))
-        ],
-    }
 
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
 def delete_account(user: CurrentUser, db: Db) -> Response:
-    """Delete the account and everything it owns, including photo files (PRD A6)."""
-    photos = list(db.scalars(select(ItemPhoto).where(ItemPhoto.user_id == user.id)))
-    db.execute(delete(ItemPhoto).where(ItemPhoto.user_id == user.id))
-    donation_ids = select(Donation.id).where(Donation.user_id == user.id)
-    db.execute(delete(DonationItem).where(DonationItem.donation_id.in_(donation_ids)))
-    db.execute(delete(Donation).where(Donation.user_id == user.id))
-    db.execute(delete(WearLog).where(WearLog.user_id == user.id))
-    db.execute(delete(ItemStatusChange).where(ItemStatusChange.user_id == user.id))
-    db.execute(delete(Item).where(Item.user_id == user.id))
-    db.execute(delete(Profile).where(Profile.user_id == user.id))
-    db.execute(delete(RefreshToken).where(RefreshToken.user_id == user.id))
-    db.execute(delete(PasswordResetToken).where(PasswordResetToken.user_id == user.id))
-    db.execute(delete(User).where(User.id == user.id))
-    db.commit()
-    delete_photo_files(photos)
+    """Delete the account and everything it owns, including photo files (PRD A6). One "user"
+    ledger entry covers all of it, written and confirmed before anything is deleted."""
+    user_id = user.id
+    delete_files_after_commit(db, delete_with_ledger(db, "user", user_id, user_id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -314,7 +321,11 @@ def put_profile(body: ProfileBody, user: CurrentUser, db: Db) -> Profile:
 
 @router.delete("/me/profile", status_code=status.HTTP_204_NO_CONTENT)
 def delete_profile(user: CurrentUser, db: Db) -> Response:
-    """Remove all body details. They are optional and can be withdrawn at any time."""
+    """Remove all body details. They are optional and can be withdrawn at any time.
+
+    Not yet protected by the deletion ledger: format v1 has no "profile" entity, so restoring a
+    backup could bring the measurements back. A format v2 with "profile" is a separate request
+    (Ali's decision 2026-11-25); until then the deletion guarantee is not complete."""
     db.execute(delete(Profile).where(Profile.user_id == user.id))
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

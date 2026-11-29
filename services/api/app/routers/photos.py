@@ -6,8 +6,9 @@ from ..deps import CurrentUser, Db
 from ..media import VARIANTS, InvalidImage, process_image, signature_is_valid, signed_path
 from ..models import ItemPhoto, new_id
 from ..schemas import PhotoOut
-from ..services import delete_photo_files
-from ..storage import storage
+from ..deletion import delete_with_ledger
+from ..services import delete_files_after_commit, delete_photo_files, delete_upload_files
+from ..storage import StorageUnavailable, storage
 from .items import _own_item
 
 router = APIRouter(tags=["photos"])
@@ -26,6 +27,11 @@ def _out(photo: ItemPhoto) -> PhotoOut:
         url=signed_path(photo.id, "original"),
         thumb_url=signed_path(photo.id, "thumb"),
     )
+
+
+def _unavailable() -> HTTPException:
+    return HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "photo storage is unavailable, try again shortly",
+                         headers={"Retry-After": "30"})
 
 
 @router.post("/items/{item_id}/photos", response_model=PhotoOut, status_code=status.HTTP_201_CREATED)
@@ -53,8 +59,15 @@ def upload_photo(item_id: str, file: UploadFile, user: CurrentUser, db: Db) -> P
     photo_id = new_id()
     original_key = f"{user.id}/{photo_id}_original.{processed.extension}"
     thumb_key = f"{user.id}/{photo_id}_thumb.jpg"
-    storage.save(original_key, processed.original)
-    storage.save(thumb_key, processed.thumb)
+    try:
+        storage.save(original_key, processed.original)
+        storage.save(thumb_key, processed.thumb)
+    except StorageUnavailable as error:
+        # Best effort, and both files: the thumbnail may have been stored even though its save
+        # reported a failure (a lost response), and the original may be there too. The cleanup
+        # never raises, so this upload's own error is the one reported (review of #60, Low 5).
+        delete_upload_files([original_key, thumb_key])
+        raise _unavailable() from error
     photo = ItemPhoto(
         id=photo_id,
         item_id=item.id,
@@ -91,9 +104,8 @@ def delete_photo(item_id: str, photo_id: str, user: CurrentUser, db: Db) -> Resp
     photo = db.get(ItemPhoto, photo_id)
     if photo is None or photo.item_id != item.id or photo.user_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "photo not found")
-    db.delete(photo)
-    db.commit()
-    delete_photo_files([photo])
+    # The ledger entry first; the deletion only once it is confirmed (plan 4.10.1).
+    delete_files_after_commit(db, delete_with_ledger(db, "photo", photo.id, user.id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -111,7 +123,10 @@ def get_media(photo_id: str, variant: str, exp: int, sig: str, db: Db) -> Respon
     key, media_type = (
         (photo.original_key, photo.content_type) if variant == "original" else (photo.thumb_key, "image/jpeg")
     )
-    data = storage.read(key)
+    try:
+        data = storage.read(key)
+    except StorageUnavailable as error:
+        raise _unavailable() from error
     if data is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "photo not found")
     return Response(
