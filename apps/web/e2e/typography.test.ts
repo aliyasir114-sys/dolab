@@ -7,15 +7,22 @@
  * reports the font that drew each element, CDP CSS.getPlatformFontsForNode); <title> and
  * <html lang dir> are in the page's language; and e2e/text-layout.ts finds nothing (no sideways
  * scrolling, no text outside the screen or its box, nothing clipped, controls on one line,
- * running text at most 80 characters per line). Every finding is written to typography.json in
- * the screenshots folder and printed, then the test fails if there is any.
+ * running text at most 80 characters per line). Text inside form fields (values, placeholders, the
+ * parts of a date, the option a select shows) is drawn in the field's built-in shadow tree, which
+ * the page cannot reach: fieldText() measures it through CDP, and text-layout.ts measureOptions()
+ * every option of each select. Every finding is written to typography.json in the screenshots
+ * folder and printed, then the test fails if there is any.
+ *
+ * A value the user typed that is longer than its field scrolls inside it, as in every browser:
+ * that is recorded as a note (with a check that the value's first character is visible), not as
+ * a finding.
  */
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium, type Browser, type BrowserContext, type CDPSession, type Page } from "playwright";
 import { ar, en, type AppLocale } from "../lib/i18n/messages.ts";
-import { measureText, type TextFinding } from "./text-layout.ts";
+import { measureOptions, measureText, removeOptionProbes, type TextFinding } from "./text-layout.ts";
 
 const WEB = process.env.WEB_URL ?? "http://localhost:3000";
 const SHOTS = process.env.SHOTS_DIR ?? "e2e/shots";
@@ -34,6 +41,7 @@ let cdp: CDPSession;
 let itemPath = "";
 type Finding = TextFinding & { screen: string; locale: AppLocale; width: number };
 const findings: Finding[] = [];
+const notes: Finding[] = [];
 const checked: string[] = [];
 
 before(async () => {
@@ -55,7 +63,7 @@ async function systemFonts(): Promise<TextFinding[]> {
   const count = await page.evaluate(() => {
     let n = 0;
     for (const el of document.body.querySelectorAll("*")) {
-      if (el.closest("script, style, select")) continue;
+      if (el.closest("script, style, select")) continue; // fields are checked by fieldText()
       if ([...el.childNodes].some((c) => c.nodeType === Node.TEXT_NODE && c.textContent!.trim())) {
         el.setAttribute("data-type-check", String(n++));
       }
@@ -79,8 +87,95 @@ async function systemFonts(): Promise<TextFinding[]> {
   return out;
 }
 
+type CdpNode = { nodeId: number; nodeType: number; nodeName: string; nodeValue?: string; attributes?: string[]; children?: CdpNode[]; shadowRoots?: CdpNode[] };
+const FIELD_TYPES_SKIPPED = new Set(["hidden", "file", "checkbox", "radio", "submit", "button", "reset", "image"]);
+const FREE_TEXT = new Set(["text", "search", "email", "password", "tel", "url", "textarea"]);
+
+/**
+ * Text drawn inside the visible form fields: which font drew it, and whether it fits the field's
+ * content box (inside its padding and border, so a select's chevron room counts as outside).
+ */
+async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; noted: TextFinding[] }> {
+  const found: TextFinding[] = [];
+  const noted: TextFinding[] = [];
+  const { root } = await cdp.send("DOM.getDocument", { depth: -1, pierce: true }) as { root: CdpNode };
+  const attr = (n: CdpNode, name: string) => {
+    const a = n.attributes ?? [];
+    const i = a.indexOf(name);
+    return i >= 0 && i % 2 === 0 ? a[i + 1] : undefined;
+  };
+  const fields: CdpNode[] = [];
+  const walk = (n: CdpNode) => {
+    const tag = n.nodeName;
+    if ((tag === "INPUT" && !FIELD_TYPES_SKIPPED.has(attr(n, "type") ?? "text")) || tag === "TEXTAREA" || tag === "SELECT") fields.push(n);
+    for (const c of [...(n.children ?? []), ...(n.shadowRoots ?? [])]) walk(c);
+  };
+  walk(root);
+  // The text nodes in a field's shadow tree, with the shadow part that holds each one.
+  const shadowTexts = (n: CdpNode, part = "value", out: Array<{ node: CdpNode; part: string }> = []) => {
+    const pseudo = attr(n, "pseudo");
+    const here = pseudo === "-webkit-input-placeholder" ? "placeholder" : pseudo?.includes("datetime") ? "date" : pseudo === "-internal-select" ? "shown option" : part;
+    if (n.nodeType === 3 && n.nodeValue?.trim()) out.push({ node: n, part: here });
+    for (const c of n.children ?? []) shadowTexts(c, here, out);
+    return out;
+  };
+  for (const field of fields) {
+    const { object } = await cdp.send("DOM.resolveNode", { nodeId: field.nodeId });
+    const info = (await cdp.send("Runtime.callFunctionOn", {
+      objectId: object.objectId!,
+      returnByValue: true,
+      functionDeclaration: `function () {
+        const s = getComputedStyle(this), r = this.getBoundingClientRect();
+        const shown = s.display !== "none" && s.visibility === "visible" && r.width >= 1 && r.height >= 1 && !this.closest(".visually-hidden, [hidden]");
+        return { shown, id: this.id, kind: this.tagName === "INPUT" ? this.type : this.tagName.toLowerCase() };
+      }`,
+    })).result.value as { shown: boolean; id: string; kind: string };
+    if (!info.shown) continue;
+    const label = `${info.kind}#${info.id}`;
+    if (withFonts) {
+      const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId: field.nodeId });
+      const system = fonts.filter((f) => !f.isCustomFont);
+      if (system.length) found.push({ kind: "system-font", where: label, detail: `system font: ${system.map((f) => `${f.familyName} (${f.glyphCount} glyphs)`).join(", ")}` });
+    }
+    for (const { node, part } of (field.shadowRoots ?? []).flatMap((sr) => shadowTexts(sr))) {
+      const { object: text } = await cdp.send("DOM.resolveNode", { nodeId: node.nodeId });
+      const g = (await cdp.send("Runtime.callFunctionOn", {
+        objectId: text.objectId!,
+        returnByValue: true,
+        functionDeclaration: `function () {
+          const holder = this.parentElement, host = this.getRootNode().host;
+          if (holder) { const hs = getComputedStyle(holder); if (hs.display === "none" || hs.visibility !== "visible") return null; }
+          const s = getComputedStyle(host), h = host.getBoundingClientRect();
+          const left = h.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft);
+          const right = h.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight);
+          const range = document.createRange();
+          range.selectNodeContents(this);
+          const b = range.getBoundingClientRect();
+          if (b.width < 1) return null;
+          range.setStart(this, 0);
+          range.setEnd(this, 1);
+          const first = range.getBoundingClientRect();
+          return { text: this.data, left, right, top: h.top, bottom: h.bottom, b: { left: b.left, right: b.right, top: b.top, bottom: b.bottom },
+                   firstInside: first.left >= left - 0.5 && first.right <= right + 0.5 };
+        }`,
+      })).result.value as null | { text: string; left: number; right: number; top: number; bottom: number; b: { left: number; right: number; top: number; bottom: number }; firstInside: boolean };
+      if (!g) continue;
+      const where = `${label} ${part} "${g.text.length > 40 ? `${g.text.slice(0, 40)}…` : g.text}"`;
+      const sideways = g.b.left < g.left - 0.5 || g.b.right > g.right + 0.5;
+      const detail = `text ${Math.round(g.b.left)}..${Math.round(g.b.right)}, room ${Math.round(g.left)}..${Math.round(g.right)}`;
+      if (g.b.top < g.top - 0.5 || g.b.bottom > g.bottom + 0.5) {
+        found.push({ kind: "clipped", where, detail: `text ${Math.round(g.b.top)}..${Math.round(g.b.bottom)} taller than the field ${Math.round(g.top)}..${Math.round(g.bottom)}` });
+      }
+      if (!sideways) continue;
+      if (part === "value" && FREE_TEXT.has(info.kind) && g.firstInside) noted.push({ kind: "clipped", where, detail: `${detail}; longer than the field, scrolls inside it, starts in view` });
+      else found.push({ kind: "clipped", where, detail });
+    }
+  }
+  return { found, noted };
+}
+
 /** Measures the screen that is open now, at every width. */
-async function check(screen: string, locale: AppLocale) {
+async function check(screen: string, locale: AppLocale, extra?: (width: number) => Promise<void>) {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const t = M[locale];
   assert.equal(await page.title(), t.appName, `${screen} ${locale}: <title>`);
@@ -93,8 +188,15 @@ async function check(screen: string, locale: AppLocale) {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-    const found = [...(await page.evaluate(measureText, MAX_CHARS)), ...(width === WIDTHS[0] ? await systemFonts() : [])];
+    await extra?.(width);
+    const first = width === WIDTHS[0];
+    const fields = await fieldText(first);
+    const found = [...(await page.evaluate(measureText, MAX_CHARS)), ...fields.found, ...(await page.evaluate(measureOptions))];
+    // The option probes are in the page now, so this also asks which font drew every option.
+    if (first) found.push(...(await systemFonts()));
+    await page.evaluate(removeOptionProbes);
     for (const f of found) findings.push({ ...f, screen, locale, width });
+    for (const f of fields.noted) notes.push({ ...f, screen, locale, width });
     checked.push(`${screen} ${locale} ${width}px: ${found.length ? `${found.length} finding(s)` : "ok"}`);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -104,6 +206,30 @@ async function open(path: string, heading: string) {
   await page.goto(`${WEB}${path}`);
   await page.getByRole("heading", { level: 1, name: heading }).waitFor();
 }
+
+test("the field checks find clipped text, clipped options and system fonts", async () => {
+  await open("/en/sign-in", en.auth.signInTitle);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.locator("main").evaluate((main) => {
+    main.insertAdjacentHTML("beforeend", `
+      <input id="t-narrow" class="input-field" style="width: 90px" placeholder="A placeholder far too long for this box">
+      <select id="t-select" class="input-field" style="width: 120px"><option>Short</option><option>An option much too long to fit</option></select>
+      <input id="t-long" class="input-field" style="width: 120px" value="A value someone typed that is long">
+      <input id="t-font" class="input-field" style="font-family: monospace" value="drawn with a system font">`);
+  });
+  const { found, noted } = await fieldText(true);
+  const options = await page.evaluate(measureOptions);
+  await page.evaluate(removeOptionProbes);
+  const has = (list: TextFinding[], kind: string, text: string) => list.some((f) => f.kind === kind && f.where.includes(text));
+  assert.ok(has(found, "clipped", "#t-narrow placeholder"), JSON.stringify(found));
+  assert.ok(has(options, "clipped", "An option much too long"), JSON.stringify(options));
+  assert.ok(!has(options, "clipped", '"Short"'), JSON.stringify(options));
+  assert.ok(has(found, "system-font", "#t-font"), JSON.stringify(found));
+  assert.ok(has(noted, "clipped", "#t-long value") && !has(found, "clipped", "#t-long"), JSON.stringify({ found, noted }));
+  // The page's own fields have none of these.
+  assert.deepEqual(found.filter((f) => !f.where.includes("#t-")), []);
+  await page.reload();
+});
 
 test("signed-out screens, both languages", async () => {
   for (const locale of ["ar", "en"] as const) {
@@ -154,6 +280,30 @@ test("signed-in screens, both languages", async () => {
     await check("add item with errors", locale);
     await open(`/${locale}${itemPath}`, ITEM_NAME);
     await check("item", locale);
+    // The edit form, with a date and a price; the currency stays empty, so its placeholder shows.
+    await page.getByRole("button", { name: t.itemPage.edit }).click();
+    const edit = page.locator("form:has(#name)");
+    await edit.waitFor();
+    await page.fill("#purchaseDate", "2025-03-12");
+    await page.fill("#price", "1250");
+    const save = edit.getByRole("button", { name: t.itemPage.saveChanges });
+    const cancel = edit.getByRole("button", { name: t.common.cancel });
+    // On the phone (480px and below) the buttons have 16px side padding and share one row.
+    const phoneButtons = async (width: number) => {
+      const [a, b] = await Promise.all([save, cancel].map((l) => l.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: Math.round(r.top), padding: getComputedStyle(el).paddingInlineStart };
+      })));
+      assert.equal(a.top, b.top, `${locale} ${width}px: save and cancel on one row`);
+      assert.equal(a.padding, width <= 480 ? "16px" : "32px", `${locale} ${width}px: button padding`);
+    };
+    await check("item, edit form", locale, phoneButtons);
+    await page.fill("#name", "");
+    await save.click();
+    await page.locator("#name-error").getByText(t.common.required).waitFor();
+    await check("item, edit form with errors", locale, phoneButtons);
+    await cancel.click();
+    await edit.waitFor({ state: "detached" });
     await page.getByRole("button", { name: t.itemPage.deleteItem }).click();
     await page.getByRole("dialog", { name: t.itemPage.deleteTitle }).waitFor();
     await check("item, delete dialog", locale);
@@ -170,8 +320,9 @@ test("signed-in screens, both languages", async () => {
 });
 
 test("no text problems on any screen", () => {
-  writeFileSync(`${SHOTS}/typography.json`, JSON.stringify({ checked, findings }, null, 2));
+  writeFileSync(`${SHOTS}/typography.json`, JSON.stringify({ checked, findings, notes }, null, 2));
   console.log(checked.join("\n"));
+  for (const f of notes) console.log(`NOTE ${f.screen} | ${f.locale} | ${f.width}px | ${f.where} | ${f.detail}`);
   for (const f of findings) console.log(`FINDING ${f.kind} | ${f.screen} | ${f.locale} | ${f.width}px | ${f.where} | ${f.detail}`);
   assert.ok(checked.length > 0, "nothing was checked");
   assert.equal(findings.length, 0, `${findings.length} text problem(s); see the lines above`);
