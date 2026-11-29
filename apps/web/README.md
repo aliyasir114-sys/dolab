@@ -28,9 +28,11 @@ The API must allow this site's origin: `DOLAB_CORS_ORIGINS=http://localhost:3000
 | Wardrobe | `/[locale]/wardrobe` | `GET /items` (status filter, paging, `X-Total-Count`) |
 | Add an item | `/[locale]/wardrobe/new` | `POST /items`, then `POST /items/{id}/photos` |
 
-The sign-in screens and the add-item form have no design in `design/` yet: they use the design
-system's components only and are waiting for Gemini's review. The wardrobe follows
-`design/WebWardrobe` (the "add from photos" button is "add item": the pilot is manual entry).
+The sign-in screens and the add-item form have no design in `design/`: they use the design
+system's components only, and Gemini reviewed and approved them in PR #33 (after two fixes there).
+The wardrobe follows `design/WebWardrobe` (the "add from photos" button is "add item": the pilot is
+manual entry). The item page, profile and dashboard follow Gemini's layout in #29 (applied in
+PR #35); the design changes of PR #67 and PR #69 are in Gemini's review (notice #71).
 
 ## Rules this code keeps (Ali, 2026-11-21, and plan 4.1)
 
