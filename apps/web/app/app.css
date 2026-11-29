@@ -212,3 +212,17 @@ select.input-field {
 .color-count { text-align: end; font-weight: 700; }
 
 @media (max-width: 860px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---- Type with the real fonts (e2e/typography.test.ts, notice #66) ---- */
+/* Hints and introductions stay at most about 75 characters per line (WCAG 1.4.8 suggests 80):
+   the profile note ran to 97 in its 680px column. */
+.form-hint, .muted { max-inline-size: 60ch; }
+/* Arabic letters are narrower than the "0" that 1ch measures: the same 75 characters need less. */
+[dir="rtl"] .form-hint, [dir="rtl"] .muted { max-inline-size: 48ch; }
+/* On a narrow phone the 32px button padding left too little room: "Save item" beside "Cancel",
+   the full-width profile buttons and "Delete my account for good" broke onto two lines at 320px.
+   The dialog's sides narrow with it, so its title, text and buttons keep one edge. */
+@media (max-width: 480px) {
+  .btn { padding-inline: var(--space-m); }
+  .modal-header, .modal-body, .modal-footer { padding-inline: var(--space-m); }
+}
