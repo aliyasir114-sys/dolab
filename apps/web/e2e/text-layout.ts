@@ -10,7 +10,13 @@
  * - no line may stick out of its block, and no block may be cut by an overflow it cannot show;
  * - nothing may reach past the screen's edges, and the page must not scroll sideways.
  */
-export type TextFinding = { kind: "sideways" | "outside" | "overflow" | "clipped" | "wrapped" | "long" | "system-font"; where: string; detail: string };
+export type TextFinding = {
+  kind: "sideways" | "outside" | "overflow" | "clipped" | "wrapped" | "long" | "system-font";
+  where: string;
+  detail: string;
+  /** For "clipped" text in a field: cut at the side ("x") or above/below ("y"). */
+  axis?: "x" | "y";
+};
 
 export function measureText(maxChars: number): TextFinding[] {
   const CONTROLS = "button, .btn, .app-nav a, .chip span, .filter-btn, .status-pill, .back-link, .form-links a";
@@ -45,6 +51,7 @@ export function measureText(maxChars: number): TextFinding[] {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const text = n as Text;
+    // Option text is not drawn in the page; measureOptions() and the test's field check cover it.
     if (!text.data.trim() || !text.parentElement || text.parentElement.closest("script, style, option, select, title")) continue;
     const block = blockOf(text);
     if (!block || hidden(block)) continue;
@@ -105,4 +112,40 @@ export function measureText(maxChars: number): TextFinding[] {
     }
   }
   return findings;
+}
+
+/**
+ * Every option of each visible <select>, drawn off to the side in the select's own font, as it
+ * would be shown once chosen: it must fit the select's content box (its end padding keeps the
+ * chevron's room). The drawn copies stay in the page, marked data-option-probe, so the caller can
+ * ask which font drew them; removeOptionProbes() takes them away.
+ */
+export function measureOptions(): TextFinding[] {
+  const findings: TextFinding[] = [];
+  for (const select of document.querySelectorAll("select")) {
+    const s = getComputedStyle(select);
+    const r = select.getBoundingClientRect();
+    if (s.display === "none" || s.visibility !== "visible" || r.width < 1 || select.closest(".visually-hidden, [hidden]")) continue;
+    const room = select.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    for (const option of select.options) {
+      const probe = document.createElement("span");
+      probe.setAttribute("data-option-probe", "");
+      probe.dir = s.direction;
+      probe.textContent = option.text;
+      Object.assign(probe.style, {
+        position: "absolute", visibility: "hidden", whiteSpace: "pre", insetBlockStart: "0", insetInlineStart: "0",
+        font: s.font, letterSpacing: s.letterSpacing, fontFeatureSettings: s.fontFeatureSettings,
+      });
+      select.parentElement!.appendChild(probe);
+      const width = probe.getBoundingClientRect().width;
+      if (width > room + 0.5) {
+        findings.push({ kind: "clipped", axis: "x", where: `select#${select.id} option "${option.text}"`, detail: `${Math.round(width)}px of text in ${Math.round(room)}px` });
+      }
+    }
+  }
+  return findings;
+}
+
+export function removeOptionProbes(): void {
+  document.querySelectorAll("[data-option-probe]").forEach((el) => el.remove());
 }

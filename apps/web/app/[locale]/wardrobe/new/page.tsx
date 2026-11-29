@@ -12,6 +12,7 @@ import { createItem } from "../../../../lib/api/items.ts";
 import { MAX_PHOTOS_PER_ITEM, PHOTO_TYPES } from "../../../../lib/api/photos.ts";
 import { CREATABLE_STATUSES } from "../../../../lib/api/types.ts";
 import { fill, plural, type Messages } from "../../../../lib/i18n/messages.ts";
+import { textDir } from "../../../../lib/i18n/direction.ts";
 import { checkPhotos, validateItem, type ItemFieldError, type ItemForm, type PhotoProblem } from "../../../../lib/validation/item.ts";
 
 const EMPTY: ItemForm = { name: "", category: "", primaryColor: "", status: "available", purchaseDate: "", price: "", currency: "" };
@@ -114,11 +115,11 @@ export default function NewItemPage() {
           <form ref={form} className="form-stack" method="post" onSubmit={submit} noValidate>
             <div className="form-grid">
               <Field id="name" label={t.item.name} placeholder={t.item.namePlaceholder} maxLength={120}
-                value={values.name} onChange={set("name")} error={errors.name} required />
+                dir={textDir(values.name)} value={values.name} onChange={set("name")} error={errors.name} required />
               <Field id="category" label={t.item.category} placeholder={t.item.categoryPlaceholder} maxLength={60}
-                value={values.category} onChange={set("category")} error={errors.category} required />
+                dir={textDir(values.category)} value={values.category} onChange={set("category")} error={errors.category} required />
               <Field id="primaryColor" label={t.item.color} optional={t.item.optional} placeholder={t.item.colorPlaceholder}
-                maxLength={40} value={values.primaryColor} onChange={set("primaryColor")} error={errors.primaryColor} />
+                maxLength={40} dir={textDir(values.primaryColor)} value={values.primaryColor} onChange={set("primaryColor")} error={errors.primaryColor} />
               <SelectField id="status" label={t.item.status} value={values.status} onChange={set("status")} error={errors.status}>
                 {CREATABLE_STATUSES.map((s) => (
                   <option key={s} value={s}>

@@ -249,19 +249,18 @@ export default function ProfilePage() {
         <section className="card profile-section" aria-labelledby="settings-title">
           <h2 id="settings-title" className="section-title">{t.profile.settings}</h2>
           <form className="form-stack" method="post" onSubmit={saveSettings}>
-            <div className="field-pair stack-on-phone">
-              <SelectField id="account-locale" label={t.profile.language} hint={t.profile.languageHint} value={account.locale}
-                onChange={(e) => setAccount((a) => ({ ...a, locale: e.target.value as Locale }))}>
-                <option value="ar" lang="ar">العربية</option>
-                <option value="en" lang="en">English</option>
-              </SelectField>
-              <SelectField id="timezone" label={t.profile.timezone} hint={t.profile.timezoneHint} value={account.timezone} dir="ltr"
-                onChange={(e) => setAccount((a) => ({ ...a, timezone: e.target.value }))}>
-                {zones.map((zone) => (
-                  <option key={zone} value={zone}>{zone}</option>
-                ))}
-              </SelectField>
-            </div>
+            {/* One field per row: the longest time zone names need the full width (Ali, 2026-11-29). */}
+            <SelectField id="account-locale" label={t.profile.language} hint={t.profile.languageHint} value={account.locale}
+              onChange={(e) => setAccount((a) => ({ ...a, locale: e.target.value as Locale }))}>
+              <option value="ar" lang="ar">العربية</option>
+              <option value="en" lang="en">English</option>
+            </SelectField>
+            <SelectField id="timezone" label={t.profile.timezone} hint={t.profile.timezoneHint} value={account.timezone} dir="ltr"
+              onChange={(e) => setAccount((a) => ({ ...a, timezone: e.target.value }))}>
+              {zones.map((zone) => (
+                <option key={zone} value={zone}>{zone}</option>
+              ))}
+            </SelectField>
             <FormError message={messages.settings?.error ?? ""} />
             <FormStatus message={messages.settings?.status ?? ""} />
             <div className="form-actions">
