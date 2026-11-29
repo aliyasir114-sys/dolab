@@ -19,6 +19,7 @@ A smart digital wardrobe: catalogue your clothes, get daily outfit suggestions f
 | المنصات | موقع إلكتروني + تطبيق Android |
 | التراث | تراث أزياء جميع شعوب العالم، وليس السودان فقط |
 | التبرع | كل مستخدم يستطيع التبرع بقطع من دولابه |
+| نظام التصميم | v1.0، معتمد من Ali (2026-11-29). المرجع الحي الوحيد `apps/web/app/theme.css`؛ `design-proposals/gemini/styles/theme.css` أرشيف المرحلة B. القيود المعروفة موثقة في `docs/WORKLOG.md` (سطر الاعتماد) |
 
 افتراضات لم تُحسم بعد: نسخة أولية ثم تطوير تدريجي؛ السوق للأفراد والمتاجر معاً.
 
