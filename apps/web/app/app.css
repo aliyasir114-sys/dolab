@@ -219,6 +219,10 @@ select.input-field {
 .form-hint, .muted { max-inline-size: 60ch; }
 /* Arabic letters are narrower than the "0" that 1ch measures: the same 75 characters need less. */
 [dir="rtl"] .form-hint, [dir="rtl"] .muted { max-inline-size: 48ch; }
+/* A button never squeezes its label onto two lines: when two do not fit side by side ("Save
+   changes" beside "Cancel" in the item page's narrow column at 320px), the second moves to a row
+   of its own (Ali, 2026-11-29). */
+.form-actions > .btn { min-width: max-content; }
 /* On a narrow phone the 32px button padding left too little room: "Save item" beside "Cancel",
    the full-width profile buttons and "Delete my account for good" broke onto two lines at 320px.
    The dialog's sides narrow with it, so its title, text and buttons keep one edge. */

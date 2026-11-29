@@ -16,6 +16,7 @@ import { MAX_PHOTOS_PER_ITEM, PHOTO_TYPES } from "../../../../lib/api/photos.ts"
 import type { Item, ItemStatus, Photo, StatusChange } from "../../../../lib/api/types.ts";
 import { daysAgo, formatDay, formatMoment, formatPrice, itemRef, monthsBetween, todayIn } from "../../../../lib/format.ts";
 import { fill, plural, type Messages } from "../../../../lib/i18n/messages.ts";
+import { textDir } from "../../../../lib/i18n/direction.ts";
 import { canWear, statusTargets } from "../../../../lib/status.ts";
 import { checkPhotos, validateItem, type ItemFieldError, type ItemForm } from "../../../../lib/validation/item.ts";
 
@@ -327,10 +328,10 @@ export default function ItemPage() {
             </div>
             {editing && values ? (
               <form ref={editForm} className="form-stack" method="post" onSubmit={saveEdit} noValidate>
-                <Field id="name" label={t.item.name} maxLength={120} value={values.name} onChange={set("name")} error={fieldErrors.name} required />
-                <Field id="category" label={t.item.category} maxLength={60} value={values.category} onChange={set("category")} error={fieldErrors.category} required />
+                <Field id="name" label={t.item.name} maxLength={120} dir={textDir(values.name)} value={values.name} onChange={set("name")} error={fieldErrors.name} required />
+                <Field id="category" label={t.item.category} maxLength={60} dir={textDir(values.category)} value={values.category} onChange={set("category")} error={fieldErrors.category} required />
                 <Field id="primaryColor" label={t.item.color} optional={t.item.optional} maxLength={40}
-                  value={values.primaryColor} onChange={set("primaryColor")} error={fieldErrors.primaryColor} />
+                  dir={textDir(values.primaryColor)} value={values.primaryColor} onChange={set("primaryColor")} error={fieldErrors.primaryColor} />
                 <Field id="purchaseDate" label={t.item.purchaseDate} optional={t.item.optional} type="date" max={today}
                   value={values.purchaseDate} onChange={set("purchaseDate")} error={fieldErrors.purchaseDate} />
                 <div className="field-pair">
