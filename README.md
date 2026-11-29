@@ -3,7 +3,7 @@
 دولاب إلكتروني ذكي: يسجّل ملابسك، يقترح إطلالات يومية مما تملك، ويتيح تجربتها افتراضياً، مع سوق داخلي للملابس وقسم لتراث أزياء العالم.
 A smart digital wardrobe: catalogue your clothes, get daily outfit suggestions from what you own, try them on virtually, plus an in-app fashion market and a world-heritage dress section.
 
-**الحالة / Status:** نموذج تفاعلي للشاشات + الإصدار 0.1 من الـ Backend ([`services/api`](services/api/README.md)). لا يوجد موقع أو تطبيق Android بعد — design prototype plus backend v0.1; no web or Android app yet.
+**الحالة / Status:** موقع إلكتروني للتجربة الأولى ([`apps/web`](apps/web/README.md)، Next.js، عربي وإنجليزي) + الإصدار 0.1 من الـ Backend ([`services/api`](services/api/README.md)) + النموذج التفاعلي للشاشات في `design/`. تطبيق Android لم يبدأ بعد — pilot web app, backend v0.1 and the design prototype; the Android app has not started.
 
 **ابدأ من هنا / Start here:** [`docs/PRD.md`](docs/PRD.md) المتطلبات · [`AGENTS.md`](AGENTS.md) قواعد العمل المشترك · [`docs/WORKLOG.md`](docs/WORKLOG.md) من يعمل على ماذا
 
@@ -19,6 +19,7 @@ A smart digital wardrobe: catalogue your clothes, get daily outfit suggestions f
 | المنصات | موقع إلكتروني + تطبيق Android |
 | التراث | تراث أزياء جميع شعوب العالم، وليس السودان فقط |
 | التبرع | كل مستخدم يستطيع التبرع بقطع من دولابه |
+| نظام التصميم | v1.0، معتمد من Ali (2026-11-29). المرجع الحي الوحيد `apps/web/app/theme.css`؛ `design-proposals/gemini/styles/theme.css` أرشيف المرحلة B. القيود المعروفة موثقة في `docs/WORKLOG.md` (سطر الاعتماد) |
 
 افتراضات لم تُحسم بعد: نسخة أولية ثم تطوير تدريجي؛ السوق للأفراد والمتاجر معاً.
 
@@ -86,6 +87,21 @@ Every screen has an English (LTR) twin with the `En` suffix. The English files a
 5. التجربة الافتراضية.
 6. التوسع: iOS، الدفع الإلكتروني، خزانة العائلة.
 
-## لم يُصمَّم بعد / Not yet designed
+## الموقع الإلكتروني / Web app (`apps/web`)
 
-نسخة الموقع لبقية الشاشات (المستشار، بطاقة القطعة، التراث، الملف، التبرع، التجربة) — تفتح حالياً بتصميم الهاتف.
+الشاشات المكتملة في الموقع، بالعربية والإنجليزية، مبنية على نظام التصميم (`apps/web/app/theme.css`):
+The screens built in the web app, in Arabic and English:
+
+| الشاشة / Screen | المسار / Path |
+|---|---|
+| تسجيل الدخول، حساب جديد، استعادة كلمة المرور، كلمة مرور جديدة | `/[locale]/sign-in`, `sign-up`, `forgot-password`, `reset-password` |
+| دولابي: الفلاتر حسب الحالة وشبكة القطع وحالة الدولاب الفارغ | `/[locale]/wardrobe` |
+| إضافة قطعة مع الصور | `/[locale]/wardrobe/new` |
+| بطاقة القطعة: الصور، ارتداء اليوم، الحالة وسجلها، التعديل، الحذف | `/[locale]/wardrobe/[id]` |
+| إحصائيات الدولاب: الاستفادة، الحالات، الألوان | `/[locale]/dashboard` |
+| ملفي الشخصي: القياسات، الإعدادات، كلمة المرور، تصدير البيانات، حذف القياسات والحساب | `/[locale]/profile` |
+
+**مؤجَّل لما بعد الإطلاق (قرار Ali، 2026-11-29) / Deferred until after launch:** مستشار الأزياء، والتراث، والتبرع (مبنيّ في الخادم ويبقى مخفياً)، والتجربة الافتراضية. تصاميمها في `design/` للهاتف فقط، ولا نسخة موقع لها حتى يحين دورها.
+
+**الاختبارات / Checks:** الموقع الحي يُختبر باختبارات E2E في Chromium على الخادم الحقيقي (`apps/web/e2e`، وظيفة `e2e` في `.github/workflows/web.yml`)، ومنها `typography.test.ts` لكل شاشة بالخطوط الحقيقية. أما `design-proposals/gemini/checks/check_showcase.py` فيفحص صفحة العرض الأرشيفية للمرحلة B (PR #25) فقط، ولا يفحص الموقع.
+The live site is covered by the E2E tests in `apps/web/e2e`; `check_showcase.py` checks only the archived phase B showcase.

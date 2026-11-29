@@ -1,13 +1,17 @@
 # DOLAB web (step F, part 1)
 
 Next.js 16 (App Router), Arabic (RTL) first and English (LTR), built on the approved design system
-(`app/theme.css` is an unchanged copy of `design-proposals/gemini/styles/theme.css`, PR #25).
+(`app/theme.css` started as a copy of `design-proposals/gemini/styles/theme.css`, PR #25, and has been
+the only live design reference since 2026-11-22 (Gemini). It differs from the archived copy in the
+fonts: the official WOFF2 files in `public/fonts/`, and Arabic letters on English pages drawn with
+IBM Plex Sans Arabic.)
 
 ```bash
 cp .env.example .env.local      # point NEXT_PUBLIC_API_URL at the API (default http://localhost:8000/v1)
 npm ci                          # exact versions from package-lock.json
 npm run dev                     # http://localhost:3000 -> /ar
 npm test                        # unit tests (Node's own runner, no extra packages)
+npm run e2e                     # Chromium, against the API and the built site (see .github/workflows/web.yml)
 npm run build
 ```
 

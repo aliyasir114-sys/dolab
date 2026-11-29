@@ -77,7 +77,9 @@
 
   /* 4. Typography Families */
   --font-ar: 'IBM Plex Sans Arabic', sans-serif;
-  --font-en: 'Space Grotesk', sans-serif;
+  /* Space Grotesk has no Arabic letters: Arabic inside an English page (the language switch,
+     Arabic item names) is drawn with the DOLAB Arabic font, not a system font. */
+  --font-en: 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif;
 
   /* 5. Base Typography Scale (Mobile First) */
   --text-h1: 32px;
