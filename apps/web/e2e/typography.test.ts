@@ -15,7 +15,7 @@
  *
  * A value the user typed that is longer than its field scrolls inside it, as in every browser:
  * that is recorded as a note (with a check that the value's first character is visible), not as
- * a finding.
+ * a finding. So are the long time zone names on the narrowest phones (KNOWN below).
  */
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
@@ -87,6 +87,13 @@ async function systemFonts(): Promise<TextFinding[]> {
   return out;
 }
 
+/**
+ * Known and accepted (Ali, 2026-11-29): on a phone narrower than 400px the longest time zone names
+ * (such as America/North_Dakota/New_Salem) are wider than the field once chosen; the open list
+ * shows them in full. Recorded as notes. From 400px up they must fit.
+ */
+const KNOWN = (f: TextFinding, width: number) => f.kind === "clipped" && f.where.startsWith("select#timezone option") && width < 400;
+
 type CdpNode = { nodeId: number; nodeType: number; nodeName: string; nodeValue?: string; attributes?: string[]; children?: CdpNode[]; shadowRoots?: CdpNode[] };
 const FIELD_TYPES_SKIPPED = new Set(["hidden", "file", "checkbox", "radio", "submit", "button", "reset", "image"]);
 const FREE_TEXT = new Set(["text", "search", "email", "password", "tel", "url", "textarea"]);
@@ -98,19 +105,28 @@ const FREE_TEXT = new Set(["text", "search", "email", "password", "tel", "url", 
 async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; noted: TextFinding[] }> {
   const found: TextFinding[] = [];
   const noted: TextFinding[] = [];
-  const { root } = await cdp.send("DOM.getDocument", { depth: -1, pierce: true }) as { root: CdpNode };
+  const frames = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   const attr = (n: CdpNode, name: string) => {
     const a = n.attributes ?? [];
     const i = a.indexOf(name);
     return i >= 0 && i % 2 === 0 ? a[i + 1] : undefined;
   };
-  const fields: CdpNode[] = [];
-  const walk = (n: CdpNode) => {
-    const tag = n.nodeName;
-    if ((tag === "INPUT" && !FIELD_TYPES_SKIPPED.has(attr(n, "type") ?? "text")) || tag === "TEXTAREA" || tag === "SELECT") fields.push(n);
-    for (const c of [...(n.children ?? []), ...(n.shadowRoots ?? [])]) walk(c);
-  };
-  walk(root);
+  const isField = (n: CdpNode) => (n.nodeName === "INPUT" && !FIELD_TYPES_SKIPPED.has(attr(n, "type") ?? "text")) || n.nodeName === "TEXTAREA" || n.nodeName === "SELECT";
+  // Chromium builds a field's shadow tree (where its text is drawn) at layout, so a field shown a
+  // moment ago may not have one yet: read again after a layout, a few times, before going on.
+  let fields: CdpNode[] = [];
+  for (let attempt = 0; ; attempt++) {
+    await page.evaluate(() => document.body.getBoundingClientRect());
+    await frames();
+    const { root } = await cdp.send("DOM.getDocument", { depth: -1, pierce: true }) as { root: CdpNode };
+    fields = [];
+    const walk = (n: CdpNode) => {
+      if (isField(n)) fields.push(n);
+      for (const c of [...(n.children ?? []), ...(n.shadowRoots ?? [])]) walk(c);
+    };
+    walk(root);
+    if (fields.every((f) => f.shadowRoots?.length) || attempt === 4) break;
+  }
   // The text nodes in a field's shadow tree, with the shadow part that holds each one.
   const shadowTexts = (n: CdpNode, part = "value", out: Array<{ node: CdpNode; part: string }> = []) => {
     const pseudo = attr(n, "pseudo");
@@ -132,6 +148,8 @@ async function fieldText(withFonts: boolean): Promise<{ found: TextFinding[]; no
     })).result.value as { shown: boolean; id: string; kind: string };
     if (!info.shown) continue;
     const label = `${info.kind}#${info.id}`;
+    // A visible field whose text the check cannot reach is a failure of the check, not a pass.
+    assert.ok(field.shadowRoots?.length, `${label}: no shadow tree to measure`);
     if (withFonts) {
       const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId: field.nodeId });
       const system = fonts.filter((f) => !f.isCustomFont);
@@ -195,7 +213,7 @@ async function check(screen: string, locale: AppLocale, extra?: (width: number) 
     // The option probes are in the page now, so this also asks which font drew every option.
     if (first) found.push(...(await systemFonts()));
     await page.evaluate(removeOptionProbes);
-    for (const f of found) findings.push({ ...f, screen, locale, width });
+    for (const f of found) (KNOWN(f, width) ? notes : findings).push({ ...f, screen, locale, width });
     for (const f of fields.noted) notes.push({ ...f, screen, locale, width });
     checked.push(`${screen} ${locale} ${width}px: ${found.length ? `${found.length} finding(s)` : "ok"}`);
   }
@@ -274,6 +292,8 @@ test("signed-in screens, both languages", async () => {
     await page.locator("a.item-link").first().waitFor();
     await check("wardrobe", locale);
     await open(`/${locale}/wardrobe/new`, t.item.addTitle);
+    // Empty, a field keeps the page's direction, so the placeholder starts at the page's edge.
+    assert.equal(await page.getAttribute("#name", "dir"), null, `${locale}: empty name has no dir`);
     await check("add item", locale);
     await page.click("button[type=submit]");
     await page.locator("#name-error").getByText(t.common.required).waitFor();
@@ -284,18 +304,26 @@ test("signed-in screens, both languages", async () => {
     await page.getByRole("button", { name: t.itemPage.edit }).click();
     const edit = page.locator("form:has(#name)");
     await edit.waitFor();
+    // The name follows its own direction, so on the English page its beginning is the part in view.
+    assert.equal(await page.getAttribute("#name", "dir"), "rtl", `${locale}: Arabic name is right-to-left`);
     await page.fill("#purchaseDate", "2025-03-12");
     await page.fill("#price", "1250");
     const save = edit.getByRole("button", { name: t.itemPage.saveChanges });
     const cancel = edit.getByRole("button", { name: t.common.cancel });
-    // On the phone (480px and below) the buttons have 16px side padding and share one row.
+    // At 480px and below the buttons have 16px side padding. They share a row when both fit; on
+    // the narrowest phone "Cancel" moves to a row of its own, full width, instead of the labels
+    // breaking (Ali, 2026-11-29). Each label stays on one line (measureText, "wrapped").
     const phoneButtons = async (width: number) => {
       const [a, b] = await Promise.all([save, cancel].map((l) => l.evaluate((el) => {
         const r = el.getBoundingClientRect();
-        return { top: Math.round(r.top), padding: getComputedStyle(el).paddingInlineStart };
+        const row = el.parentElement!.getBoundingClientRect();
+        return { top: Math.round(r.top), bottom: Math.round(r.bottom), width: Math.round(r.width), row: Math.round(row.width), padding: getComputedStyle(el).paddingInlineStart };
       })));
-      assert.equal(a.top, b.top, `${locale} ${width}px: save and cancel on one row`);
       assert.equal(a.padding, width <= 480 ? "16px" : "32px", `${locale} ${width}px: button padding`);
+      if (a.top !== b.top) {
+        assert.ok(b.top >= a.bottom, `${locale} ${width}px: cancel below save`);
+        assert.ok(width <= 480 && a.width === a.row && b.width === b.row, `${locale} ${width}px: own rows are full width (${JSON.stringify([a, b])})`);
+      }
     };
     await check("item, edit form", locale, phoneButtons);
     await page.fill("#name", "");
@@ -311,7 +339,15 @@ test("signed-in screens, both languages", async () => {
     await open(`/${locale}/dashboard`, t.dashboard.title);
     await check("dashboard", locale);
     await open(`/${locale}/profile`, t.profile.title);
-    await check("profile", locale);
+    // Language and time zone each take a full row (Ali, 2026-11-29).
+    const fullRows = async () => {
+      const [lang, zone] = await page.locator("#account-locale, #timezone").evaluateAll((els) => els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: Math.round(r.top), width: Math.round(r.width) };
+      }));
+      assert.ok(zone.top > lang.top && zone.width === lang.width, `${locale}: settings one per row ${JSON.stringify([lang, zone])}`);
+    };
+    await check("profile", locale, fullRows);
     await page.getByRole("button", { name: t.profile.deleteAccount }).click();
     await page.getByRole("dialog", { name: t.profile.deleteAccountTitle }).waitFor();
     await check("profile, delete account dialog", locale);
