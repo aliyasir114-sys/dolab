@@ -37,9 +37,14 @@ def job(folder, dry_run=False):
         db.close()
 
 
-def runs():
+def runs(started: datetime | None = None):
     with connect() as admin:
-        return rows(admin, "SELECT outcome, counts FROM dolab.audit_log WHERE action = 'reconcile.run' ORDER BY at")
+        if started is None:
+            return rows(admin, "SELECT outcome, counts FROM dolab.audit_log WHERE action = 'reconcile.run' ORDER BY at")
+        # Scope the assertion to this invocation; another test's run record must not affect it.
+        return rows(admin, "SELECT outcome, counts FROM dolab.audit_log "
+                           "WHERE action = 'reconcile.run' AND (counts->>'started')::timestamptz = %s ORDER BY at",
+                    started)
 
 
 def test_it_completes_a_half_done_deletion_then_finds_it_done(db_client, signup, monkeypatch, tmp_path):
@@ -92,7 +97,7 @@ def test_every_outcome_through_the_job(db_client, signup, tmp_path):
     assert stale in [i[0] for i in state()["deletion_intents"]]
     assert db_client.get("/items", headers=their_headers).json() == before_theirs
     assert ("reconciler", "reconcile.entry", forged.entry_id, "item", "owner_mismatch") in audit()
-    ((outcome, counts),) = runs()
+    ((outcome, counts),) = runs(report.started)
     assert outcome == "failed" and counts["absent"] == 1 and counts["owner_mismatch"] == 1
     assert db_client.get(f"/items/{item_id}", headers=headers).status_code == 200
 
