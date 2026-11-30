@@ -193,8 +193,10 @@ test("sign out, protected pages send you to sign in, wrong password is refused",
 });
 
 test("screens for design review (screenshots only)", async () => {
-  // Signed in, on /en/wardrobe/new after the previous test.
-  await page.getByRole("heading", { level: 1, name: en.item.addTitle }).waitFor();
+  // Navigate explicitly so this screenshot scenario does not depend on the previous test's final page state.
+  await page.goto(`${WEB}/en/wardrobe/new`);
+  await page.waitForURL(/\/en\/wardrobe\/new$/);
+  await page.getByRole("heading", { level: 1, name: en.item.addTitle }).waitFor({ state: "visible" });
   await shot("08-add-item-en");
   // Fields on one row line up: the currency label stays on one line.
   const tops = await page.locator("#purchaseDate, #price, #currency").evaluateAll((els) =>
