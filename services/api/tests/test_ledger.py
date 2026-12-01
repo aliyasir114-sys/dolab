@@ -1,6 +1,6 @@
 """Deletion ledger entries v1 (plan 4.10.1ج): the server's part of SIG1-SIG10, on the shared
 test vectors in docs/specs/ledger-entry-v1-vectors.json. The reconciliation job and the restore
-script will run the same vectors when they are built."""
+script will run the same vectors when they are built. Version 2: tests/test_ledger_v2.py."""
 import json
 import re
 import uuid
@@ -79,9 +79,22 @@ def test_sig1_the_stored_object_is_compact_json_in_spec_order():
 
 @pytest.mark.parametrize("case", VECTORS["invalid"], ids=lambda c: f"{c['test']}-{c['name']}")
 def test_every_invalid_vector_is_refused_with_its_reason(case):
+    # The v1 vectors describe a version 1 reader: run them on one, so its rules stay exactly as
+    # specified (docs/specs/ledger-entry-v1.md is not changed by version 2).
+    with pytest.raises(ledger.LedgerError) as refused:
+        ledger.verify_entry(case["json"].encode(), case["object_name"], PUBLIC, versions=(1,))
+    assert refused.value.code == case["error"]
+
+
+@pytest.mark.parametrize("case", VECTORS["invalid"], ids=lambda c: f"{c['test']}-{c['name']}")
+def test_the_reader_of_both_versions_refuses_every_invalid_v1_vector_too(case):
+    # The reader that accepts v1 and v2 refuses every one, for the same reason, except
+    # "version-2": v=2 is now a known version, so it fails at the signature, which was made over
+    # v=1 bytes. Still refused, never acted on.
     with pytest.raises(ledger.LedgerError) as refused:
         ledger.verify_entry(case["json"].encode(), case["object_name"], PUBLIC)
-    assert refused.value.code == case["error"]
+    expected = "bad_signature" if case["name"] == "version-2" else case["error"]
+    assert refused.value.code == expected
 
 
 def test_the_invalid_vectors_cover_sig2_to_sig9():

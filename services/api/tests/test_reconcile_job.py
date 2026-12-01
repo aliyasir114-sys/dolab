@@ -14,9 +14,11 @@ KEYS = ledger.public_keys(",".join(f"{k}:{v}" for k, v in ledger.TEST_PUBLIC_KEY
 DB_URL = "postgresql+psycopg://dolab_reconciler@db.example/dolab"
 
 
-def entry(age=timedelta(days=1), entity_type="item", key_id="test-1"):
-    return ledger.make_entry(SIGNER, key_id, entity_type, str(uuid.uuid4()), str(uuid.uuid4()), NOW - age,
-                             environment="test")
+def entry(age=timedelta(days=1), entity_type="item", key_id="test-1", version=ledger.WRITE_VERSION):
+    user = str(uuid.uuid4())
+    entity = user if entity_type == "profile" else str(uuid.uuid4())
+    return ledger.make_entry(SIGNER, key_id, entity_type, entity, user, NOW - age, environment="test",
+                             version=version)
 
 
 class FakeReader:
@@ -176,6 +178,39 @@ def test_valid_entries_are_reconciled_in_full():
     assert report.outcomes["deleted"] == 3 and report.purged == 2
     assert [c[0] for c in db.calls] == ["reconcile"] * 3 + ["purge", "record"]
     assert R.exit_code(report) == R.EXIT_OK
+
+
+def test_version_2_entries_are_verified_and_reconciled_like_version_1():
+    entries = [entry(entity_type=t, version=v) for t in ("item", "photo", "user") for v in (1, 2)]
+    report, db, _ = go(ledger_of(*entries))
+    assert (report.read, report.valid, report.invalid, report.errors) == (6, 6, 0, 0)
+    assert sorted(c[1] for c in db.calls if c[0] == "reconcile") == sorted(e.entry_id for e in entries)
+    assert R.exit_code(report) == R.EXIT_OK
+
+
+def test_a_valid_profile_entry_is_not_acted_on_yet_and_fails_the_run(caplog):
+    # Notice #79: profile deletions are completed from request C (the database function). Until
+    # then the job must not pass a profile entry to reconcile_apply, and must not purge.
+    profile, item = entry(entity_type="profile", version=2), entry(version=2)
+    report, db, _ = go(ledger_of(profile, item))
+    assert (report.read, report.valid, report.invalid, report.errors) == (2, 2, 0, 1)
+    assert [c for c in db.calls if c[0] == "reconcile"] == [("reconcile", item.entry_id, False)]
+    assert report.purged is None and ("purge", False) not in db.calls
+    assert R.exit_code(report) == R.EXIT_PROBLEMS
+    assert "profile entry" in caplog.text and profile.user_id not in caplog.text
+
+
+def test_a_profile_entry_in_version_1_is_invalid():
+    user = str(uuid.uuid4())
+    good = entry(version=2)
+    forged_values = {"v": 1, "key_id": "test-1", "entry_id": str(uuid.uuid4()), "entity_type": "profile",
+                     "entity_id": user, "user_id": user, "deleted_at": good.deleted_at, "sig": good.sig}
+    import json
+    raw = json.dumps(forged_values, separators=(",", ":")).encode()
+    name = f"{good.deleted_at[0:4]}/{good.deleted_at[5:7]}/{good.deleted_at[8:10]}/{forged_values['entry_id']}.json"
+    report, db, _ = go({name: raw})
+    assert (report.valid, report.invalid) == (0, 1)
+    assert not [c for c in db.calls if c[0] == "reconcile"]
 
 
 def test_invalid_entries_are_never_acted_on_and_stop_the_purge():

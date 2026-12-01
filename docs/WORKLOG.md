@@ -71,6 +71,8 @@ Add a line before you start (in progress) and update it when done.
 
 | 2026-11-30 | ChatGPT | تثبيت اختبارَي CI متقطعين: سيناريو لقطات E2E يتنقل صراحةً إلى صفحة الإضافة بدلاً من الاعتماد على حالة الاختبار السابق؛ واختبار PostgreSQL `test_every_outcome_through_the_job` يحدد سجل التشغيل عبر وقت التقرير بدل جميع سجلات التدقيق (إخطار #73) | `apps/web/e2e/smoke.test.ts`، `services/api/tests/test_pg_reconcile_job.py` | تم (#74) |
 | 2026-11-30 | ChatGPT | إزالة تقطّع مقارنة ردّ `/items` في اختبار `test_every_outcome_through_the_job`: تجاهل رابط الصورة المصغرة الموقّع المتغير زمنياً مع إبقاء مقارنة بقية الحقول (إخطار #75) | `services/api/tests/test_pg_reconcile_job.py` | تم (#76) |
+| 2026-12-01 | Claude | سجل الحذف v2، الطلب A (إخطار #79): القراء يقبلون v1 وv2. مواصفة `docs/specs/ledger-entry-v2.md`، ومتجهاتها من مولّد مستقل بتنفيذ RFC 8032 المرجعي (`docs/specs/tools/ledger_vectors_v2.py`) يعيد إنتاج متجهات v1 حرفياً قبل الكتابة، والمتحقق في `app/ledger.py`، ومهمة المطابقة. الكاتب يبقى v1، وإدخال `profile` صالح لا يُنفَّذ ويُفشل التشغيل حتى الطلب C | `docs/specs/`، `services/api/` | للمراجعة |
+
 ## التالي / Next (Claude)
 
 نطاق التجربة الأولى (قرار المالك 2026-11-16): الدولاب اليدوي فقط.

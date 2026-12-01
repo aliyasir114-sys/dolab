@@ -1,8 +1,13 @@
-"""Deletion ledger entries, format version 1: build, sign, read and verify (plan 4.10.1).
+"""Deletion ledger entries, format versions 1 and 2: build, sign, read and verify (plan 4.10.1).
 
-The specification is docs/specs/ledger-entry-v1.md and its test vectors are
-docs/specs/ledger-entry-v1-vectors.json; the server, the reconciliation job and the restore
-script must all produce and accept exactly those bytes and signatures.
+The specifications are docs/specs/ledger-entry-v1.md and docs/specs/ledger-entry-v2.md, with
+their test vectors docs/specs/ledger-entry-v1-vectors.json and ledger-entry-v2-vectors.json;
+the server, the reconciliation job and the restore script must all produce and accept exactly
+those bytes and signatures.
+
+Version 2 (docs/proposals/profile-deletion-ledger-v2.md) changes only `v=2` and adds the entity
+type `profile`, whose entity_id must be its user_id. Readers accept both versions during the
+transition; the server still writes version 1 (WRITE_VERSION) until every reader accepts 2.
 
 This module is pure: no storage, no database, no deletion. Writing entries to the ledger
 bucket, the deletion flow, the reconciliation job and the restore script come later.
@@ -10,7 +15,7 @@ bucket, the deletion flow, the reconciliation job and the restore script come la
 Signed bytes (UTF-8, all ASCII; every line ends with one LF; no CR, no spaces):
 
     DOLAB-LEDGER-ENTRY
-    v=1
+    v=<1 or 2>
     key_id=<key_id>
     entry_id=<uuid>
     entity_type=<entity_type>
@@ -30,11 +35,15 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-VERSION = 1
+# The version the server writes. Stays 1 until the reconciliation job and the restore script
+# accept version 2 (proposal: readers first, then the writer).
+WRITE_VERSION = 1
+# The versions a reader accepts, and the entity types each allows.
+READ_VERSIONS = (1, 2)
+ENTITY_TYPES = {1: ("item", "photo", "user"), 2: ("item", "photo", "user", "profile")}
 DOMAIN = "DOLAB-LEDGER-ENTRY"
 MAX_ENTRY_BYTES = 2048
 FIELDS = ("v", "key_id", "entry_id", "entity_type", "entity_id", "user_id", "deleted_at", "sig")
-ENTITY_TYPES = ("item", "photo", "user")
 SIGNING_ENVIRONMENTS = ("development", "test", "staging", "production")
 
 _KEY_ID = re.compile(r"[a-z0-9-]{1,32}")
@@ -72,6 +81,7 @@ class Entry:
     user_id: str
     deleted_at: str
     sig: str = ""
+    v: int = WRITE_VERSION
 
     @property
     def object_name(self) -> str:
@@ -80,22 +90,26 @@ class Entry:
 
     def to_json(self) -> bytes:
         """The stored object: compact JSON with the fields in specification order."""
-        values = {"v": VERSION, **{name: getattr(self, name) for name in FIELDS[1:]}}
+        values = {"v": self.v, **{name: getattr(self, name) for name in FIELDS[1:]}}
         return json.dumps(values, separators=(",", ":")).encode("ascii")
 
 
 # ------------------------------------------------------------------ rules and bytes
 
 def _check_fields(key_id: str, entry_id: str, entity_type: str, entity_id: str, user_id: str,
-                  deleted_at: str) -> None:
+                  deleted_at: str, version: int) -> None:
     """Each value against its rule, exactly as given: never normalised."""
+    if version not in ENTITY_TYPES:
+        raise LedgerError("unsupported_version", f"v={version}")
     if not _KEY_ID.fullmatch(key_id):
         raise LedgerError("bad_value", "key_id")
     for name, value in (("entry_id", entry_id), ("entity_id", entity_id), ("user_id", user_id)):
         if not _UUID.fullmatch(value):
             raise LedgerError("bad_value", name)
-    if entity_type not in ENTITY_TYPES:
+    if entity_type not in ENTITY_TYPES[version]:  # "profile" exists only from version 2
         raise LedgerError("bad_value", "entity_type")
+    if entity_type == "profile" and entity_id != user_id:
+        raise LedgerError("bad_value", "entity_id of a profile must be its user_id")
     if not _TIMESTAMP.fullmatch(deleted_at):
         raise LedgerError("bad_value", "deleted_at")
     try:
@@ -106,10 +120,11 @@ def _check_fields(key_id: str, entry_id: str, entity_type: str, entity_id: str, 
 
 def signed_bytes(entry: Entry) -> bytes:
     """The exact bytes that are signed and verified, built from the template."""
-    _check_fields(entry.key_id, entry.entry_id, entry.entity_type, entry.entity_id, entry.user_id, entry.deleted_at)
+    _check_fields(entry.key_id, entry.entry_id, entry.entity_type, entry.entity_id, entry.user_id, entry.deleted_at,
+                  entry.v)
     lines = (
         DOMAIN,
-        f"v={VERSION}",
+        f"v={entry.v}",
         f"key_id={entry.key_id}",
         f"entry_id={entry.entry_id}",
         f"entity_type={entry.entity_type}",
@@ -184,12 +199,12 @@ def check_signing_key_allowed(environment: str | None, private_key) -> None:
 
 def make_entry(private_key, key_id: str, entity_type: str, entity_id: str, user_id: str,
                deleted_at: datetime | str, entry_id: str | None = None,
-               *, environment: str | None = None) -> Entry:
-    """A signed entry for one deletion. Values must already satisfy the rules."""
+               *, environment: str | None = None, version: int = WRITE_VERSION) -> Entry:
+    """A signed entry for one deletion. Values must already satisfy the rules of `version`."""
     check_signing_key_allowed(environment, private_key)
     moment = deleted_at if isinstance(deleted_at, str) else format_time(deleted_at)
     unsigned = Entry(key_id=key_id, entry_id=entry_id or str(uuid.uuid4()), entity_type=entity_type,
-                     entity_id=entity_id, user_id=user_id, deleted_at=moment)
+                     entity_id=entity_id, user_id=user_id, deleted_at=moment, v=version)
     signature = private_key.sign(signed_bytes(unsigned))
     return Entry(**{**unsigned.__dict__, "sig": _b64url(signature)})
 
@@ -207,8 +222,9 @@ def _no_constants(name: str):
     raise LedgerError("not_json", f"{name} is not allowed")
 
 
-def parse_entry(raw: bytes) -> Entry:
-    """Steps 1 and 2 of the verification: strict JSON, every rule, no normalisation."""
+def parse_entry(raw: bytes, versions: tuple[int, ...] = READ_VERSIONS) -> Entry:
+    """Steps 1 and 2 of the verification: strict JSON, every rule, no normalisation. `versions`
+    are the format versions accepted (a version 1 only reader passes (1,))."""
     if len(raw) > MAX_ENTRY_BYTES:
         raise LedgerError("too_large", f"over {MAX_ENTRY_BYTES} bytes")
     try:
@@ -228,22 +244,24 @@ def parse_entry(raw: bytes) -> Entry:
     for name in FIELDS[1:]:
         if type(values[name]) is not str:
             raise LedgerError("bad_type", f"{name} must be a string")
-    if version != VERSION:
+    if version not in versions:
         raise LedgerError("unsupported_version", f"v={version}")
-    entry = Entry(**{name: values[name] for name in FIELDS[1:]})
-    _check_fields(entry.key_id, entry.entry_id, entry.entity_type, entry.entity_id, entry.user_id, entry.deleted_at)
+    entry = Entry(**{name: values[name] for name in FIELDS[1:]}, v=version)
+    _check_fields(entry.key_id, entry.entry_id, entry.entity_type, entry.entity_id, entry.user_id, entry.deleted_at,
+                  entry.v)
     if not _SIG.fullmatch(entry.sig):
         raise LedgerError("bad_value", "sig")
     _from_b64url(entry.sig, 64, "sig")
     return entry
 
 
-def verify_entry(raw: bytes, object_name: str, keys: Mapping[str, object]) -> Entry:
+def verify_entry(raw: bytes, object_name: str, keys: Mapping[str, object],
+                 versions: tuple[int, ...] = READ_VERSIONS) -> Entry:
     """Verify one stored entry (plan 4.10.1ج steps 1 to 4). Raises LedgerError; any failure
     must be logged and alerted on by the caller, and must never lead to a deletion."""
     from cryptography.exceptions import InvalidSignature
 
-    entry = parse_entry(raw)
+    entry = parse_entry(raw, versions)
     if object_name != entry.object_name:
         raise LedgerError("name_mismatch", f"{object_name} is not {entry.object_name}")
     key = keys.get(entry.key_id)

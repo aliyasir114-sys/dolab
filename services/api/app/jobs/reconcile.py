@@ -334,6 +334,15 @@ def run(reader: LedgerReader, db: Database, public_keys: dict, *, dry_run: bool 
             report.too_old += 1
             continue
         report.valid += 1
+        if entry.entity_type == "profile":
+            # Ledger v2 (docs/specs/ledger-entry-v2.md): accepted and verified, but the database
+            # function that completes a profile deletion comes with the writer (notice #79,
+            # request C). Until then a valid profile entry is not acted on and fails the run, so
+            # the purge is skipped and the exit code alerts. None should exist yet: the server
+            # still writes version 1, which has no profile.
+            log.error("ALERT profile entry %s cannot be completed yet; nothing done", entry.entry_id)
+            report.errors += 1
+            continue
         # 4. Complete it, if the server left it half done.
         try:
             outcome = db.reconcile(entry, dry_run)
