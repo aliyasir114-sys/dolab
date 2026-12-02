@@ -64,7 +64,7 @@ jobs:
           psql "$ADMIN_URL" -v ON_ERROR_STOP=1 -f dbtools/bootstrap.sql
           # Run twice: the bootstrap must be safe to repeat.
           psql "$ADMIN_URL" -v ON_ERROR_STOP=1 -q -f dbtools/bootstrap.sql
-          for role in dolab_deploy dolab_app dolab_reconciler dolab_file_cleaner; do
+          for role in dolab_deploy dolab_app dolab_reconciler dolab_file_cleaner dolab_restorer; do
             psql "$ADMIN_URL" -v ON_ERROR_STOP=1 -q -c "ALTER ROLE $role PASSWORD '$DOLAB_TEST_PG_PASSWORD'"
           done
       - name: Migrate as dolab_deploy

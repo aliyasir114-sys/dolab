@@ -74,6 +74,7 @@ Add a line before you start (in progress) and update it when done.
 | 2026-12-01 | Claude | سجل الحذف v2، الطلب A (إخطار #79): القراء يقبلون v1 وv2. مواصفة `docs/specs/ledger-entry-v2.md`، ومتجهاتها من مولّد مستقل بتنفيذ RFC 8032 المرجعي (`docs/specs/tools/ledger_vectors_v2.py`) يعيد إنتاج متجهات v1 حرفياً قبل الكتابة، والمتحقق في `app/ledger.py`، ومهمة المطابقة. الكاتب يبقى v1، وإدخال `profile` صالح لا يُنفَّذ ويُفشل التشغيل حتى الطلب C | `docs/specs/`، `services/api/` | تم (#80) |
 | 2026-12-02 | Claude | سجل الحذف v2، الطلب B (إخطار #79): الإصدار الدائم للملف الشخصي. الترحيل 0008 (`users.profile_version`، `profiles.version`، أعمدة نيات الملف وقيدها، صلاحيات `dolab_deleter`)، والدالة `dolab.apply_profile_deletion` ونظيرها في SQLite، والإصدار المركّب مع `DOLAB_RESTORE_GENERATION`، والعقد: `GET` يعيد `version`، و`PUT` يحمل `base_version` و`409 profile_version_conflict`، و`DELETE` يرفع الإصدار ويحذف عبر الدالة. وشاشة الملف في الموقع معه، مع اختبار تبويبين | `services/api/`، `apps/web/` | للمراجعة |
 | 2026-12-02 | GitHub Copilot | حماية رتابة إصدار الملف للأدوار التشغيلية واختبارات PostgreSQL (إخطار #82) | `services/api/` | للمراجعة |
+| 2026-12-02 | GitHub Copilot | الطلب R: قارئ الاستعادة `app.restore` ودور `dolab_restorer` (إخطار #83، خطة سجل الحذف v2 في #79) | `services/api/`, `.github/workflows/api.yml`, `docs/proposals/phase-1-implementation-plan.md` §4.10.1أ | للمراجعة |
 
 ## التالي / Next (Claude)
 
