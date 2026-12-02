@@ -24,6 +24,7 @@ from tests.test_photos import new_item, upload
 from tests.profiles import save_profile
 
 APPLY = "dolab.apply_deletion(text,uuid,uuid)"
+APPLY_PROFILE = "dolab.apply_profile_deletion(uuid,bigint)"  # migration 0008
 RECONCILE = "dolab.reconcile_apply(uuid,text,uuid,uuid,boolean)"
 PURGE = "dolab.reconcile_purge_intents(boolean)"
 RECORD = ("dolab.reconcile_record_run(timestamp with time zone,timestamp with time zone,integer,integer,integer,"
@@ -113,7 +114,7 @@ def test_db2_the_reconciler_cannot_create_switch_or_alter():
 
 def test_db3_the_functions_are_locked_down():
     with connect() as admin:
-        for function in (APPLY, RECONCILE, RECORD, PURGE):
+        for function in (APPLY, APPLY_PROFILE, RECONCILE, RECORD, PURGE):
             owner, definer, config = rows(admin, "SELECT pg_get_userbyid(proowner), prosecdef, proconfig "
                                                  "FROM pg_proc WHERE oid = %s::regprocedure", function)[0]
             assert owner == E.DELETER and definer is True, function
@@ -123,7 +124,7 @@ def test_db3_the_functions_are_locked_down():
 
 
 def test_db4_who_may_run_what():
-    expected = {E.RECONCILER: {RECONCILE, RECORD, PURGE}, E.APP: {APPLY}, E.DEPLOY: set()}
+    expected = {E.RECONCILER: {RECONCILE, RECORD, PURGE}, E.APP: {APPLY, APPLY_PROFILE}, E.DEPLOY: set()}
     with connect() as admin:
         functions = [f for (f,) in rows(admin, "SELECT p.oid::regprocedure::text FROM pg_proc p "
                                                "JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'dolab'")]
@@ -249,7 +250,7 @@ def test_db12_a_half_done_deletion_is_completed(db_client, signup, monkeypatch):
     with pytest.raises(RuntimeError):
         db_client.delete(f"/items/{item_id}", headers=headers)
     monkeypatch.undo()
-    ((entry_id, entity_type, entity_id, intent_user, _),) = state()["deletion_intents"]
+    ((entry_id, entity_type, entity_id, intent_user, *_),) = state()["deletion_intents"]
     assert (entity_type, entity_id, intent_user) == ("item", item_id, user_id)
     assert reconcile(entry_id, "item", item_id, user_id) == "deleted"
     assert db_client.get(f"/items/{item_id}", headers=headers).status_code == 404
