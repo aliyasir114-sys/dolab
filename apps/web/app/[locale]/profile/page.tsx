@@ -7,7 +7,7 @@ import { ConfirmDialog } from "../../../components/dialog.tsx";
 import { Shell } from "../../../components/shell.tsx";
 import { ChoiceChips, Field, FormError, FormStatus, SelectField, generalError, showErrors } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
-import { getProfile, saveProfile, updateAccount } from "../../../lib/api/account.ts";
+import { getProfile, PROFILE_VERSION_CONFLICT, saveProfile, updateAccount } from "../../../lib/api/account.ts";
 import { me } from "../../../lib/api/auth.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
 import { serverLifecycle } from "../../../lib/api/lifecycle.ts";
@@ -58,6 +58,8 @@ export default function ProfilePage() {
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [measures, setMeasures] = useState<Measures>(EMPTY);
+  // The version the measures shown were read at: sent back with a save (409 if it changed since).
+  const [version, setVersion] = useState<string | null>(null);
   const [measureErrors, setMeasureErrors] = useState<{ height?: string; weight?: string }>({});
   const [account, setAccount] = useState<{ locale: Locale; timezone: string }>({ locale, timezone: "UTC" });
   const [passwords, setPasswords] = useState({ current: "", next: "" });
@@ -78,6 +80,7 @@ export default function ProfilePage() {
     try {
       const [profile, user] = await Promise.all([getProfile(api), me(api)]);
       setMeasures(measuresOf(profile));
+      setVersion(profile.version);
       setAccount({ locale: user.locale, timezone: user.timezone });
       setLoaded(true);
     } catch (e) {
@@ -115,14 +118,26 @@ export default function ProfilePage() {
     };
     showErrors(measureForm.current, () => setMeasureErrors(found));
     if (height === undefined || weight === undefined) return;
+    if (version === null) return;
     void run("measures", async () => {
-      const saved = await saveProfile(api, {
-        height_cm: height, weight_kg: weight,
-        usual_size: measures.size || null, body_shape: measures.body || null, face_shape: measures.face || null,
-      });
-      setMeasures(measuresOf(saved));
-      return t.profile.saved;
-    });
+      try {
+        const saved = await saveProfile(api, {
+          height_cm: height, weight_kg: weight,
+          usual_size: measures.size || null, body_shape: measures.body || null, face_shape: measures.face || null,
+        }, version);
+        setMeasures(measuresOf(saved));
+        setVersion(saved.version);
+        return t.profile.saved;
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 409 && e.code === PROFILE_VERSION_CONFLICT) {
+          // Changed elsewhere (another tab, a deletion): show what is saved now; never save over it.
+          const latest = await getProfile(api);
+          setMeasures(measuresOf(latest));
+          setVersion(latest.version);
+        }
+        throw e;
+      }
+    }, (e) => (e instanceof ApiError && e.code === PROFILE_VERSION_CONFLICT ? t.profile.changedElsewhere : null));
   }
 
   function saveSettings(event: FormEvent) {
@@ -182,6 +197,7 @@ export default function ProfilePage() {
       }
       await lifecycle.clearProfile();
       setMeasures(EMPTY);
+      setVersion((await getProfile(api)).version);  // the deletion raised it
       setPending(null);
       say("privacy", { status: t.profile.cleared });
     } catch (e) {

@@ -25,8 +25,9 @@ let page: Page;
 let itemPath = ""; // "/wardrobe/<id>"
 const problems: string[] = [];
 // Refusals the scenario causes on purpose: a wrong current password (403); the page of a deleted
-// item (404); a refresh or sign-in after the account is deleted (401).
-const EXPECTED = [/status of 401/, /status of 403/, /status of 404/];
+// item (404); a refresh or sign-in after the account is deleted (401); a profile saved from a tab
+// whose version is out of date (409, profile_version_conflict).
+const EXPECTED = [/status of 401/, /status of 403/, /status of 404/, /status of 409/];
 const ABORTED = "net::ERR_ABORTED";
 
 before(async () => {
@@ -258,6 +259,28 @@ test("profile: measurements, settings, password, export, clear (Arabic)", async 
   assert.equal(data.items.length, 2);
   assert.equal(data.profile.height_cm, 180);
 
+  // Two tabs on the profile: the first saves, then the second's save is based on an old version.
+  // It is refused (409): the second tab shows what is saved now, and never saves over it.
+  const other = await context.newPage();
+  await other.goto(`${WEB}/ar/profile`);
+  await other.getByRole("heading", { level: 1, name: ar.profile.title }).waitFor();
+  assert.equal(await other.inputValue("#height"), "180");
+  await page.fill("#height", "170");
+  await page.getByRole("button", { name: ar.profile.saveMeasurements }).click();
+  await page.locator(".profile-section").first().getByRole("status").getByText(ar.profile.saved).waitFor();
+  await other.fill("#height", "160");
+  await other.getByRole("button", { name: ar.profile.saveMeasurements }).click();
+  await other.getByText(ar.profile.changedElsewhere).waitFor();
+  assert.equal(await other.inputValue("#height"), "170");  // the saved value, reloaded
+  // Saving again from there is based on the current version, and is accepted.
+  await other.fill("#height", "165");
+  await other.getByRole("button", { name: ar.profile.saveMeasurements }).click();
+  await other.locator(".profile-section").first().getByRole("status").getByText(ar.profile.saved).waitFor();
+  await other.close();
+  await page.reload();
+  await page.getByRole("heading", { level: 1, name: ar.profile.title }).waitFor();
+  assert.equal(await page.inputValue("#height"), "165");
+
   // Clear measurements through the dialog.
   await page.getByRole("button", { name: ar.profile.clearProfile }).click();
   const dialog = page.getByRole("dialog", { name: ar.profile.clearProfileTitle });
@@ -265,6 +288,10 @@ test("profile: measurements, settings, password, export, clear (Arabic)", async 
   await dialog.waitFor({ state: "detached" });
   await page.getByText(ar.profile.cleared).waitFor();
   assert.equal(await page.inputValue("#height"), "");
+  // Clearing raised the version: the page took the new one, so a save right after is accepted.
+  await page.fill("#height", "172");
+  await page.getByRole("button", { name: ar.profile.saveMeasurements }).click();
+  await page.locator(".profile-section").first().getByRole("status").getByText(ar.profile.saved).waitFor();
 });
 
 test("English and phone screens for design review", async () => {

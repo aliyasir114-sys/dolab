@@ -4,7 +4,8 @@ import { canWear, statusTargets } from "../lib/status.ts";
 import { daysAgo, daysBetween, formatDay, formatPrice, itemRef, monthsBetween, todayIn } from "../lib/format.ts";
 import { createApiClient } from "../lib/api/client.ts";
 import { serverLifecycle } from "../lib/api/lifecycle.ts";
-import { saveProfile } from "../lib/api/account.ts";
+import { PROFILE_VERSION_CONFLICT, saveProfile } from "../lib/api/account.ts";
+import { ApiError, codeFrom } from "../lib/api/errors.ts";
 import { wearItem } from "../lib/api/items.ts";
 import { fakeFetch, json } from "./fake-fetch.ts";
 
@@ -61,12 +62,30 @@ test("data lifecycle: export is a JSON file; deletions call the right endpoints"
 test("profile save sends every field; wear sends a day only when given", async () => {
   const f = fakeFetch([() => json(200, {}), () => json(200, {}), () => json(200, {})]);
   const api = createApiClient({ baseUrl: BASE, tokens, fetch: f.fn });
-  await saveProfile(api, { height_cm: 180, weight_kg: null, usual_size: "M", body_shape: null, face_shape: null });
-  assert.deepEqual(f.sent[0].body, { height_cm: 180, weight_kg: null, usual_size: "M", body_shape: null, face_shape: null });
+  await saveProfile(api, { height_cm: 180, weight_kg: null, usual_size: "M", body_shape: null, face_shape: null }, "0.4");
+  assert.deepEqual(f.sent[0].body,
+    { height_cm: 180, weight_kg: null, usual_size: "M", body_shape: null, face_shape: null, base_version: "0.4" });
   await wearItem(api, "x");
   await wearItem(api, "x", "2026-11-20");
   assert.deepEqual(f.sent[1].body, {});
   assert.deepEqual(f.sent[2].body, { worn_on: "2026-11-20" });
+});
+
+test("a profile saved over a newer version is refused with its code", async () => {
+  const f = fakeFetch([() => json(409, { detail: { code: "profile_version_conflict", version: "0.7" } })]);
+  const api = createApiClient({ baseUrl: BASE, tokens, fetch: f.fn });
+  await assert.rejects(
+    saveProfile(api, { height_cm: 180, weight_kg: null, usual_size: null, body_shape: null, face_shape: null }, "0.4"),
+    (e: unknown) => e instanceof ApiError && e.status === 409 && e.code === PROFILE_VERSION_CONFLICT,
+  );
+});
+
+test("an error code is read only from an object detail", () => {
+  assert.equal(codeFrom({ detail: { code: "x", version: "0.1" } }), "x");
+  assert.equal(codeFrom({ detail: "email already registered" }), null);
+  assert.equal(codeFrom({ detail: [{ msg: "bad" }] }), null);
+  assert.equal(codeFrom({ detail: { code: 3 } }), null);
+  assert.equal(codeFrom(null), null);
 });
 
 test("today follows the account's time zone", () => {
