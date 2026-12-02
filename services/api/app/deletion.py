@@ -70,6 +70,12 @@ def _keys(photos) -> list[str]:
     return [key for p in photos for key in (p.original_key, p.thumb_key)]
 
 
+def _delete_profile_row(db: Session, user_id: str) -> None:
+    """The profile row, with the account. On PostgreSQL only the deleter may delete it (the
+    trigger of migration 0008); the parity test runs this twin there and replaces this step."""
+    db.execute(delete(Profile).where(Profile.user_id == user_id))
+
+
 def python_deletion(db: Session, entity_type: str, entity_id: str, user_id: str) -> list[str]:
     """The deletion statements of dolab.apply_deletion, for SQLite. Not committed. Returns the
     photo file keys to delete, each once, and queues them in pending_file_deletions in the same
@@ -131,7 +137,7 @@ def _delete_rows(db: Session, entity_type: str, entity_id: str, user_id: str) ->
         db.execute(delete(WearLog).where(WearLog.user_id == user_id))
         db.execute(delete(ItemStatusChange).where(ItemStatusChange.user_id == user_id))
         db.execute(delete(Item).where(Item.user_id == user_id))
-        db.execute(delete(Profile).where(Profile.user_id == user_id))
+        _delete_profile_row(db, user_id)
         db.execute(delete(RefreshToken).where(RefreshToken.user_id == user_id))
         db.execute(delete(PasswordResetToken).where(PasswordResetToken.user_id == user_id))
         db.execute(delete(User).where(User.id == user_id))

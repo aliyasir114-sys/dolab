@@ -304,6 +304,11 @@ def test_the_python_and_postgresql_deletions_do_the_same(db_client, signup, monk
     entity = {"item": item_id, "photo": photo_id, "user": user_id}[what]
     python_queued: list[str] = []
     monkeypatch.setattr(deletion, "_queue_files", lambda db, keys: python_queued.extend(keys))
+    # Nor may the API role delete a profile row (migration 0008): the twin's one profile
+    # statement goes through the deleter's function, which deletes the same row.
+    monkeypatch.setattr(deletion, "_delete_profile_row", lambda db, uid: db.execute(text(
+        "SELECT dolab.apply_profile_deletion(user_id::uuid, version) FROM dolab.profiles WHERE user_id = :u"),
+        {"u": uid}))
     results = {}
     for name, logic in (("python", deletion.python_deletion), ("postgresql", deletion.function_deletion)):
         with SessionLocal() as db:
