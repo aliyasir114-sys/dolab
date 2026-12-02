@@ -76,7 +76,9 @@ $fn$;
 # Where a transaction raised a user's counter (fifth review of #81). A trigger on users stamps
 # users.profile_version_raised_in with the transaction's id whenever an UPDATE raises
 # profile_version, and keeps the previous stamp otherwise; whatever a writer puts in the column is
-# overwritten, so only a real raise sets it. It changes only the row being written: no lock.
+# overwritten, so only a real raise sets it. Operating roles may not lower the counter after a
+# raise; otherwise the stamp could authorize a profile write under an already issued version.
+# Administrative restore may lower it, with a new restore generation before serving traffic.
 MARK_RAISE = r"""
 CREATE FUNCTION dolab.users_mark_profile_version_raise()
 RETURNS trigger
@@ -86,6 +88,10 @@ AS $fn$
 BEGIN
     IF TG_OP = 'INSERT' THEN
         NEW.profile_version_raised_in := NULL;
+    ELSIF current_user IN ('dolab_app', 'dolab_deleter')
+          AND NEW.profile_version < OLD.profile_version THEN
+        RAISE EXCEPTION 'profile version cannot decrease for an operating role'
+            USING ERRCODE = 'check_violation';
     ELSIF NEW.profile_version > OLD.profile_version THEN
         NEW.profile_version_raised_in := pg_current_xact_id();
     ELSE

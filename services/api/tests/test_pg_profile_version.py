@@ -206,7 +206,8 @@ def test_a_direct_write_that_does_not_raise_the_counter_is_refused(db_client, si
     assert saved.status_code == 200, saved.text  # "0.2" was still the version: nothing changed under it
 
 
-def test_a_direct_write_that_raises_the_counter_in_its_transaction_is_seen(db_client, signup):  # noqa: F811
+@pytest.mark.parametrize("savepoint", [False, True])
+def test_a_direct_write_that_raises_the_counter_in_its_transaction_is_seen(db_client, signup, savepoint):  # noqa: F811
     # The guarantee the trigger gives (comment in migration 0008): a write it accepts raised the
     # counter next to it, so a version handed out before it gets 409.
     from tests.test_pg_roles import E
@@ -216,12 +217,66 @@ def test_a_direct_write_that_raises_the_counter_in_its_transaction_is_seen(db_cl
     save_profile(db_client, headers, FULL)
     seen = db_client.get("/me/profile", headers=headers).json()["version"]
     with connect(E.APP, autocommit=False) as app:
+        if savepoint:
+            app.execute("SAVEPOINT profile_write")
         version = value(app, "UPDATE dolab.users SET profile_version = profile_version + 1 WHERE id = %s "
                              "RETURNING profile_version", user_id)
+        if savepoint:
+            app.execute("RELEASE SAVEPOINT profile_write")
+        app.execute("UPDATE dolab.users SET profile_version = profile_version, updated_at = now() WHERE id = %s",
+                    (user_id,))
         app.execute("UPDATE dolab.profiles SET height_cm = 150, version = %s WHERE user_id = %s", (version, user_id))
         app.commit()
     stale = db_client.put("/me/profile", json={**FULL, "base_version": seen}, headers=headers)
     assert stale.status_code == 409, stale.text
+
+
+@pytest.mark.parametrize("role", ["app", "deleter"])
+@pytest.mark.parametrize("has_profile", [False, True])
+def test_an_operating_role_cannot_raise_then_lower_the_counter(db_client, signup, role, has_profile):  # noqa: F811
+    from tests.test_pg_roles import E
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    if has_profile:
+        save_profile(db_client, headers, FULL)  # row version 1
+    with connect() as admin:
+        admin.execute("UPDATE dolab.users SET profile_version = 2 WHERE id = %s", (user_id,))
+    seen = db_client.get("/me/profile", headers=headers).json()
+    assert seen["version"] == "0.2"
+
+    login = E.APP if role == "app" else E.DEPLOY
+    with connect(login, autocommit=False) as writer:
+        if role == "deleter":
+            writer.execute(f"SET ROLE {E.DELETER}")
+        writer.execute("UPDATE dolab.users SET profile_version = 3 WHERE id = %s", (user_id,))
+        with pytest.raises(psycopg.errors.CheckViolation, match="profile version cannot decrease"):
+            writer.execute("UPDATE dolab.users SET profile_version = 2 WHERE id = %s", (user_id,))
+        writer.rollback()
+        if role == "deleter":
+            writer.execute(f"SET ROLE {E.DELETER}")
+        with pytest.raises(psycopg.errors.CheckViolation, match="profile version cannot decrease"):
+            writer.execute("UPDATE dolab.users SET profile_version = 1 WHERE id = %s", (user_id,))
+        writer.rollback()
+
+    assert db_client.get("/me/profile", headers=headers).json() == seen
+    saved = db_client.put("/me/profile", json={**FULL, "base_version": seen["version"]}, headers=headers)
+    assert saved.status_code == 200 and saved.json()["version"] == "0.3"
+
+
+def test_the_schema_owner_can_restore_an_older_counter(db_client, signup):  # noqa: F811
+    from tests.test_pg_roles import E
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    with connect() as admin:
+        admin.execute("UPDATE dolab.users SET profile_version = 2 WHERE id = %s", (user_id,))
+    with connect(E.DEPLOY, autocommit=False) as restore:
+        restore.execute(f"SET ROLE {E.OWNER}")
+        restore.execute("UPDATE dolab.users SET profile_version = 1 WHERE id = %s", (user_id,))
+        restore.commit()
+    with connect() as admin:
+        assert value(admin, "SELECT profile_version FROM dolab.users WHERE id = %s", user_id) == 1
 
 
 def test_an_older_write_does_not_wait_for_a_save_holding_the_users_row(db_client, signup, monkeypatch):  # noqa: F811

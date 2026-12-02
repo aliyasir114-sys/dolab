@@ -81,6 +81,10 @@ All endpoints are under `/v1` (only `/health` is at the root).
 | Donations | `POST /donations`, `GET /donations` | D1–D3, D5 |
 | Dashboard | `GET /me/dashboard` | F1–F3 |
 
+On PostgreSQL, `dolab_app` and `dolab_deleter` cannot decrease `users.profile_version`, even
+after raising it in the same transaction. Administrative restore may restore an older counter;
+the restore generation must change before the restored service accepts traffic.
+
 - `GET /items` filters with `?status=`, `?category=`, `?color=`, pages with `?limit=` (1–200, default 50) and `?offset=`, and returns the total in the `X-Total-Count` header.
 - Cost per wear (F4) is returned on every item as `cost_per_wear`. Money is stored as exact decimals, never floating point.
 - Record ids are random UUIDs, not sequential numbers.
