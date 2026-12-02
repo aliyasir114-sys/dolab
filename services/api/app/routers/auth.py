@@ -306,9 +306,18 @@ def delete_account(user: CurrentUser, db: Db) -> Response:
 
 
 def _profile_out(db: Session, user_id: str) -> ProfileOut:
-    profile = db.get(Profile, user_id)
+    """The profile and its version from ONE statement, so they always belong together: read
+    separately, a write between the two reads would pair old fields with the newer version, and
+    a save of those fields would then overwrite that write or bring deleted data back (review of
+    #81). One statement sees one snapshot, in READ COMMITTED as in SQLite."""
+    version, profile = db.execute(
+        select(User.profile_version, Profile)
+        .outerjoin(Profile, Profile.user_id == User.id)
+        .where(User.id == user_id)
+        .execution_options(populate_existing=True)
+    ).one()
     fields = ProfileBody.model_validate(profile) if profile is not None else ProfileBody()
-    return ProfileOut(**fields.model_dump(), version=profile_version.token(profile_version.current(db, user_id)))
+    return ProfileOut(**fields.model_dump(), version=profile_version.token(version))
 
 
 @router.get("/me/profile", response_model=ProfileOut)
@@ -333,11 +342,14 @@ def put_profile(body: ProfileWrite, user: CurrentUser, db: Db) -> ProfileOut:
     if profile is None:
         profile = Profile(user_id=user.id)
         db.add(profile)
-    for field, value in body.model_dump(exclude={"base_version"}).items():
+    written = body.model_dump(exclude={"base_version"})
+    for field, value in written.items():
         setattr(profile, field, value)
     profile.version = new_version
     db.commit()
-    return _profile_out(db, user.id)
+    # What this write stored, with the version it made: not read again, since another write may
+    # already have followed it (review of #81).
+    return ProfileOut(**ProfileBody(**written).model_dump(), version=profile_version.token(new_version))
 
 
 @router.delete("/me/profile", status_code=status.HTTP_204_NO_CONTENT)

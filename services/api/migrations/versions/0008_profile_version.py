@@ -18,6 +18,7 @@ docs/proposals/profile-deletion-ledger-v2.md, sections 3 and 4).
   from request C.
 - dolab_deleter may now read and raise users.profile_version and read profiles.version, nothing
   more (dbtools/expected_acl.py lists the same privileges).
+- The downgrade refuses once any version has been handed out (review of #81).
 """
 import sqlalchemy as sa
 from alembic import op
@@ -83,7 +84,26 @@ def upgrade() -> None:
     replace_deleter_function(op.execute, APPLY_PROFILE_DELETION, SIGNATURE, ["dolab_app"])
 
 
+class VersionsInUse(RuntimeError):
+    """The downgrade would drop profile versions already handed out."""
+
+
 def downgrade() -> None:
+    # Never drop the counters once versions have been handed out (review of #81): upgrading again
+    # would start them from 0 and hand out the same versions a second time, so a client's old
+    # version would match again and a stale write would be accepted. The restore generation that
+    # would make it safe is not in place yet (deploy gate, step H). Refuse, and leave everything
+    # as it is. The tables are locked first, in this migration's transaction, so no version is
+    # handed out between the check and the drop (as 0007 does for its queue).
+    op.execute("LOCK TABLE dolab.users, dolab.profiles, dolab.deletion_intents IN ACCESS EXCLUSIVE MODE")
+    in_use = op.get_bind().execute(sa.text(
+        "SELECT (SELECT count(*) FROM dolab.users WHERE profile_version <> 0)"
+        " + (SELECT count(*) FROM dolab.profiles WHERE version <> 0)"
+        " + (SELECT count(*) FROM dolab.deletion_intents WHERE entity_type = 'profile')")).scalar()
+    if in_use:
+        raise VersionsInUse(
+            f"refusing to downgrade 0008: {in_use} profile versions or profile intents are in use. "
+            "Dropping them would hand the same versions out again after an upgrade. Fix forward instead.")
     # The schema owner (Alembic's role) may drop any object in its schema.
     op.execute(f"DROP FUNCTION {SIGNATURE}")
     op.execute("REVOKE SELECT (version) ON TABLE dolab.profiles FROM dolab_deleter")

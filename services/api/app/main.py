@@ -1,12 +1,16 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
-from .db import Base, engine, is_sqlite
+from .db import engine, is_sqlite
 from .export import Cleaner
 from .routers import auth, dashboard, donations, items, photos
+from .sqlite_schema import ensure_sqlite_schema
+
+log = logging.getLogger("dolab")
 
 
 @asynccontextmanager
@@ -15,7 +19,11 @@ async def lifespan(app: FastAPI):
     # PostgreSQL tables come from the migrations alone (alembic upgrade head, run by the deploy
     # identity before the server starts); the API role cannot create tables there at all.
     if is_sqlite:
-        Base.metadata.create_all(engine)
+        # Also adds columns that newer code needs to an older development database, or refuses
+        # to start with a clear message (app.sqlite_schema; review of #81).
+        added = ensure_sqlite_schema(engine)
+        if added:
+            log.warning("SQLite database brought up to date: added %s", ", ".join(added))
     # Export files left by a crash: removed now, then every 10 minutes (plan 4.3).
     cleaner = Cleaner()
     cleaner.start()

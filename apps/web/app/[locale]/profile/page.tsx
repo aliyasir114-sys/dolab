@@ -196,8 +196,12 @@ export default function ProfilePage() {
         return;
       }
       await lifecycle.clearProfile();
-      setMeasures(EMPTY);
-      setVersion((await getProfile(api)).version);  // the deletion raised it
+      // The deletion raised the version: show the profile and its version from the same reply,
+      // never one without the other. If another tab wrote right after the deletion, this shows
+      // what it saved, so a save from here cannot overwrite it unseen (review of #81).
+      const latest = await getProfile(api);
+      setMeasures(measuresOf(latest));
+      setVersion(latest.version);
       setPending(null);
       say("privacy", { status: t.profile.cleared });
     } catch (e) {
