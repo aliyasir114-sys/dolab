@@ -170,6 +170,7 @@ def _strict_storage(environment: str) -> dict[str, str]:
         "DOLAB_STORAGE": "s3",
         "DOLAB_S3_BUCKET": "photos",
         "DOLAB_S3_ENDPOINT_URL": "https://s3.example.test",
+        "DOLAB_RESTORE_GENERATION": "0",
         **PRODUCTION_LEDGER,
     }
 

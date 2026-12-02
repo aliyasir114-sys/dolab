@@ -96,6 +96,9 @@ COLUMNS[("users", "updated_at")] = {DELETER: {"UPDATE"}}
 COLUMNS[("pending_file_deletions", "key")] = {APP: {"SELECT"}}
 # apply_deletion locks the item it deletes (migration 0007), as it does the user.
 COLUMNS[("items", "updated_at")] = {DELETER: {"UPDATE"}}
+# Migration 0008: apply_profile_deletion reads a profile row's version and raises the user's.
+COLUMNS[("users", "profile_version")] = {DELETER: {"SELECT", "UPDATE"}}
+COLUMNS[("profiles", "version")] = {DELETER: {"SELECT"}}
 # The queue job may change only these (review of #60, M3): never a row's key or created_at.
 for _column in ("attempts", "next_try_at", "last_error", "lease_token"):
     COLUMNS[("pending_file_deletions", _column)] = {FILE_CLEANER: {"UPDATE"}}
@@ -105,6 +108,8 @@ for _column in ("attempts", "next_try_at", "last_error", "lease_token"):
 SEQUENCES: dict[str, dict[str, set[str]]] = {}
 FUNCTIONS: dict[str, dict[str, set[str]]] = {
     "dolab.apply_deletion(text,uuid,uuid)": {APP: {"EXECUTE"}},
+    # Migration 0008: the server's profile deletion (the reconciliation function from request C).
+    "dolab.apply_profile_deletion(uuid,bigint)": {APP: {"EXECUTE"}},
     "dolab.reconcile_apply(uuid,text,uuid,uuid,boolean)": {RECONCILER: {"EXECUTE"}},
     "dolab.reconcile_record_run(timestamp with time zone,timestamp with time zone,integer,integer,integer,"
     "integer,integer,integer,integer,integer,integer)": {RECONCILER: {"EXECUTE"}},

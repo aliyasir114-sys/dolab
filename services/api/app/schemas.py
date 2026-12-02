@@ -102,6 +102,23 @@ class ProfileBody(BaseModel):
     face_shape: str | None = Field(default=None, max_length=30)
 
 
+# "<restore generation>.<counter>", canonical decimal numbers (app.profile_version.TOKEN).
+PROFILE_VERSION = r"^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,17})$"
+
+
+class ProfileOut(ProfileBody):
+    """The profile and its version: send the version back as base_version with the next write."""
+
+    version: str
+
+
+class ProfileWrite(ProfileBody):
+    """A whole profile: every field not sent is cleared (the write replaces the profile, which
+    the profile deletion relies on), and the version it was based on."""
+
+    base_version: str = Field(pattern=PROFILE_VERSION)
+
+
 def _clean_currency(value: str | None) -> str | None:
     if value is None:
         return None

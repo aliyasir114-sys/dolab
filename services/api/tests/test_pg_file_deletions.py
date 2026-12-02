@@ -403,7 +403,7 @@ def test_the_downgrade_refuses_while_files_are_queued(scratch_db, monkeypatch):
     from tests.test_pg_roles import _alembic
 
     config = _alembic(scratch_db, monkeypatch)
-    command.upgrade(config, "head")
+    command.upgrade(config, "0007_file_deletion_queue")  # this tests 0007's downgrade
     key = photo_key()
     with connect(database=scratch_db) as admin:
         admin.execute("INSERT INTO dolab.pending_file_deletions (key, attempts, next_try_at, created_at) "
@@ -701,7 +701,7 @@ def test_high1_a_row_being_inserted_is_waited_for_and_refuses_the_downgrade(scra
     from tests.test_pg_roles import _alembic
 
     config = _alembic(scratch_db, monkeypatch)
-    command.upgrade(config, "head")
+    command.upgrade(config, "0007_file_deletion_queue")  # this tests 0007's downgrade
     key = photo_key()
     with connect(database=scratch_db, autocommit=False) as inserting:
         inserting.execute(QUEUE_INSERT, (key,))  # not committed yet
@@ -721,7 +721,7 @@ def test_high1_an_insert_during_the_downgrade_waits_and_never_commits(scratch_db
     from tests.test_pg_roles import _alembic
 
     config = _alembic(scratch_db, monkeypatch)
-    command.upgrade(config, "head")
+    command.upgrade(config, "0007_file_deletion_queue")  # this tests 0007's downgrade
     with connect(database=scratch_db, autocommit=False) as reader:
         # A reader holds the table for a moment, so the downgrade is queued on its lock first.
         reader.execute("SELECT 1 FROM dolab.pending_file_deletions LIMIT 1")

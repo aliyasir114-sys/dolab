@@ -32,6 +32,8 @@ from ..schemas import (
     ForgotPasswordIn,
     LoginIn,
     ProfileBody,
+    ProfileOut,
+    ProfileWrite,
     RefreshIn,
     RegisterIn,
     ResetPasswordIn,
@@ -41,6 +43,7 @@ from ..schemas import (
 from .. import export
 from ..export import export_payload
 from ..deletion import delete_with_ledger
+from .. import profile_version
 from ..services import delete_files_after_commit
 from ..storage import StorageUnavailable
 from ..security import create_token, hash_password, new_secret_token, token_hash, verify_password
@@ -302,30 +305,52 @@ def delete_account(user: CurrentUser, db: Db) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.get("/me/profile", response_model=ProfileBody)
-def get_profile(user: CurrentUser, db: Db) -> Profile | ProfileBody:
-    return db.get(Profile, user.id) or ProfileBody()
+def _profile_out(db: Session, user_id: str) -> ProfileOut:
+    profile = db.get(Profile, user_id)
+    fields = ProfileBody.model_validate(profile) if profile is not None else ProfileBody()
+    return ProfileOut(**fields.model_dump(), version=profile_version.token(profile_version.current(db, user_id)))
 
 
-@router.put("/me/profile", response_model=ProfileBody)
-def put_profile(body: ProfileBody, user: CurrentUser, db: Db) -> Profile:
+@router.get("/me/profile", response_model=ProfileOut)
+def get_profile(user: CurrentUser, db: Db) -> ProfileOut:
+    """The profile (empty fields if there is none) and its version, to send back with a write."""
+    return _profile_out(db, user.id)
+
+
+@router.put("/me/profile", response_model=ProfileOut)
+def put_profile(body: ProfileWrite, user: CurrentUser, db: Db) -> ProfileOut:
+    """Replace the whole profile, if it has not changed since base_version (409 otherwise, with
+    the current version: read it again before writing; docs/proposals/profile-deletion-ledger-v2.md,
+    section 3)."""
+    new_version = profile_version.take_if_unchanged(db, user.id, body.base_version)
+    if new_version is None:
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, {
+            "code": "profile_version_conflict",
+            "version": profile_version.token(profile_version.current(db, user.id)),
+        })
     profile = db.get(Profile, user.id)
     if profile is None:
         profile = Profile(user_id=user.id)
         db.add(profile)
-    for field, value in body.model_dump().items():
+    for field, value in body.model_dump(exclude={"base_version"}).items():
         setattr(profile, field, value)
+    profile.version = new_version
     db.commit()
-    return profile
+    return _profile_out(db, user.id)
 
 
 @router.delete("/me/profile", status_code=status.HTTP_204_NO_CONTENT)
 def delete_profile(user: CurrentUser, db: Db) -> Response:
     """Remove all body details. They are optional and can be withdrawn at any time.
 
-    Not yet protected by the deletion ledger: format v1 has no "profile" entity, so restoring a
-    backup could bring the measurements back. A format v2 with "profile" is a separate request
-    (Ali's decision 2026-11-25); until then the deletion guarantee is not complete."""
-    db.execute(delete(Profile).where(Profile.user_id == user.id))
+    The version is raised first, taking the user's row, so a write based on an earlier version
+    is refused afterwards; the deletion is bound to that version (migration 0008). Not yet
+    protected by the deletion ledger: the server still writes format v1, which has no "profile",
+    so restoring a backup could bring the measurements back. The ledger v2 writer (notice #79,
+    request C) adds the intent and the signed entry; until then the deletion guarantee is not
+    complete."""
+    bound_to = profile_version.raise_version(db, user.id)
+    profile_version.delete_profile(db, user.id, bound_to)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

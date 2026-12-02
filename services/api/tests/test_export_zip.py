@@ -16,6 +16,7 @@ from app.db import SessionLocal, engine
 from app.models import ItemPhoto, new_id
 from app.storage import StorageUnavailable, storage
 from tests.test_photos import make_image, new_item, upload
+from tests.profiles import save_profile
 
 SHIRT = {"name": "Classic white shirt", "category": "shirt", "primary_color": "white"}
 
@@ -57,7 +58,7 @@ def wardrobe(client, signup, email="owner@example.com"):
     photos = [upload(client, headers, first).json(), upload(client, headers, first).json(),
               upload(client, headers, second, data=make_image("PNG"), name="p.png").json()]
     client.post(f"/items/{first}/wear", headers=headers)
-    client.put("/me/profile", json={"height_cm": 180}, headers=headers)
+    save_profile(client, headers, {"height_cm": 180})
     return headers, [first, second], photos
 
 
