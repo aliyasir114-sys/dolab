@@ -18,7 +18,9 @@ docs/proposals/profile-deletion-ledger-v2.md, sections 3 and 4).
   from request C.
 - dolab_deleter may now read and raise users.profile_version and read profiles.version, nothing
   more (dbtools/expected_acl.py lists the same privileges).
-- The downgrade refuses once any version has been handed out (review of #81).
+- A trigger on profiles raises the version on any write that did not take it itself, so an older
+  API instance during a rolling deploy cannot write unseen (review of #81).
+- The downgrade refuses once any account exists (reviews of #81).
 """
 import sqlalchemy as sa
 from alembic import op
@@ -61,9 +63,43 @@ BEGIN
         -- Written after the deletion was asked for: that write replaced the whole profile.
         RETURN 'superseded';
     END IF;
-    DELETE FROM dolab.profiles WHERE user_id = v_user;
-    UPDATE dolab.users SET profile_version = profile_version + 1 WHERE id = v_user;
+    DELETE FROM dolab.profiles WHERE user_id = v_user;  -- profiles_keep_version raises the version
     RETURN 'deleted';
+END
+$fn$;
+"""
+
+
+# Every write to a profile row raises the version, whichever server version made it (review of
+# #81): during a rolling deploy an older API instance still writes profiles without base_version
+# and without touching the counters. A write that did not take the current version itself (an
+# INSERT at 0 or below the user's counter, an UPDATE that left version as it was) raises the
+# user's counter here and stamps the row with it, and every DELETE raises it. So a new client's
+# version from before that write no longer matches, and its save gets 409 instead of overwriting
+# it. The current API's own writes take the version first (conditional UPDATE), so this changes
+# nothing for them. Not SECURITY DEFINER: it runs as the role writing the profile (dolab_app, or
+# dolab_deleter inside apply_deletion and apply_profile_deletion), which may raise the counter.
+KEEP_VERSION = r"""
+CREATE FUNCTION dolab.profiles_keep_version()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, dolab
+AS $fn$
+DECLARE
+    v_current bigint;
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        UPDATE dolab.users SET profile_version = profile_version + 1 WHERE id = OLD.user_id;
+        RETURN OLD;
+    END IF;
+    SELECT profile_version INTO v_current FROM dolab.users WHERE id = NEW.user_id;
+    IF (TG_OP = 'INSERT' AND (NEW.version = 0 OR NEW.version <> v_current))
+       OR (TG_OP = 'UPDATE' AND NEW.version = OLD.version) THEN
+        UPDATE dolab.users SET profile_version = profile_version + 1 WHERE id = NEW.user_id
+            RETURNING profile_version INTO v_current;
+        NEW.version := v_current;
+    END IF;
+    RETURN NEW;
 END
 $fn$;
 """
@@ -82,6 +118,11 @@ def upgrade() -> None:
     op.execute("GRANT SELECT (profile_version), UPDATE (profile_version) ON TABLE dolab.users TO dolab_deleter")
     op.execute("GRANT SELECT (version) ON TABLE dolab.profiles TO dolab_deleter")
     replace_deleter_function(op.execute, APPLY_PROFILE_DELETION, SIGNATURE, ["dolab_app"])
+    op.execute(KEEP_VERSION)  # owned by dolab_schema_owner; no EXECUTE for PUBLIC (default privileges)
+    op.execute("CREATE TRIGGER profiles_keep_version BEFORE INSERT OR UPDATE ON dolab.profiles "
+               "FOR EACH ROW EXECUTE FUNCTION dolab.profiles_keep_version()")
+    op.execute("CREATE TRIGGER profiles_keep_version_on_delete AFTER DELETE ON dolab.profiles "
+               "FOR EACH ROW EXECUTE FUNCTION dolab.profiles_keep_version()")
 
 
 class VersionsInUse(RuntimeError):
@@ -89,22 +130,24 @@ class VersionsInUse(RuntimeError):
 
 
 def downgrade() -> None:
-    # Never drop the counters once versions have been handed out (review of #81): upgrading again
-    # would start them from 0 and hand out the same versions a second time, so a client's old
-    # version would match again and a stale write would be accepted. The restore generation that
-    # would make it safe is not in place yet (deploy gate, step H). Refuse, and leave everything
-    # as it is. The tables are locked first, in this migration's transaction, so no version is
-    # handed out between the check and the drop (as 0007 does for its queue).
+    # Never drop the counters once any account exists (reviews of #81): every account may have
+    # been handed a version, even "0.0" by a GET with no write. Upgrading again would start the
+    # counters from 0 and hand the same versions out a second time, while an older server may have
+    # written profiles in between, so a client's old version would match a different profile and
+    # a stale write would be accepted. The restore generation that would make it safe is not in
+    # place yet (deploy gate, step H). Refuse, and leave everything as it is: fix forward. The
+    # tables are locked first, in this migration's transaction, so no account or version appears
+    # between the check and the drop (as 0007 does for its queue).
     op.execute("LOCK TABLE dolab.users, dolab.profiles, dolab.deletion_intents IN ACCESS EXCLUSIVE MODE")
-    in_use = op.get_bind().execute(sa.text(
-        "SELECT (SELECT count(*) FROM dolab.users WHERE profile_version <> 0)"
-        " + (SELECT count(*) FROM dolab.profiles WHERE version <> 0)"
-        " + (SELECT count(*) FROM dolab.deletion_intents WHERE entity_type = 'profile')")).scalar()
-    if in_use:
+    accounts = op.get_bind().execute(sa.text("SELECT count(*) FROM dolab.users")).scalar()
+    if accounts:
         raise VersionsInUse(
-            f"refusing to downgrade 0008: {in_use} profile versions or profile intents are in use. "
-            "Dropping them would hand the same versions out again after an upgrade. Fix forward instead.")
+            f"refusing to downgrade 0008: {accounts} accounts may hold profile versions. Dropping the "
+            "counters would hand the same versions out again after an upgrade. Fix forward instead.")
     # The schema owner (Alembic's role) may drop any object in its schema.
+    op.execute("DROP TRIGGER profiles_keep_version_on_delete ON dolab.profiles")
+    op.execute("DROP TRIGGER profiles_keep_version ON dolab.profiles")
+    op.execute("DROP FUNCTION dolab.profiles_keep_version()")
     op.execute(f"DROP FUNCTION {SIGNATURE}")
     op.execute("REVOKE SELECT (version) ON TABLE dolab.profiles FROM dolab_deleter")
     op.execute("REVOKE SELECT (profile_version), UPDATE (profile_version) ON TABLE dolab.users FROM dolab_deleter")

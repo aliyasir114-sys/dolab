@@ -56,3 +56,47 @@ def test_any_other_missing_column_stops_the_server_with_a_clear_message(tmp_path
     engine = old_database(tmp_path / "older.db", {("items", "color_confirmed")})
     with pytest.raises(OutdatedDatabase, match=r"missing items\.color_confirmed.*delete it"):
         ensure_sqlite_schema(engine)
+
+
+def test_two_servers_starting_on_one_old_database_take_turns(tmp_path, monkeypatch):
+    # Review of #81: the check ran before the write transaction, so two starts could both see a
+    # column missing and the second failed with "duplicate column". Now both run under the write
+    # lock. The first start is paused inside it; the second must wait, then find nothing to add.
+    import threading
+
+    from app import sqlite_schema
+
+    path = tmp_path / "shared.db"
+    old_database(path, set(ADDED_COLUMNS)).dispose()
+    real_columns = sqlite_schema._columns
+    inside, go_on = threading.Event(), threading.Event()
+    first_thread: list[threading.Thread] = []
+
+    def paused_columns(conn, table):
+        if threading.current_thread() is first_thread[0] and not inside.is_set():
+            inside.set()  # the first start holds the write lock now
+            assert go_on.wait(20)
+        return real_columns(conn, table)
+
+    monkeypatch.setattr(sqlite_schema, "_columns", paused_columns)
+    results: dict[str, object] = {}
+
+    def start(name):
+        try:
+            results[name] = ensure_sqlite_schema(engine_at(path))
+        except Exception as error:  # noqa: BLE001 - reported below
+            results[name] = error
+
+    first = threading.Thread(target=start, args=("first",))
+    first_thread.append(first)
+    first.start()
+    assert inside.wait(20)
+    second = threading.Thread(target=start, args=("second",))
+    second.start()
+    second.join(1.0)
+    assert second.is_alive()  # waiting for the lock, not racing
+    go_on.set()
+    first.join(30)
+    second.join(30)
+    assert set(results["first"]) == {f"{t}.{c}" for t, c in ADDED_COLUMNS} | {"ix_deletion_intents_user_id"}
+    assert results["second"] == []

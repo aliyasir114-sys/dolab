@@ -305,17 +305,25 @@ def delete_account(user: CurrentUser, db: Db) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+def _account_gone() -> HTTPException:
+    # The account was deleted after this request was signed in (review of #81).
+    return HTTPException(status.HTTP_404_NOT_FOUND, "account not found")
+
+
 def _profile_out(db: Session, user_id: str) -> ProfileOut:
     """The profile and its version from ONE statement, so they always belong together: read
     separately, a write between the two reads would pair old fields with the newer version, and
     a save of those fields would then overwrite that write or bring deleted data back (review of
     #81). One statement sees one snapshot, in READ COMMITTED as in SQLite."""
-    version, profile = db.execute(
+    found = db.execute(
         select(User.profile_version, Profile)
         .outerjoin(Profile, Profile.user_id == User.id)
         .where(User.id == user_id)
         .execution_options(populate_existing=True)
-    ).one()
+    ).one_or_none()
+    if found is None:
+        raise _account_gone()
+    version, profile = found
     fields = ProfileBody.model_validate(profile) if profile is not None else ProfileBody()
     return ProfileOut(**fields.model_dump(), version=profile_version.token(version))
 
@@ -334,9 +342,12 @@ def put_profile(body: ProfileWrite, user: CurrentUser, db: Db) -> ProfileOut:
     new_version = profile_version.take_if_unchanged(db, user.id, body.base_version)
     if new_version is None:
         db.rollback()
+        now = profile_version.current(db, user.id)
+        if now is None:
+            raise _account_gone()
         raise HTTPException(status.HTTP_409_CONFLICT, {
             "code": "profile_version_conflict",
-            "version": profile_version.token(profile_version.current(db, user.id)),
+            "version": profile_version.token(now),
         })
     profile = db.get(Profile, user.id)
     if profile is None:
@@ -363,6 +374,9 @@ def delete_profile(user: CurrentUser, db: Db) -> Response:
     request C) adds the intent and the signed entry; until then the deletion guarantee is not
     complete."""
     bound_to = profile_version.raise_version(db, user.id)
+    if bound_to is None:  # the account is gone, and its profile with it
+        db.rollback()
+        raise _account_gone()
     profile_version.delete_profile(db, user.id, bound_to)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

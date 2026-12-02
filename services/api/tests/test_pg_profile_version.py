@@ -116,14 +116,92 @@ def test_the_downgrade_refuses_while_versions_are_in_use(scratch_db, monkeypatch
 
     config = _alembic(scratch_db, monkeypatch)
     command.upgrade(config, "head")
-    command.downgrade(config, "0007_file_deletion_queue")  # nothing handed out yet: allowed
+    command.downgrade(config, "0007_file_deletion_queue")  # no account yet: allowed
     command.upgrade(config, "head")
     with connect(database=scratch_db) as admin:
+        # An account at "0.0" (handed out by a GET, nothing written) is enough to refuse: after a
+        # downgrade an older server could write its profile, and an upgrade would make "0.0" match
+        # that different profile (second review of #81).
         admin.execute("INSERT INTO dolab.users (id, email, password_hash, locale, timezone, account_type, token_version, "
                       "profile_version, created_at, updated_at) VALUES (gen_random_uuid()::text, 'v@example.com', 'x', "
-                      "'ar', 'UTC', 'individual', 0, 3, now(), now())")
-    with pytest.raises(Exception, match="refusing to downgrade 0008: 1 profile versions"):
+                      "'ar', 'UTC', 'individual', 0, 0, now(), now())")
+    with pytest.raises(Exception, match="refusing to downgrade 0008: 1 accounts may hold profile versions"):
         command.downgrade(config, "0007_file_deletion_queue")
     with connect(database=scratch_db) as admin:
         assert value(admin, "SELECT version_num FROM dolab.alembic_version") == "0008_profile_version"
-        assert value(admin, "SELECT profile_version FROM dolab.users") == 3
+        assert value(admin, "SELECT profile_version FROM dolab.users") == 0
+        assert value(admin, "SELECT count(*) FROM pg_trigger WHERE tgname LIKE 'profiles_keep_version%%'") == 2
+
+
+# ------------------------------------------------------------------ an older API instance (rolling deploy)
+
+def old_instance(sql: str, *params):
+    """A write as an API instance from before migration 0008 makes it: as dolab_app, with no
+    base_version and without touching any version column."""
+    from tests.test_pg_roles import E
+
+    with connect(E.APP) as app:
+        app.execute(sql, params)
+
+
+@pytest.mark.parametrize("kind", ["update", "insert", "delete"])
+def test_an_older_api_instance_cannot_write_unseen(db_client, signup, kind):  # noqa: F811
+    # Second review of #81: during a rolling deploy an older instance writes profiles without the
+    # version. The trigger raises the version for it, so a new client's save based on the version
+    # from before that write gets 409 instead of overwriting it.
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    if kind != "insert":
+        save_profile(db_client, headers, FULL)
+    seen = db_client.get("/me/profile", headers=headers).json()["version"]  # a new client reads
+    if kind == "update":
+        old_instance("UPDATE dolab.profiles SET height_cm = 150, weight_kg = NULL, usual_size = NULL, "
+                     "body_shape = NULL, face_shape = NULL WHERE user_id = %s", user_id)
+    elif kind == "insert":
+        old_instance("INSERT INTO dolab.profiles (user_id, height_cm, updated_at) VALUES (%s, 150, now())", user_id)
+    else:
+        old_instance("DELETE FROM dolab.profiles WHERE user_id = %s", user_id)
+    stale = db_client.put("/me/profile", json={**FULL, "base_version": seen}, headers=headers)
+    assert stale.status_code == 409, stale.text  # the older instance's write is not overwritten
+    now = db_client.get("/me/profile", headers=headers).json()
+    assert now["height_cm"] == (None if kind == "delete" else 150.0)
+    assert now["version"] != seen
+
+
+def test_the_current_apis_own_writes_raise_the_version_once(db_client, signup):  # noqa: F811
+    # The trigger leaves alone a write that took the version itself.
+    headers = signup()
+    assert save_profile(db_client, headers, FULL)["version"] == "0.1"
+    assert save_profile(db_client, headers, {"height_cm": 160})["version"] == "0.2"
+    assert db_client.delete("/me/profile", headers=headers).status_code == 204
+    assert db_client.get("/me/profile", headers=headers).json()["version"] == "0.4"  # request + deletion
+
+
+def test_a_profile_deletion_waiting_on_an_account_deletion_gets_404(db_client, signup, monkeypatch):  # noqa: F811
+    # Second review of #81: the account deletion holds the user's row; the profile deletion waits,
+    # then finds no account: 404, not 500.
+    from app import deletion
+
+    headers = signup()
+    save_profile(db_client, headers, FULL)
+    real = deletion.apply_deletion
+    holding, go_on, pids = threading.Event(), threading.Event(), []
+
+    def apply_then_pause(db, *args):
+        keys = real(db, *args)
+        pids.append(backend_pid(db))
+        holding.set()  # the account deletion holds the user's row FOR UPDATE, not committed yet
+        assert go_on.wait(20)
+        return keys
+
+    monkeypatch.setattr(deletion, "apply_deletion", apply_then_pause)
+    gone_thread, gone = in_thread(lambda: db_client.delete("/me", headers=headers))
+    assert holding.wait(20)
+    monkeypatch.undo()
+    clearing, cleared = in_thread(lambda: db_client.delete("/me/profile", headers=headers))
+    assert blocked_by(pids[-1])
+    go_on.set()
+    gone_thread.join(30)
+    clearing.join(30)
+    assert gone["value"].status_code == 204, gone
+    assert cleared["value"].status_code == 404, cleared

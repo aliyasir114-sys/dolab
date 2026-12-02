@@ -11,10 +11,10 @@ What SQLite cannot do in place is not done: the check constraint of migration 00
 deletion_intents is not added to an older database (it holds no profile intent yet, and only
 development uses it). Delete the development database to get every constraint.
 """
-from sqlalchemy import inspect, text
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 
-from .base import Base
+from .base import SCHEMA, Base
 
 # (table, column): the SQLite column definition. Only columns added after a table first existed.
 ADDED_COLUMNS = {
@@ -33,29 +33,52 @@ class OutdatedDatabase(RuntimeError):
     pass
 
 
+def _locked_engine(engine: Engine) -> Engine:
+    """An engine on the same file whose transactions start with BEGIN IMMEDIATE (the write lock),
+    following SQLAlchemy's recipe for pysqlite: the driver's own transaction handling is off, and
+    the BEGIN is emitted by SQLAlchemy. Two servers starting on one file then take turns: the
+    second waits, and checks the schema only after the first has changed it (review of #81)."""
+    locked = create_engine(engine.url, connect_args={"check_same_thread": False, "timeout": 30},
+                           execution_options={"schema_translate_map": {SCHEMA: None}})
+
+    @event.listens_for(locked, "connect")
+    def _driver_does_not_begin(dbapi_connection, _record) -> None:
+        dbapi_connection.isolation_level = None
+
+    @event.listens_for(locked, "begin")
+    def _begin_immediate(conn) -> None:
+        conn.exec_driver_sql("BEGIN IMMEDIATE")
+
+    return locked
+
+
+def _columns(conn, table: str) -> set[str]:
+    return {c["name"] for c in inspect(conn).get_columns(table)}
+
+
 def ensure_sqlite_schema(engine: Engine) -> list[str]:
-    """Create missing tables, add the known missing columns and indexes; return what was added."""
-    Base.metadata.create_all(engine)
+    """Create missing tables, add the known missing columns and indexes; return what was added.
+    Everything, the check included, happens under the database's write lock."""
+    locked = _locked_engine(engine)
     added: list[str] = []
-    existing = inspect(engine)
-    missing = []
-    for table in Base.metadata.sorted_tables:
-        have = {c["name"] for c in existing.get_columns(table.name)}
-        for column in table.columns:
-            if column.name not in have:
-                missing.append((table.name, column.name))
-    unknown = [m for m in missing if m not in ADDED_COLUMNS]
-    if unknown:
-        raise OutdatedDatabase(
-            "this SQLite database is older than the code and cannot be brought up to date in place "
-            f"(missing {', '.join(f'{t}.{c}' for t, c in unknown)}). It is for development only: "
-            "delete it and start again.")
-    with engine.begin() as conn:
-        for table, column in missing:
-            conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ADDED_COLUMNS[(table, column)]}"))
-            added.append(f"{table}.{column}")
-        for name, statement in ADDED_INDEXES.items():
-            if name not in {i["name"] for i in inspect(conn).get_indexes("deletion_intents")}:
-                conn.execute(text(statement))
-                added.append(name)
+    try:
+        with locked.begin() as conn:
+            Base.metadata.create_all(conn)
+            missing = [(table.name, column.name) for table in Base.metadata.sorted_tables
+                       for column in table.columns if column.name not in _columns(conn, table.name)]
+            unknown = [m for m in missing if m not in ADDED_COLUMNS]
+            if unknown:
+                raise OutdatedDatabase(
+                    "this SQLite database is older than the code and cannot be brought up to date in place "
+                    f"(missing {', '.join(f'{t}.{c}' for t, c in unknown)}). It is for development only: "
+                    "delete it and start again.")
+            for table, column in missing:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ADDED_COLUMNS[(table, column)]}"))
+                added.append(f"{table}.{column}")
+            for name, statement in ADDED_INDEXES.items():
+                if name not in {i["name"] for i in inspect(conn).get_indexes("deletion_intents")}:
+                    conn.execute(text(statement))
+                    added.append(name)
+    finally:
+        locked.dispose()
     return added

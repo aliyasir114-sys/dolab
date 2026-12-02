@@ -153,10 +153,13 @@ def test_the_version_goes_with_the_account(client, signup):
 def setup_profile(client, signup, row_version: int, user_version: int) -> str:
     headers = signup()
     user_id = me(client, headers)
-    save_profile(client, headers, FULL)
+    save_profile(client, headers, FULL)  # the row is at version 1
     with SessionLocal() as db:
+        # The row first: on PostgreSQL an UPDATE that leaves version unchanged is an old-style
+        # write, which the trigger answers by raising the counter (migration 0008).
+        if row_version != 1:
+            db.query(Profile).filter(Profile.user_id == user_id).update({"version": row_version})
         db.query(User).filter(User.id == user_id).update({"profile_version": user_version})
-        db.query(Profile).filter(Profile.user_id == user_id).update({"version": row_version})
         db.commit()
     return user_id
 
@@ -220,3 +223,28 @@ def test_development_and_tests_default_to_generation_0():
     result = _load({"DOLAB_ENV": "test"})
     assert result.returncode == 0, result.stderr
     assert result.stdout.split() == ["test", "0"]
+
+
+# ------------------------------------------------------------------ the account goes meanwhile
+
+@pytest.mark.parametrize("request_", ["delete", "put", "get"])
+def test_an_account_deleted_after_sign_in_gets_404_not_500(client, signup, monkeypatch, request_):
+    # Review of #81: raise_version found no user row and the deletion function got NULL (500).
+    # The account is deleted (through the API) right before the profile's first statement.
+    from app.routers import auth as auth_route
+
+    headers = signup()
+    save_profile(client, headers, FULL)
+    target = {"delete": (profile_version, "raise_version"), "put": (profile_version, "take_if_unchanged"),
+              "get": (auth_route, "_profile_out")}[request_]
+    real = getattr(*target)
+
+    def account_deleted_first(db, *args):
+        assert client.delete("/me", headers=headers).status_code == 204
+        return real(db, *args)
+
+    monkeypatch.setattr(*target, account_deleted_first)
+    response = {"delete": lambda: client.delete("/me/profile", headers=headers),
+                "put": lambda: put(client, headers, "0.1", height_cm=150),
+                "get": lambda: client.get("/me/profile", headers=headers)}[request_]()
+    assert response.status_code == 404, response.text

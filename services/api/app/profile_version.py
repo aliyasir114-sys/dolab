@@ -42,7 +42,8 @@ def parse(value: str) -> tuple[int, int]:
     return int(match.group(1)), int(match.group(2))
 
 
-def current(db: Session, user_id: str) -> int:
+def current(db: Session, user_id: str) -> int | None:
+    """The user's counter; None if the account is gone."""
     return db.scalar(select(User.profile_version).where(User.id == user_id))
 
 
@@ -60,9 +61,9 @@ def take_if_unchanged(db: Session, user_id: str, base: str) -> int | None:
     return current(db, user_id) if changed == 1 else None
 
 
-def raise_version(db: Session, user_id: str) -> int:
+def raise_version(db: Session, user_id: str) -> int | None:
     """Raise the user's profile version unconditionally (a deletion being asked for), taking the
-    user's row; return the new counter. Not committed."""
+    user's row; return the new counter, or None if the account is gone. Not committed."""
     db.execute(update(User).where(User.id == user_id).values(profile_version=User.profile_version + 1)
                .execution_options(synchronize_session=False))
     return current(db, user_id)
@@ -94,5 +95,5 @@ def python_profile_deletion(db: Session, user_id: str, intent_version: int) -> s
     if row_version > intent_version:
         return "superseded"
     db.query(Profile).filter(Profile.user_id == user_id).delete(synchronize_session=False)
-    raise_version(db, user_id)
+    raise_version(db, user_id)  # on PostgreSQL the trigger on profiles does this
     return "deleted"
