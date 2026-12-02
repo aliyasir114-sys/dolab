@@ -119,7 +119,8 @@ def test_l8_a_restored_database_gets_the_later_deletions_applied_and_closes(db_c
     entries = [signed("photo", photo_id, user_id), signed("item", item_id, user_id), signed("profile", user_id, user_id, version=2),
                old_entry]
     report = restore(*entries)
-    assert not report.blocked and report.applied["deleted"] == 4 and RS.exit_code(report) == 0
+    assert not report.blocked and sum(report.applied.values()) == 4 and RS.exit_code(report) == 0
+    assert report.applied["superseded"] == 0 and report.applied["deleted"] >= 3  # a photo goes with its item, in either order
     assert not exists("SELECT EXISTS (SELECT 1 FROM dolab.item_photos WHERE id = %s)", photo_id)
     assert not exists("SELECT EXISTS (SELECT 1 FROM dolab.items WHERE id = %s)", item_id)
     assert not exists("SELECT EXISTS (SELECT 1 FROM dolab.items WHERE id = %s)", old_item)
