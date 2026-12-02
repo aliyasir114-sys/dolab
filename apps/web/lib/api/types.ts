@@ -90,13 +90,20 @@ export type StatusChange = {
 };
 
 /** Body details; every field optional (PRD 4.4). Saving replaces all of them. */
-export type Profile = {
+export type ProfileFields = {
   height_cm: number | null;
   weight_kg: number | null;
   usual_size: string | null;
   body_shape: string | null;
   face_shape: string | null;
 };
+
+/**
+ * The profile as the server sends it, with its version ("<generation>.<counter>", opaque: send it
+ * back as it is). A save based on a version that changed meanwhile is refused with 409
+ * profile_version_conflict (docs/proposals/profile-deletion-ledger-v2.md, section 3).
+ */
+export type Profile = ProfileFields & { version: string };
 
 export type Dashboard = {
   total_items: number;

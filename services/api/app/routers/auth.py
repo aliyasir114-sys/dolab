@@ -32,6 +32,8 @@ from ..schemas import (
     ForgotPasswordIn,
     LoginIn,
     ProfileBody,
+    ProfileOut,
+    ProfileWrite,
     RefreshIn,
     RegisterIn,
     ResetPasswordIn,
@@ -41,6 +43,7 @@ from ..schemas import (
 from .. import export
 from ..export import export_payload
 from ..deletion import delete_with_ledger
+from .. import profile_version
 from ..services import delete_files_after_commit
 from ..storage import StorageUnavailable
 from ..security import create_token, hash_password, new_secret_token, token_hash, verify_password
@@ -302,30 +305,79 @@ def delete_account(user: CurrentUser, db: Db) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.get("/me/profile", response_model=ProfileBody)
-def get_profile(user: CurrentUser, db: Db) -> Profile | ProfileBody:
-    return db.get(Profile, user.id) or ProfileBody()
+def _account_gone() -> HTTPException:
+    # The account was deleted after this request was signed in (review of #81).
+    return HTTPException(status.HTTP_404_NOT_FOUND, "account not found")
 
 
-@router.put("/me/profile", response_model=ProfileBody)
-def put_profile(body: ProfileBody, user: CurrentUser, db: Db) -> Profile:
-    profile = db.get(Profile, user.id)
+def _profile_out(db: Session, user_id: str) -> ProfileOut:
+    """The profile and its version from ONE statement, so they always belong together: read
+    separately, a write between the two reads would pair old fields with the newer version, and
+    a save of those fields would then overwrite that write or bring deleted data back (review of
+    #81). One statement sees one snapshot, in READ COMMITTED as in SQLite."""
+    found = db.execute(
+        select(User.profile_version, Profile)
+        .outerjoin(Profile, Profile.user_id == User.id)
+        .where(User.id == user_id)
+        .execution_options(populate_existing=True)
+    ).one_or_none()
+    if found is None:
+        raise _account_gone()
+    version, profile = found
+    fields = ProfileBody.model_validate(profile) if profile is not None else ProfileBody()
+    return ProfileOut(**fields.model_dump(), version=profile_version.token(version))
+
+
+@router.get("/me/profile", response_model=ProfileOut)
+def get_profile(user: CurrentUser, db: Db) -> ProfileOut:
+    """The profile (empty fields if there is none) and its version, to send back with a write."""
+    return _profile_out(db, user.id)
+
+
+@router.put("/me/profile", response_model=ProfileOut)
+def put_profile(body: ProfileWrite, user: CurrentUser, db: Db) -> ProfileOut:
+    """Replace the whole profile, if it has not changed since base_version (409 otherwise, with
+    the current version: read it again before writing; docs/proposals/profile-deletion-ledger-v2.md,
+    section 3)."""
+    user_id = user.id  # the rollback expires `user`; reloading it fails if the account is gone
+    new_version = profile_version.take_if_unchanged(db, user_id, body.base_version)
+    if new_version is None:
+        db.rollback()
+        now = profile_version.current(db, user_id)
+        if now is None:
+            raise _account_gone()
+        raise HTTPException(status.HTTP_409_CONFLICT, {
+            "code": "profile_version_conflict",
+            "version": profile_version.token(now),
+        })
+    profile = db.get(Profile, user_id)
     if profile is None:
-        profile = Profile(user_id=user.id)
+        profile = Profile(user_id=user_id)
         db.add(profile)
-    for field, value in body.model_dump().items():
+    written = body.model_dump(exclude={"base_version"})
+    for field, value in written.items():
         setattr(profile, field, value)
+    profile.version = new_version
     db.commit()
-    return profile
+    # What this write stored, with the version it made: not read again, since another write may
+    # already have followed it (review of #81).
+    return ProfileOut(**ProfileBody(**written).model_dump(), version=profile_version.token(new_version))
 
 
 @router.delete("/me/profile", status_code=status.HTTP_204_NO_CONTENT)
 def delete_profile(user: CurrentUser, db: Db) -> Response:
     """Remove all body details. They are optional and can be withdrawn at any time.
 
-    Not yet protected by the deletion ledger: format v1 has no "profile" entity, so restoring a
-    backup could bring the measurements back. A format v2 with "profile" is a separate request
-    (Ali's decision 2026-11-25); until then the deletion guarantee is not complete."""
-    db.execute(delete(Profile).where(Profile.user_id == user.id))
+    The version is raised first, taking the user's row, so a write based on an earlier version
+    is refused afterwards; the deletion is bound to that version (migration 0008). Not yet
+    protected by the deletion ledger: the server still writes format v1, which has no "profile",
+    so restoring a backup could bring the measurements back. The ledger v2 writer (notice #79,
+    request C) adds the intent and the signed entry; until then the deletion guarantee is not
+    complete."""
+    bound_to = profile_version.raise_version(db, user.id)
+    if bound_to is None:  # the account is gone, and its profile with it
+        db.rollback()
+        raise _account_gone()
+    profile_version.delete_profile(db, user.id, bound_to)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

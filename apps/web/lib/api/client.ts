@@ -1,4 +1,4 @@
-import { ApiError, detailFrom, retryAfterFrom } from "./errors.ts";
+import { ApiError, codeFrom, detailFrom, retryAfterFrom } from "./errors.ts";
 
 /**
  * The one place the web app talks to the DOLAB API (Ali, 2026-11-21: one layer that is easy to
@@ -78,7 +78,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       } catch {
         body = null;
       }
-      throw new ApiError(response.status, detailFrom(body), retryAfterFrom(response.headers));
+      throw new ApiError(response.status, detailFrom(body), retryAfterFrom(response.headers), codeFrom(body));
     }
     const data = response.status === 204 ? undefined : await response.json();
     return { data: data as T, headers: response.headers };

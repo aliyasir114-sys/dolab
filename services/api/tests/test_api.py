@@ -1,5 +1,7 @@
 from datetime import date, timedelta
 
+from tests.profiles import save_profile
+
 SHIRT = {"name": "Classic white shirt", "category": "shirt", "primary_color": "white"}
 
 
@@ -54,7 +56,7 @@ def test_export_contains_all_of_the_users_data(client, signup):
     item_id = client.post("/items", json={**SHIRT, "purchase_price": "40.00"}, headers=headers).json()["id"]
     client.post("/items", json={"name": "Not mine", "category": "hat"}, headers=other)
     client.post(f"/items/{item_id}/wear", headers=headers)
-    client.put("/me/profile", json={"height_cm": 170}, headers=headers)
+    save_profile(client, headers, {"height_cm": 170})
     client.post("/donations", json={"item_ids": [item_id], "recipient_type": "charity"}, headers=headers)
 
     data = client.get("/me/export", headers=headers).json()
@@ -69,7 +71,7 @@ def test_export_contains_all_of_the_users_data(client, signup):
 
 def test_profile_can_be_deleted(client, signup):
     headers = signup()
-    client.put("/me/profile", json={"height_cm": 170, "weight_kg": 70}, headers=headers)
+    save_profile(client, headers, {"height_cm": 170, "weight_kg": 70})
     assert client.delete("/me/profile", headers=headers).status_code == 204
     assert client.get("/me/profile", headers=headers).json()["height_cm"] is None
 
@@ -83,15 +85,15 @@ def test_endpoints_require_a_valid_token(client):
 def test_profile_is_optional_and_validated(client, signup):
     headers = signup()
     assert client.get("/me/profile", headers=headers).json()["height_cm"] is None
-    saved = client.put("/me/profile", json={"height_cm": 175, "usual_size": "L"}, headers=headers)
-    assert saved.status_code == 200
+    saved = save_profile(client, headers, {"height_cm": 175, "usual_size": "L"})
     assert client.get("/me/profile", headers=headers).json() == {
         "height_cm": 175.0,
         "weight_kg": None,
         "usual_size": "L",
         "body_shape": None,
         "face_shape": None,
-    }
+        "version": "0.1",
+    } == saved
     assert client.put("/me/profile", json={"height_cm": 900}, headers=headers).status_code == 422
 
 
@@ -275,7 +277,7 @@ def test_deleting_the_account_removes_everything(client, signup):
     headers = signup("gone@example.com")
     item_id = client.post("/items", json=SHIRT, headers=headers).json()["id"]
     client.post(f"/items/{item_id}/wear", headers=headers)
-    client.put("/me/profile", json={"height_cm": 170}, headers=headers)
+    save_profile(client, headers, {"height_cm": 170})
     client.post("/donations", json={"item_ids": [item_id], "recipient_type": "charity"}, headers=headers)
 
     assert client.delete("/me", headers=headers).status_code == 204

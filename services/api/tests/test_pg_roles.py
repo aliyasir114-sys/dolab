@@ -446,7 +446,7 @@ def test_db22_migrations_on_empty_database_as_deploy(scratch_db, monkeypatch):
     command.upgrade(config, "head")
     command.check(config)  # the models and the migrations agree
     with connect(database=scratch_db) as conn:
-        assert value(conn, "SELECT version_num FROM dolab.alembic_version") == "0007_file_deletion_queue"
+        assert value(conn, "SELECT version_num FROM dolab.alembic_version") == "0008_profile_version"
         assert set(owners(conn, _TABLES).values()) == {E.OWNER}
         for table, expected in E.TABLES.items():
             assert acl(conn, _TABLES)[table] == expected, table
@@ -513,7 +513,9 @@ def test_migrations_keep_existing_data(scratch_db, monkeypatch):
     with connect(E.APP, scratch_db) as conn:
         assert denied(conn, "SELECT email FROM dolab.users")  # no grants before 0002
 
-    command.upgrade(config, "head")
+    # Up to the last revision whose downgrade a populated database allows: 0008 refuses once any
+    # account exists (profile versions; tests/test_pg_profile_version.py).
+    command.upgrade(config, "0007_file_deletion_queue")
     with connect(database=scratch_db) as conn:
         assert _sample_data(conn) == before
     with connect(E.APP, scratch_db) as conn:
@@ -536,6 +538,10 @@ def test_migrations_keep_existing_data(scratch_db, monkeypatch):
             assert acl_before[table] == expected, table
     with connect(E.APP, scratch_db) as conn:
         assert value(conn, "SELECT count(*) FROM dolab.wear_logs") == 1
+    with pytest.raises(Exception, match="refusing to downgrade 0008"):
+        command.downgrade(config, "0001_baseline")
+    with connect(database=scratch_db) as conn:
+        assert _sample_data(conn) == before
 
 
 def test_baseline_refuses_tables_left_by_create_all(scratch_db, monkeypatch):

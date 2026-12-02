@@ -19,6 +19,7 @@ from app.db import SessionLocal
 from app.models import DeletionIntent, Item, ItemPhoto, User
 from app.storage import storage
 from tests.test_photos import new_item, upload
+from tests.profiles import save_profile
 
 API_DIR = Path(__file__).resolve().parents[1]
 PUBLIC = {settings.ledger_key_id: deletion.signing_key.public_key()}
@@ -454,7 +455,7 @@ def test_local_entries_are_private_files(tmp_path):
 def test_clearing_the_profile_is_not_yet_in_the_ledger(client, signup):
     # Format v1 has no "profile" entity. This test changes, on purpose, when format v2 adds it.
     headers = signup()
-    client.put("/me/profile", json={"height_cm": 180}, headers=headers)
+    save_profile(client, headers, {"height_cm": 180})
     before = entries()
     assert client.delete("/me/profile", headers=headers).status_code == 204
     assert entries() == before
@@ -474,7 +475,7 @@ def _start(env: dict[str, str]) -> subprocess.CompletedProcess:
 
 
 STRICT = {"DOLAB_JWT_SECRET": "x" * 40, "DOLAB_DATABASE_URL": "postgresql+psycopg://u:p@localhost/dolab",
-          "DOLAB_STORAGE": "s3", "DOLAB_S3_BUCKET": "photos"}
+          "DOLAB_STORAGE": "s3", "DOLAB_S3_BUCKET": "photos", "DOLAB_RESTORE_GENERATION": "0"}
 
 
 @pytest.mark.parametrize("environment", ["development", "test"])

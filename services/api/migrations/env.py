@@ -5,6 +5,7 @@ its version table, so every table, index and the version table itself belong to 
 owner and dolab_deploy never needs privileges of its own.
 """
 import os
+import warnings
 
 from alembic import context
 from sqlalchemy import create_engine, pool
@@ -26,12 +27,18 @@ def _url() -> str:
     return url
 
 
+# Columns kept by triggers alone, not part of the ORM model (SQLite has no equivalent).
+DATABASE_ONLY_COLUMNS = {("users", "profile_version_raised_in")}  # migration 0008
+
+
 def include_name(name, type_, parent_names) -> bool:
     # Compare only the dolab schema. The default schema (reported as None) is pg_catalog here.
     if type_ == "schema":
         return name == SCHEMA
     if type_ == "table":
         return name != VERSION_TABLE
+    if type_ == "column" and (parent_names.get("table_name"), name) in DATABASE_ONLY_COLUMNS:
+        return False
     return True
 
 
@@ -54,7 +61,9 @@ def run_migrations_online() -> None:
             # One transaction for the whole upgrade: a failure leaves the database as it was.
             transaction_per_migration=False,
         )
-        with context.begin_transaction():
+        with context.begin_transaction(), warnings.catch_warnings():
+            # Reflection does not know xid8; the column is left out of the comparison anyway.
+            warnings.filterwarnings("ignore", message="Did not recognize type 'xid8'")
             context.run_migrations()
 
 

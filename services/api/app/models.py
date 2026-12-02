@@ -2,7 +2,21 @@ import uuid
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, String, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from . import clock
@@ -41,6 +55,11 @@ class User(Base):
     account_type: Mapped[str] = mapped_column(String(20), default="individual")
     # Raised on password reset; access tokens carrying an older value stop working at once.
     token_version: Mapped[int] = mapped_column(Integer, default=0)
+    # The profile's durable version (docs/proposals/profile-deletion-ledger-v2.md, section 3):
+    # raised by every accepted write, every deletion intent and every actual deletion of the
+    # profile, and kept when the profile row is gone. The API shows it with the restore
+    # generation as "<generation>.<counter>" (app.profile_version).
+    profile_version: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
@@ -87,6 +106,10 @@ class Profile(Base):
     usual_size: Mapped[str | None] = mapped_column(String(10), nullable=True)
     body_shape: Mapped[str | None] = mapped_column(String(30), nullable=True)
     face_shape: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    # users.profile_version at the write that made this row. A deletion compares it with its
+    # intent's version, so only a write made after the deletion was asked for supersedes it
+    # (proposal, section 4).
+    version: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
@@ -203,12 +226,22 @@ class DeletionIntent(Base):
     entity is about to go."""
 
     __tablename__ = "deletion_intents"
+    __table_args__ = (
+        # A profile intent carries the version its deletion is bound to; no other intent does.
+        CheckConstraint("(entity_type = 'profile') = (profile_version IS NOT NULL)", name="profile_version"),
+        # A profile write looks for this user's pending profile deletion (proposal, section 3).
+        Index("ix_deletion_intents_user_id", "user_id", "entity_type"),
+    )
 
     entry_id: Mapped[str] = mapped_column(_ID, primary_key=True)
     entity_type: Mapped[str] = mapped_column(String(10))
     entity_id: Mapped[str] = mapped_column(_ID)
     user_id: Mapped[str] = mapped_column(_ID)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    # Profile intents only (migration 0008): the users.profile_version the intent's transaction
+    # set, and when its ledger entry was confirmed. Used from the ledger v2 writer on (notice #79).
+    profile_version: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class ReconciledEntry(Base):

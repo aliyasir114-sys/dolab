@@ -21,8 +21,10 @@ if ADMIN_URL:
 from app import clock, deletion
 from app.db import SessionLocal
 from tests.test_photos import new_item, upload
+from tests.profiles import save_profile
 
 APPLY = "dolab.apply_deletion(text,uuid,uuid)"
+APPLY_PROFILE = "dolab.apply_profile_deletion(uuid,bigint)"  # migration 0008
 RECONCILE = "dolab.reconcile_apply(uuid,text,uuid,uuid,boolean)"
 PURGE = "dolab.reconcile_purge_intents(boolean)"
 RECORD = ("dolab.reconcile_record_run(timestamp with time zone,timestamp with time zone,integer,integer,integer,"
@@ -78,7 +80,7 @@ def wardrobe(client, signup, email="owner@example.com"):
     upload(client, headers, other_item)
     client.post(f"/items/{item_id}/wear", headers=headers)
     client.patch(f"/items/{item_id}", json={"status": "laundry"}, headers=headers)
-    client.put("/me/profile", json={"height_cm": 180}, headers=headers)
+    save_profile(client, headers, {"height_cm": 180})
     return headers, user_id, item_id, photo["id"]
 
 
@@ -112,7 +114,7 @@ def test_db2_the_reconciler_cannot_create_switch_or_alter():
 
 def test_db3_the_functions_are_locked_down():
     with connect() as admin:
-        for function in (APPLY, RECONCILE, RECORD, PURGE):
+        for function in (APPLY, APPLY_PROFILE, RECONCILE, RECORD, PURGE):
             owner, definer, config = rows(admin, "SELECT pg_get_userbyid(proowner), prosecdef, proconfig "
                                                  "FROM pg_proc WHERE oid = %s::regprocedure", function)[0]
             assert owner == E.DELETER and definer is True, function
@@ -122,7 +124,7 @@ def test_db3_the_functions_are_locked_down():
 
 
 def test_db4_who_may_run_what():
-    expected = {E.RECONCILER: {RECONCILE, RECORD, PURGE}, E.APP: {APPLY}, E.DEPLOY: set()}
+    expected = {E.RECONCILER: {RECONCILE, RECORD, PURGE}, E.APP: {APPLY, APPLY_PROFILE}, E.DEPLOY: set()}
     with connect() as admin:
         functions = [f for (f,) in rows(admin, "SELECT p.oid::regprocedure::text FROM pg_proc p "
                                                "JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'dolab'")]
@@ -248,7 +250,7 @@ def test_db12_a_half_done_deletion_is_completed(db_client, signup, monkeypatch):
     with pytest.raises(RuntimeError):
         db_client.delete(f"/items/{item_id}", headers=headers)
     monkeypatch.undo()
-    ((entry_id, entity_type, entity_id, intent_user, _),) = state()["deletion_intents"]
+    ((entry_id, entity_type, entity_id, intent_user, *_),) = state()["deletion_intents"]
     assert (entity_type, entity_id, intent_user) == ("item", item_id, user_id)
     assert reconcile(entry_id, "item", item_id, user_id) == "deleted"
     assert db_client.get(f"/items/{item_id}", headers=headers).status_code == 404
@@ -302,6 +304,11 @@ def test_the_python_and_postgresql_deletions_do_the_same(db_client, signup, monk
     entity = {"item": item_id, "photo": photo_id, "user": user_id}[what]
     python_queued: list[str] = []
     monkeypatch.setattr(deletion, "_queue_files", lambda db, keys: python_queued.extend(keys))
+    # Nor may the API role delete a profile row (migration 0008): the twin's one profile
+    # statement goes through the deleter's function, which deletes the same row.
+    monkeypatch.setattr(deletion, "_delete_profile_row", lambda db, uid: db.execute(text(
+        "SELECT dolab.apply_profile_deletion(user_id::uuid, version) FROM dolab.profiles WHERE user_id = :u"),
+        {"u": uid}))
     results = {}
     for name, logic in (("python", deletion.python_deletion), ("postgresql", deletion.function_deletion)):
         with SessionLocal() as db:

@@ -1,6 +1,7 @@
 """Runtime settings, read from environment variables. No secrets live in the code."""
 import ipaddress
 import os
+import re
 import tempfile
 from dataclasses import dataclass
 from urllib.parse import urlparse
@@ -50,6 +51,11 @@ class Settings:
     ledger_storage: str
     ledger_bucket: str
     ledger_dir: str
+    # The restore generation (docs/proposals/profile-deletion-ledger-v2.md, 5.3): part of every
+    # profile version the API shows, so a version handed out before a restore never matches
+    # after it. Injected by the deploy gate from ops/restore-generations.json; required in
+    # staging and production, 0 in development and tests.
+    restore_generation: int = 0
 
 
 def load_settings() -> Settings:
@@ -86,7 +92,19 @@ def load_settings() -> Settings:
         media_url_seconds=int(os.getenv("DOLAB_MEDIA_URL_SECONDS", "600")),
         cors_origins=_cors_origins(os.getenv("DOLAB_CORS_ORIGINS", "")),
         trusted_proxies=_trusted_proxies(os.getenv("DOLAB_TRUSTED_PROXIES", "")),
+        restore_generation=_restore_generation(environment),
     )
+
+
+def _restore_generation(environment: str) -> int:
+    raw = os.getenv("DOLAB_RESTORE_GENERATION")
+    if raw is None or raw == "":
+        if environment in ("staging", "production"):
+            raise RuntimeError(f"DOLAB_RESTORE_GENERATION must be set in {environment}")
+        return 0
+    if not re.fullmatch(r"0|[1-9][0-9]{0,8}", raw):
+        raise RuntimeError("DOLAB_RESTORE_GENERATION must be a whole number from 0 to 999999999")
+    return int(raw)
 
 
 def _ledger_settings(environment: str) -> dict:
