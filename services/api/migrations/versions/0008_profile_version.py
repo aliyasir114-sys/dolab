@@ -18,8 +18,8 @@ docs/proposals/profile-deletion-ledger-v2.md, sections 3 and 4).
   from request C.
 - dolab_deleter may now read and raise users.profile_version and read profiles.version, nothing
   more (dbtools/expected_acl.py lists the same privileges).
-- A trigger on profiles raises the version on any write that did not take it itself, so an older
-  API instance during a rolling deploy cannot write unseen (review of #81).
+- A trigger on profiles refuses any write that did not take the version itself, so an older API
+  instance during a rolling deploy cannot write unseen (reviews of #81). It takes no lock.
 - The downgrade refuses once any account exists (reviews of #81).
 """
 import sqlalchemy as sa
@@ -63,24 +63,29 @@ BEGIN
         -- Written after the deletion was asked for: that write replaced the whole profile.
         RETURN 'superseded';
     END IF;
-    DELETE FROM dolab.profiles WHERE user_id = v_user;  -- profiles_keep_version raises the version
+    UPDATE dolab.users SET profile_version = profile_version + 1 WHERE id = v_user;
+    DELETE FROM dolab.profiles WHERE user_id = v_user;
     RETURN 'deleted';
 END
 $fn$;
 """
 
 
-# Every write to a profile row raises the version, whichever server version made it (review of
-# #81): during a rolling deploy an older API instance still writes profiles without base_version
-# and without touching the counters. A write that did not take the current version itself (an
-# INSERT at 0 or below the user's counter, an UPDATE that left version as it was) raises the
-# user's counter here and stamps the row with it, and every DELETE raises it. So a new client's
-# version from before that write no longer matches, and its save gets 409 instead of overwriting
-# it. The current API's own writes take the version first (conditional UPDATE), so this changes
-# nothing for them. Not SECURITY DEFINER: it runs as the role writing the profile (dolab_app, or
-# dolab_deleter inside apply_deletion and apply_profile_deletion), which may raise the counter.
-KEEP_VERSION = r"""
-CREATE FUNCTION dolab.profiles_keep_version()
+# No profile write without the version (reviews of #81). During a rolling deploy an older API
+# instance still writes profiles without base_version and without touching the counters, so a new
+# client's stale save could overwrite its write unseen. This trigger refuses such a write instead:
+# - INSERT or UPDATE: the row must carry the user's current counter, which the current API has
+#   just raised itself (conditional UPDATE); an older instance leaves it at 0 or unchanged.
+# - DELETE: only dolab_deleter deletes profiles (apply_profile_deletion, which raises the counter,
+#   and the account deletion); the current API never deletes a row as dolab_app.
+# It refuses rather than raising the counter for the writer: raising it would lock the user's row
+# while the profile row is already locked, the reverse of the order every other path takes (users
+# first, migration 0007), and an older write could deadlock with a current PUT (third review of
+# #81). Reading the counter takes no lock. An older instance's profile write fails during the
+# deploy, and nothing else of its work does: deploys drain older instances (services/api/README.md).
+# Not SECURITY DEFINER: it checks the role writing the row.
+REQUIRE_VERSION = r"""
+CREATE FUNCTION dolab.profiles_require_version()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, dolab
@@ -89,15 +94,17 @@ DECLARE
     v_current bigint;
 BEGIN
     IF TG_OP = 'DELETE' THEN
-        UPDATE dolab.users SET profile_version = profile_version + 1 WHERE id = OLD.user_id;
+        IF current_user <> 'dolab_deleter' THEN
+            RAISE EXCEPTION 'profile deletion without a version: use dolab.apply_profile_deletion'
+                USING ERRCODE = 'object_not_in_prerequisite_state';
+        END IF;
         RETURN OLD;
     END IF;
     SELECT profile_version INTO v_current FROM dolab.users WHERE id = NEW.user_id;
-    IF (TG_OP = 'INSERT' AND (NEW.version = 0 OR NEW.version <> v_current))
+    IF NEW.version = 0 OR NEW.version IS DISTINCT FROM v_current
        OR (TG_OP = 'UPDATE' AND NEW.version = OLD.version) THEN
-        UPDATE dolab.users SET profile_version = profile_version + 1 WHERE id = NEW.user_id
-            RETURNING profile_version INTO v_current;
-        NEW.version := v_current;
+        RAISE EXCEPTION 'profile write without a version (an API instance older than migration 0008?)'
+            USING ERRCODE = 'object_not_in_prerequisite_state';
     END IF;
     RETURN NEW;
 END
@@ -118,11 +125,9 @@ def upgrade() -> None:
     op.execute("GRANT SELECT (profile_version), UPDATE (profile_version) ON TABLE dolab.users TO dolab_deleter")
     op.execute("GRANT SELECT (version) ON TABLE dolab.profiles TO dolab_deleter")
     replace_deleter_function(op.execute, APPLY_PROFILE_DELETION, SIGNATURE, ["dolab_app"])
-    op.execute(KEEP_VERSION)  # owned by dolab_schema_owner; no EXECUTE for PUBLIC (default privileges)
-    op.execute("CREATE TRIGGER profiles_keep_version BEFORE INSERT OR UPDATE ON dolab.profiles "
-               "FOR EACH ROW EXECUTE FUNCTION dolab.profiles_keep_version()")
-    op.execute("CREATE TRIGGER profiles_keep_version_on_delete AFTER DELETE ON dolab.profiles "
-               "FOR EACH ROW EXECUTE FUNCTION dolab.profiles_keep_version()")
+    op.execute(REQUIRE_VERSION)  # owned by dolab_schema_owner; no EXECUTE for PUBLIC (default privileges)
+    op.execute("CREATE TRIGGER profiles_require_version BEFORE INSERT OR UPDATE OR DELETE ON dolab.profiles "
+               "FOR EACH ROW EXECUTE FUNCTION dolab.profiles_require_version()")
 
 
 class VersionsInUse(RuntimeError):
@@ -145,9 +150,8 @@ def downgrade() -> None:
             f"refusing to downgrade 0008: {accounts} accounts may hold profile versions. Dropping the "
             "counters would hand the same versions out again after an upgrade. Fix forward instead.")
     # The schema owner (Alembic's role) may drop any object in its schema.
-    op.execute("DROP TRIGGER profiles_keep_version_on_delete ON dolab.profiles")
-    op.execute("DROP TRIGGER profiles_keep_version ON dolab.profiles")
-    op.execute("DROP FUNCTION dolab.profiles_keep_version()")
+    op.execute("DROP TRIGGER profiles_require_version ON dolab.profiles")
+    op.execute("DROP FUNCTION dolab.profiles_require_version()")
     op.execute(f"DROP FUNCTION {SIGNATURE}")
     op.execute("REVOKE SELECT (version) ON TABLE dolab.profiles FROM dolab_deleter")
     op.execute("REVOKE SELECT (profile_version), UPDATE (profile_version) ON TABLE dolab.users FROM dolab_deleter")

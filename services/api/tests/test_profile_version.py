@@ -13,7 +13,7 @@ from app import profile_version
 from app.config import settings
 from app.db import SessionLocal
 from app.models import Profile, User
-from tests.profiles import save_profile
+from tests.profiles import force_versions, save_profile
 from tests.test_storage import API_DIR, _strict_storage
 
 FULL = {"height_cm": 175.0, "weight_kg": 70.0, "usual_size": "L", "body_shape": "rectangle", "face_shape": "oval"}
@@ -101,13 +101,7 @@ def test_restoring_the_same_backup_twice_still_refuses_a_version_from_after_the_
     backup = stored(user_id)
 
     def restore(generation):
-        with SessionLocal() as db:  # the database as in the backup
-            db.query(User).filter(User.id == user_id).update({"profile_version": backup[0]})
-            # A real restore loads rows without firing triggers; here, on PostgreSQL, rewriting
-            # the row's version to the value it already has would count as an old-style write.
-            db.query(Profile).filter(Profile.user_id == user_id, Profile.version != backup[1]) \
-                .update({"version": backup[1]})
-            db.commit()
+        force_versions(user_id, *backup)  # the database as in the backup
         monkeypatch.setattr(profile_version, "settings", dataclasses.replace(settings, restore_generation=generation))
 
     restore(1)
@@ -157,13 +151,7 @@ def setup_profile(client, signup, row_version: int, user_version: int) -> str:
     headers = signup()
     user_id = me(client, headers)
     save_profile(client, headers, FULL)  # the row is at version 1
-    with SessionLocal() as db:
-        # The row first: on PostgreSQL an UPDATE that leaves version unchanged is an old-style
-        # write, which the trigger answers by raising the counter (migration 0008).
-        if row_version != 1:
-            db.query(Profile).filter(Profile.user_id == user_id).update({"version": row_version})
-        db.query(User).filter(User.id == user_id).update({"profile_version": user_version})
-        db.commit()
+    force_versions(user_id, user_version, row_version)
     return user_id
 
 

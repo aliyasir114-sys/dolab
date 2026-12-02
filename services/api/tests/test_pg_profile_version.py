@@ -4,6 +4,7 @@ request pauses while it holds the user's row, the other is started, PostgreSQL s
 that backend (pg_blocking_pids), then the first goes on."""
 import threading
 
+import psycopg
 import pytest
 
 from app import profile_version
@@ -130,7 +131,7 @@ def test_the_downgrade_refuses_while_versions_are_in_use(scratch_db, monkeypatch
     with connect(database=scratch_db) as admin:
         assert value(admin, "SELECT version_num FROM dolab.alembic_version") == "0008_profile_version"
         assert value(admin, "SELECT profile_version FROM dolab.users") == 0
-        assert value(admin, "SELECT count(*) FROM pg_trigger WHERE tgname LIKE 'profiles_keep_version%%'") == 2
+        assert value(admin, "SELECT count(*) FROM pg_trigger WHERE tgname = 'profiles_require_version'") == 1
 
 
 # ------------------------------------------------------------------ an older API instance (rolling deploy)
@@ -144,28 +145,62 @@ def old_instance(sql: str, *params):
         app.execute(sql, params)
 
 
-@pytest.mark.parametrize("kind", ["update", "insert", "delete"])
+OLD_WRITES = {
+    "update": "UPDATE dolab.profiles SET height_cm = 150 WHERE user_id = %s",
+    "insert": "INSERT INTO dolab.profiles (user_id, height_cm, updated_at) VALUES (%s, 150, now())",
+    "delete": "DELETE FROM dolab.profiles WHERE user_id = %s",
+}
+
+
+@pytest.mark.parametrize("kind", sorted(OLD_WRITES))
 def test_an_older_api_instance_cannot_write_unseen(db_client, signup, kind):  # noqa: F811
-    # Second review of #81: during a rolling deploy an older instance writes profiles without the
-    # version. The trigger raises the version for it, so a new client's save based on the version
-    # from before that write gets 409 instead of overwriting it.
+    # Reviews of #81: during a rolling deploy an older instance writes profiles without the
+    # version. The trigger refuses that write, so nothing changes under a new client's version.
     headers = signup()
     user_id = db_client.get("/me", headers=headers).json()["id"]
     if kind != "insert":
         save_profile(db_client, headers, FULL)
-    seen = db_client.get("/me/profile", headers=headers).json()["version"]  # a new client reads
-    if kind == "update":
-        old_instance("UPDATE dolab.profiles SET height_cm = 150, weight_kg = NULL, usual_size = NULL, "
-                     "body_shape = NULL, face_shape = NULL WHERE user_id = %s", user_id)
-    elif kind == "insert":
-        old_instance("INSERT INTO dolab.profiles (user_id, height_cm, updated_at) VALUES (%s, 150, now())", user_id)
-    else:
-        old_instance("DELETE FROM dolab.profiles WHERE user_id = %s", user_id)
-    stale = db_client.put("/me/profile", json={**FULL, "base_version": seen}, headers=headers)
-    assert stale.status_code == 409, stale.text  # the older instance's write is not overwritten
-    now = db_client.get("/me/profile", headers=headers).json()
-    assert now["height_cm"] == (None if kind == "delete" else 150.0)
-    assert now["version"] != seen
+    seen = db_client.get("/me/profile", headers=headers).json()
+    with pytest.raises(psycopg.errors.ObjectNotInPrerequisiteState, match="without a version"):
+        old_instance(OLD_WRITES[kind], user_id)
+    assert db_client.get("/me/profile", headers=headers).json() == seen
+    saved = db_client.put("/me/profile", json={**FULL, "base_version": seen["version"]}, headers=headers)
+    assert saved.status_code == 200, saved.text
+
+
+def test_an_older_write_does_not_wait_for_a_save_holding_the_users_row(db_client, signup, monkeypatch):  # noqa: F811
+    # Third review of #81: when the trigger raised the counter for an older write, that write
+    # locked the profile row, then waited for the user's row, which a current PUT holds while it
+    # waits for the profile row: a deadlock. The trigger now only reads the counter, so the older
+    # write fails at once while the PUT holds the user's row, and the PUT then completes.
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)
+    base = db_client.get("/me/profile", headers=headers).json()["version"]
+    real = profile_version.take_if_unchanged
+    holding, go_on, pids = threading.Event(), threading.Event(), []
+
+    def take_then_pause(db, *args):
+        taken = real(db, *args)
+        pids.append(backend_pid(db))
+        holding.set()  # the user's row is locked by the conditional UPDATE, not committed yet
+        assert go_on.wait(20)
+        return taken
+
+    monkeypatch.setattr(profile_version, "take_if_unchanged", take_then_pause)
+    saving, saved = in_thread(lambda: db_client.put("/me/profile", json={**FULL, "height_cm": 180,
+                                                                         "base_version": base}, headers=headers))
+    assert holding.wait(20)
+    from tests.test_pg_roles import E
+
+    with connect(E.APP) as app:
+        app.execute("SET lock_timeout = '10s'")  # a wait would end in LockNotAvailable, not this
+        with pytest.raises(psycopg.errors.ObjectNotInPrerequisiteState):
+            app.execute(OLD_WRITES["update"], (user_id,))
+    go_on.set()
+    saving.join(30)
+    assert saved["value"].status_code == 200, saved
+    assert saved["value"].json()["height_cm"] == 180.0
 
 
 def test_the_current_apis_own_writes_raise_the_version_once(db_client, signup):  # noqa: F811

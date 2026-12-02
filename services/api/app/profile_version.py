@@ -95,5 +95,5 @@ def python_profile_deletion(db: Session, user_id: str, intent_version: int) -> s
     if row_version > intent_version:
         return "superseded"
     db.query(Profile).filter(Profile.user_id == user_id).delete(synchronize_session=False)
-    raise_version(db, user_id)  # on PostgreSQL the trigger on profiles does this
+    raise_version(db, user_id)  # as dolab.apply_profile_deletion does on PostgreSQL
     return "deleted"
