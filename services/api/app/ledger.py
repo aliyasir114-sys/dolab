@@ -99,8 +99,10 @@ class Entry:
 def _check_fields(key_id: str, entry_id: str, entity_type: str, entity_id: str, user_id: str,
                   deleted_at: str, version: int) -> None:
     """Each value against its rule, exactly as given: never normalised."""
-    if version not in ENTITY_TYPES:
-        raise LedgerError("unsupported_version", f"v={version}")
+    # An int exactly: True, 1.0 and 2.0 compare equal to 1 and 2 in Python, but the reader refuses
+    # them, so the signer must too (review of #80).
+    if type(version) is not int or version not in ENTITY_TYPES:
+        raise LedgerError("unsupported_version", f"v={version!r}")
     if not _KEY_ID.fullmatch(key_id):
         raise LedgerError("bad_value", "key_id")
     for name, value in (("entry_id", entry_id), ("entity_id", entity_id), ("user_id", user_id)):

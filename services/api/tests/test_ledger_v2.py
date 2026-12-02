@@ -114,3 +114,17 @@ def test_signing_refuses_a_profile_in_version_1_and_a_profile_of_someone_else():
         ledger.make_entry(KEYS["test-1"], "test-1", "item", user, user, "2026-12-01T10:02:47.538211Z",
                           environment="test", version=3)
     assert refused.value.code == "unsupported_version"
+
+
+@pytest.mark.parametrize("version", [True, False, 1.0, 2.0, "2", None], ids=repr)
+def test_signing_takes_the_version_as_an_int_exactly(version):
+    # True, 1.0 and 2.0 equal 1 and 2 in Python; the reader refuses them, so signing does too.
+    user = "a3d8f1c2-4b6e-4d9a-8f2c-1e7b5a9c3d40"
+    with pytest.raises(ledger.LedgerError) as refused:
+        ledger.make_entry(KEYS["test-1"], "test-1", "item", user, user, "2026-12-01T10:02:47.538211Z",
+                          environment="test", version=version)
+    assert refused.value.code == "unsupported_version"
+    entry = ledger.Entry(key_id="test-1", entry_id=user, entity_type="item", entity_id=user, user_id=user,
+                         deleted_at="2026-12-01T10:02:47.538211Z", v=version)
+    with pytest.raises(ledger.LedgerError):
+        ledger.signed_bytes(entry)
