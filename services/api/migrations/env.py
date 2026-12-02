@@ -5,6 +5,7 @@ its version table, so every table, index and the version table itself belong to 
 owner and dolab_deploy never needs privileges of its own.
 """
 import os
+import warnings
 
 from alembic import context
 from sqlalchemy import create_engine, pool
@@ -60,7 +61,9 @@ def run_migrations_online() -> None:
             # One transaction for the whole upgrade: a failure leaves the database as it was.
             transaction_per_migration=False,
         )
-        with context.begin_transaction():
+        with context.begin_transaction(), warnings.catch_warnings():
+            # Reflection does not know xid8; the column is left out of the comparison anyway.
+            warnings.filterwarnings("ignore", message="Did not recognize type 'xid8'")
             context.run_migrations()
 
 
