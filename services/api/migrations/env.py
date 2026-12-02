@@ -26,12 +26,18 @@ def _url() -> str:
     return url
 
 
+# Columns kept by triggers alone, not part of the ORM model (SQLite has no equivalent).
+DATABASE_ONLY_COLUMNS = {("users", "profile_version_raised_in")}  # migration 0008
+
+
 def include_name(name, type_, parent_names) -> bool:
     # Compare only the dolab schema. The default schema (reported as None) is pg_catalog here.
     if type_ == "schema":
         return name == SCHEMA
     if type_ == "table":
         return name != VERSION_TABLE
+    if type_ == "column" and (parent_names.get("table_name"), name) in DATABASE_ONLY_COLUMNS:
+        return False
     return True
 
 
