@@ -18,8 +18,9 @@ docs/proposals/profile-deletion-ledger-v2.md, sections 3 and 4).
   from request C.
 - dolab_deleter may now read and raise users.profile_version and read profiles.version, nothing
   more (dbtools/expected_acl.py lists the same privileges).
-- A trigger on profiles refuses a write by the API's role that did not raise the counter in its
-  own transaction, so an older API instance during a rolling deploy cannot write unseen (reviews
+- users.profile_version_raised_in (xid8, PostgreSQL only): the transaction that last raised the
+  counter, stamped by a trigger on users. A trigger on profiles refuses a write by the API's role
+  that did not raise the counter in its own transaction, so an older API instance during a rolling deploy cannot write unseen (reviews
   of #81). It takes no lock. What it guarantees and what it cannot see: the comment above it.
 - The downgrade refuses once any account exists (reviews of #81).
 """
@@ -72,27 +73,50 @@ $fn$;
 """
 
 
+# Where a transaction raised a user's counter (fifth review of #81). A trigger on users stamps
+# users.profile_version_raised_in with the transaction's id whenever an UPDATE raises
+# profile_version, and keeps the previous stamp otherwise; whatever a writer puts in the column is
+# overwritten, so only a real raise sets it. It changes only the row being written: no lock.
+MARK_RAISE = r"""
+CREATE FUNCTION dolab.users_mark_profile_version_raise()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, dolab
+AS $fn$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        NEW.profile_version_raised_in := NULL;
+    ELSIF NEW.profile_version > OLD.profile_version THEN
+        NEW.profile_version_raised_in := pg_current_xact_id();
+    ELSE
+        NEW.profile_version_raised_in := OLD.profile_version_raised_in;
+    END IF;
+    RETURN NEW;
+END
+$fn$;
+"""
+
 # No profile write without a new version (reviews of #81). During a rolling deploy an older API
 # instance still writes profiles without base_version and without touching the counters, so a new
 # client's stale save could overwrite its write unseen. This trigger refuses such a write.
 #
 # What it guarantees, for every profile write as dolab_app (the API's role):
 # - INSERT or UPDATE: the row's version is the user's counter, is above 0 and above the row's
-#   previous version, and the user's row was written by this same transaction (its xmin is this
-#   transaction's id). So every accepted write comes with a counter value written next to it,
-#   and a version handed out before the write no longer matches. An older instance's write
-#   (version left at 0 or unchanged, counter untouched) is refused, and so is a direct SQL write
-#   that stamps the counter's current value without writing the user's row.
+#   previous version, and this same transaction raised that counter (users.
+#   profile_version_raised_in, stamped by the trigger above; writing another column of the user's
+#   row does not count). So every accepted write comes with a new version, and any version handed
+#   out before it gets 409. Refused: an older instance's write (version left at 0 or unchanged,
+#   counter untouched), and a direct SQL write that stamps the counter's current value without
+#   raising it, even if it wrote the user's row for another reason.
 # - DELETE: refused; the current API deletes only through apply_profile_deletion, which runs as
 #   dolab_deleter and raises the counter itself (as does the account deletion).
-# What it cannot see (fourth review of #81): whether the writer compared base_version with the
-#   counter (the conditional UPDATE of app/profile_version.take_if_unchanged), or that the user's
-#   row was written to raise the counter rather than for another column. That is the API's
-#   contract, kept by its code and tests; a writer that changes users in the same transaction
-#   and copies the counter onto the row passes. A raise inside a savepoint is refused (its xmin is
-#   the subtransaction's): the API uses none here.
+# What it cannot see: whether the writer compared base_version with the counter before raising it
+#   (the conditional UPDATE of app/profile_version.take_if_unchanged). A writer that raises the
+#   counter blindly still makes every earlier version stale, so nothing changes under a version
+#   a client holds; it may only overwrite a write it never looked at, which is the API's contract
+#   to prevent, kept by its code and tests.
 # Writes by other roles are not checked: the deleter's functions keep their own rules, and an
-#   administrator's maintenance is not an API instance.
+#   administrator's maintenance (a restore) is not an API instance.
 # It refuses rather than raising the counter for the writer: raising it would lock the user's row
 # while the profile row is already locked, the reverse of the order every other path takes (users
 # first, migration 0007), and an older write could deadlock with a current PUT (third review of
@@ -107,7 +131,7 @@ SET search_path = pg_catalog, dolab
 AS $fn$
 DECLARE
     v_current bigint;
-    v_written_here boolean;
+    v_raised_here boolean;
 BEGIN
     IF current_user <> 'dolab_app' THEN
         RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;  -- not the API: see above
@@ -116,17 +140,15 @@ BEGIN
         RAISE EXCEPTION 'profile deletion without a version: use dolab.apply_profile_deletion'
             USING ERRCODE = 'object_not_in_prerequisite_state';
     END IF;
-    -- xmin is a 32-bit transaction id; pg_current_xact_id() the 64-bit one with the epoch.
-    SELECT u.profile_version,
-           u.xmin::text::bigint = (pg_current_xact_id()::text::numeric % 4294967296)::bigint
-      INTO v_current, v_written_here
+    SELECT u.profile_version, u.profile_version_raised_in = pg_current_xact_id()
+      INTO v_current, v_raised_here
       FROM dolab.users u WHERE u.id = NEW.user_id;
     IF NEW.version = 0 OR NEW.version IS DISTINCT FROM v_current
        OR (TG_OP = 'UPDATE' AND NEW.version <= OLD.version) THEN
         RAISE EXCEPTION 'profile write without a version (an API instance older than migration 0008?)'
             USING ERRCODE = 'object_not_in_prerequisite_state';
     END IF;
-    IF v_written_here IS NOT TRUE THEN
+    IF v_raised_here IS NOT TRUE THEN
         RAISE EXCEPTION 'profile write without a version: the counter was not raised in this transaction'
             USING ERRCODE = 'object_not_in_prerequisite_state';
     END IF;
@@ -149,6 +171,10 @@ def upgrade() -> None:
     op.execute("GRANT SELECT (profile_version), UPDATE (profile_version) ON TABLE dolab.users TO dolab_deleter")
     op.execute("GRANT SELECT (version) ON TABLE dolab.profiles TO dolab_deleter")
     replace_deleter_function(op.execute, APPLY_PROFILE_DELETION, SIGNATURE, ["dolab_app"])
+    op.execute("ALTER TABLE dolab.users ADD COLUMN profile_version_raised_in xid8")
+    op.execute(MARK_RAISE)
+    op.execute("CREATE TRIGGER users_mark_profile_version_raise BEFORE INSERT OR UPDATE ON dolab.users "
+               "FOR EACH ROW EXECUTE FUNCTION dolab.users_mark_profile_version_raise()")
     op.execute(REQUIRE_VERSION)  # owned by dolab_schema_owner; no EXECUTE for PUBLIC (default privileges)
     op.execute("CREATE TRIGGER profiles_require_version BEFORE INSERT OR UPDATE OR DELETE ON dolab.profiles "
                "FOR EACH ROW EXECUTE FUNCTION dolab.profiles_require_version()")
@@ -176,6 +202,9 @@ def downgrade() -> None:
     # The schema owner (Alembic's role) may drop any object in its schema.
     op.execute("DROP TRIGGER profiles_require_version ON dolab.profiles")
     op.execute("DROP FUNCTION dolab.profiles_require_version()")
+    op.execute("DROP TRIGGER users_mark_profile_version_raise ON dolab.users")
+    op.execute("DROP FUNCTION dolab.users_mark_profile_version_raise()")
+    op.drop_column("users", "profile_version_raised_in", schema=S)
     op.execute(f"DROP FUNCTION {SIGNATURE}")
     op.execute("REVOKE SELECT (version) ON TABLE dolab.profiles FROM dolab_deleter")
     op.execute("REVOKE SELECT (profile_version), UPDATE (profile_version) ON TABLE dolab.users FROM dolab_deleter")

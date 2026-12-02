@@ -112,6 +112,7 @@ FUNCTIONS: dict[str, dict[str, set[str]]] = {
     "dolab.apply_profile_deletion(uuid,bigint)": {APP: {"EXECUTE"}},
     # Migration 0008: the trigger on profiles (owned by the schema owner); nobody runs it directly.
     "dolab.profiles_require_version()": {},
+    "dolab.users_mark_profile_version_raise()": {},
     "dolab.reconcile_apply(uuid,text,uuid,uuid,boolean)": {RECONCILER: {"EXECUTE"}},
     "dolab.reconcile_record_run(timestamp with time zone,timestamp with time zone,integer,integer,integer,"
     "integer,integer,integer,integer,integer,integer)": {RECONCILER: {"EXECUTE"}},
