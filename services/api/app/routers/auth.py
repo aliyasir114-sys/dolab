@@ -339,19 +339,20 @@ def put_profile(body: ProfileWrite, user: CurrentUser, db: Db) -> ProfileOut:
     """Replace the whole profile, if it has not changed since base_version (409 otherwise, with
     the current version: read it again before writing; docs/proposals/profile-deletion-ledger-v2.md,
     section 3)."""
-    new_version = profile_version.take_if_unchanged(db, user.id, body.base_version)
+    user_id = user.id  # the rollback expires `user`; reloading it fails if the account is gone
+    new_version = profile_version.take_if_unchanged(db, user_id, body.base_version)
     if new_version is None:
         db.rollback()
-        now = profile_version.current(db, user.id)
+        now = profile_version.current(db, user_id)
         if now is None:
             raise _account_gone()
         raise HTTPException(status.HTTP_409_CONFLICT, {
             "code": "profile_version_conflict",
             "version": profile_version.token(now),
         })
-    profile = db.get(Profile, user.id)
+    profile = db.get(Profile, user_id)
     if profile is None:
-        profile = Profile(user_id=user.id)
+        profile = Profile(user_id=user_id)
         db.add(profile)
     written = body.model_dump(exclude={"base_version"})
     for field, value in written.items():

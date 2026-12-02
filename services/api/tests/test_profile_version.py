@@ -103,7 +103,10 @@ def test_restoring_the_same_backup_twice_still_refuses_a_version_from_after_the_
     def restore(generation):
         with SessionLocal() as db:  # the database as in the backup
             db.query(User).filter(User.id == user_id).update({"profile_version": backup[0]})
-            db.query(Profile).filter(Profile.user_id == user_id).update({"version": backup[1]})
+            # A real restore loads rows without firing triggers; here, on PostgreSQL, rewriting
+            # the row's version to the value it already has would count as an old-style write.
+            db.query(Profile).filter(Profile.user_id == user_id, Profile.version != backup[1]) \
+                .update({"version": backup[1]})
             db.commit()
         monkeypatch.setattr(profile_version, "settings", dataclasses.replace(settings, restore_generation=generation))
 
