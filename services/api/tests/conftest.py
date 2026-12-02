@@ -2,6 +2,7 @@ import os
 import tempfile
 
 import pytest
+from sqlalchemy import text
 
 # The PostgreSQL CI job sets DOLAB_DATABASE_URL to a migrated database and the dolab_app role.
 # Otherwise point the app at a throwaway SQLite file before it is imported.
@@ -37,7 +38,11 @@ def client():
         # the tests that use them clear them as the database owner.
         with engine.begin() as conn:
             for table in reversed(Base.metadata.sorted_tables):
-                if table.name not in DELETER_ONLY_TABLES:
+                if table.name == "profiles":
+                    # The API role deletes a profile only through its function (migration 0008).
+                    conn.execute(text("SELECT dolab.apply_profile_deletion(user_id::uuid, version) "
+                                      "FROM dolab.profiles"))
+                elif table.name not in DELETER_ONLY_TABLES:
                     conn.execute(table.delete())
     login_limiter.reset()
     reset_limiter.reset()

@@ -76,14 +76,16 @@ $fn$;
 # client's stale save could overwrite its write unseen. This trigger refuses such a write instead:
 # - INSERT or UPDATE: the row must carry the user's current counter, which the current API has
 #   just raised itself (conditional UPDATE); an older instance leaves it at 0 or unchanged.
-# - DELETE: only dolab_deleter deletes profiles (apply_profile_deletion, which raises the counter,
-#   and the account deletion); the current API never deletes a row as dolab_app.
+# - DELETE: the current API never deletes a row as dolab_app; dolab_deleter does, inside
+#   apply_profile_deletion (which raises the counter) and the account deletion.
+# Only writes as dolab_app, the API's role, are checked: the deleter's functions keep their own
+# rules, and an administrator's deliberate maintenance is not an API instance.
 # It refuses rather than raising the counter for the writer: raising it would lock the user's row
 # while the profile row is already locked, the reverse of the order every other path takes (users
 # first, migration 0007), and an older write could deadlock with a current PUT (third review of
 # #81). Reading the counter takes no lock. An older instance's profile write fails during the
 # deploy, and nothing else of its work does: deploys drain older instances (services/api/README.md).
-# Not SECURITY DEFINER: it checks the role writing the row.
+# Not SECURITY DEFINER: it checks the role writing the row (current_user).
 REQUIRE_VERSION = r"""
 CREATE FUNCTION dolab.profiles_require_version()
 RETURNS trigger
@@ -93,12 +95,12 @@ AS $fn$
 DECLARE
     v_current bigint;
 BEGIN
+    IF current_user <> 'dolab_app' THEN
+        RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;  -- not the API: see above
+    END IF;
     IF TG_OP = 'DELETE' THEN
-        IF current_user <> 'dolab_deleter' THEN
-            RAISE EXCEPTION 'profile deletion without a version: use dolab.apply_profile_deletion'
-                USING ERRCODE = 'object_not_in_prerequisite_state';
-        END IF;
-        RETURN OLD;
+        RAISE EXCEPTION 'profile deletion without a version: use dolab.apply_profile_deletion'
+            USING ERRCODE = 'object_not_in_prerequisite_state';
     END IF;
     SELECT profile_version INTO v_current FROM dolab.users WHERE id = NEW.user_id;
     IF NEW.version = 0 OR NEW.version IS DISTINCT FROM v_current
