@@ -168,6 +168,46 @@ def test_an_older_api_instance_cannot_write_unseen(db_client, signup, kind):  # 
     assert saved.status_code == 200, saved.text
 
 
+def test_a_direct_write_that_copies_the_counter_without_raising_it_is_refused(db_client, signup):  # noqa: F811
+    # Fourth review of #81: the counter is ahead of the row (here raised by hand, as a deletion
+    # request or a restore can leave it). A writer that stamps the row with the counter's current
+    # value without writing the user's row in its transaction would change the profile under a
+    # version already handed out ("0.2"); the trigger refuses it.
+    from tests.test_pg_roles import E
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)  # row and counter at 1
+    with connect() as admin:
+        admin.execute("UPDATE dolab.users SET profile_version = 2 WHERE id = %s", (user_id,))
+    seen = db_client.get("/me/profile", headers=headers).json()
+    assert seen["version"] == "0.2"
+    with connect(E.APP) as app, pytest.raises(psycopg.errors.ObjectNotInPrerequisiteState,
+                                              match="not raised in this transaction"):
+        app.execute("UPDATE dolab.profiles SET height_cm = 150, version = 2 WHERE user_id = %s", (user_id,))
+    with connect(E.APP) as app, pytest.raises(psycopg.errors.ObjectNotInPrerequisiteState, match="without a version"):
+        app.execute("UPDATE dolab.profiles SET height_cm = 150, version = 1 WHERE user_id = %s", (user_id,))
+    assert db_client.get("/me/profile", headers=headers).json() == seen
+
+
+def test_a_direct_write_that_raises_the_counter_in_its_transaction_is_seen(db_client, signup):  # noqa: F811
+    # The guarantee the trigger gives (comment in migration 0008): a write it accepts raised the
+    # counter next to it, so a version handed out before it gets 409.
+    from tests.test_pg_roles import E
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)
+    seen = db_client.get("/me/profile", headers=headers).json()["version"]
+    with connect(E.APP, autocommit=False) as app:
+        version = value(app, "UPDATE dolab.users SET profile_version = profile_version + 1 WHERE id = %s "
+                             "RETURNING profile_version", user_id)
+        app.execute("UPDATE dolab.profiles SET height_cm = 150, version = %s WHERE user_id = %s", (version, user_id))
+        app.commit()
+    stale = db_client.put("/me/profile", json={**FULL, "base_version": seen}, headers=headers)
+    assert stale.status_code == 409, stale.text
+
+
 def test_an_older_write_does_not_wait_for_a_save_holding_the_users_row(db_client, signup, monkeypatch):  # noqa: F811
     # Third review of #81: when the trigger raised the counter for an older write, that write
     # locked the profile row, then waited for the user's row, which a current PUT holds while it
