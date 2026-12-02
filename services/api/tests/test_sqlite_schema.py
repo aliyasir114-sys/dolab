@@ -1,7 +1,7 @@
 """An older SQLite development database is brought up to date at start, or refused clearly
 (app.sqlite_schema; review of #81: create_all never adds a column to an existing table)."""
 import pytest
-from sqlalchemy import MetaData, Table, create_engine, inspect, text
+from sqlalchemy import Column, MetaData, Table, create_engine, inspect, text
 
 from app.base import SCHEMA, Base
 from app.db import is_sqlite
@@ -20,7 +20,9 @@ def old_database(path, leave_out):
     engine = engine_at(path)
     old = MetaData(schema=SCHEMA)
     for table in Base.metadata.sorted_tables:
-        columns = [c.copy() for c in table.columns if (table.name, c.name) not in leave_out]
+        # Name, type, nullability and key only: what the old code's rows need here.
+        columns = [Column(c.name, c.type, nullable=c.nullable, primary_key=c.primary_key)
+                   for c in table.columns if (table.name, c.name) not in leave_out]
         Table(table.name, old, *columns)
     old.create_all(engine)
     return engine
