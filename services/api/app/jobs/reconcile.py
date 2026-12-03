@@ -18,7 +18,7 @@ A run, in this order (Ali, 2026-11-26):
 1. Take the run lock (a PostgreSQL advisory lock). If another run holds it, stop: exit 3.
 2. List the ledger for the last 31 days in full. If the listing fails, record the run as failed
    and stop: exit 2. Nothing is deleted.
-3. Read and verify every entry (ledger-entry-v1: format, object name, known key, signature, age).
+3. Read and verify every entry (ledger-entry-v1 and v2: format, object name, known key, signature, age).
    An invalid entry is counted and never acted on. An entry older than 31 days is skipped.
 4. Call reconcile_apply for each valid entry. One failure is counted and the others go on.
 5. Only if every entry was valid, every call succeeded and no entry named an entity its user

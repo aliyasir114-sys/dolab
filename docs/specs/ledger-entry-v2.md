@@ -66,4 +66,4 @@ deleted_at=<timestamp>
 | قارئ v1 وحده على متجهات v2 الصالحة | `unsupported_version` | ✓ |
 | القارئ المزدوج على متجهات v1 | قبول الصالحة كما هي، ورفض غير الصالحة بالرمز نفسه، إلا `version-2` بـ `bad_signature` | `test_ledger.py` |
 | الكاتب | يكتب v2، ويرفض `profile` في v1 و`profile` لمستخدم آخر وأي إصدار غير معروف | ✓ |
-| مهمة المطابقة | تقبل v2 وتتحقق منه. إدخال `profile` صالح يُعدّ خطأ في التشغيل ولا يُنفَّذ حتى تُضاف دالة حذف الملف (الطلب C في الإخطار #79) | `test_reconcile_job.py` |
+| مهمة المطابقة | تقبل v2 وتتحقق منه. إدخال `profile` صالح يُكمَل بـ`dolab.reconcile_apply` (الترحيل 0010، الطلب C): `deleted` أو `superseded` أو `absent` بمقارنة إصدار صف الملف بإصدار النية | `test_reconcile_job.py`، `test_pg_deleter_functions.py`، `test_pg_reconcile_job.py` |

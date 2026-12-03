@@ -244,9 +244,13 @@ def delete_profile_with_ledger(db: Session, user_id: str) -> None:
                 db.rollback()
                 _remove_intent_quietly(entry.entry_id)
                 raise HTTPException(status.HTTP_404_NOT_FOUND, "account not found")
-            profile_version.delete_profile(db, user_id, bound_to)
+            outcome = profile_version.delete_profile(db, user_id, bound_to)
             db.execute(delete(DeletionIntent).where(DeletionIntent.entry_id == entry.entry_id))
             db.commit()
+            # 'superseded' (a profile written after this deletion was asked for, kept) is logged so
+            # it can be traced; the reconciliation job records its own in the audit log.
+            log.log(logging.WARNING if outcome == "superseded" else logging.INFO,
+                    "profile deletion %s bound to version %d: %s", entry.entry_id, bound_to, outcome)
             return
         except HTTPException:
             raise

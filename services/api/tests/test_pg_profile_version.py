@@ -2,6 +2,7 @@
 (READ COMMITTED; docs/proposals/profile-deletion-ledger-v2.md, section 3). Deterministic: one
 request pauses while it holds the user's row, the other is started, PostgreSQL shows it waiting on
 that backend (pg_blocking_pids), then the first goes on."""
+import logging
 import threading
 from datetime import timedelta
 
@@ -409,7 +410,8 @@ def _intents(user_id: str) -> list[tuple]:
                              (user_id,)).fetchall()
 
 
-def test_two_deletions_at_once_both_complete_and_leave_nothing(db_client, signup, monkeypatch):  # noqa: F811
+def test_two_deletions_at_once_both_complete_and_leave_nothing(db_client, signup, monkeypatch, caplog):  # noqa: F811
+    caplog.set_level(logging.INFO, logger="dolab")
     # Design, section 6: two concurrent deletions; the later-bound one deletes, the earlier one
     # then finds nothing left ('absent'). Both answer 204 and no intent remains.
     from app import deletion
@@ -428,6 +430,9 @@ def test_two_deletions_at_once_both_complete_and_leave_nothing(db_client, signup
     assert _intents(user_id) == []
     with connect() as admin:
         assert value(admin, "SELECT count(*) FROM dolab.profiles WHERE user_id = %s", user_id) == 0
+    outcomes = [r.getMessage().rsplit(": ", 1)[1] for r in caplog.records
+                if r.getMessage().startswith("profile deletion ") and " bound to version " in r.getMessage()]
+    assert outcomes == ["deleted", "absent"]  # never 'superseded'
 
 
 def test_a_second_deletion_that_fails_in_the_ledger_does_not_keep_the_profile(db_client, signup, monkeypatch):  # noqa: F811
@@ -531,3 +536,21 @@ def test_the_api_role_may_change_confirmed_at_and_no_other_column_of_an_intent(d
         with connect(E.APP) as app, pytest.raises(psycopg.errors.InsufficientPrivilege):
             app.execute(f"UPDATE dolab.deletion_intents SET {column} = {new} WHERE entry_id = %s", (entry,))
     assert _intents(user_id)[0][1:] == (1, True)
+
+
+def test_reconcile_compares_the_row_version_not_the_users_counter(db_client, signup):  # noqa: F811
+    # Independent review: a counter above the intent's version (a later raise, e.g. a second
+    # request) must not turn the deletion into 'superseded'; only a profile ROW written after the
+    # intent may. Row 1 <= intent 2 < counter 3: deleted, also in the dry run.
+    from tests.test_pg_deleter_functions import intent, reconcile
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)  # row and counter at 1
+    with connect() as admin:
+        admin.execute("UPDATE dolab.users SET profile_version = 3 WHERE id = %s", (user_id,))
+    entry = intent("profile", user_id, user_id, profile_version=2)
+    assert reconcile(entry, "profile", user_id, user_id, dry_run=True) == "would_delete"
+    assert reconcile(entry, "profile", user_id, user_id) == "deleted"
+    with connect() as admin:
+        assert value(admin, "SELECT count(*) FROM dolab.profiles WHERE user_id = %s", user_id) == 0
