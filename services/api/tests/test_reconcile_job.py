@@ -188,16 +188,16 @@ def test_version_2_entries_are_verified_and_reconciled_like_version_1():
     assert R.exit_code(report) == R.EXIT_OK
 
 
-def test_a_valid_profile_entry_is_not_acted_on_yet_and_fails_the_run(caplog):
-    # Notice #79: profile deletions are completed from request C (the database function). Until
-    # then the job must not pass a profile entry to reconcile_apply, and must not purge.
+def test_a_valid_profile_entry_goes_to_reconcile_apply_like_any_other(caplog):
+    # Request C (notice #86): the database function completes profile deletions now, so the job
+    # passes the entry on, counts "superseded", and a clean run still purges.
     profile, item = entry(entity_type="profile", version=2), entry(version=2)
-    report, db, _ = go(ledger_of(profile, item))
-    assert (report.read, report.valid, report.invalid, report.errors) == (2, 2, 0, 1)
-    assert [c for c in db.calls if c[0] == "reconcile"] == [("reconcile", item.entry_id, False)]
-    assert report.purged is None and ("purge", False) not in db.calls
-    assert R.exit_code(report) == R.EXIT_PROBLEMS
-    assert "profile entry" in caplog.text and profile.user_id not in caplog.text
+    report, db, _ = go(ledger_of(profile, item), db=FakeDb(outcome="superseded"))
+    assert (report.read, report.valid, report.invalid, report.errors) == (2, 2, 0, 0)
+    assert sorted(c[1] for c in db.calls if c[0] == "reconcile") == sorted([profile.entry_id, item.entry_id])
+    assert report.outcomes["superseded"] == 2
+    assert report.purged == 2 and ("purge", False) in db.calls
+    assert R.exit_code(report) == R.EXIT_OK
 
 
 def test_a_profile_entry_in_version_1_is_invalid():
