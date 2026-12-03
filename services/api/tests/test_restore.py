@@ -131,6 +131,34 @@ def test_a_future_entry_is_invalid():
     assert len(report.invalid) == 1 and report.applied["deleted"] == 0
 
 
+@pytest.mark.parametrize("offset", [timedelta(microseconds=1), timedelta(days=2)])
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_future_restore_point_is_refused_before_any_access(offset, dry_run):
+    class NoAccess:
+        def __getattr__(self, name):
+            pytest.fail(f"unexpected access to {name}")
+
+    with pytest.raises(R.Refused, match="restore point.*future"):
+        RS.run(NoAccess(), NoAccess(), KEYS, NOW + offset, dry_run=dry_run, now=lambda: NOW)
+
+
+def test_restore_point_equal_to_now_is_accepted():
+    point = NOW.astimezone(timezone(timedelta(hours=2)))
+    report = RS.run(FakeReader({}), FakeDb(), KEYS, point, now=lambda: NOW)
+    assert RS.exit_code(report) == RS.EXIT_OK
+    assert report.restore_point == NOW
+
+
+def test_cli_refuses_future_restore_point_before_configuration_or_connection(monkeypatch, caplog):
+    def unexpected():
+        pytest.fail("configuration must not be read")
+
+    monkeypatch.setattr(RS, "load_config", unexpected)
+    future = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+    assert RS.main(["--restore-point", future]) == RS.EXIT_REFUSED
+    assert "restore point cannot be in the future" in caplog.text
+
+
 # ---------------------------------------------------------------- intents of every type and age
 
 @pytest.mark.parametrize("kind", ["item", "photo", "user", "profile"])
@@ -155,6 +183,33 @@ def test_the_entry_is_searched_on_the_adjacent_days_of_created_at():
     created = e.object_name and datetime(2026, 11, 22, 0, 1, tzinfo=timezone.utc)  # the next day, after a clock skew
     report = go(objects(e), FakeDb(e, intents=[intent_of(e, created)]))
     assert report.resolved == 1
+
+
+@pytest.mark.parametrize("day_offset", [-1, 0, 1])
+def test_local_reader_resolves_old_intent_on_each_candidate_day(tmp_path, day_offset):
+    created = T - timedelta(days=20)
+    e = entry(created + timedelta(days=day_offset))
+    path = tmp_path.joinpath(*e.object_name.split("/"))
+    path.parent.mkdir(parents=True)
+    path.write_bytes(e.to_json())
+    # A same-prefix filename must not be read or treated as the requested object.
+    path.with_name(path.name + ".extra").write_bytes(b"not an entry")
+    db = FakeDb(e, intents=[intent_of(e, created)])
+    report = go({}, db, reader=R.LocalLedgerReader(str(tmp_path)))
+    assert report.resolved == 1 and report.invalid == []
+    assert report.applied["deleted"] == 1 and RS.exit_code(report) == RS.EXIT_OK
+
+
+def test_local_reader_does_not_resolve_an_intent_from_a_similar_filename(tmp_path):
+    created = T - timedelta(days=20)
+    e = entry(created)
+    path = tmp_path.joinpath(*e.object_name.split("/"))
+    path.parent.mkdir(parents=True)
+    path.with_name(path.name + ".extra").write_bytes(e.to_json())
+    db = FakeDb(e, intents=[intent_of(e, created)])
+    report = go({}, db, reader=R.LocalLedgerReader(str(tmp_path)))
+    assert report.unresolved == [e.entry_id] and report.invalid == []
+    assert db.calls == [] and RS.exit_code(report) == RS.EXIT_BLOCKED
 
 
 @pytest.mark.parametrize("damage", ["missing", "other_user", "other_entity", "other_type", "bad_signature"])

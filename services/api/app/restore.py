@@ -44,7 +44,7 @@ Logs carry entry ids, rule names and counts; never user or entity ids.
 
 Exit codes: 0 done and closed; 1 done and closed, but invalid entries were reported; 2 the ledger
 could not be listed or read (nothing changed); 3 another run is in progress; 4 refused to start
-(configuration); 5 blocked: unresolved intents, errors or entities that remain.
+(configuration or future restore point); 5 blocked: unresolved intents, errors or entities that remain.
 """
 import argparse
 import logging
@@ -237,6 +237,13 @@ def _matches(entry: ledger.Entry, intent: Intent) -> bool:
         intent.entry_id, intent.entity_type, intent.entity_id, intent.user_id)
 
 
+def _validate_restore_point(restore_point: datetime, current: datetime) -> None:
+    if restore_point.tzinfo is None or restore_point.utcoffset() is None:
+        raise Refused("the restore point needs a time zone")
+    if restore_point > current:
+        raise Refused("the restore point cannot be in the future")
+
+
 @dataclass
 class _Work:
     entry: ledger.Entry
@@ -245,8 +252,10 @@ class _Work:
 
 def run(reader: LedgerReader, db: Database, public_keys: dict, restore_point: datetime, *, dry_run: bool = False,
         now: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> Report:
-    report = Report(restore_point=restore_point, dry_run=dry_run)
     current = now()
+    _validate_restore_point(restore_point, current)
+    restore_point = restore_point.astimezone(timezone.utc)
+    report = Report(restore_point=restore_point, dry_run=dry_run)
     source = _Ledger(reader, public_keys, report, current + FUTURE_TOLERANCE)
     since = restore_point - MARGIN
     work: dict[str, _Work] = {}
@@ -268,7 +277,10 @@ def run(reader: LedgerReader, db: Database, public_keys: dict, restore_point: da
             created = intent.created_at.astimezone(timezone.utc)
             found = None
             for day in _days(created - timedelta(days=1), created + timedelta(days=1)):
-                for name in source.names(f"{day}{intent.entry_id}.json"):
+                expected_name = f"{day}{intent.entry_id}.json"
+                for name in source.names(day):
+                    if name != expected_name:
+                        continue
                     entry = source.entry(name)
                     if entry is not None and entry.entry_id == intent.entry_id:
                         found = entry
@@ -344,6 +356,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     try:
+        _validate_restore_point(args.restore_point, datetime.now(timezone.utc))
         config = load_config()
         db = PgDatabase(config.database_url)
     except Refused as error:
@@ -363,6 +376,9 @@ def main(argv: list[str] | None = None) -> int:
         for item in report.errors:
             log.error("ERROR applying entry %s", item)
         return exit_code(report)
+    except Refused as error:
+        log.error("refused to start: %s", error)
+        return EXIT_REFUSED
     finally:
         db.close()
 
