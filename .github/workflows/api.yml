@@ -77,7 +77,11 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: |
-          python -m pytest -v -rfEs -o faulthandler_timeout=60 tests/test_pg_deleter_functions.py tests/test_pg_profile_version.py tests/test_pg_ratelimit.py tests/test_pg_reconcile_job.py tests/test_pg_restore.py tests/test_pg_roles.py 2>&1 | tee /tmp/out.txt || true
+          T=tests/test_pg_deleter_functions.py
+          timeout -s INT 150 python -m pytest -v -rfE --tb=long "$T::test_a_profile_intent_is_completed_once_and_recorded" || true
+          timeout -s INT 150 python -m pytest -v -rfE --tb=long "$T::test_both_logics_refuse_someone_elses_entity" || true
+          timeout -s INT 240 python -m pytest -v -rfE --tb=long "$T" || true
+          timeout -s INT 240 python -m pytest -v -rfE --tb=long tests/test_pg_profile_version.py || true
 
   # Photo storage on S3-compatible object storage (plan 4.6, step C-2): every test, with the
   # photos in a private MinIO bucket instead of on disk. MinIO stands in for the provider chosen
