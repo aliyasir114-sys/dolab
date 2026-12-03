@@ -89,7 +89,7 @@ def test_it_completes_a_half_done_profile_deletion_and_leaves_a_later_write_alon
         db_client.delete("/me/profile", headers=headers)
     monkeypatch.setattr(profile_version, "delete_profile", real)
     assert db_client.get("/me/profile", headers=headers).json()["height_cm"] == 180.0  # still there
-    assert db_client.put("/me/profile", json={"height_cm": 1, "base_version": "0.2"}, headers=headers).status_code == 409
+    assert db_client.put("/me/profile", json={"height_cm": 150, "base_version": "0.2"}, headers=headers).status_code == 409
 
     report = job(tmp_path)
     assert (report.read, report.valid, report.outcomes["deleted"], report.purged) == (1, 1, 1, 0)
