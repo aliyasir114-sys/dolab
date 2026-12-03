@@ -10,10 +10,11 @@ DEPLOY = "dolab_deploy"
 APP = "dolab_app"
 RECONCILER = "dolab_reconciler"
 FILE_CLEANER = "dolab_file_cleaner"
+RESTORER = "dolab_restorer"
 
-DOLAB_ROLES = (OWNER, DELETER, DEPLOY, APP, RECONCILER, FILE_CLEANER)
-LOGIN_ROLES = (DEPLOY, APP, RECONCILER, FILE_CLEANER)
-OPERATING_ROLES = (APP, RECONCILER, FILE_CLEANER, DELETER)
+DOLAB_ROLES = (OWNER, DELETER, DEPLOY, APP, RECONCILER, FILE_CLEANER, RESTORER)
+LOGIN_ROLES = (DEPLOY, APP, RECONCILER, FILE_CLEANER, RESTORER)
+OPERATING_ROLES = (APP, RECONCILER, FILE_CLEANER, DELETER, RESTORER)
 
 # Role attributes: (can_login, inherit, connection_limit).
 ROLE_ATTRIBUTES = {
@@ -23,6 +24,7 @@ ROLE_ATTRIBUTES = {
     APP: (True, False, -1),
     RECONCILER: (True, False, 2),
     FILE_CLEANER: (True, False, 2),
+    RESTORER: (True, False, 2),  # request R (notice #83): never a member of any role
 }
 
 # Memberships between DOLAB roles: (granted role, member) -> (inherit, set, admin).
@@ -38,6 +40,7 @@ SCHEMA_ACL = {
     RECONCILER: {"USAGE"},
     FILE_CLEANER: {"USAGE"},
     DELETER: {"USAGE"},
+    RESTORER: {"USAGE"},
 }
 
 # Table privileges, from migrations 0002 to 0005. Tables not listed here fail the inventory test
@@ -99,6 +102,16 @@ COLUMNS[("items", "updated_at")] = {DELETER: {"UPDATE"}}
 # Migration 0008: apply_profile_deletion reads a profile row's version and raises the user's.
 COLUMNS[("users", "profile_version")] = {DELETER: {"SELECT", "UPDATE"}}
 COLUMNS[("profiles", "version")] = {DELETER: {"SELECT"}}
+# Migration 0009 (notice #83): what the restore reader may read, column by column; it writes nothing.
+for _table, _columns in {
+    "deletion_intents": ["entry_id", "entity_type", "entity_id", "user_id", "created_at", "profile_version"],
+    "users": ["id"],
+    "items": ["id"],
+    "item_photos": ["id"],
+    "profiles": ["user_id"],
+}.items():
+    for _column in _columns:
+        COLUMNS.setdefault((_table, _column), {}).setdefault(RESTORER, set()).add("SELECT")
 # The queue job may change only these (review of #60, M3): never a row's key or created_at.
 for _column in ("attempts", "next_try_at", "last_error", "lease_token"):
     COLUMNS[("pending_file_deletions", _column)] = {FILE_CLEANER: {"UPDATE"}}
@@ -107,9 +120,11 @@ for _column in ("attempts", "next_try_at", "last_error", "lease_token"):
 # migrations 0005 and 0006, owned by dolab_deleter; nobody else may run them.
 SEQUENCES: dict[str, dict[str, set[str]]] = {}
 FUNCTIONS: dict[str, dict[str, set[str]]] = {
-    "dolab.apply_deletion(text,uuid,uuid)": {APP: {"EXECUTE"}},
+    "dolab.apply_deletion(text,uuid,uuid)": {APP: {"EXECUTE"}, RESTORER: {"EXECUTE"}},
     # Migration 0008: the server's profile deletion (the reconciliation function from request C).
-    "dolab.apply_profile_deletion(uuid,bigint)": {APP: {"EXECUTE"}},
+    "dolab.apply_profile_deletion(uuid,bigint)": {APP: {"EXECUTE"}, RESTORER: {"EXECUTE"}},
+    # Migration 0009 (notice #83): profile deletion for the restore, with no version comparison.
+    "dolab.apply_restored_profile_deletion(uuid)": {RESTORER: {"EXECUTE"}},
     # Migration 0008: the trigger on profiles (owned by the schema owner); nobody runs it directly.
     "dolab.profiles_require_version()": {},
     "dolab.users_mark_profile_version_raise()": {},

@@ -81,7 +81,9 @@ class Config:
     region: str
 
 
-def load_config(env: dict[str, str] | None = None) -> Config:
+def load_config(env: dict[str, str] | None = None, *, database_env: str = "DOLAB_RECONCILER_DATABASE_URL",
+                role: str = "dolab_reconciler", job: str = "the reconciliation job") -> Config:
+    # The restore command (app/restore.py) reads the same ledger and settings with its own role.
     env = os.environ if env is None else env
     environment = env.get("DOLAB_ENV", "development")
     if environment not in ENVIRONMENTS:
@@ -89,10 +91,10 @@ def load_config(env: dict[str, str] | None = None) -> Config:
     strict = environment in ("staging", "production")
     # The private key never reaches this job: its presence is a deployment mistake.
     if env.get("DOLAB_LEDGER_SIGNING_KEY"):
-        raise Refused("DOLAB_LEDGER_SIGNING_KEY must not be set for the reconciliation job")
-    database_url = env.get("DOLAB_RECONCILER_DATABASE_URL", "")
+        raise Refused(f"DOLAB_LEDGER_SIGNING_KEY must not be set for {job}")
+    database_url = env.get(database_env, "")
     if not database_url.startswith(("postgresql://", "postgresql+psycopg://")):
-        raise Refused("DOLAB_RECONCILER_DATABASE_URL must be set to a PostgreSQL URL for dolab_reconciler")
+        raise Refused(f"{database_env} must be set to a PostgreSQL URL for {role}")
     spec = env.get("DOLAB_LEDGER_PUBLIC_KEYS", "")
     if not spec:
         if strict:
