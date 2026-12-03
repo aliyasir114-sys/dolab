@@ -7,7 +7,7 @@ those bytes and signatures.
 
 Version 2 (docs/proposals/profile-deletion-ledger-v2.md) changes only `v=2` and adds the entity
 type `profile`, whose entity_id must be its user_id. Readers accept both versions during the
-transition; the server writes version 2 (WRITE_VERSION) since notice #86 (request C).
+transition; the server still writes version 1 (WRITE_VERSION) until every reader accepts 2.
 
 This module is pure: no storage, no database, no deletion. Writing entries to the ledger
 bucket, the deletion flow, the reconciliation job and the restore script come later.
@@ -37,7 +37,7 @@ from datetime import datetime, timezone
 
 # The version the server writes. Stays 1 until the reconciliation job and the restore script
 # accept version 2 (proposal: readers first, then the writer).
-WRITE_VERSION = 2
+WRITE_VERSION = 1
 # The versions a reader accepts, and the entity types each allows.
 READ_VERSIONS = (1, 2)
 ENTITY_TYPES = {1: ("item", "photo", "user"), 2: ("item", "photo", "user", "profile")}
