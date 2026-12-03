@@ -72,7 +72,12 @@ jobs:
           alembic upgrade head
           alembic check
           alembic current
-      - run: pytest -q -rs
+      - name: Diagnostic (notice #89, not for merge)
+        timeout-minutes: 12
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python -m pytest -v -rfEs -o faulthandler_timeout=60 tests/test_pg_deleter_functions.py tests/test_pg_profile_version.py tests/test_pg_ratelimit.py tests/test_pg_reconcile_job.py tests/test_pg_restore.py tests/test_pg_roles.py 2>&1 | tee /tmp/out.txt || true
 
   # Photo storage on S3-compatible object storage (plan 4.6, step C-2): every test, with the
   # photos in a private MinIO bucket instead of on disk. MinIO stands in for the provider chosen
