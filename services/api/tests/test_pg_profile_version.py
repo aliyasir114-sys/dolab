@@ -3,6 +3,7 @@
 request pauses while it holds the user's row, the other is started, PostgreSQL shows it waiting on
 that backend (pg_blocking_pids), then the first goes on."""
 import threading
+from datetime import timedelta
 
 import psycopg
 import pytest
@@ -18,29 +19,47 @@ pytestmark = pytest.mark.skipif(not ADMIN_URL, reason="needs PostgreSQL (DOLAB_T
 FULL = {"height_cm": 175.0, "weight_kg": 70.0, "usual_size": "L", "body_shape": "rectangle", "face_shape": "oval"}
 
 
-def pause_after(monkeypatch, name: str):
-    """Pause a request right after profile_version.<name> returns: it holds the user's row then."""
-    real = getattr(profile_version, name)
-    holding, go_on, pids = threading.Event(), threading.Event(), []
+_PAUSED: list[threading.Event] = []
 
-    def paused(db, *args):
-        result = real(db, *args)
-        pids.append(backend_pid(db))
+
+@pytest.fixture(autouse=True)
+def _release_paused_requests():
+    """A test that fails while a request is paused must not leave it paused: its thread would
+    keep the user's row and its connection, and the run would hang (PR #87's PostgreSQL job)."""
+    yield
+    while _PAUSED:
+        _PAUSED.pop().set()
+
+
+def pause_after(monkeypatch, name: str, module=profile_version):
+    """Pause a request right after <module>.<name> returns (by default a profile_version step,
+    which holds the user's row then). Released at the latest when the test ends."""
+    real = getattr(module, name)
+    holding, go_on, pids = threading.Event(), threading.Event(), []
+    _PAUSED.append(go_on)
+
+    def paused(*args):
+        result = real(*args)
+        if args and hasattr(args[0], "execute"):
+            pids.append(backend_pid(args[0]))
         holding.set()
         assert go_on.wait(20)
         return result
 
-    monkeypatch.setattr(profile_version, name, paused)
+    monkeypatch.setattr(module, name, paused)
     return holding, go_on, pids
 
 
 def test_a_write_from_before_a_deletion_waits_for_it_then_is_refused(db_client, signup, monkeypatch):  # noqa: F811
+    # Request C: DELETE /me/profile first raises the version and records its intent, in a
+    # transaction of its own. A write based on the version from before waits for that
+    # transaction, then is refused on the committed counter.
     headers = signup()
     user_id = db_client.get("/me", headers=headers).json()["id"]
     before = save_profile(db_client, headers, FULL)["version"]  # "0.1", held by another tab
-    holding, go_on, pids = pause_after(monkeypatch, "delete_profile")
+    holding, go_on, pids = pause_after(monkeypatch, "raise_version")
     deleting, gone = in_thread(lambda: db_client.delete("/me/profile", headers=headers))
-    assert holding.wait(20)  # the deletion holds the user's row, not committed yet
+    assert holding.wait(20)  # the intent transaction holds the user's row, not committed yet
     monkeypatch.undo()  # the write below is not paused
     writing, put = in_thread(lambda: db_client.put("/me/profile", json={**FULL, "base_version": before},
                                                    headers=headers))
@@ -50,9 +69,35 @@ def test_a_write_from_before_a_deletion_waits_for_it_then_is_refused(db_client, 
     writing.join(30)
     assert gone["value"].status_code == 204, gone
     assert put["value"].status_code == 409, put  # re-checked on the committed row: refused
-    assert put["value"].json()["detail"] == {"code": "profile_version_conflict", "version": "0.3"}
+    detail = put["value"].json()["detail"]
+    assert detail["code"] == "profile_version_conflict" and detail["version"] in ("0.2", "0.3")
     with connect() as admin:  # no profile came back after the deletion
         assert value(admin, "SELECT count(*) FROM dolab.profiles WHERE user_id = %s", user_id) == 0
+
+
+def test_a_write_on_the_latest_version_is_refused_while_the_deletion_is_pending(db_client, signup, monkeypatch):  # noqa: F811
+    # Design, section 3: once the intent is confirmed, even a write based on the newest version
+    # is refused with 409 profile_deletion_pending until the deletion is complete.
+    from app import deletion
+
+    headers = signup()
+    save_profile(db_client, headers, FULL)
+    holding, go_on, _ = pause_after(monkeypatch, "_confirm_intent", module=deletion)
+    deleting, gone = in_thread(lambda: db_client.delete("/me/profile", headers=headers))
+    assert holding.wait(20)  # intent confirmed; the profile is not deleted yet
+    monkeypatch.undo()
+    latest = db_client.get("/me/profile", headers=headers).json()
+    assert latest["version"] == "0.2" and latest["height_cm"] == 175.0
+    refused = db_client.put("/me/profile", json={**FULL, "base_version": latest["version"]}, headers=headers)
+    assert refused.status_code == 409, refused.text
+    assert refused.json()["detail"] == {"code": "profile_deletion_pending"}
+    go_on.set()
+    deleting.join(30)
+    assert gone["value"].status_code == 204, gone
+    after = db_client.get("/me/profile", headers=headers).json()
+    assert after["height_cm"] is None
+    saved = db_client.put("/me/profile", json={**FULL, "base_version": after["version"]}, headers=headers)
+    assert saved.status_code == 200, saved.text  # complete: a new profile is accepted
 
 
 def test_of_two_writes_on_the_same_version_one_wins_and_the_other_is_refused(db_client, signup, monkeypatch):  # noqa: F811
@@ -129,7 +174,7 @@ def test_the_downgrade_refuses_while_versions_are_in_use(scratch_db, monkeypatch
     with pytest.raises(Exception, match="refusing to downgrade 0008: 1 accounts may hold profile versions"):
         command.downgrade(config, "0007_file_deletion_queue")
     with connect(database=scratch_db) as admin:
-        assert value(admin, "SELECT version_num FROM dolab.alembic_version") == "0009_restorer"
+        assert value(admin, "SELECT version_num FROM dolab.alembic_version") == "0010_profile_deletion_ledger"
         assert value(admin, "SELECT profile_version FROM dolab.users") == 0
         assert value(admin, "SELECT count(*) FROM pg_trigger WHERE tgname = 'profiles_require_version'") == 1
 
@@ -290,6 +335,7 @@ def test_an_older_write_does_not_wait_for_a_save_holding_the_users_row(db_client
     base = db_client.get("/me/profile", headers=headers).json()["version"]
     real = profile_version.take_if_unchanged
     holding, go_on, pids = threading.Event(), threading.Event(), []
+    _PAUSED.append(go_on)
 
     def take_then_pause(db, *args):
         taken = real(db, *args)
@@ -332,6 +378,7 @@ def test_a_profile_deletion_waiting_on_an_account_deletion_gets_404(db_client, s
     save_profile(db_client, headers, FULL)
     real = deletion.apply_deletion
     holding, go_on, pids = threading.Event(), threading.Event(), []
+    _PAUSED.append(go_on)
 
     def apply_then_pause(db, *args):
         keys = real(db, *args)
@@ -351,3 +398,136 @@ def test_a_profile_deletion_waiting_on_an_account_deletion_gets_404(db_client, s
     clearing.join(30)
     assert gone["value"].status_code == 204, gone
     assert cleared["value"].status_code == 404, cleared
+
+
+# ------------------------------------------------------------------ request C: the deletion through the ledger
+
+def _intents(user_id: str) -> list[tuple]:
+    with connect() as admin:
+        return admin.execute("SELECT entry_id, profile_version, confirmed_at IS NOT NULL FROM dolab.deletion_intents "
+                             "WHERE user_id = %s AND entity_type = 'profile' ORDER BY created_at",
+                             (user_id,)).fetchall()
+
+
+def test_two_deletions_at_once_both_complete_and_leave_nothing(db_client, signup, monkeypatch):  # noqa: F811
+    # Design, section 6: two concurrent deletions; the later-bound one deletes, the earlier one
+    # then finds nothing left ('absent'). Both answer 204 and no intent remains.
+    from app import deletion
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)  # 0.1
+    holding, go_on, _ = pause_after(monkeypatch, "_confirm_intent", module=deletion)
+    first, one = in_thread(lambda: db_client.delete("/me/profile", headers=headers))
+    assert holding.wait(20)  # bound to 2, confirmed, profile still there
+    monkeypatch.undo()
+    assert db_client.delete("/me/profile", headers=headers).status_code == 204  # bound to 3: deletes
+    go_on.set()
+    first.join(30)
+    assert one["value"].status_code == 204, one
+    assert _intents(user_id) == []
+    with connect() as admin:
+        assert value(admin, "SELECT count(*) FROM dolab.profiles WHERE user_id = %s", user_id) == 0
+
+
+def test_a_second_deletion_that_fails_in_the_ledger_does_not_keep_the_profile(db_client, signup, monkeypatch):  # noqa: F811
+    from app import deletion, ledger_store
+    from tests.test_deletion_ledger import Down
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)
+    holding, go_on, _ = pause_after(monkeypatch, "_confirm_intent", module=deletion)
+    first, one = in_thread(lambda: db_client.delete("/me/profile", headers=headers))
+    assert holding.wait(20)
+    monkeypatch.undo()
+    real_writer = ledger_store.writer
+    monkeypatch.setattr(ledger_store, "writer", Down())
+    assert db_client.delete("/me/profile", headers=headers).status_code == 503
+    monkeypatch.setattr(ledger_store, "writer", real_writer)
+    go_on.set()
+    first.join(30)
+    assert one["value"].status_code == 204, one  # the first deletion still completes
+    assert _intents(user_id) == []
+    with connect() as admin:
+        assert value(admin, "SELECT count(*) FROM dolab.profiles WHERE user_id = %s", user_id) == 0
+
+
+def test_an_account_deletion_waits_for_a_profile_deletion_then_completes(db_client, signup, monkeypatch):  # noqa: F811
+    # The reverse of test_a_profile_deletion_waiting_on_an_account_deletion_gets_404: the profile
+    # deletion holds the user's row in its last step; the account deletion waits, no deadlock.
+    headers = signup()
+    save_profile(db_client, headers, FULL)
+    holding, go_on, pids = pause_after(monkeypatch, "delete_profile")
+    clearing, cleared = in_thread(lambda: db_client.delete("/me/profile", headers=headers))
+    assert holding.wait(20)
+    monkeypatch.undo()
+    leaving, gone = in_thread(lambda: db_client.delete("/me", headers=headers))
+    assert blocked_by(pids[-1])
+    go_on.set()
+    clearing.join(30)
+    leaving.join(30)
+    assert cleared["value"].status_code == 204, cleared
+    assert gone["value"].status_code == 204, gone
+
+
+def test_the_residual_case_a_write_after_the_minute_is_kept_and_the_entry_is_superseded(db_client, signup, monkeypatch):  # noqa: F811
+    # Design, section 3, the known residual case: the server dies after the ledger confirmed the
+    # entry and before it confirmed the intent. A write is refused for a minute, accepted after,
+    # and the reconciliation then leaves that write alone ('superseded').
+    from app import clock, deletion
+    from tests.test_pg_deleter_functions import reconcile
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)  # 0.1
+
+    def dies(_entry_id):
+        raise RuntimeError("server died after the ledger confirmed")
+
+    monkeypatch.setattr(deletion, "_confirm_intent", dies)
+    with pytest.raises(RuntimeError):
+        db_client.delete("/me/profile", headers=headers)
+    monkeypatch.undo()
+    [(entry_id, bound_to, confirmed)] = _intents(user_id)
+    assert (bound_to, confirmed) == (2, False)
+    body = {"height_cm": 150, "base_version": "0.2"}
+    refused = db_client.put("/me/profile", json=body, headers=headers)
+    assert refused.status_code == 409 and refused.json()["detail"] == {"code": "profile_deletion_pending"}
+    later = clock.now() + timedelta(minutes=1, seconds=1)
+    monkeypatch.setattr(clock, "now", lambda: later)
+    assert db_client.put("/me/profile", json=body, headers=headers).status_code == 200  # the row is at 3
+    assert reconcile(entry_id, "profile", user_id, user_id) == "superseded"
+    assert db_client.get("/me/profile", headers=headers).json()["height_cm"] == 150.0
+    assert _intents(user_id) == []
+
+
+@pytest.mark.parametrize("age, outcome", [(timedelta(days=30) - timedelta(minutes=1), "deleted"),
+                                          (timedelta(days=30) + timedelta(minutes=1), "no_intent")])
+def test_the_30_day_window_for_a_profile_intent(db_client, signup, age, outcome):  # noqa: F811
+    from tests.test_pg_deleter_functions import intent, reconcile
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)  # row and counter at 1
+    with connect() as admin:  # what the intent's transaction did: the counter at 2
+        admin.execute("UPDATE dolab.users SET profile_version = 2 WHERE id = %s", (user_id,))
+    entry = intent("profile", user_id, user_id, age=age, profile_version=2)
+    assert reconcile(entry, "profile", user_id, user_id) == outcome
+
+
+def test_the_api_role_may_change_confirmed_at_and_no_other_column_of_an_intent(db_client, signup):  # noqa: F811
+    # Migration 0010: UPDATE (confirmed_at) for dolab_app, approved by Ali; no wider right.
+    from tests.test_pg_deleter_functions import intent
+    from tests.test_pg_roles import E
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    entry = intent("profile", user_id, user_id, profile_version=1)
+    with connect(E.APP) as app:
+        app.execute("UPDATE dolab.deletion_intents SET confirmed_at = now() WHERE entry_id = %s", (entry,))
+    for column, new in (("created_at", "now()"), ("profile_version", "5"), ("entity_id", "entity_id"),
+                        ("user_id", "user_id"), ("entity_type", "'item'"), ("entry_id", "entry_id")):
+        with connect(E.APP) as app, pytest.raises(psycopg.errors.InsufficientPrivilege):
+            app.execute(f"UPDATE dolab.deletion_intents SET {column} = {new} WHERE entry_id = %s", (entry,))
+    assert _intents(user_id)[0][1:] == (1, True)

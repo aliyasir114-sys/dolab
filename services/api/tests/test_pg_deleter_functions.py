@@ -49,13 +49,14 @@ def state() -> dict[str, list]:
         return {t: rows(admin, f"SELECT * FROM dolab.{t} ORDER BY 1") for t in STATE_TABLES}
 
 
-def intent(entity_type: str, entity_id: str, user_id: str, age: timedelta = timedelta(0)) -> str:
+def intent(entity_type: str, entity_id: str, user_id: str, age: timedelta = timedelta(0),
+           profile_version: int | None = None) -> str:
     """An intent as the server records it (step 1), made directly as the owner."""
     entry_id = str(uuid.uuid4())
     with connect() as admin:
         admin.execute(
-            "INSERT INTO dolab.deletion_intents (entry_id, entity_type, entity_id, user_id, created_at) "
-            "VALUES (%s, %s, %s, %s, now() - %s)", (entry_id, entity_type, entity_id, user_id, age))
+            "INSERT INTO dolab.deletion_intents (entry_id, entity_type, entity_id, user_id, created_at, profile_version) "
+            "VALUES (%s, %s, %s, %s, now() - %s, %s)", (entry_id, entity_type, entity_id, user_id, age, profile_version))
     return entry_id
 
 
@@ -211,10 +212,73 @@ def test_db10_an_unknown_entity_type_is_an_error(db_client, signup):
     _, user_id, item_id, _ = wardrobe(db_client, signup)
     entry = intent("item", item_id, user_id)
     before = state()
-    for kind in ("profile", "ITEM", ""):
+    for kind in ("ITEM", "", "device"):
         with pytest.raises(errors.InvalidParameterValue):
             reconcile(entry, kind, item_id, user_id)
     assert state() == before
+
+
+# ------------------------------------------------------------------ reconcile_apply: a profile (migration 0010)
+
+def profile_counters(user_id: str) -> tuple:
+    """(the user's counter, the profile row's version or None if there is no row)."""
+    with connect() as admin:
+        row = admin.execute("SELECT version FROM dolab.profiles WHERE user_id = %s", (user_id,)).fetchone()
+        return (value(admin, "SELECT profile_version FROM dolab.users WHERE id = %s", user_id),
+                None if row is None else row[0])
+
+
+def test_a_profile_intent_is_completed_once_and_recorded(db_client, signup):
+    _, user_id, _, _ = wardrobe(db_client, signup)  # the profile is at version 1
+    entry = intent("profile", user_id, user_id, profile_version=2)
+    before = state()
+    assert reconcile(entry, "profile", user_id, user_id, dry_run=True) == "would_delete"
+    assert state() == before
+    assert reconcile(entry, "profile", user_id, user_id) == "deleted"
+    assert profile_counters(user_id) == (2, None)
+    assert state()["deletion_intents"] == []
+    assert [e[0] for e in state()["reconciled_entries"]] == [entry]
+    assert audit()[-1] == ("reconciler", "reconcile.entry", entry, "profile", "deleted")
+    assert reconcile(entry, "profile", user_id, user_id) == "already_done"
+
+
+def test_a_profile_written_after_the_intent_is_superseded_and_left_alone(db_client, signup):
+    _, user_id, _, _ = wardrobe(db_client, signup)  # the profile row is at version 1
+    entry = intent("profile", user_id, user_id, profile_version=0)
+    assert reconcile(entry, "profile", user_id, user_id, dry_run=True) == "superseded"
+    assert len(state()["deletion_intents"]) == 1
+    assert reconcile(entry, "profile", user_id, user_id) == "superseded"
+    assert profile_counters(user_id) == (1, 1)  # untouched
+    assert state()["deletion_intents"] == []
+    assert audit()[-1] == ("reconciler", "reconcile.entry", entry, "profile", "superseded")
+    assert reconcile(entry, "profile", user_id, user_id) == "already_done"
+
+
+def test_a_profile_intent_for_an_account_without_a_profile_is_absent(db_client, signup):
+    headers = signup("noprofile@example.com")
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    entry = intent("profile", user_id, user_id, profile_version=1)
+    assert reconcile(entry, "profile", user_id, user_id, dry_run=True) == "absent"
+    assert reconcile(entry, "profile", user_id, user_id) == "absent"
+    assert state()["deletion_intents"] == [] and state()["reconciled_entries"] == []
+
+
+def test_a_profile_entry_naming_another_users_profile_deletes_nothing(db_client, signup):
+    _, user_id, _, _ = wardrobe(db_client, signup)
+    other = db_client.get("/me", headers=signup("other@example.com")).json()["id"]
+    entry = intent("profile", other, user_id, profile_version=2)
+    before = state()["profiles"]
+    assert reconcile(entry, "profile", other, user_id) == "owner_mismatch"
+    assert state()["profiles"] == before
+    assert audit()[-1][-1] == "owner_mismatch"
+
+
+def test_a_profile_intent_older_than_30_days_is_not_acted_on(db_client, signup):
+    _, user_id, _, _ = wardrobe(db_client, signup)
+    old = intent("profile", user_id, user_id, age=timedelta(days=30, minutes=1), profile_version=2)
+    recent = intent("profile", user_id, user_id, age=timedelta(days=30) - timedelta(minutes=1), profile_version=2)
+    assert reconcile(old, "profile", user_id, user_id) == "no_intent"
+    assert reconcile(recent, "profile", user_id, user_id) == "deleted"
 
 
 def test_db11_an_intent_older_than_30_days_is_not_acted_on(db_client, signup):

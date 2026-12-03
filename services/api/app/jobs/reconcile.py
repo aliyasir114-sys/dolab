@@ -54,7 +54,9 @@ WINDOW = timedelta(days=31)
 FUTURE_TOLERANCE = timedelta(minutes=10)
 # pg_try_advisory_lock key for "a reconciliation run is in progress" ("DOLABRC" in ASCII).
 LOCK_KEY = 0x444F4C41425243
-OUTCOMES = ("deleted", "already_done", "absent", "no_intent", "owner_mismatch", "would_delete")
+# "superseded" (a profile written after its deletion was asked for) is counted here and in the audit
+# log, not in the run record, which has no counter for it.
+OUTCOMES = ("deleted", "already_done", "absent", "no_intent", "owner_mismatch", "would_delete", "superseded")
 ENVIRONMENTS = ("development", "test", "staging", "production")
 EXIT_OK, EXIT_PROBLEMS, EXIT_LISTING_FAILED, EXIT_LOCKED, EXIT_REFUSED = 0, 1, 2, 3, 4
 
@@ -336,15 +338,6 @@ def run(reader: LedgerReader, db: Database, public_keys: dict, *, dry_run: bool 
             report.too_old += 1
             continue
         report.valid += 1
-        if entry.entity_type == "profile":
-            # Ledger v2 (docs/specs/ledger-entry-v2.md): accepted and verified, but the database
-            # function that completes a profile deletion comes with the writer (notice #79,
-            # request C). Until then a valid profile entry is not acted on and fails the run, so
-            # the purge is skipped and the exit code alerts. None should exist yet: the server
-            # still writes version 1, which has no profile.
-            log.error("ALERT profile entry %s cannot be completed yet; nothing done", entry.entry_id)
-            report.errors += 1
-            continue
         # 4. Complete it, if the server left it half done.
         try:
             outcome = db.reconcile(entry, dry_run)

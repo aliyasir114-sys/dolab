@@ -63,7 +63,8 @@ def test_sig1_every_valid_vector_is_built_signed_and_accepted_exactly(case):
     assert entry.sig == case["signature_b64url"]
     # Signing the same fields again gives the same signature, byte for byte (Ed25519 is deterministic).
     again = ledger.make_entry(KEYS[entry.key_id], entry.key_id, entry.entity_type, entry.entity_id,
-                              entry.user_id, entry.deleted_at, entry_id=entry.entry_id, environment="test")
+                              entry.user_id, entry.deleted_at, entry_id=entry.entry_id, environment="test",
+                              version=entry.v)
     assert again.sig == case["signature_b64url"]
     assert again.object_name == case["object_name"]
 
