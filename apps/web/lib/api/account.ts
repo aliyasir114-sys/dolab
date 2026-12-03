@@ -19,6 +19,7 @@ export async function saveProfile(api: ApiClient, profile: ProfileFields, baseVe
 }
 
 export const PROFILE_VERSION_CONFLICT = "profile_version_conflict";
+export const PROFILE_DELETION_PENDING = "profile_deletion_pending";
 
 export async function getDashboard(api: ApiClient): Promise<Dashboard> {
   return (await api.request<Dashboard>("GET", "/me/dashboard")).data;
