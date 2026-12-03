@@ -24,23 +24,21 @@ Step 4 also queues the photo files in pending_file_deletions, in the same transa
 4.10.3, notice #59). Step 5 then deletes them from storage, only after the commit, and removes
 their rows; a file it could not delete keeps its row for the queue job (app.jobs.file_deletions).
 
-Profile deletion (DELETE /me/profile, notice #86, request C) has its own flow with a "profile"
-entry (format v2): delete_profile_with_ledger below. A PUT is refused with 409
-profile_deletion_pending while such an intent is confirmed, or unconfirmed and under a minute old.
-Known residual case (design, section 3): if the server dies after the ledger confirmed the entry
-but before the intent was confirmed, a PUT is accepted after that minute; the reconciliation job
-then finds the profile written after the intent's version and records 'superseded'.
+Not covered yet: DELETE /me/profile (clearing body measurements) writes no entry, because format
+v1 knows only item, photo and user. Until "profile" is added in a format v2 (a separate request,
+Ali's decision 2026-11-25), a restored backup can bring cleared measurements back; the deletion
+guarantee is not complete before then.
 
 """
 import logging
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from fastapi import HTTPException, status
-from sqlalchemy import delete, or_, select, text
+from sqlalchemy import delete, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
-from . import clock, ledger, ledger_store, profile_version
+from . import clock, ledger, ledger_store
 from .config import settings
 from .db import SessionLocal, is_sqlite
 from .models import (
@@ -202,92 +200,6 @@ def delete_with_ledger(db: Session, entity_type: str, entity_id: str, user_id: s
                 continue
             raise
     raise AssertionError("unreachable")
-
-
-def delete_profile_with_ledger(db: Session, user_id: str) -> None:
-    """DELETE /me/profile through the ledger (notice #86, request C; design
-    docs/proposals/profile-deletion-ledger-v2.md, section 2).
-
-    1. In one transaction: raise the user's profile version (this takes the user's row, so a write
-       based on an earlier version is refused from now on), and record a profile intent bound to
-       that version V. 404 if the account is gone.
-    2. Write the signed v2 entry and wait for the confirmation. If that fails: remove the intent
-       (one try) and answer 503. The profile stays; the raised version stays raised.
-    3. Confirm the intent (a PUT is refused with 409 profile_deletion_pending from now on).
-    4. In one transaction: delete the profile if it was written at or before V (dolab.
-       apply_profile_deletion), remove the intent, commit. A profile written after V is left
-       alone ('superseded'). If this fails after step 2, the entry and the intent remain and the
-       reconciliation job completes the deletion.
-    """
-    created = clock.now()
-    with SessionLocal.begin() as intent_db:
-        bound_to = profile_version.raise_version(intent_db, user_id)
-        if bound_to is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "account not found")
-        entry = ledger.make_entry(signing_key, settings.ledger_key_id, "profile", user_id, user_id, created,
-                                  environment=settings.environment)
-        intent_db.add(DeletionIntent(entry_id=entry.entry_id, entity_type="profile", entity_id=user_id,
-                                     user_id=user_id, created_at=created, profile_version=bound_to))
-    try:
-        ledger_store.write_entry(ledger_store.writer, entry)
-    except ledger_store.LedgerUnavailable as error:
-        try:
-            _remove_intent(entry.entry_id)
-        except Exception:  # left for the clean-up of old intents; nothing was deleted
-            log.exception("deletion intent left behind after a failed ledger write: %s", entry.entry_id)
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "deleting is unavailable for a moment, try again shortly",
-                            headers={"Retry-After": "30"}) from error
-    _confirm_intent(entry.entry_id, user_id, created, bound_to)
-    for attempt in range(DELETION_TRIES):
-        try:
-            if profile_version.current(db, user_id) is None:
-                db.rollback()
-                _remove_intent_quietly(entry.entry_id)
-                raise HTTPException(status.HTTP_404_NOT_FOUND, "account not found")
-            profile_version.delete_profile(db, user_id, bound_to)
-            db.execute(delete(DeletionIntent).where(DeletionIntent.entry_id == entry.entry_id))
-            db.commit()
-            return
-        except HTTPException:
-            raise
-        except Exception as error:
-            db.rollback()
-            code = _sqlstate(error)
-            if code in _RETRYABLE and attempt + 1 < DELETION_TRIES:
-                log.warning("profile deletion retried after PostgreSQL error %s (try %d of %d)", code, attempt + 1,
-                            DELETION_TRIES)
-                continue
-            raise
-
-
-def _confirm_intent(entry_id: str, user_id: str, created: datetime, bound_to: int) -> None:
-    """Mark the intent's entry as confirmed: the row is replaced, in one transaction, by the same
-    row with confirmed_at set (the app role may insert and delete intents but not update them). If
-    the row is gone, the reconciliation job already completed the deletion from the ledger entry:
-    nothing is put back."""
-    with SessionLocal.begin() as db:
-        removed = db.execute(delete(DeletionIntent).where(DeletionIntent.entry_id == entry_id)).rowcount
-        if removed:
-            db.add(DeletionIntent(entry_id=entry_id, entity_type="profile", entity_id=user_id, user_id=user_id,
-                                  created_at=created, profile_version=bound_to, confirmed_at=clock.now()))
-
-
-# An intent whose ledger write is still unconfirmed blocks a profile write for this long: enough
-# for the write to be confirmed, short enough that an orphan (a crash between step 1 and its
-# removal) does not block the user for good (design, section 3).
-UNCONFIRMED_BLOCKS = timedelta(minutes=1)
-
-
-def profile_deletion_pending(db: Session, user_id: str) -> bool:
-    """True if this user has a profile deletion under way: an intent whose entry is confirmed, or
-    one younger than UNCONFIRMED_BLOCKS. Call with the user's row already locked."""
-    return db.scalar(
-        select(DeletionIntent.entry_id)
-        .where(DeletionIntent.user_id == user_id, DeletionIntent.entity_type == "profile",
-               or_(DeletionIntent.confirmed_at.is_not(None),
-                   DeletionIntent.created_at > clock.now() - UNCONFIRMED_BLOCKS))
-        .limit(1)
-    ) is not None
 
 
 # A deletion that PostgreSQL rolls back to break a lock cycle is tried once more (review of #60,

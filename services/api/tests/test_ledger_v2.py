@@ -1,7 +1,7 @@
 """Deletion ledger entries v2 (docs/specs/ledger-entry-v2.md): the server's reader on the v2 test
 vectors, made by docs/specs/tools/ledger_vectors_v2.py independently of this code. Version 2
 changes only v=2 and adds the type "profile" (entity_id = user_id). Readers accept v1 and v2; the
-server writes v2 from request C on (docs/proposals/profile-deletion-ledger-v2.md)."""
+server still writes v1 until every reader does (docs/proposals/profile-deletion-ledger-v2.md)."""
 import json
 from pathlib import Path
 
@@ -93,13 +93,13 @@ def test_v1_entries_are_still_accepted_unchanged_by_the_reader_of_both():
 
 # --------------------------------------------------------------- the writer
 
-def test_the_server_writes_version_2():
-    assert ledger.WRITE_VERSION == 2
+def test_the_server_still_writes_version_1():
+    assert ledger.WRITE_VERSION == 1
     entry = ledger.make_entry(KEYS["test-1"], "test-1", "item", "5c1f9e2d-8b3a-4f6e-a1d7-9e0c2b4f6a18",
                               "a3d8f1c2-4b6e-4d9a-8f2c-1e7b5a9c3d40", "2026-12-01T10:02:47.538211Z", environment="test")
-    assert entry.v == 2
-    assert json.loads(entry.to_json())["v"] == 2
-    assert ledger.signed_bytes(entry).splitlines()[1] == b"v=2"
+    assert entry.v == 1
+    assert json.loads(entry.to_json())["v"] == 1
+    assert ledger.signed_bytes(entry).splitlines()[1] == b"v=1"
 
 
 def test_signing_refuses_a_profile_in_version_1_and_a_profile_of_someone_else():

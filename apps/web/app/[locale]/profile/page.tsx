@@ -7,7 +7,7 @@ import { ConfirmDialog } from "../../../components/dialog.tsx";
 import { Shell } from "../../../components/shell.tsx";
 import { ChoiceChips, Field, FormError, FormStatus, SelectField, generalError, showErrors } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
-import { getProfile, PROFILE_DELETION_PENDING, PROFILE_VERSION_CONFLICT, saveProfile, updateAccount } from "../../../lib/api/account.ts";
+import { getProfile, PROFILE_VERSION_CONFLICT, saveProfile, updateAccount } from "../../../lib/api/account.ts";
 import { me } from "../../../lib/api/auth.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
 import { serverLifecycle } from "../../../lib/api/lifecycle.ts";
@@ -137,12 +137,7 @@ export default function ProfilePage() {
         }
         throw e;
       }
-    }, (e) => {
-      if (!(e instanceof ApiError)) return null;
-      if (e.code === PROFILE_VERSION_CONFLICT) return t.profile.changedElsewhere;
-      if (e.code === PROFILE_DELETION_PENDING) return t.profile.deletionPending;
-      return null;
-    });
+    }, (e) => (e instanceof ApiError && e.code === PROFILE_VERSION_CONFLICT ? t.profile.changedElsewhere : null));
   }
 
   function saveSettings(event: FormEvent) {

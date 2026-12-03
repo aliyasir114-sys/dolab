@@ -8,7 +8,6 @@ import subprocess
 import sys
 import time
 import uuid
-from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -451,105 +450,15 @@ def test_local_entries_are_private_files(tmp_path):
     assert (os.stat(tmp_path / "2026/11/25/x.json").st_mode & 0o777) == 0o600
 
 
-# ------------------------------------------------------------------ the profile (notice #86, request C)
+# ------------------------------------------------------------------ the known gap (Ali, 2026-11-25)
 
-PROFILE = {"height_cm": 180.0, "weight_kg": 70.0}
-
-
-def profile_intents() -> list[DeletionIntent]:
-    return [i for i in intents() if i.entity_type == "profile"]
-
-
-def test_clearing_the_profile_writes_a_signed_v2_profile_entry_and_deletes_it(client, signup):
+def test_clearing_the_profile_is_not_yet_in_the_ledger(client, signup):
+    # Format v1 has no "profile" entity. This test changes, on purpose, when format v2 adds it.
     headers = signup()
-    user_id = me(client, headers)
-    save_profile(client, headers, PROFILE)
+    save_profile(client, headers, {"height_cm": 180})
     before = entries()
     assert client.delete("/me/profile", headers=headers).status_code == 204
-    [entry] = new_entries(before)
-    assert (entry.v, entry.entity_type, entry.entity_id, entry.user_id) == (2, "profile", user_id, user_id)
-    assert profile_intents() == []
-    assert client.get("/me/profile", headers=headers).json() == {
-        "height_cm": None, "weight_kg": None, "usual_size": None, "body_shape": None, "face_shape": None,
-        "version": "0.3"}
-
-
-def test_clearing_a_profile_that_does_not_exist_is_also_in_the_ledger(client, signup):
-    headers = signup()
-    before = entries()
-    assert client.delete("/me/profile", headers=headers).status_code == 204
-    assert [e.entity_type for e in new_entries(before)] == ["profile"]
-    assert profile_intents() == []
-
-
-def test_a_ledger_failure_keeps_the_profile_and_removes_the_intent(client, signup, monkeypatch):
-    headers = signup()
-    save_profile(client, headers, PROFILE)  # 0.1
-    down = Down()
-    monkeypatch.setattr(ledger_store, "writer", down)
-    response = client.delete("/me/profile", headers=headers)
-    assert response.status_code == 503 and response.headers["Retry-After"] == "30"
-    assert down.calls == 3
-    assert profile_intents() == []
-    # The version stays raised (the request raised it): the client reads it again, then writes.
-    current = client.get("/me/profile", headers=headers).json()
-    assert current["height_cm"] == 180.0 and current["version"] == "0.2"
-    assert client.put("/me/profile", json={"height_cm": 150, "base_version": "0.2"}, headers=headers).status_code == 200
-
-
-def test_a_write_is_refused_while_the_deletion_is_confirmed_but_not_finished(client, signup, monkeypatch):
-    from app import profile_version
-
-    headers = signup()
-    save_profile(client, headers, PROFILE)
-
-    def dies(*_args):
-        raise RuntimeError("server died after the ledger confirmed")
-
-    monkeypatch.setattr(profile_version, "delete_profile", dies)
-    with pytest.raises(RuntimeError):
-        client.delete("/me/profile", headers=headers)
-    [intent] = profile_intents()
-    assert intent.confirmed_at is not None and intent.profile_version == 2
-    version = client.get("/me/profile", headers=headers).json()["version"]
-    refused = client.put("/me/profile", json={"height_cm": 150, "base_version": version}, headers=headers)
-    assert refused.status_code == 409 and refused.json()["detail"] == {"code": "profile_deletion_pending"}
-    # Confirmed intents block however old they are, until the job resolves them.
-    monkeypatch.setattr(clock, "now", lambda: intent.created_at.replace(tzinfo=None) + timedelta(days=3))
-    refused = client.put("/me/profile", json={"height_cm": 150, "base_version": version}, headers=headers)
-    assert refused.status_code == 409 and refused.json()["detail"] == {"code": "profile_deletion_pending"}
-
-
-def test_an_unconfirmed_intent_blocks_a_write_for_one_minute_only(client, signup, monkeypatch):
-    headers = signup()
-    user_id = me(client, headers)
-    save_profile(client, headers, PROFILE)  # 0.1
-    started = clock.now()
-    with SessionLocal.begin() as db:  # an orphan: the server died before removing it
-        db.add(DeletionIntent(entry_id=str(uuid.uuid4()), entity_type="profile", entity_id=user_id, user_id=user_id,
-                              created_at=started, profile_version=1))
-    body = {"height_cm": 150, "base_version": "0.1"}
-    refused = client.put("/me/profile", json=body, headers=headers)
-    assert refused.status_code == 409 and refused.json()["detail"] == {"code": "profile_deletion_pending"}
-    assert client.get("/me/profile", headers=headers).json()["version"] == "0.1"  # the refusal changed nothing
-    monkeypatch.setattr(clock, "now", lambda: started + timedelta(minutes=1, seconds=1))
-    assert client.put("/me/profile", json=body, headers=headers).status_code == 200
-
-
-def test_a_profile_written_after_an_orphaned_intent_is_superseded_not_deleted(client, signup):
-    # The residual case of the design (section 3): the write was accepted after the minute; the
-    # deletion the entry stands for must leave it alone (dolab.reconcile_apply, migration 0010).
-    from app import profile_version
-
-    headers = signup()
-    user_id = me(client, headers)
-    save_profile(client, headers, PROFILE)  # 0.1
-    with SessionLocal.begin() as db:
-        bound_to = profile_version.raise_version(db, user_id)  # what the intent's transaction did: 2
-    save_profile(client, headers, {"height_cm": 150})  # a later write: 0.3 (the row keeps version 3)
-    with SessionLocal.begin() as db:
-        assert profile_version.delete_profile(db, user_id, bound_to) == "superseded"
-    assert client.get("/me/profile", headers=headers).json()["height_cm"] == 150.0
+    assert entries() == before
 
 
 # ------------------------------------------------------------------ settings: DOLAB_ENV and the ledger key (SIG10)
