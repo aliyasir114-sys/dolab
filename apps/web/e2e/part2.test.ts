@@ -281,6 +281,24 @@ test("profile: measurements, settings, password, export, clear (Arabic)", async 
   await page.getByRole("heading", { level: 1, name: ar.profile.title }).waitFor();
   assert.equal(await page.inputValue("#height"), "165");
 
+  // A deletion that is still being completed refuses a save (409, profile_deletion_pending):
+  // both locales show the message and keep what was typed. The refusal is simulated here.
+  for (const [lang, m] of [["ar", ar], ["en", en]] as const) {
+    const pending = await context.newPage();
+    await pending.route("**/me/profile", async (route) => {
+      if (route.request().method() === "PUT") {
+        await route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ detail: { code: "profile_deletion_pending" } }) });
+      } else await route.continue();
+    });
+    await pending.goto(`${WEB}/${lang}/profile`);
+    await pending.getByRole("heading", { level: 1, name: m.profile.title }).waitFor();
+    await pending.fill("#height", "175");
+    await pending.getByRole("button", { name: m.profile.saveMeasurements }).click();
+    await pending.getByText(m.profile.deletionPending).waitFor();
+    assert.equal(await pending.inputValue("#height"), "175");
+    await pending.close();
+  }
+
   // Clear measurements through the dialog. Another tab saves right after the deletion, before this
   // page reads the profile again (its read is held until then): this page must show that save,
   // with its version, never an empty form carrying the other tab's version (review of #81).

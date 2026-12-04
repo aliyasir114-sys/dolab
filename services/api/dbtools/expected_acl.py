@@ -102,6 +102,10 @@ COLUMNS[("items", "updated_at")] = {DELETER: {"UPDATE"}}
 # Migration 0008: apply_profile_deletion reads a profile row's version and raises the user's.
 COLUMNS[("users", "profile_version")] = {DELETER: {"SELECT", "UPDATE"}}
 COLUMNS[("profiles", "version")] = {DELETER: {"SELECT"}}
+# Migration 0010 (notice #86, approved by Ali): reconcile_apply reads the version a profile intent is bound to.
+COLUMNS[("deletion_intents", "profile_version")] = {DELETER: {"SELECT"}}
+# Migration 0010: the API marks a profile intent's ledger entry as confirmed; no other column.
+COLUMNS[("deletion_intents", "confirmed_at")] = {APP: {"UPDATE"}}
 # Migration 0009 (notice #83): what the restore reader may read, column by column; it writes nothing.
 for _table, _columns in {
     "deletion_intents": ["entry_id", "entity_type", "entity_id", "user_id", "created_at", "profile_version"],

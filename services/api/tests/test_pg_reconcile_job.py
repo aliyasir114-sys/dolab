@@ -73,6 +73,32 @@ def test_it_completes_a_half_done_deletion_then_finds_it_done(db_client, signup,
     assert [outcome for outcome, _ in runs()] == ["recorded", "recorded"]
 
 
+def test_it_completes_a_half_done_profile_deletion_and_leaves_a_later_write_alone(db_client, signup, monkeypatch, tmp_path):
+    from app import profile_version
+
+    headers, user_id, _, _ = wardrobe(db_client, signup)
+    monkeypatch.setattr(ledger_store, "writer", ledger_store.LocalLedger(str(tmp_path)))
+    real = profile_version.delete_profile
+
+    def delete_then_fail(db, *args):
+        real(db, *args)
+        raise RuntimeError("connection lost before commit")
+
+    monkeypatch.setattr(profile_version, "delete_profile", delete_then_fail)
+    with pytest.raises(RuntimeError):
+        db_client.delete("/me/profile", headers=headers)
+    monkeypatch.setattr(profile_version, "delete_profile", real)
+    assert db_client.get("/me/profile", headers=headers).json()["height_cm"] == 180.0  # still there
+    assert db_client.put("/me/profile", json={"height_cm": 150, "base_version": "0.2"}, headers=headers).status_code == 409
+
+    report = job(tmp_path)
+    assert (report.read, report.valid, report.outcomes["deleted"], report.purged) == (1, 1, 1, 0)
+    assert R.exit_code(report) == R.EXIT_OK
+    assert db_client.get("/me/profile", headers=headers).json()["height_cm"] is None
+    assert state()["deletion_intents"] == []
+    assert job(tmp_path).outcomes["already_done"] == 1
+
+
 def test_every_outcome_through_the_job(db_client, signup, tmp_path):
     headers, mine, item_id, _ = wardrobe(db_client, signup)
     their_headers, _, their_item, _ = wardrobe(db_client, signup, "other@example.com")
