@@ -79,6 +79,7 @@ Add a line before you start (in progress) and update it when done.
 | 2026-12-04 | Claude Code | الترحيل 0011 (إخطار #91، الخيار ج بأمر Ali): `dolab.reconcile_stuck_profile_intents` لدور المطابقة وحده دون صلاحيات قراءة جديدة؛ مهمة المطابقة تنبّه على نية ملف شخصي أقدم من ساعتين لم يحسمها إدخال صالح وتفشل التشغيل؛ التطهير لا يمسّ نيات الملف الشخصي | تم (#93) |
 | 2026-12-04 | Claude Code | تشخيص اختبار لقطات E2E المتقلب (إخطار #92): لم يُعَد إنتاجه في 22 تشغيلاً، ونُفيت فرضية ضياع تجديد الجلسة؛ الاختبار يذكر عنوان الصفحة وعناوينها وكوكي الجلسة عند الفشل | `apps/web/e2e/smoke.test.ts` | تم (#94) |
 | 2026-12-04 | Claude Code | الطلب D (إخطار #95، خطة #79): سجل أجيال الاستعادة `ops/restore-generations.json` يُضاف إليه فقط، وفحص CI «Restore generations»، و`/health` يعلن `restore_generation`، والخطة 4.10.1أ: خطوة الجيل وفحصه في الإغلاق وإجراء رفع التوقف؛ وسطور A وB وR وC و0011 إلى «تم» بقرار Ali | `ops/`، `.github/workflows/restore-generations.yml`، `services/api/app/main.py`، `docs/proposals/phase-1-implementation-plan.md`، `docs/WORKLOG.md` | للمراجعة |
+| 2026-12-04 | Claude Code | الخطوتان H3 وH4 (إخطار #97): بوابة النشر `ops/deploy_gate.py` (`plan`: الجيل من رأس `main` ورفض الإصدار الذي لا يدعم الإصدار المركّب؛ `verify`: الجيل المعلن في `/health`، وهو أيضاً التحقق اليومي غير المجدول)، وصورة الخادم `services/api/Dockerfile` مع `release.json`، ووظيفة `image` في CI، و`docs/ops/deploy.md` | `ops/`، `services/api/Dockerfile`، `.github/workflows/`، `docs/ops/deploy.md` | للمراجعة |
 
 ## التالي / Next (Claude)
 
