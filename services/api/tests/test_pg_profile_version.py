@@ -666,7 +666,7 @@ def test_a_confirmation_that_fails_once_is_retried_and_the_deletion_completes(db
         calls.append(entry_id)
         if len(calls) == 1:
             raise OperationalError("UPDATE", {}, Exception("connection reset"))
-        real(entry_id)
+        return real(entry_id)
 
     monkeypatch.setattr(deletion, "_confirm_intent_once", once_then_works)
     monkeypatch.setattr(deletion, "CONFIRM_BACKOFF_SECONDS", 0)
