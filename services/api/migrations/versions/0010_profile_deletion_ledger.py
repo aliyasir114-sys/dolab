@@ -89,6 +89,14 @@ BEGIN
     IF NOT FOUND THEN
         IF NOT p_dry_run THEN
             DELETE FROM dolab.deletion_intents WHERE entry_id = v_entry;
+            IF p_entity_type = 'profile' THEN
+                -- Recorded, so a second run says already_done (design, section 5.1; review of #90).
+                -- Other types keep 0005's behaviour.
+                INSERT INTO dolab.reconciled_entries (entry_id, reconciled_at) VALUES (v_entry, now());
+                INSERT INTO dolab.audit_log (id, at, actor, action, entry_id, entity_type, outcome)
+                VALUES (gen_random_uuid()::text, now(), 'reconciler', 'reconcile.entry', v_entry, p_entity_type,
+                        'absent');
+            END IF;
         END IF;
         RETURN 'absent';
     END IF;
@@ -120,9 +128,8 @@ BEGIN
     IF p_entity_type = 'profile' THEN
         v_outcome := dolab.apply_profile_deletion(p_user_id, v_intent_version);
         DELETE FROM dolab.deletion_intents WHERE entry_id = v_entry;
-        IF v_outcome <> 'absent' THEN
-            INSERT INTO dolab.reconciled_entries (entry_id, reconciled_at) VALUES (v_entry, now());
-        END IF;
+        -- Every outcome is recorded, 'absent' included: a second run says already_done.
+        INSERT INTO dolab.reconciled_entries (entry_id, reconciled_at) VALUES (v_entry, now());
         INSERT INTO dolab.audit_log (id, at, actor, action, entry_id, entity_type, outcome)
         VALUES (gen_random_uuid()::text, now(), 'reconciler', 'reconcile.entry', v_entry, p_entity_type,
                 v_outcome);
@@ -161,19 +168,19 @@ class ProfileDeletionsPending(RuntimeError):
 
 
 def downgrade() -> None:
-    # Refuse while a confirmed profile intent exists (second review of #90, approved by Ali): its
-    # entry is in the ledger and the user asked for the deletion, but the reconcile_apply of 0005
-    # does not know 'profile', so after the downgrade nothing would complete it and the profile
-    # would stay. Fix forward instead: let the reconciliation job (or a new DELETE /me/profile)
+    # Refuse while any profile intent exists (second review of #90, approved by Ali; widened from
+    # confirmed intents to all of them after Copilot's review): its entry may be in the ledger even
+    # when the intent is unconfirmed (the server stopped between the write and the confirmation),
+    # and the reconcile_apply of 0005 does not know 'profile', so after the downgrade nothing
+    # would complete it and the profile would stay. Fix forward instead: let the reconciliation job (or a new DELETE /me/profile)
     # finish them, then downgrade. The table is locked first, in this migration's transaction, so
     # no intent is confirmed between the check and the change (as 0008 does).
     op.execute("LOCK TABLE dolab.deletion_intents IN SHARE ROW EXCLUSIVE MODE")
     pending = op.get_bind().execute(sa.text(
-        "SELECT count(*) FROM dolab.deletion_intents WHERE entity_type = 'profile' AND confirmed_at IS NOT NULL"
-    )).scalar()
+        "SELECT count(*) FROM dolab.deletion_intents WHERE entity_type = 'profile'")).scalar()
     if pending:
         raise ProfileDeletionsPending(
-            f"refusing to downgrade 0010: {pending} confirmed profile deletions are not complete; "
+            f"refusing to downgrade 0010: {pending} profile deletions are not complete; "
             "complete them first (python -m app.jobs.reconcile), then downgrade, or fix forward")
     replace_deleter_function(op.execute, _migration_0005().RECONCILE_APPLY, SIGNATURE, ["dolab_reconciler"])
     op.execute("SET ROLE dolab_schema_owner")

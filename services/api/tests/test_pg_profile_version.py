@@ -675,7 +675,7 @@ def test_a_confirmation_that_fails_once_is_retried_and_the_deletion_completes(db
     assert db_client.get("/me/profile", headers=headers).json()["height_cm"] is None
 
 
-def test_the_0010_downgrade_refuses_while_a_confirmed_profile_deletion_is_pending(scratch_db, monkeypatch):
+def test_the_0010_downgrade_refuses_while_a_profile_deletion_is_pending(scratch_db, monkeypatch):
     from alembic import command
 
     from tests.test_pg_roles import _alembic
@@ -696,20 +696,87 @@ def test_the_0010_downgrade_refuses_while_a_confirmed_profile_deletion_is_pendin
                             "'d@example.com', 'x', 'ar', 'UTC', 'individual', 0, 2, now(), now()) RETURNING id")
         insert = ("INSERT INTO dolab.deletion_intents (entry_id, entity_type, entity_id, user_id, created_at, "
                   "profile_version, confirmed_at) VALUES (gen_random_uuid(), %s, %s, %s, now(), %s, %s)")
-        # Not refused by: an unconfirmed profile intent, or a confirmed intent of another type.
-        admin.execute(insert, ("profile", user, user, 2, None))
+        # Not refused by intents of other types, confirmed or not.
         admin.execute(insert, ("item", str(uuid.uuid4()), user, None, datetime.now(timezone.utc)))
+        admin.execute(insert, ("photo", str(uuid.uuid4()), user, None, None))
         assert grants(admin) == approved
     command.downgrade(config, "0009_restorer")  # allowed
     with connect(database=scratch_db) as admin:
         assert grants(admin) == set()  # both 0010 privileges revoked
         assert value(admin, "SELECT count(*) FROM dolab.deletion_intents") == 2  # nothing removed
     command.upgrade(config, "head")
-    with connect(database=scratch_db) as admin:
-        admin.execute(insert, ("profile", user, user, 2, datetime.now(timezone.utc)))
-    with pytest.raises(Exception, match="refusing to downgrade 0010: 1 confirmed profile deletions are not complete"):
-        command.downgrade(config, "0009_restorer")
-    with connect(database=scratch_db) as admin:  # nothing changed: fix forward
-        assert value(admin, "SELECT version_num FROM dolab.alembic_version") == "0010_profile_deletion_ledger"
-        assert grants(admin) == approved
-        assert value(admin, "SELECT count(*) FROM dolab.deletion_intents") == 3
+    # Refused by a profile intent, confirmed or not: an unconfirmed one may have its entry in the
+    # ledger too (the server stopped before confirming; Copilot's review of #90).
+    for confirmed, count in ((None, 1), (datetime.now(timezone.utc), 2)):
+        with connect(database=scratch_db) as admin:
+            admin.execute(insert, ("profile", user, user, 2, confirmed))
+        with pytest.raises(Exception, match=f"refusing to downgrade 0010: {count} profile deletions are not complete"):
+            command.downgrade(config, "0009_restorer")
+        with connect(database=scratch_db) as admin:  # nothing changed: fix forward
+            assert value(admin, "SELECT version_num FROM dolab.alembic_version") == "0010_profile_deletion_ledger"
+            assert grants(admin) == approved
+            assert value(admin, "SELECT count(*) FROM dolab.deletion_intents") == 2 + count
+
+
+def test_a_deletion_settled_before_its_confirmation_stops_there(db_client, signup, monkeypatch):  # noqa: F811
+    # Ali's decision on #86 (Copilot's review of #90): the confirmation updates one row, or the
+    # intent was settled elsewhere. Here the reconciliation completes the deletion from the entry
+    # between the ledger write and the confirmation: the confirmation finds no row, puts nothing
+    # back, and the request stops (204) without a second deletion.
+    from app import deletion, ledger_store
+    from tests.test_pg_deleter_functions import reconcile
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)
+    real_write, written = ledger_store.write_entry, []
+
+    def write_then_reconcile(writer, entry):
+        real_write(writer, entry)
+        written.append(entry.entry_id)
+        assert reconcile(entry.entry_id, "profile", user_id, user_id) == "deleted"
+
+    monkeypatch.setattr(ledger_store, "write_entry", write_then_reconcile)
+    calls = []
+    real_delete = profile_version.delete_profile
+    monkeypatch.setattr(profile_version, "delete_profile", lambda *a: calls.append(a) or real_delete(*a))
+    assert db_client.delete("/me/profile", headers=headers).status_code == 204
+    assert calls == []  # step 4 skipped
+    assert _intents(user_id) == []  # not put back
+    assert db_client.get("/me/profile", headers=headers).json()["height_cm"] is None
+    assert reconcile(written[0], "profile", user_id, user_id) == "already_done"
+
+
+def test_the_restore_reader_applies_an_entry_the_writer_made(db_client, signup, monkeypatch, tmp_path):  # noqa: F811
+    # Design, section 6 (Copilot's review of #90): a v2 profile entry written by DELETE
+    # /me/profile is read and applied by the restore reader (request R) to a database restored
+    # from before the deletion.
+    import json
+
+    from app import ledger, ledger_store, restore as RS
+    from app.jobs.reconcile import LocalLedgerReader
+    from tests.test_pg_roles import _conninfo
+    from tests.test_restore import KEYS
+
+    monkeypatch.setattr(ledger_store, "writer", ledger_store.LocalLedger(str(tmp_path)))
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)  # row and counter at 1: the backup
+    restore_point = datetime.now(timezone.utc) - timedelta(minutes=1)
+    assert db_client.delete("/me/profile", headers=headers).status_code == 204
+    [path] = [p for p in tmp_path.rglob("*") if p.is_file()]
+    body = json.loads(path.read_bytes())
+    assert body["v"] == 2 and body["entity_type"] == "profile" and body["entity_id"] == user_id
+    with connect() as admin:  # the database as restored from the backup taken before the deletion
+        admin.execute("INSERT INTO dolab.profiles (user_id, height_cm, version, updated_at) VALUES (%s, 175, 1, now())",
+                      (user_id,))
+        admin.execute("UPDATE dolab.users SET profile_version = 1 WHERE id = %s", (user_id,))
+    db = RS.PgDatabase(_conninfo("dolab_restorer").replace("postgresql://", "postgresql+psycopg://", 1))
+    try:
+        report = RS.run(LocalLedgerReader(str(tmp_path)), db, KEYS, restore_point)
+    finally:
+        db.close()
+    assert not report.blocked and RS.exit_code(report) == 0, report
+    with connect() as admin:
+        assert value(admin, "SELECT count(*) FROM dolab.profiles WHERE user_id = %s", user_id) == 0
+    assert ledger.WRITE_VERSION == 2

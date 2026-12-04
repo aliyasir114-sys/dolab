@@ -240,7 +240,9 @@ def delete_profile_with_ledger(db: Session, user_id: str) -> None:
             log.exception("deletion intent left behind after a failed ledger write: %s", entry.entry_id)
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "deleting is unavailable for a moment, try again shortly",
                             headers={"Retry-After": "30"}) from error
-    _confirm_intent(entry.entry_id)
+    if not _confirm_intent(entry.entry_id):
+        log.info("profile deletion %s was settled before its confirmation; nothing left to do", entry.entry_id)
+        return
     for attempt in range(DELETION_TRIES):
         try:
             if profile_version.current(db, user_id) is None:
@@ -281,17 +283,20 @@ CONFIRM_TRIES = 3
 CONFIRM_BACKOFF_SECONDS = 0.05
 
 
-def _confirm_intent_once(entry_id: str) -> None:
+def _confirm_intent_once(entry_id: str) -> bool:
+    """True if the intent was there and is now confirmed; False if it was gone."""
     with SessionLocal.begin() as db:
-        db.execute(update(DeletionIntent).where(DeletionIntent.entry_id == entry_id)
-                   .values(confirmed_at=clock.now()))
+        result = db.execute(update(DeletionIntent).where(DeletionIntent.entry_id == entry_id)
+                            .values(confirmed_at=clock.now()))
+        return result.rowcount == 1
 
 
-def _confirm_intent(entry_id: str) -> None:
+def _confirm_intent(entry_id: str) -> bool:
     """Mark the intent's entry as confirmed (design, section 2, step 3): one UPDATE of
     confirmed_at, the only column of deletion_intents the app role may change (migration 0010).
-    If the row is gone, the reconciliation job has already completed the deletion from the ledger
-    entry (or a later deletion covered it): nothing is put back, and step 4 finds nothing to do.
+    Returns False if the row is gone: the reconciliation job already completed the deletion from
+    the ledger entry, or a later deletion covered it. Nothing is put back, and the caller skips
+    step 4 (Ali's decision on #86: one row updated, or the intent was settled elsewhere).
 
     A database error is retried CONFIRM_TRIES times in all. If it persists: 503, and nothing is
     deleted. The intent stays as it is (unconfirmed, so it refuses writes for UNCONFIRMED_BLOCKS
@@ -299,8 +304,7 @@ def _confirm_intent(entry_id: str) -> None:
     deletes nothing if a newer profile was written ('superseded'); a new DELETE covers it."""
     for attempt in range(CONFIRM_TRIES):
         try:
-            _confirm_intent_once(entry_id)
-            return
+            return _confirm_intent_once(entry_id)
         except SQLAlchemyError as error:
             if attempt + 1 < CONFIRM_TRIES:
                 log.warning("confirming deletion intent %s retried after %s (try %d of %d)", entry_id,

@@ -260,7 +260,22 @@ def test_a_profile_intent_for_an_account_without_a_profile_is_absent(db_client, 
     entry = intent("profile", user_id, user_id, profile_version=1)
     assert reconcile(entry, "profile", user_id, user_id, dry_run=True) == "absent"
     assert reconcile(entry, "profile", user_id, user_id) == "absent"
-    assert state()["deletion_intents"] == [] and state()["reconciled_entries"] == []
+    # Recorded, so running it again is safe (design, section 5.1; Copilot's review of #90).
+    assert state()["deletion_intents"] == [] and [str(r[0]) for r in state()["reconciled_entries"]] == [entry]
+    assert audit()[-1] == ("reconciler", "reconcile.entry", entry, "profile", "absent")
+    assert reconcile(entry, "profile", user_id, user_id) == "already_done"
+
+
+def test_a_profile_intent_for_a_deleted_account_is_absent_and_recorded(db_client, signup):
+    headers = signup("gone@example.com")
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    entry = intent("profile", user_id, user_id, profile_version=1)
+    assert db_client.delete("/me", headers=headers).status_code == 204
+    assert reconcile(entry, "profile", user_id, user_id, dry_run=True) == "absent"
+    assert [str(r[0]) for r in state()["deletion_intents"]] == [entry]  # the dry run changed nothing
+    assert reconcile(entry, "profile", user_id, user_id) == "absent"
+    assert state()["deletion_intents"] == [] and [str(r[0]) for r in state()["reconciled_entries"]] == [entry]
+    assert reconcile(entry, "profile", user_id, user_id) == "already_done"
 
 
 def test_a_profile_entry_naming_another_users_profile_deletes_nothing(db_client, signup):
