@@ -1,0 +1,49 @@
+# The restore generation register only grows (ops/restore-generations.json; plan 4.10.1أ, design
+# section 5.3; notice #95). Runs on every pull request and push, without a path filter, so it can
+# be a required check of main's branch protection (step H).
+name: Restore generations
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  append-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The checker's own tests
+        working-directory: ops
+        run: python -m unittest -v test_check_restore_generations
+      - name: The register only grows
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -eu
+          file=ops/restore-generations.json
+          if [ "$EVENT" = pull_request ]; then
+            base="origin/$BASE_REF"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] \
+               && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base="$BEFORE"
+          else
+            base="origin/main"  # a new branch: compare with main
+          fi
+          if git cat-file -e "$base:$file" 2>/dev/null; then
+            git show "$base:$file" > /tmp/base.json
+            python ops/check_restore_generations.py --base /tmp/base.json --head "$file"
+          else
+            echo "no register at $base: checking the file on its own"
+            python ops/check_restore_generations.py --head "$file"
+          fi

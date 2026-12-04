@@ -52,5 +52,8 @@ for module in (auth, items, photos, donations, dashboard):
 
 
 @app.get("/health", tags=["meta"])
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def health() -> dict[str, str | int]:
+    # The restore generation this server stamps on profile versions (design, section 5.3): the
+    # restore procedure's closing check and the daily check compare it with the highest
+    # generation in ops/restore-generations.json (plan 4.10.1أ; notice #95).
+    return {"status": "ok", "restore_generation": settings.restore_generation}
