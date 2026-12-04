@@ -12,6 +12,7 @@ pytestmark = pytest.mark.skipif(not ADMIN_URL, reason="needs PostgreSQL (DOLAB_T
 from app import deletion, ledger, ledger_store  # noqa: E402
 from app.jobs import reconcile as R  # noqa: E402
 from tests.test_pg_deleter_functions import audit, db_client, intent, state, wardrobe  # noqa: E402,F401
+from tests.test_pg_roles import scratch_db  # noqa: E402,F401
 
 SIGNER = ledger.private_key_from_seed(ledger.TEST_SEEDS["test-1"])
 KEYS = ledger.public_keys(",".join(f"{k}:{v}" for k, v in ledger.TEST_PUBLIC_KEYS.items()))
@@ -216,3 +217,94 @@ def new_gone_item(client, headers):
     assert client.delete(f"/items/{item_id}", headers=headers).status_code == 204
     return item_id
 
+
+
+# ------------------------------------------------------------------ stuck profile intents (migration 0011, notice #91)
+
+def _profile_intent(user_id, age, confirmed=False) -> str:
+    entry_id = str(uuid.uuid4())
+    with connect() as admin:
+        admin.execute("INSERT INTO dolab.deletion_intents (entry_id, entity_type, entity_id, user_id, created_at, "
+                      "profile_version, confirmed_at) VALUES (%s, 'profile', %s, %s, now() - %s, 1, %s)",
+                      (entry_id, user_id, user_id, age, datetime.now(timezone.utc) if confirmed else None))
+    return entry_id
+
+
+def test_the_stuck_function_lists_old_profile_intents_only_and_changes_nothing(db_client, signup):
+    _, user_id, item_id, _ = wardrobe(db_client, signup)
+    old_confirmed = _profile_intent(user_id, timedelta(hours=3), confirmed=True)
+    old_unconfirmed = _profile_intent(user_id, timedelta(hours=5))
+    _profile_intent(user_id, timedelta(minutes=30), confirmed=True)  # a request still in progress
+    intent("item", item_id, user_id, age=timedelta(days=2))  # another type: never listed
+    before = state()
+    with connect(E.RECONCILER) as conn:
+        listed = rows(conn, "SELECT entry_id FROM dolab.reconcile_stuck_profile_intents(interval '2 hours')")
+        with pytest.raises(Exception, match="non-negative age"):
+            conn.execute("SELECT * FROM dolab.reconcile_stuck_profile_intents(NULL)")
+    assert [r[0] for r in listed] == [old_unconfirmed, old_confirmed]  # oldest first; ids only
+    assert state() == before
+
+
+def test_the_job_alerts_on_a_stuck_intent_keeps_it_and_fails(db_client, signup, tmp_path):
+    _, user_id, _, _ = wardrobe(db_client, signup)
+    stuck = _profile_intent(user_id, timedelta(hours=3), confirmed=True)  # its entry was lost
+    report = job(tmp_path)
+    assert report.stuck == 1 and report.purged is None and R.exit_code(report) == R.EXIT_PROBLEMS
+    assert [str(i[0]) for i in state()["deletion_intents"]] == [stuck]  # kept
+    assert [o for o, _ in runs(report.started)] == ["failed"]
+
+
+def test_a_profile_intent_with_a_valid_entry_is_completed_not_reported(db_client, signup, tmp_path):
+    _, user_id, _, _ = wardrobe(db_client, signup)
+    entry = signed("profile", user_id, user_id, age=timedelta(hours=3))
+    put(tmp_path, entry)
+    with connect() as admin:
+        admin.execute("INSERT INTO dolab.deletion_intents (entry_id, entity_type, entity_id, user_id, created_at, "
+                      "profile_version, confirmed_at) VALUES (%s, 'profile', %s, %s, now() - interval '3 hours', "
+                      "1, now())", (entry.entry_id, user_id, user_id))
+    report = job(tmp_path)
+    assert report.stuck == 0 and report.clean and R.exit_code(report) == R.EXIT_OK
+    assert state()["deletion_intents"] == []
+
+
+def test_a_dry_run_reports_a_stuck_intent_and_changes_nothing(db_client, signup, tmp_path):
+    _, user_id, _, _ = wardrobe(db_client, signup)
+    _profile_intent(user_id, timedelta(hours=3))
+    before = state()
+    report = job(tmp_path, dry_run=True)
+    assert report.stuck == 1 and R.exit_code(report) == R.EXIT_PROBLEMS
+    assert state() == before
+
+
+def test_the_purge_never_removes_a_profile_intent(db_client, signup):
+    _, user_id, item_id, _ = wardrobe(db_client, signup)
+    old_item = intent("item", item_id, user_id, age=timedelta(days=40))
+    old_profile = _profile_intent(user_id, timedelta(days=40), confirmed=True)
+    with connect(E.RECONCILER) as conn:
+        assert value(conn, "SELECT dolab.reconcile_purge_intents(true)") == 1
+        assert value(conn, "SELECT dolab.reconcile_purge_intents(false)") == 1
+    left = [str(i[0]) for i in state()["deletion_intents"]]
+    assert old_profile in left and old_item not in left
+
+
+def test_0011_downgrades_to_0006s_purge_and_drops_the_function(scratch_db, monkeypatch):
+    from alembic import command
+
+    from tests.test_pg_roles import _alembic
+
+    def source(admin, signature):
+        return value(admin, "SELECT pg_get_functiondef(%s::regprocedure)", signature)
+
+    config = _alembic(scratch_db, monkeypatch)
+    command.upgrade(config, "head")
+    with connect(database=scratch_db) as admin:
+        assert "entity_type <> 'profile'" in source(admin, "dolab.reconcile_purge_intents(boolean)")
+        assert value(admin, "SELECT has_function_privilege('dolab_reconciler', "
+                            "'dolab.reconcile_stuck_profile_intents(interval)', 'EXECUTE')") is True
+    command.downgrade(config, "0010_profile_deletion_ledger")
+    with connect(database=scratch_db) as admin:
+        assert "entity_type <> 'profile'" not in source(admin, "dolab.reconcile_purge_intents(boolean)")
+        assert value(admin, "SELECT to_regprocedure('dolab.reconcile_stuck_profile_intents(interval)')") is None
+        assert value(admin, "SELECT has_function_privilege('dolab_reconciler', "
+                            "'dolab.reconcile_purge_intents(boolean)', 'EXECUTE')") is True
+    command.upgrade(config, "head")

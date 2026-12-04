@@ -12,7 +12,8 @@ What it may do, and nothing more:
 - read the deletion ledger (list and get; it has no way to write or delete there) with the
   Ed25519 public keys only. It refuses to start if a signing key is in its environment;
 - connect to PostgreSQL as dolab_reconciler, which has no privilege on any table and may only run
-  dolab.reconcile_apply, dolab.reconcile_purge_intents and dolab.reconcile_record_run.
+  dolab.reconcile_apply, dolab.reconcile_purge_intents, dolab.reconcile_record_run and
+  dolab.reconcile_stuck_profile_intents (migration 0011).
 
 A run, in this order (Ali, 2026-11-26):
 1. Take the run lock (a PostgreSQL advisory lock). If another run holds it, stop: exit 3.
@@ -21,8 +22,13 @@ A run, in this order (Ali, 2026-11-26):
 3. Read and verify every entry (ledger-entry-v1 and v2: format, object name, known key, signature, age).
    An invalid entry is counted and never acted on. An entry older than 31 days is skipped.
 4. Call reconcile_apply for each valid entry. One failure is counted and the others go on.
-5. Only if every entry was valid, every call succeeded and no entry named an entity its user
-   does not own: purge intents older than 31 days.
+4b. Ask for profile deletion intents older than STUCK_AFTER (migration 0011; notice #91). Each one
+   that no valid entry settled in this run is stuck: its deletion was asked for and not
+   completed. It is logged as an ALERT (entry id only) and fails the run. Such intents are never
+   purged; a person settles them (services/api/README.md).
+5. Only if every entry was valid, every call succeeded, no entry named an entity its user
+   does not own and no profile intent is stuck: purge intents older than 31 days (never a
+   profile intent, migration 0011).
 6. Record the run (counts only). It is recorded as failed if any entry was invalid, any error
    happened, or any owner_mismatch was found (a forged or corrupted intent: it must alert).
    Exit 1 in that case, 0 otherwise.
@@ -30,7 +36,7 @@ A run, in this order (Ali, 2026-11-26):
 --dry-run changes nothing: reconcile_apply and the purge are asked what they would do, and the run
 is not recorded. Logs carry counts, outcomes and entry ids only; never user or entity ids.
 
-Exit codes: 0 done; 1 done with invalid entries, errors or an owner mismatch; 2 ledger listing failed; 3 another run
+Exit codes: 0 done; 1 done with invalid entries, errors, an owner mismatch or a stuck profile intent; 2 ledger listing failed; 3 another run
 is in progress; 4 refused to start (configuration).
 """
 import argparse
@@ -49,6 +55,10 @@ from .. import ledger
 log = logging.getLogger("dolab.jobs.reconcile")
 
 ROLE = "dolab_reconciler"
+# A profile intent older than this, with no valid entry settling it in the run, is stuck. Long
+# enough for any request still in progress (steps 1 to 4 take seconds), short enough to alert the
+# same day (notice #91, option C).
+STUCK_AFTER = timedelta(hours=2)
 WINDOW = timedelta(days=31)
 # A deleted_at further ahead than this is not a clock difference: the entry is refused.
 FUTURE_TOLERANCE = timedelta(minutes=10)
@@ -231,6 +241,8 @@ class Database(Protocol):
 
     def purge(self, dry_run: bool) -> int: ...
 
+    def stuck_profile_intents(self, older_than: timedelta) -> list[str]: ...
+
     def record(self, report: "Report") -> None: ...
 
 
@@ -259,12 +271,16 @@ class PgDatabase:
     def purge(self, dry_run: bool) -> int:
         return self.conn.execute("SELECT dolab.reconcile_purge_intents(%s)", (dry_run,)).fetchone()[0]
 
+    def stuck_profile_intents(self, older_than: timedelta) -> list[str]:
+        return [r[0] for r in self.conn.execute(
+            "SELECT entry_id FROM dolab.reconcile_stuck_profile_intents(%s)", (older_than,)).fetchall()]
+
     def record(self, report: "Report") -> None:
         c = report.outcomes
         self.conn.execute(
             "SELECT dolab.reconcile_record_run(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
             (report.started, report.finished, report.read, report.valid, report.invalid, c["deleted"],
-             c["already_done"], c["absent"], c["no_intent"], c["owner_mismatch"], report.errors),
+             c["already_done"], c["absent"], c["no_intent"], c["owner_mismatch"], report.errors + report.stuck),
         )
 
     def close(self) -> None:
@@ -286,20 +302,22 @@ class Report:
     errors: int = 0  # read or reconcile_apply failures, and a failed listing
     outcomes: dict[str, int] = field(default_factory=lambda: dict.fromkeys(OUTCOMES, 0))
     purged: int | None = None  # None: the purge did not run
+    stuck: int = 0  # profile intents older than STUCK_AFTER that no valid entry settled (0011)
 
     @property
     def clean(self) -> bool:
         # An owner mismatch deletes nothing, but it means an intent names someone else's data:
         # the run fails, so a scheduler watching the exit code alerts on it (review of #58).
         return (not self.listing_failed and self.invalid == 0 and self.errors == 0
-                and self.outcomes["owner_mismatch"] == 0)
+                and self.outcomes["owner_mismatch"] == 0 and self.stuck == 0)
 
     def summary(self) -> str:
         outcomes = ", ".join(f"{name} {count}" for name, count in self.outcomes.items())
         purge = "skipped" if self.purged is None else (f"would purge {self.purged}" if self.dry_run
                                                         else f"purged {self.purged}")
         return (f"{'dry run: ' if self.dry_run else ''}read {self.read}, valid {self.valid}, invalid {self.invalid}, "
-                f"too old {self.too_old}, errors {self.errors}; {outcomes}; intents {purge}"
+                f"too old {self.too_old}, errors {self.errors}, stuck profile intents {self.stuck}; {outcomes}; "
+                f"intents {purge}"
                 f"{'; LEDGER LISTING FAILED' if self.listing_failed else ''}")
 
 
@@ -317,6 +335,7 @@ def run(reader: LedgerReader, db: Database, public_keys: dict, *, dry_run: bool 
         return _finish(report, db, now)
     report.read = len(names)
     oldest, newest = report.started - WINDOW, report.started + FUTURE_TOLERANCE
+    settled: set[str] = set()  # profile entries settled (or, in a dry run, that would be) in this run
     for name in names:
         # 3. Verify.
         try:
@@ -350,10 +369,23 @@ def run(reader: LedgerReader, db: Database, public_keys: dict, *, dry_run: bool 
             report.errors += 1
             continue
         report.outcomes[outcome] += 1
+        if entry.entity_type == "profile" and outcome not in ("no_intent", "owner_mismatch"):
+            settled.add(entry.entry_id)
         if outcome == "owner_mismatch":
             log.error("ALERT entry %s names an entity its user does not own; nothing deleted", entry.entry_id)
         elif outcome != "already_done":
             log.info("entry %s: %s", entry.entry_id, outcome)
+    # 4b. Stuck profile intents: alert, and fail the run.
+    try:
+        for entry_id in db.stuck_profile_intents(STUCK_AFTER):
+            if entry_id in settled:
+                continue
+            log.error("ALERT profile deletion intent %s is stuck: no valid ledger entry settled it; "
+                      "the deletion asked for is not complete", entry_id)
+            report.stuck += 1
+    except Exception as error:  # noqa: BLE001
+        log.error("the stuck profile intents could not be read (%s)", type(error).__name__)
+        report.errors += 1
     # 5. Purge old intents only after a clean, complete run.
     if report.clean:
         try:
@@ -362,7 +394,8 @@ def run(reader: LedgerReader, db: Database, public_keys: dict, *, dry_run: bool 
             log.error("intent purge failed (%s)", type(error).__name__)
             report.errors += 1
     else:
-        log.warning("intent purge skipped: the run had invalid entries, errors or an owner mismatch")
+        log.warning("intent purge skipped: the run had invalid entries, errors, an owner mismatch or a stuck "
+                    "profile intent")
     return _finish(report, db, now)
 
 

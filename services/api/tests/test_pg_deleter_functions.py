@@ -27,6 +27,7 @@ APPLY = "dolab.apply_deletion(text,uuid,uuid)"
 APPLY_PROFILE = "dolab.apply_profile_deletion(uuid,bigint)"  # migration 0008
 RECONCILE = "dolab.reconcile_apply(uuid,text,uuid,uuid,boolean)"
 PURGE = "dolab.reconcile_purge_intents(boolean)"
+STUCK = "dolab.reconcile_stuck_profile_intents(interval)"  # migration 0011
 RECORD = ("dolab.reconcile_record_run(timestamp with time zone,timestamp with time zone,integer,integer,integer,"
           "integer,integer,integer,integer,integer,integer)")
 STATE_TABLES = ("users", "profiles", "items", "item_photos", "wear_logs", "item_status_changes", "donations",
@@ -115,7 +116,7 @@ def test_db2_the_reconciler_cannot_create_switch_or_alter():
 
 def test_db3_the_functions_are_locked_down():
     with connect() as admin:
-        for function in (APPLY, APPLY_PROFILE, RECONCILE, RECORD, PURGE):
+        for function in (APPLY, APPLY_PROFILE, RECONCILE, RECORD, PURGE, STUCK):
             owner, definer, config = rows(admin, "SELECT pg_get_userbyid(proowner), prosecdef, proconfig "
                                                  "FROM pg_proc WHERE oid = %s::regprocedure", function)[0]
             assert owner == E.DELETER and definer is True, function
@@ -125,7 +126,7 @@ def test_db3_the_functions_are_locked_down():
 
 
 def test_db4_who_may_run_what():
-    expected = {E.RECONCILER: {RECONCILE, RECORD, PURGE}, E.APP: {APPLY, APPLY_PROFILE}, E.DEPLOY: set()}
+    expected = {E.RECONCILER: {RECONCILE, RECORD, PURGE, STUCK}, E.APP: {APPLY, APPLY_PROFILE}, E.DEPLOY: set()}
     with connect() as admin:
         functions = [f for (f,) in rows(admin, "SELECT p.oid::regprocedure::text FROM pg_proc p "
                                                "JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'dolab'")]
@@ -139,6 +140,7 @@ def test_the_api_cannot_reconcile_or_read_the_audit_log():
         assert denied(conn, "SELECT dolab.reconcile_apply(gen_random_uuid(), 'item', gen_random_uuid(), "
                             "gen_random_uuid(), true)")
         assert denied(conn, "SELECT dolab.reconcile_purge_intents(true)")
+        assert denied(conn, "SELECT * FROM dolab.reconcile_stuck_profile_intents(interval '0')")
         assert denied(conn, "SELECT 1 FROM dolab.audit_log")
         assert denied(conn, "SELECT 1 FROM dolab.reconciled_entries")
 
