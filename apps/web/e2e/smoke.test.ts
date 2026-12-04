@@ -48,6 +48,18 @@ after(async () => {
   await browser?.close();
 });
 
+/** Wait for the page's h1; on a timeout, say where the page actually is (flaky-test diagnosis, notice #92). */
+async function heading(title: string, timeout = 30_000) {
+  try {
+    await page.getByRole("heading", { level: 1, name: title }).waitFor({ timeout });
+  } catch (error) {
+    const h1 = await page.locator("h1").allInnerTexts().catch(() => []);
+    const cookie = await refreshCookie().catch(() => undefined);
+    throw new Error(`no h1 "${title}" at ${page.url()}; h1s ${JSON.stringify(h1)}; refresh cookie ${cookie ? "set" : "absent"}; ` +
+      `${(error as Error).message.split("\n")[0]}`);
+  }
+}
+
 async function shot(name: string) {
   // Pointer out of the way, so no button is caught mid-hover.
   await page.mouse.move(0, 0);
@@ -196,7 +208,7 @@ test("screens for design review (screenshots only)", async () => {
   // Navigate explicitly so this screenshot scenario does not depend on the previous test's final page state.
   await page.goto(`${WEB}/en/wardrobe/new`);
   await page.waitForURL(/\/en\/wardrobe\/new$/);
-  await page.getByRole("heading", { level: 1, name: en.item.addTitle }).waitFor({ state: "visible" });
+  await heading(en.item.addTitle);
   await shot("08-add-item-en");
   // Fields on one row line up: the currency label stays on one line.
   const tops = await page.locator("#purchaseDate, #price, #currency").evaluateAll((els) =>
@@ -212,7 +224,7 @@ test("screens for design review (screenshots only)", async () => {
   ];
   for (const [name, path, title] of screens) {
     await page.goto(`${WEB}${path}`);
-    await page.getByRole("heading", { level: 1, name: title }).waitFor();
+    await heading(title);
     await shot(name);
   }
   await page.goto(`${WEB}/ar/sign-up`);
@@ -234,7 +246,7 @@ test("screens for design review (screenshots only)", async () => {
     ["19-add-item-en-phone", "/en/wardrobe/new", en.item.addTitle],
   ] as Array<[string, string, string]>) {
     await page.goto(`${WEB}${path}`);
-    await page.getByRole("heading", { level: 1, name: title }).waitFor();
+    await heading(title);
     await shot(name);
   }
   // On the phone the two form buttons share the width evenly.
