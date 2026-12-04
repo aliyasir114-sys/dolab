@@ -675,7 +675,7 @@ def test_a_confirmation_that_fails_once_is_retried_and_the_deletion_completes(db
     assert db_client.get("/me/profile", headers=headers).json()["height_cm"] is None
 
 
-def test_the_0010_downgrade_refuses_while_a_profile_deletion_is_pending(scratch_db, monkeypatch):
+def test_the_0010_downgrade_refuses_while_profile_deletions_may_be_in_the_ledger(scratch_db, monkeypatch):
     from alembic import command
 
     from tests.test_pg_roles import _alembic
@@ -687,36 +687,43 @@ def test_the_0010_downgrade_refuses_while_a_profile_deletion_is_pending(scratch_
             "WHERE a.attrelid = 'dolab.deletion_intents'::regclass AND a.attname IN ('confirmed_at', 'profile_version') "
             "AND x.grantee::regrole::text IN ('dolab_app', 'dolab_deleter')").fetchall()}
 
-    approved = {("dolab_app", "UPDATE", "confirmed_at"), ("dolab_deleter", "SELECT", "profile_version")}
-    config = _alembic(scratch_db, monkeypatch)
-    command.upgrade(config, "head")
-    with connect(database=scratch_db) as admin:
-        user = value(admin, "INSERT INTO dolab.users (id, email, password_hash, locale, timezone, account_type, "
-                            "token_version, profile_version, created_at, updated_at) VALUES (gen_random_uuid()::text, "
-                            "'d@example.com', 'x', 'ar', 'UTC', 'individual', 0, 2, now(), now()) RETURNING id")
-        insert = ("INSERT INTO dolab.deletion_intents (entry_id, entity_type, entity_id, user_id, created_at, "
-                  "profile_version, confirmed_at) VALUES (gen_random_uuid(), %s, %s, %s, now(), %s, %s)")
-        # Not refused by intents of other types, confirmed or not.
-        admin.execute(insert, ("item", str(uuid.uuid4()), user, None, datetime.now(timezone.utc)))
-        admin.execute(insert, ("photo", str(uuid.uuid4()), user, None, None))
-        assert grants(admin) == approved
-    command.downgrade(config, "0009_restorer")  # allowed
-    with connect(database=scratch_db) as admin:
-        assert grants(admin) == set()  # both 0010 privileges revoked
-        assert value(admin, "SELECT count(*) FROM dolab.deletion_intents") == 2  # nothing removed
-    command.upgrade(config, "head")
-    # Refused by a profile intent, confirmed or not: an unconfirmed one may have its entry in the
-    # ledger too (the server stopped before confirming; Copilot's review of #90).
-    for confirmed, count in ((None, 1), (datetime.now(timezone.utc), 2)):
-        with connect(database=scratch_db) as admin:
-            admin.execute(insert, ("profile", user, user, 2, confirmed))
-        with pytest.raises(Exception, match=f"refusing to downgrade 0010: {count} profile deletions are not complete"):
+    def refused(match: str, intents: int, version: int) -> None:
+        with pytest.raises(Exception, match=match):
             command.downgrade(config, "0009_restorer")
         with connect(database=scratch_db) as admin:  # nothing changed: fix forward
             assert value(admin, "SELECT version_num FROM dolab.alembic_version") == "0010_profile_deletion_ledger"
             assert grants(admin) == approved
-            assert value(admin, "SELECT count(*) FROM dolab.deletion_intents") == 2 + count
+            assert value(admin, "SELECT count(*) FROM dolab.deletion_intents") == intents
+            assert value(admin, "SELECT profile_version FROM dolab.users") == version
 
+    approved = {("dolab_app", "UPDATE", "confirmed_at"), ("dolab_deleter", "SELECT", "profile_version")}
+    insert = ("INSERT INTO dolab.deletion_intents (entry_id, entity_type, entity_id, user_id, created_at, "
+              "profile_version, confirmed_at) VALUES (gen_random_uuid(), %s, %s, %s, now(), %s, %s)")
+    config = _alembic(scratch_db, monkeypatch)
+    command.upgrade(config, "head")
+    with connect(database=scratch_db) as admin:
+        # An account that never saved or deleted a profile (counter 0) and intents of other types.
+        user = value(admin, "INSERT INTO dolab.users (id, email, password_hash, locale, timezone, account_type, "
+                            "token_version, profile_version, created_at, updated_at) VALUES (gen_random_uuid()::text, "
+                            "'d@example.com', 'x', 'ar', 'UTC', 'individual', 0, 0, now(), now()) RETURNING id")
+        admin.execute(insert, ("item", str(uuid.uuid4()), user, None, datetime.now(timezone.utc)))
+        admin.execute(insert, ("photo", str(uuid.uuid4()), user, None, None))
+        assert grants(admin) == approved
+    command.downgrade(config, "0009_restorer")  # allowed: no profile entry can exist
+    with connect(database=scratch_db) as admin:
+        assert grants(admin) == set()  # both 0010 privileges revoked
+        assert value(admin, "SELECT count(*) FROM dolab.deletion_intents") == 2  # nothing removed
+    command.upgrade(config, "head")
+    # A completed profile deletion: no intent left, its entry still in the ledger, the counter at 2
+    # (Copilot's review of 96cb1d6).
+    with connect(database=scratch_db) as admin:
+        admin.execute("UPDATE dolab.users SET profile_version = 2")
+    refused("refusing to downgrade 0010: 1 accounts have profile versions", 2, 2)
+    # A pending profile deletion, unconfirmed then confirmed (Copilot's review of 7d2bd0e).
+    for confirmed, count in ((None, 1), (datetime.now(timezone.utc), 2)):
+        with connect(database=scratch_db) as admin:
+            admin.execute(insert, ("profile", user, user, 2, confirmed))
+        refused(f"refusing to downgrade 0010: {count} profile deletions are not complete", 2 + count, 2)
 
 def test_a_deletion_settled_before_its_confirmation_stops_there(db_client, signup, monkeypatch):  # noqa: F811
     # Ali's decision on #86 (Copilot's review of #90): the confirmation updates one row, or the
