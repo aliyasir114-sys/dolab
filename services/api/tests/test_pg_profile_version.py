@@ -573,7 +573,7 @@ def _stuck_confirmed_intent(db_client, headers, monkeypatch) -> None:
 
 
 def test_a_later_deletion_clears_an_earlier_stuck_intent_of_the_same_user_only(db_client, signup, monkeypatch):  # noqa: F811
-    stuck, other = signup(), signup()
+    stuck, other = signup("stuck@example.com"), signup("other@example.com")
     stuck_id = db_client.get("/me", headers=stuck).json()["id"]
     other_id = db_client.get("/me", headers=other).json()["id"]
     save_profile(db_client, stuck, FULL)
