@@ -6,7 +6,16 @@ SHIRT = {"name": "Classic white shirt", "category": "shirt", "primary_color": "w
 
 
 def test_health(client):
-    assert client.get("http://testserver/health").json() == {"status": "ok"}
+    assert client.get("http://testserver/health").json() == {"status": "ok", "restore_generation": 0}
+
+
+def test_health_announces_the_restore_generation(client, monkeypatch):
+    import dataclasses
+
+    from app import main
+
+    monkeypatch.setattr(main, "settings", dataclasses.replace(main.settings, restore_generation=3))
+    assert client.get("http://testserver/health").json() == {"status": "ok", "restore_generation": 3}
 
 
 # --- account ---------------------------------------------------------------
