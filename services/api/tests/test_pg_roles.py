@@ -446,7 +446,7 @@ def test_db22_migrations_on_empty_database_as_deploy(scratch_db, monkeypatch):
     command.upgrade(config, "head")
     command.check(config)  # the models and the migrations agree
     with connect(database=scratch_db) as conn:
-        assert value(conn, "SELECT version_num FROM dolab.alembic_version") == "0010_profile_deletion_ledger"
+        assert value(conn, "SELECT version_num FROM dolab.alembic_version") == "0011_stuck_profile_intents"
         assert set(owners(conn, _TABLES).values()) == {E.OWNER}
         for table, expected in E.TABLES.items():
             assert acl(conn, _TABLES)[table] == expected, table

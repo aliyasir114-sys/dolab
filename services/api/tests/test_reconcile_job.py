@@ -41,9 +41,9 @@ class FakeReader:
 
 
 class FakeDb:
-    def __init__(self, outcome="deleted", fail_for=()):
-        self.outcome, self.fail_for = outcome, set(fail_for)
-        self.calls, self.recorded = [], []
+    def __init__(self, outcome="deleted", fail_for=(), stuck=()):
+        self.outcome, self.fail_for, self.stuck = outcome, set(fail_for), list(stuck)
+        self.calls, self.recorded, self.stuck_asked = [], [], []
 
     def lock(self):
         return True
@@ -57,6 +57,12 @@ class FakeDb:
     def purge(self, dry_run):
         self.calls.append(("purge", dry_run))
         return 2
+
+    def stuck_profile_intents(self, older_than):
+        self.stuck_asked.append(older_than)  # not in calls: a read, asked once per run
+        if self.stuck == ["fail"]:
+            raise RuntimeError("statement timeout")
+        return self.stuck
 
     def record(self, report):
         self.calls.append(("record",))
@@ -296,3 +302,39 @@ def test_the_summary_has_no_user_or_entity_ids(caplog):
     go(ledger_of(e))
     assert e.user_id not in caplog.text and e.entity_id not in caplog.text
     assert e.entry_id in caplog.text
+
+
+# ------------------------------------------------------------------ stuck profile intents (migration 0011, notice #91)
+
+def test_a_stuck_profile_intent_fails_the_run_skips_the_purge_and_alerts(caplog):
+    report, db, _ = go({}, FakeDb(stuck=["11111111-1111-4111-8111-111111111111"]))
+    assert db.stuck_asked == [R.STUCK_AFTER] and R.STUCK_AFTER == timedelta(hours=2)
+    assert report.stuck == 1 and not report.clean and R.exit_code(report) == R.EXIT_PROBLEMS
+    assert report.purged is None and ("purge", False) not in db.calls
+    assert db.recorded == [report]
+    assert any("ALERT profile deletion intent 11111111-1111-4111-8111-111111111111 is stuck" in r.getMessage()
+               for r in caplog.records)
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_a_profile_intent_settled_by_a_valid_entry_in_the_run_is_not_stuck(dry_run):
+    profile = entry(entity_type="profile")
+    report, db, _ = go(ledger_of(profile), FakeDb(stuck=[profile.entry_id]), dry_run=dry_run)
+    assert report.stuck == 0 and report.clean and report.purged == 2
+
+
+def test_a_profile_intent_whose_entry_finds_no_intent_or_another_owner_stays_stuck():
+    profile = entry(entity_type="profile")
+    for outcome in ("no_intent", "owner_mismatch"):
+        report, _, _ = go(ledger_of(profile), FakeDb(outcome=outcome, stuck=[profile.entry_id]))
+        assert report.stuck == 1 and not report.clean
+
+
+def test_no_stuck_intent_keeps_a_clean_run_clean():
+    report, db, _ = go({}, FakeDb())
+    assert report.stuck == 0 and report.clean and report.purged == 2 and db.stuck_asked == [R.STUCK_AFTER]
+
+
+def test_failing_to_read_the_stuck_intents_is_an_error():
+    report, db, _ = go({}, FakeDb(stuck=["fail"]))
+    assert report.errors == 1 and not report.clean and report.purged is None

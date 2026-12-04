@@ -137,6 +137,7 @@ FUNCTIONS: dict[str, dict[str, set[str]]] = {
     "integer,integer,integer,integer,integer,integer)": {RECONCILER: {"EXECUTE"}},
     # Migration 0006 (notice #57).
     "dolab.reconcile_purge_intents(boolean)": {RECONCILER: {"EXECUTE"}},
+    "dolab.reconcile_stuck_profile_intents(interval)": {RECONCILER: {"EXECUTE"}},  # migration 0011
 }
 TYPES: dict[str, dict[str, set[str]]] = {}
 

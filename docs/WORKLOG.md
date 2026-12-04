@@ -76,6 +76,7 @@ Add a line before you start (in progress) and update it when done.
 | 2026-12-02 | GitHub Copilot | حماية رتابة إصدار الملف للأدوار التشغيلية واختبارات PostgreSQL (إخطار #82) | `services/api/` | للمراجعة |
 | 2026-12-02 | GitHub Copilot | الطلب R: قارئ الاستعادة `app.restore` ودور `dolab_restorer` (إخطار #83، خطة سجل الحذف v2 في #79)؛ إصلاح رفض نقطة مستقبلية وبحث النيات المحلي (إخطار #85) | `services/api/`, `.github/workflows/api.yml`, `docs/proposals/phase-1-implementation-plan.md` §4.10.1أ | للمراجعة |
 | 2026-12-03 | Claude Code | إعادة تنفيذ الطلب C بعد التراجع #88 (إخطار #89، بأمر Ali؛ نطاق #86 وموافقاته): الكاتب يكتب v2، و`DELETE /me/profile` يمر عبر السجل (نية ثم إدخال موقّع ثم تأكيد ثم حذف)، و`PUT /me/profile` يرد `409 profile_deletion_pending` أثناء حذف معلّق، والترحيل 0010 يوسّع `dolab.reconcile_apply` لنوع `profile`. الفرق عن #87: تأكيد النية بـ`UPDATE` على `confirmed_at` وحده (صلاحية `UPDATE (confirmed_at)` لـ`dolab_app`)، وإصلاح تعليق PostgreSQL (اختبار من B لم يعد صالحاً تحت C ترك طلباً موقوفاً)، واختبارات تزامن ونافذة إضافية | للمراجعة |
+| 2026-12-04 | Claude Code | الترحيل 0011 (إخطار #91، الخيار ج بأمر Ali): `dolab.reconcile_stuck_profile_intents` لدور المطابقة وحده دون صلاحيات قراءة جديدة؛ مهمة المطابقة تنبّه على نية ملف شخصي أقدم من ساعتين لم يحسمها إدخال صالح وتفشل التشغيل؛ التطهير لا يمسّ نيات الملف الشخصي | للمراجعة |
 
 ## التالي / Next (Claude)
 
