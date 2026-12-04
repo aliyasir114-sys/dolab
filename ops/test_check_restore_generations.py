@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
-from check_restore_generations import check
+from check_restore_generations import check, check_new
 
 ONE = [{"date": "2027-01-10", "backup_id": "snap-2027-01-09", "generation": 1}]
 TWO = ONE + [{"date": "2027-03-02", "backup_id": "snap-2027-03-01", "generation": 2}]
@@ -50,6 +50,20 @@ class AppendOnly(unittest.TestCase):
                       "2027-01-10"):
             with self.subTest(entry=entry):
                 self.assertTrue(check(text([]), text([entry])))
+
+    def test_an_unreadable_or_invalid_base_fails_the_check(self):
+        # Copilot's review of #96: append-only cannot be shown against a broken base.
+        reordered = [dict(TWO[1], generation=1), dict(TWO[0], generation=2)]
+        for base in ("not json", "{}", text([{"date": "x"}]), text(list(reversed(TWO)))):
+            with self.subTest(base=base):
+                problems = check(base, text(reordered))
+                self.assertTrue(problems)
+                self.assertIn("the base register is not valid", problems[-1])
+
+    def test_a_new_register_must_start_empty(self):
+        self.assertEqual(check_new(text([])), [])
+        self.assertTrue(check_new(text(ONE)))
+        self.assertTrue(check_new("not json"))
 
     def test_a_file_that_is_not_a_json_list_is_refused(self):
         self.assertTrue(check(text([]), "{}"))

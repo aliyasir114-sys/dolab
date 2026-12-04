@@ -8,7 +8,11 @@ entry, or lowers a generation, could make a profile version handed out before a 
 again, so it is refused.
 
     python ops/check_restore_generations.py --base <file at the base> --head <file at the head>
+    python ops/check_restore_generations.py --new --head <file>    (no register at the base yet)
     python ops/check_restore_generations.py --head <file>          (the file on its own)
+
+A base that cannot be read as a register fails the check: append-only cannot be shown against it
+(Copilot's review of #96). A new register must start empty.
 
 Exit 0 if the head file is valid and only appends to the base file; 1 otherwise, with the reasons.
 """
@@ -67,20 +71,41 @@ def check(base_text: str | None, head_text: str) -> list[str]:
     if base_text is None:
         return problems
     base, base_problems = load(base_text, "base")
+    base_problems = base_problems or validate(base, "base")
     if base_problems:
-        return problems  # an unreadable base cannot be protected; the head is still checked
+        return problems + base_problems + ["the base register is not valid, so append-only cannot be checked; "
+                                           "repair the base first"]
     if len(head) < len(base) or head[: len(base)] != base:
         problems.append("only appending is allowed: an existing entry was removed, changed or moved")
+    return problems
+
+
+def check_new(head_text: str) -> list[str]:
+    """No register at the base: the one introduced must be valid and empty (generation 0)."""
+    head, problems = load(head_text, "head")
+    if problems:
+        return problems
+    problems = validate(head, "head")
+    if head:
+        problems.append("a new register must start empty ([]); generations are appended afterwards")
     return problems
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--base", type=Path, help="the register at the base (absent: the file is new)")
+    parser.add_argument("--new", action="store_true", help="there is no register at the base yet")
     parser.add_argument("--head", type=Path, required=True, help="the register as changed")
     args = parser.parse_args(argv)
-    base = args.base.read_text(encoding="utf-8") if args.base and args.base.exists() else None
-    problems = check(base, args.head.read_text(encoding="utf-8"))
+    if args.new and args.base:
+        parser.error("--new and --base exclude each other")
+    head = args.head.read_text(encoding="utf-8")
+    if args.new:
+        problems = check_new(head)
+    elif args.base:
+        problems = check(args.base.read_text(encoding="utf-8"), head)  # a missing base file fails
+    else:
+        problems = check(None, head)
     for problem in problems:
         print(f"restore-generations: {problem}", file=sys.stderr)
     if not problems:

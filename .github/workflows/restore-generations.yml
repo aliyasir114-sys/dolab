@@ -44,6 +44,6 @@ jobs:
             git show "$base:$file" > /tmp/base.json
             python ops/check_restore_generations.py --base /tmp/base.json --head "$file"
           else
-            echo "no register at $base: checking the file on its own"
-            python ops/check_restore_generations.py --head "$file"
+            echo "no register at $base: the new one must start empty"
+            python ops/check_restore_generations.py --new --head "$file"
           fi
