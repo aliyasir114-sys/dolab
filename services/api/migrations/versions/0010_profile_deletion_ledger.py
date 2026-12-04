@@ -168,29 +168,25 @@ class ProfileDeletionsPending(RuntimeError):
 
 
 def downgrade() -> None:
-    # Fix forward (reviews of #90). Two things refuse the downgrade, checked under locks taken in
-    # this migration's transaction (as 0008 does), so nothing changes between the check and the change:
-    # - A profile intent, confirmed or not: its entry may be in the ledger (even unconfirmed, if
-    #   the server stopped before confirming), and the reconcile_apply of 0005 does not know
-    #   'profile', so nothing would complete it and the profile would stay.
-    # - Any account whose profile version is above 0: a completed profile deletion removes its
-    #   intent but leaves its v2 entry in the ledger for 31 days, which the database cannot see.
-    #   After a downgrade, the reconciliation (0005's function, or the job of before request C)
-    #   would fail on every such entry. Only an account that never saved or deleted a profile has
-    #   no profile entry; every DELETE /me/profile raises the counter first.
-    # On a database with no such account and no profile intent (a fresh one), the downgrade runs.
-    op.execute("LOCK TABLE dolab.users, dolab.deletion_intents IN SHARE ROW EXCLUSIVE MODE")
+    # Refuse while any profile intent exists, confirmed or not (reviews of #90; Ali chose this
+    # guard, option A): its entry may be in the ledger (even unconfirmed, if the server stopped
+    # before confirming), and the reconcile_apply of 0005 does not know 'profile', so nothing
+    # would complete the deletion and the profile the user asked to delete would stay. Fix forward
+    # instead. The table is locked first, in this migration's transaction (as 0008 does).
+    #
+    # Not guarded, by design: a COMPLETED profile deletion removes its intent but leaves its v2
+    # entry in the ledger for 31 days, and the database cannot see the ledger. After rolling
+    # request C back (its code, with or without this downgrade), the reconciliation job of before
+    # C counts every valid profile entry as an error, so its runs fail and skip the purge for up
+    # to 31 days. No data changes because of it. A guard on profile versions would refuse after
+    # any PUT /me/profile, and no narrower one can be built from the database (Copilot's review of
+    # 03a9796). See services/api/README.md.
+    op.execute("LOCK TABLE dolab.deletion_intents IN SHARE ROW EXCLUSIVE MODE")
     pending = op.get_bind().execute(sa.text(
         "SELECT count(*) FROM dolab.deletion_intents WHERE entity_type = 'profile'")).scalar()
     if pending:
         raise ProfileDeletionsPending(
             f"refusing to downgrade 0010: {pending} profile deletions are not complete; fix forward")
-    versioned = op.get_bind().execute(sa.text(
-        "SELECT count(*) FROM dolab.users WHERE profile_version > 0")).scalar()
-    if versioned:
-        raise ProfileDeletionsPending(
-            f"refusing to downgrade 0010: {versioned} accounts have profile versions, so the ledger may hold "
-            "v2 profile entries that the reconciliation before 0010 cannot read; fix forward")
     replace_deleter_function(op.execute, _migration_0005().RECONCILE_APPLY, SIGNATURE, ["dolab_reconciler"])
     op.execute("SET ROLE dolab_schema_owner")
     op.execute("REVOKE UPDATE (confirmed_at) ON TABLE dolab.deletion_intents FROM dolab_app")
