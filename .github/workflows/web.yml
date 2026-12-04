@@ -81,10 +81,10 @@ jobs:
           done
       - name: Scenario
         working-directory: apps/web
-        # DIAGNOSTIC ONLY (notice #92), removed before review: five full runs, all reported.
+        # DIAGNOSTIC ONLY (notice #92), removed before review: fifteen full runs, all reported.
         run: |
           fails=0
-          for i in 1 2 3 4 5; do echo "=== run $i"; npm run e2e 2>&1 | grep -E "^not ok|no h1|^# (pass|fail)" || true; done
+          for i in $(seq 1 15); do echo "=== run $i"; npm run e2e 2>&1 | grep -E "^not ok|no h1|^# (pass|fail)" || true; done
       - name: Server logs
         if: failure()
         run: tail -n 80 /tmp/api.log /tmp/web.log
