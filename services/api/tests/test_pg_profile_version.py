@@ -4,7 +4,8 @@ request pauses while it holds the user's row, the other is started, PostgreSQL s
 that backend (pg_blocking_pids), then the first goes on."""
 import logging
 import threading
-from datetime import timedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 
 import psycopg
 import pytest
@@ -554,3 +555,161 @@ def test_reconcile_compares_the_row_version_not_the_users_counter(db_client, sig
     assert reconcile(entry, "profile", user_id, user_id) == "deleted"
     with connect() as admin:
         assert value(admin, "SELECT count(*) FROM dolab.profiles WHERE user_id = %s", user_id) == 0
+
+
+# ------------------------------------------------------------------ second review of #90 (Ali's decisions)
+
+def _stuck_confirmed_intent(db_client, headers, monkeypatch) -> None:
+    """A profile deletion whose last step failed: its intent is confirmed, the profile remains."""
+    from app import profile_version as pv
+
+    def fails(db, *args):
+        raise RuntimeError("connection lost in step 4")
+
+    monkeypatch.setattr(pv, "delete_profile", fails)
+    with pytest.raises(RuntimeError):
+        db_client.delete("/me/profile", headers=headers)
+    monkeypatch.undo()
+
+
+def test_a_later_deletion_clears_an_earlier_stuck_intent_of_the_same_user_only(db_client, signup, monkeypatch):  # noqa: F811
+    stuck, other = signup(), signup()
+    stuck_id = db_client.get("/me", headers=stuck).json()["id"]
+    other_id = db_client.get("/me", headers=other).json()["id"]
+    save_profile(db_client, stuck, FULL)
+    save_profile(db_client, other, FULL)
+    _stuck_confirmed_intent(db_client, stuck, monkeypatch)
+    _stuck_confirmed_intent(db_client, other, monkeypatch)
+    # Confirmed in the ledger and in the database; only the last step failed.
+    assert [row[1:] for row in _intents(stuck_id)] == [(2, True)]
+    latest = db_client.get("/me/profile", headers=stuck).json()
+    blocked = db_client.put("/me/profile", json={**FULL, "base_version": latest["version"]}, headers=stuck)
+    assert blocked.status_code == 409 and blocked.json()["detail"] == {"code": "profile_deletion_pending"}
+
+    assert db_client.delete("/me/profile", headers=stuck).status_code == 204  # bound to 3: covers 2
+    assert _intents(stuck_id) == []
+    after = db_client.get("/me/profile", headers=stuck).json()
+    assert after["height_cm"] is None
+    assert db_client.put("/me/profile", json={**FULL, "base_version": after["version"]},
+                         headers=stuck).status_code == 200  # no longer refused
+    # Isolation: the other user's stuck intent and profile are untouched.
+    assert [row[1:] for row in _intents(other_id)] == [(2, True)]
+    assert db_client.get("/me/profile", headers=other).json()["height_cm"] == 175.0
+
+
+def test_a_deletion_does_not_clear_a_later_intent_bound_above_it(db_client, signup, monkeypatch):  # noqa: F811
+    # While deletion A (bound to 2) waits after confirming, deletion B (bound to 3) records its
+    # intent and pauses after confirming. A completes: it removes intents bound to 2 or lower only;
+    # B's stays until B completes.
+    from app import deletion
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)
+    a_holding, a_go, _ = pause_after(monkeypatch, "_confirm_intent", module=deletion)
+    a_thread, a = in_thread(lambda: db_client.delete("/me/profile", headers=headers))
+    assert a_holding.wait(20)
+    monkeypatch.undo()
+    b_holding, b_go, _ = pause_after(monkeypatch, "_confirm_intent", module=deletion)
+    b_thread, b = in_thread(lambda: db_client.delete("/me/profile", headers=headers))
+    assert b_holding.wait(20)
+    monkeypatch.undo()
+    assert sorted(row[1] for row in _intents(user_id)) == [2, 3]
+    a_go.set()
+    a_thread.join(30)
+    assert a["value"].status_code == 204, a
+    assert [row[1:] for row in _intents(user_id)] == [(3, True)]  # B's intent stays
+    b_go.set()
+    b_thread.join(30)
+    assert b["value"].status_code == 204, b
+    assert _intents(user_id) == []
+
+
+def test_a_confirmation_that_keeps_failing_answers_503_and_deletes_nothing(db_client, signup, monkeypatch):  # noqa: F811
+    from sqlalchemy.exc import OperationalError
+
+    from app import deletion
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)
+    calls = []
+
+    def flaky(entry_id):
+        calls.append(entry_id)
+        raise OperationalError("UPDATE", {}, Exception("connection reset"))
+
+    monkeypatch.setattr(deletion, "_confirm_intent_once", flaky)
+    monkeypatch.setattr(deletion, "CONFIRM_BACKOFF_SECONDS", 0)
+    gone = db_client.delete("/me/profile", headers=headers)
+    assert gone.status_code == 503 and gone.headers["retry-after"] == "30"
+    assert len(calls) == deletion.CONFIRM_TRIES
+    [(entry_id, bound_to, confirmed)] = _intents(user_id)  # kept, unconfirmed: the entry stands
+    assert (bound_to, confirmed) == (2, False)
+    assert db_client.get("/me/profile", headers=headers).json()["height_cm"] == 175.0  # nothing deleted
+    monkeypatch.undo()
+    assert db_client.delete("/me/profile", headers=headers).status_code == 204  # a retry covers it
+    assert _intents(user_id) == []
+
+
+def test_a_confirmation_that_fails_once_is_retried_and_the_deletion_completes(db_client, signup, monkeypatch):  # noqa: F811
+    from sqlalchemy.exc import OperationalError
+
+    from app import deletion
+
+    headers = signup()
+    user_id = db_client.get("/me", headers=headers).json()["id"]
+    save_profile(db_client, headers, FULL)
+    real, calls = deletion._confirm_intent_once, []
+
+    def once_then_works(entry_id):
+        calls.append(entry_id)
+        if len(calls) == 1:
+            raise OperationalError("UPDATE", {}, Exception("connection reset"))
+        real(entry_id)
+
+    monkeypatch.setattr(deletion, "_confirm_intent_once", once_then_works)
+    monkeypatch.setattr(deletion, "CONFIRM_BACKOFF_SECONDS", 0)
+    assert db_client.delete("/me/profile", headers=headers).status_code == 204
+    assert len(calls) == 2 and _intents(user_id) == []
+    assert db_client.get("/me/profile", headers=headers).json()["height_cm"] is None
+
+
+def test_the_0010_downgrade_refuses_while_a_confirmed_profile_deletion_is_pending(scratch_db, monkeypatch):
+    from alembic import command
+
+    from tests.test_pg_roles import _alembic
+
+    def grants(admin) -> set:
+        """Column privileges of the API and deleter roles on the two columns 0010 grants on."""
+        return {tuple(r) for r in admin.execute(
+            "SELECT x.grantee::regrole::text, x.privilege_type, a.attname FROM pg_attribute a, aclexplode(a.attacl) x "
+            "WHERE a.attrelid = 'dolab.deletion_intents'::regclass AND a.attname IN ('confirmed_at', 'profile_version') "
+            "AND x.grantee::regrole::text IN ('dolab_app', 'dolab_deleter')").fetchall()}
+
+    approved = {("dolab_app", "UPDATE", "confirmed_at"), ("dolab_deleter", "SELECT", "profile_version")}
+    config = _alembic(scratch_db, monkeypatch)
+    command.upgrade(config, "head")
+    with connect(database=scratch_db) as admin:
+        user = value(admin, "INSERT INTO dolab.users (id, email, password_hash, locale, timezone, account_type, "
+                            "token_version, profile_version, created_at, updated_at) VALUES (gen_random_uuid()::text, "
+                            "'d@example.com', 'x', 'ar', 'UTC', 'individual', 0, 2, now(), now()) RETURNING id")
+        insert = ("INSERT INTO dolab.deletion_intents (entry_id, entity_type, entity_id, user_id, created_at, "
+                  "profile_version, confirmed_at) VALUES (gen_random_uuid(), %s, %s, %s, now(), %s, %s)")
+        # Not refused by: an unconfirmed profile intent, or a confirmed intent of another type.
+        admin.execute(insert, ("profile", user, user, 2, None))
+        admin.execute(insert, ("item", str(uuid.uuid4()), user, None, datetime.now(timezone.utc)))
+        assert grants(admin) == approved
+    command.downgrade(config, "0009_restorer")  # allowed
+    with connect(database=scratch_db) as admin:
+        assert grants(admin) == set()  # both 0010 privileges revoked
+        assert value(admin, "SELECT count(*) FROM dolab.deletion_intents") == 2  # nothing removed
+    command.upgrade(config, "head")
+    with connect(database=scratch_db) as admin:
+        admin.execute(insert, ("profile", user, user, 2, datetime.now(timezone.utc)))
+    with pytest.raises(Exception, match="refusing to downgrade 0010: 1 confirmed profile deletions are not complete"):
+        command.downgrade(config, "0009_restorer")
+    with connect(database=scratch_db) as admin:  # nothing changed: fix forward
+        assert value(admin, "SELECT version_num FROM dolab.alembic_version") == "0010_profile_deletion_ledger"
+        assert grants(admin) == approved
+        assert value(admin, "SELECT count(*) FROM dolab.deletion_intents") == 3

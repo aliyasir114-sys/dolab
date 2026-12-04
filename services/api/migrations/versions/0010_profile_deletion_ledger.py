@@ -25,6 +25,7 @@ puts back the function of 0005 and revokes both column privileges.
 import importlib.util
 from pathlib import Path
 
+import sqlalchemy as sa
 from alembic import op
 
 from dbtools.deleter_functions import replace_deleter_function
@@ -155,7 +156,25 @@ def upgrade() -> None:
     replace_deleter_function(op.execute, RECONCILE_APPLY, SIGNATURE, ["dolab_reconciler"])
 
 
+class ProfileDeletionsPending(RuntimeError):
+    """The downgrade would leave confirmed profile deletions that nothing would complete."""
+
+
 def downgrade() -> None:
+    # Refuse while a confirmed profile intent exists (second review of #90, approved by Ali): its
+    # entry is in the ledger and the user asked for the deletion, but the reconcile_apply of 0005
+    # does not know 'profile', so after the downgrade nothing would complete it and the profile
+    # would stay. Fix forward instead: let the reconciliation job (or a new DELETE /me/profile)
+    # finish them, then downgrade. The table is locked first, in this migration's transaction, so
+    # no intent is confirmed between the check and the change (as 0008 does).
+    op.execute("LOCK TABLE dolab.deletion_intents IN SHARE ROW EXCLUSIVE MODE")
+    pending = op.get_bind().execute(sa.text(
+        "SELECT count(*) FROM dolab.deletion_intents WHERE entity_type = 'profile' AND confirmed_at IS NOT NULL"
+    )).scalar()
+    if pending:
+        raise ProfileDeletionsPending(
+            f"refusing to downgrade 0010: {pending} confirmed profile deletions are not complete; "
+            "complete them first (python -m app.jobs.reconcile), then downgrade, or fix forward")
     replace_deleter_function(op.execute, _migration_0005().RECONCILE_APPLY, SIGNATURE, ["dolab_reconciler"])
     op.execute("SET ROLE dolab_schema_owner")
     op.execute("REVOKE UPDATE (confirmed_at) ON TABLE dolab.deletion_intents FROM dolab_app")

@@ -33,11 +33,13 @@ then finds the profile written after the intent's version and records 'supersede
 
 """
 import logging
+import time
 from datetime import timedelta
 
 from fastapi import HTTPException, status
 from sqlalchemy import delete, or_, select, text, update
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from . import clock, ledger, ledger_store, profile_version
@@ -213,9 +215,10 @@ def delete_profile_with_ledger(db: Session, user_id: str) -> None:
        that version V. 404 if the account is gone.
     2. Write the signed v2 entry and wait for the confirmation. If that fails: remove the intent
        (one try) and answer 503. The profile stays; the raised version stays raised.
-    3. Confirm the intent (a PUT is refused with 409 profile_deletion_pending from now on).
+    3. Confirm the intent (a PUT is refused with 409 profile_deletion_pending from now on). A
+       database error is retried; if it persists, 503 and nothing is deleted (_confirm_intent).
     4. In one transaction: delete the profile if it was written at or before V (dolab.
-       apply_profile_deletion), remove the intent, commit. A profile written after V is left
+       apply_profile_deletion), remove this user's profile intents bound to V or lower, commit. A profile written after V is left
        alone ('superseded'). If this fails after step 2, the entry and the intent remain and the
        reconciliation job completes the deletion.
     """
@@ -245,7 +248,15 @@ def delete_profile_with_ledger(db: Session, user_id: str) -> None:
                 _remove_intent_quietly(entry.entry_id)
                 raise HTTPException(status.HTTP_404_NOT_FOUND, "account not found")
             outcome = profile_version.delete_profile(db, user_id, bound_to)
-            db.execute(delete(DeletionIntent).where(DeletionIntent.entry_id == entry.entry_id))
+            # This deletion covers every earlier profile deletion of this user: the profile is now
+            # gone if it was written at or before V, so any intent bound to V or lower has nothing
+            # left to do (second review of #90, approved by Ali). Without this, an earlier intent
+            # left confirmed by a failed step 4 would keep refusing the user's writes until the
+            # reconciliation job runs. Only this user's profile intents; a later one (bound above
+            # V) stays for its own request. Same transaction, the user's row is locked.
+            db.execute(delete(DeletionIntent).where(DeletionIntent.user_id == user_id,
+                                                    DeletionIntent.entity_type == "profile",
+                                                    DeletionIntent.profile_version <= bound_to))
             db.commit()
             # 'superseded' (a profile written after this deletion was asked for, kept) is logged so
             # it can be traced; the reconciliation job records its own in the audit log.
@@ -264,14 +275,43 @@ def delete_profile_with_ledger(db: Session, user_id: str) -> None:
             raise
 
 
-def _confirm_intent(entry_id: str) -> None:
-    """Mark the intent's entry as confirmed (design, section 2, step 4): one UPDATE of
-    confirmed_at, the only column of deletion_intents the app role may change (migration 0010).
-    If the row is gone, the reconciliation job has already completed the deletion from the ledger
-    entry: nothing is put back, and the next step finds nothing left to do."""
+# Step 3 is retried a few times, then given up with a 503 and the intent kept (second review of
+# #90, Ali's decision): the deletion is not carried on without a confirmed intent.
+CONFIRM_TRIES = 3
+CONFIRM_BACKOFF_SECONDS = 0.05
+
+
+def _confirm_intent_once(entry_id: str) -> None:
     with SessionLocal.begin() as db:
         db.execute(update(DeletionIntent).where(DeletionIntent.entry_id == entry_id)
                    .values(confirmed_at=clock.now()))
+
+
+def _confirm_intent(entry_id: str) -> None:
+    """Mark the intent's entry as confirmed (design, section 2, step 3): one UPDATE of
+    confirmed_at, the only column of deletion_intents the app role may change (migration 0010).
+    If the row is gone, the reconciliation job has already completed the deletion from the ledger
+    entry (or a later deletion covered it): nothing is put back, and step 4 finds nothing to do.
+
+    A database error is retried CONFIRM_TRIES times in all. If it persists: 503, and nothing is
+    deleted. The intent stays as it is (unconfirmed, so it refuses writes for UNCONFIRMED_BLOCKS
+    only) and the entry stays in the ledger: the reconciliation job completes the deletion, or
+    deletes nothing if a newer profile was written ('superseded'); a new DELETE covers it."""
+    for attempt in range(CONFIRM_TRIES):
+        try:
+            _confirm_intent_once(entry_id)
+            return
+        except SQLAlchemyError as error:
+            if attempt + 1 < CONFIRM_TRIES:
+                log.warning("confirming deletion intent %s retried after %s (try %d of %d)", entry_id,
+                            type(error).__name__, attempt + 1, CONFIRM_TRIES)
+                time.sleep(CONFIRM_BACKOFF_SECONDS * 2 ** attempt)
+                continue
+            log.error("deletion intent %s left unconfirmed after %d tries (%s); its ledger entry stands",
+                      entry_id, CONFIRM_TRIES, type(error).__name__)
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                                "deleting is unavailable for a moment, try again shortly",
+                                headers={"Retry-After": "30"}) from error
 
 
 # An intent whose ledger write is still unconfirmed blocks a profile write for this long: enough
