@@ -37,7 +37,7 @@ def test_a_database_from_before_0008_gets_the_profile_version_columns(tmp_path):
         conn.execute(text("INSERT INTO profiles (user_id, height_cm, updated_at) VALUES ('u1', 170, '2026-12-01 00:00:00')"))
     added = ensure_sqlite_schema(engine)
     assert set(added) == {f"{t}.{c}" for t, c in ADDED_COLUMNS} | {"ix_deletion_intents_user_id"}
-    columns = {t: {c["name"] for c in inspect(engine).get_columns(t)} for t in ("users", "profiles", "deletion_intents")}
+    columns = {t: {c["name"] for c in inspect(engine).get_columns(t)} for t in {t for t, _ in ADDED_COLUMNS}}
     for table, column in ADDED_COLUMNS:
         assert column in columns[table]
     with engine.connect() as conn:  # existing rows start at version 0, as in the migration
