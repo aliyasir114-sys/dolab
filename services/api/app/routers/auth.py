@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from .. import account_settings, clock, item_version
+from .. import account_settings, clock, idempotency, item_version, sync
 from ..config import settings
 
 from ..deps import CurrentUser, Db, client_ip
@@ -250,14 +250,20 @@ def get_settings(user: CurrentUser) -> SettingsOut:
 
 
 @router.patch("/me/settings", response_model=SettingsPatchOut)
-def patch_settings(body: SettingsPatch, user: CurrentUser, db: Db) -> SettingsPatchOut:
+def patch_settings(body: SettingsPatch, request: Request, user: CurrentUser, db: Db):
     """Change the settings based on the version last read (decision D-Q4): 428 without it, 409
     stale_generation or unknown_version when it cannot be used; a setting another device changed
     since is still changed, and listed in `conflicts` with the value it replaced."""
     if body.base_version is None:
         raise HTTPException(status.HTTP_428_PRECONDITION_REQUIRED, {"code": "base_version_required"})
+    key = idempotency.key_from(request)
+    request_hash = idempotency.digest(request, idempotency.json_payload(body))
     generation, base = item_version.parse(body.base_version)
     user_id = user.id
+    if not sync.lock_user(db, user_id):  # first, as every write (app.sync); then the key (step D3)
+        raise _account_gone()
+    if (saved := idempotency.replay(db, user_id, key, request_hash)) is not None:
+        return saved
     current = db.scalar(select(User.settings_version).where(User.id == user_id))
     if current is None:
         raise _account_gone()
@@ -268,9 +274,11 @@ def patch_settings(body: SettingsPatch, user: CurrentUser, db: Db) -> SettingsPa
         saved, conflicts = account_settings.write(db, user_id, body.model_dump(exclude_unset=True), base)
     except LookupError:
         raise _account_gone() from None
+    answer = SettingsPatchOut(locale=saved.locale, timezone=saved.timezone, version=account_settings.token(saved),
+                              conflicts=conflicts)
+    idempotency.remember(db, user_id, key, request_hash, status.HTTP_200_OK, answer)
     db.commit()
-    return SettingsPatchOut(locale=saved.locale, timezone=saved.timezone, version=account_settings.token(saved),
-                            conflicts=conflicts)
+    return answer
 
 
 @router.get("/me/export")

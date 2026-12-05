@@ -128,7 +128,14 @@ def _clean_currency(value: str | None) -> str | None:
     return value
 
 
+# A client-made identifier: a lowercase UUID, as the server makes them (step D3).
+CLIENT_ID = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+
+
 class ItemIn(BaseModel):
+    # Optional: a device that works offline names the item itself, so its queued changes can
+    # refer to it before the server has seen it (plan 4.8.2). 409 id_taken if it was ever used.
+    id: str | None = Field(default=None, pattern=CLIENT_ID)
     name: str = Field(min_length=1, max_length=120)
     category: str = Field(min_length=1, max_length=60)
     primary_color: str | None = Field(default=None, max_length=40)
