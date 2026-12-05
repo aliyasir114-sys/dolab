@@ -253,6 +253,23 @@ class ItemPatchOut(ItemOut):
     conflicts: list[FieldConflict] = []
 
 
+class SettingsOut(BaseModel):
+    """The account's settings and their version ("<generation>.<counter>"; decision D-Q4)."""
+
+    locale: Locale
+    timezone: str
+    version: str
+
+
+class SettingsPatch(AccountPatch):
+    # Required: without it the server answers 428 (base_version_required), as for an item.
+    base_version: str | None = Field(default=None, pattern=PROFILE_VERSION)
+
+
+class SettingsPatchOut(SettingsOut):
+    conflicts: list[FieldConflict] = []
+
+
 class SyncPhoto(BaseModel):
     """A photo's details for the sync: no links (they expire); ask for them when showing it."""
 
@@ -286,14 +303,16 @@ class SyncDeleted(BaseModel):
 
 class SyncChange(BaseModel):
     """One changed row in its current state, at the change number it last took. Exactly one of
-    item, photo, wear and deleted is set, as `type` says."""
+    item, photo, wear, deleted and settings is set, as `type` says. A full sync (no cursor)
+    always carries the settings, even if they never changed (seq 0)."""
 
     seq: int
-    type: Literal["item", "photo", "wear", "deleted"]
+    type: Literal["item", "photo", "wear", "deleted", "settings"]
     item: ItemOut | None = None
     photo: SyncPhoto | None = None
     wear: SyncWear | None = None
     deleted: SyncDeleted | None = None
+    settings: SettingsOut | None = None
 
 
 class SyncPage(BaseModel):

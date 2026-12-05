@@ -26,8 +26,9 @@ def pull(client, headers, cursor=None, limit=None):
     return client.get("/sync", params=query, headers=headers)
 
 
-def pull_all(client, headers, cursor=None, limit=500):
-    """Every page from `cursor`; returns (changes, last cursor, number of pages)."""
+def pull_all(client, headers, cursor=None, limit=500, keep_settings=False):
+    """Every page from `cursor`; returns (changes, last cursor, number of pages). The settings
+    (always in a full sync, step D2b) are left out unless asked for: tests/test_settings_sync.py."""
     changes, pages = [], 0
     while True:
         page = pull(client, headers, cursor, limit)
@@ -37,6 +38,8 @@ def pull_all(client, headers, cursor=None, limit=500):
         cursor = body["next_cursor"]
         pages += 1
         if not body["has_more"]:
+            if not keep_settings:
+                changes = [c for c in changes if c["type"] != "settings"]
             return changes, cursor, pages
 
 
@@ -48,15 +51,15 @@ def user_id(client, headers) -> str:
     return client.get("/me", headers=headers).json()["id"]
 
 
-def test_a_new_account_has_nothing_to_sync(client, signup):
+def test_a_new_account_has_only_its_settings_to_sync(client, signup):
     headers = signup()
     first = pull(client, headers)
     assert first.status_code == 200
     assert first.headers["Cache-Control"] == "no-store"
-    assert first.json()["changes"] == []
+    assert [(c["type"], c["seq"]) for c in first.json()["changes"]] == [("settings", 0)]
     assert first.json()["has_more"] is False
     again = pull(client, headers, first.json()["next_cursor"])
-    assert again.json() == first.json()
+    assert again.json() == {"changes": [], "next_cursor": first.json()["next_cursor"], "has_more": False}
 
 
 def test_items_photos_and_wears_arrive_in_change_order(client, signup):
@@ -89,7 +92,7 @@ def test_s1_pages_hold_every_item_once(client, signup):
 def test_s2_an_item_changed_between_pages_comes_again_as_it_is_now(client, signup):
     headers = signup()
     ids = [new_item(client, headers, f"item {i}") for i in range(4)]
-    first = pull(client, headers, limit=2).json()
+    first = pull(client, headers, sync.make_cursor(0), limit=2).json()  # a cursor: no settings at 0
     assert [c["item"]["id"] for c in first["changes"]] == ids[:2]
     patch_item(client, ids[0], {"name": "renamed"}, headers)
     rest, _, _ = pull_all(client, headers, first["next_cursor"], limit=2)
@@ -105,7 +108,7 @@ def test_s4_a_deleted_item_is_a_record_with_its_id_only(client, signup):
     assert client.delete(f"/items/{item_id}", headers=headers).status_code == 204
     changes, _, _ = pull_all(client, headers, cursor)
     assert changes == [{"seq": changes[0]["seq"], "type": "deleted", "item": None, "photo": None, "wear": None,
-                        "deleted": {"entity_type": "item", "entity_id": item_id}}]
+                        "deleted": {"entity_type": "item", "entity_id": item_id}, "settings": None}]
 
 
 def test_a_deleted_photo_is_a_record_of_its_own(client, signup):
@@ -132,6 +135,7 @@ def test_s6_the_same_cursor_gives_the_same_page(client, signup):
     for i in range(3):
         new_item(client, headers, f"item {i}")
     first = pull(client, headers, limit=2).json()
+    assert [c["type"] for c in first["changes"]] == ["settings", "item"]
     assert pull(client, headers, limit=2).json() == first
     second = pull(client, headers, first["next_cursor"], limit=2).json()
     assert pull(client, headers, first["next_cursor"], limit=2).json() == second
