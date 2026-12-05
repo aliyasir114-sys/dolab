@@ -1,0 +1,23 @@
+# On a server: only Caddy is reachable (80 and 443), with automatic HTTPS and a password on the
+# whole site. The API and the site are not published; Caddy sends /v1 and /health to the API.
+services:
+  web:
+    environment:
+      # Caddy appends the visitor's address; the site passes it on to the API.
+      DOLAB_WEB_BEHIND_PROXY: "1"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [api, web]
+    ports: ["80:80", "443:443"]
+    environment:
+      DEMO_DOMAIN: ${DEMO_DOMAIN:?set DEMO_DOMAIN in demo/.env}
+      DEMO_USER: ${DEMO_USER:?set DEMO_USER in demo/.env}
+      DEMO_PASSWORD_HASH: ${DEMO_PASSWORD_HASH:?set DEMO_PASSWORD_HASH in demo/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    networks: [demo]
+
+volumes:
+  caddy:

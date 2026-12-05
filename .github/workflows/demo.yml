@@ -1,0 +1,44 @@
+# The internal demo kit (notice #103; docs/ops/demo.md) builds, starts with Docker Compose as on
+# a computer, and passes the main browser scenario. Not a required check: the demo is not a release.
+name: Demo kit
+
+on:
+  push:
+    paths: ["demo/**", "apps/web/**", "services/api/**", ".github/workflows/demo.yml"]
+  pull_request:
+    paths: ["demo/**", "apps/web/**", "services/api/**", ".github/workflows/demo.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the demo as on a computer
+        working-directory: demo
+        run: |
+          set -eu
+          printf 'DEMO_JWT_SECRET=%s\n' "$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')" > .env
+          docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:8000/health && break; sleep 2; done
+          for i in $(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:3000/ar && break; sleep 2; done
+          curl -fs http://127.0.0.1:8000/health | grep -q '"restore_generation":0'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The main scenario in a browser
+        working-directory: apps/web
+        env:
+          WEB_URL: http://localhost:3000
+          SHOTS_DIR: /tmp/shots
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node --test --test-concurrency=1 e2e/smoke.test.ts
+      - name: Logs
+        if: always()
+        working-directory: demo
+        run: docker compose -f docker-compose.yml -f docker-compose.local.yml logs --tail 80 || true
