@@ -22,7 +22,10 @@ COPY alembic.ini release.json ./
 LABEL org.opencontainers.image.title="dolab-api" \
       dolab.supports_restore_generation="true"
 
-RUN useradd --system --uid 10001 --home-dir /app dolab
+RUN useradd --system --uid 10001 --home-dir /app dolab \
+    && mkdir -p /data && chown dolab:dolab /data
+# /data: where a development or demo deployment keeps its SQLite file, photos and local ledger
+# (docs/ops/demo.md). A real deployment uses PostgreSQL and S3 and leaves it empty.
 USER dolab
 
 EXPOSE 8000
