@@ -1,7 +1,7 @@
 import re
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
@@ -143,6 +143,9 @@ class ItemIn(BaseModel):
 
 
 class ItemPatch(BaseModel):
+    # The item version this change was based on (step D1). Required: without it the server answers
+    # 428 (base_version_required); it is optional here only so that answer can name the problem.
+    base_version: str | None = Field(default=None, pattern=PROFILE_VERSION)
     name: str | None = Field(default=None, min_length=1, max_length=120)
     category: str | None = Field(default=None, min_length=1, max_length=60)
     primary_color: str | None = Field(default=None, max_length=40)
@@ -154,6 +157,15 @@ class ItemPatch(BaseModel):
     currency: str | None = None
 
     _currency = field_validator("currency")(_clean_currency)
+
+
+class FieldConflict(BaseModel):
+    """A field another write changed since base_version, that this PATCH changed again. This
+    PATCH's value was applied (decision 6a); server_value_replaced is the one it replaced."""
+
+    field: str
+    server_value_replaced: Any
+    your_value: Any
 
 
 class ItemOut(BaseModel):
@@ -176,6 +188,17 @@ class ItemOut(BaseModel):
     last_worn_at: date | None
     # Short-lived signed link to the first photo's thumbnail, if the item has a photo.
     cover_thumb_url: str | None = None
+    # "<restore generation>.<counter>": send it back as base_version with the next PATCH.
+    version: str
+
+    @field_validator("version", mode="before")
+    @classmethod
+    def _version_token(cls, value: object) -> object:
+        if isinstance(value, int) and not isinstance(value, bool):
+            from .item_version import token  # imports the settings; schemas stay importable without them
+
+            return token(value)
+        return value
 
     @computed_field
     @property
@@ -222,3 +245,9 @@ class DashboardOut(BaseModel):
     colors: dict[str, int]
     worn_this_month: int
     usage_ratio: float | None
+
+
+class ItemPatchOut(ItemOut):
+    """The item after a PATCH, and the fields where it replaced another write's value."""
+
+    conflicts: list[FieldConflict] = []
