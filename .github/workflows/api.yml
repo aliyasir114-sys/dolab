@@ -2,9 +2,9 @@ name: API tests
 
 on:
   push:
-    paths: ["services/api/**", ".github/workflows/api.yml"]
+    paths: ["services/api/**", "ops/**", ".github/workflows/api.yml"]
   pull_request:
-    paths: ["services/api/**", ".github/workflows/api.yml"]
+    paths: ["services/api/**", "ops/**", ".github/workflows/api.yml"]
 
 permissions:
   contents: read
@@ -193,7 +193,7 @@ jobs:
         run: docker build -t dolab-api:ci services/api
       - name: The deploy gate accepts the manifest inside the image
         run: |
-          set -eu
+          set -euo pipefail
           id=$(docker create dolab-api:ci)
           docker cp "$id:/app/release.json" /tmp/release.json
           docker rm "$id" >/dev/null
