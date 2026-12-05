@@ -81,7 +81,7 @@ def test_a_version_from_another_restore_generation_is_refused(client, signup, mo
 def test_a_full_sync_carries_the_settings_even_unchanged(client, signup):
     headers = signup()
     new_item(client, headers)
-    changes, cursor, _ = pull_all(client, headers)
+    changes, cursor, _ = pull_all(client, headers, keep_settings=True)
     assert [(c["type"], c["seq"]) for c in changes] == [("settings", 0), ("item", 1)]
     assert changes[0]["settings"] == {"locale": "ar", "timezone": "UTC", "version": "0.1"}
     assert pull(client, headers, cursor).json()["changes"] == []
@@ -91,7 +91,7 @@ def test_p5_a_settings_change_reaches_the_other_device(client, signup):
     headers = signup()
     _, cursor, _ = pull_all(client, headers)
     patch_settings(client, headers, "0.1", timezone="Africa/Juba")
-    changes, _, _ = pull_all(client, headers, cursor)
+    changes, _, _ = pull_all(client, headers, cursor, keep_settings=True)
     assert [(c["type"], c["settings"]) for c in changes] == [
         ("settings", {"locale": "ar", "timezone": "Africa/Juba", "version": "0.2"})]
 

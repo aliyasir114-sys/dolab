@@ -127,7 +127,9 @@ def test_db3_the_functions_are_locked_down():
 
 
 def test_db4_who_may_run_what():
-    expected = {E.RECONCILER: {RECONCILE, RECORD, PURGE, STUCK}, E.APP: {APPLY, APPLY_PROFILE}, E.DEPLOY: set()}
+    # purge_tombstones: migration 0014 (step D2b).
+    expected = {E.RECONCILER: {RECONCILE, RECORD, PURGE, STUCK, "dolab.purge_tombstones(boolean)"},
+                E.APP: {APPLY, APPLY_PROFILE}, E.DEPLOY: set()}
     with connect() as admin:
         functions = [f for (f,) in rows(admin, "SELECT p.oid::regprocedure::text FROM pg_proc p "
                                                "JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'dolab'")]
