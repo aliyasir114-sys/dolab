@@ -70,6 +70,9 @@ TABLES = {
     # Migration 0005: written by the deleter functions only; no operating role reads them.
     "reconciled_entries": {DELETER: {"INSERT"}},
     "audit_log": {DELETER: {"INSERT"}},
+    # Migration 0012 (notice #100, step D1): added by the API with each item write, never changed;
+    # removed with the item by the foreign key's cascade, which runs as the table's owner.
+    "item_field_changes": {APP: {"SELECT", "INSERT"}},
     # Migration bookkeeping: owner only.
     "alembic_version": {},
 }

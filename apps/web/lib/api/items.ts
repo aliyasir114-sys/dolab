@@ -1,5 +1,5 @@
 import type { ApiClient } from "./client.ts";
-import type { Item, ItemInput, ItemPatch, ItemStatus, StatusChange } from "./types.ts";
+import type { Item, ItemInput, ItemPatch, ItemStatus, ItemUpdate, StatusChange } from "./types.ts";
 
 export type ItemPage = { items: Item[]; total: number };
 
@@ -25,9 +25,20 @@ export async function getItem(api: ApiClient, id: string): Promise<Item> {
   return (await api.request<Item>("GET", `/items/${encodeURIComponent(id)}`)).data;
 }
 
-export async function updateItem(api: ApiClient, id: string, patch: ItemPatch): Promise<Item> {
-  return (await api.request<Item>("PATCH", `/items/${encodeURIComponent(id)}`, { json: patch })).data;
+/**
+ * Change some fields, based on the item's version as last read. If another device changed one of
+ * the same fields meanwhile, this change still wins and `conflicts` names the field. Throws
+ * ApiError 409 with code "stale_generation" or "unknown_version" if the version cannot be used
+ * (a restore, or a version the server never handed out): read the item again first.
+ */
+export async function updateItem(api: ApiClient, id: string, baseVersion: string, patch: ItemPatch): Promise<ItemUpdate> {
+  return (await api.request<ItemUpdate>("PATCH", `/items/${encodeURIComponent(id)}`, {
+    json: { ...patch, base_version: baseVersion },
+  })).data;
 }
+
+export const STALE_GENERATION = "stale_generation";
+export const UNKNOWN_VERSION = "unknown_version";
 
 /** Record a wear (today in the user's time zone unless a day is given). Counts once per day. */
 export async function wearItem(api: ApiClient, id: string, wornOn?: string): Promise<Item> {

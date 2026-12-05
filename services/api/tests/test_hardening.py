@@ -11,6 +11,7 @@ from app.db import SessionLocal
 from app.models import Item, ItemStatusChange, WearLog
 from app.routers import items as items_router
 from app.transitions import path_for
+from tests.items import patch_item
 
 STATUSES = ["available", "laundry", "repair", "stored", "lost", "for_sale", "donated"]
 SHIRT = {"name": "Classic white shirt", "category": "shirt"}
@@ -43,7 +44,7 @@ def test_t1_every_patch_transition_follows_the_table(client, signup, start):
         item_id = client.post("/items", json=SHIRT, headers=headers).json()["id"]
         force_status(item_id, start)
         before = history_count(item_id)
-        response = client.patch(f"/items/{item_id}", json={"status": target}, headers=headers)
+        response = patch_item(client, item_id, {"status": target}, headers)
         if target == start or path_for(start, target) == "patch":
             assert response.status_code == 200, (start, target, response.text)
             assert response.json()["status"] == target
@@ -57,7 +58,7 @@ def test_t2_a_donated_item_cannot_leave_through_patch(client, signup):
     headers = signup()
     item_id = client.post("/items", json=SHIRT, headers=headers).json()["id"]
     client.post("/donations", json={"item_ids": [item_id], "recipient_type": "charity"}, headers=headers)
-    response = client.patch(f"/items/{item_id}", json={"status": "available"}, headers=headers)
+    response = patch_item(client, item_id, {"status": "available"}, headers)
     assert response.status_code == 409
     assert "cancel" in response.json()["detail"]
 
@@ -66,7 +67,7 @@ def test_t3_reserved_statuses_cannot_be_set_or_created(client, signup):
     headers = signup()
     item_id = client.post("/items", json=SHIRT, headers=headers).json()["id"]
     for target in ("donated", "for_sale"):
-        assert client.patch(f"/items/{item_id}", json={"status": target}, headers=headers).status_code == 409
+        assert patch_item(client, item_id, {"status": target}, headers).status_code == 409
         assert client.post("/items", json={**SHIRT, "status": target}, headers=headers).status_code == 422
 
 
@@ -93,7 +94,7 @@ def test_donation_follows_the_table(client, signup):
 def test_history_records_how_each_change_happened(client, signup):
     headers = signup()
     item_id = client.post("/items", json=SHIRT, headers=headers).json()["id"]
-    client.patch(f"/items/{item_id}", json={"status": "laundry"}, headers=headers)
+    patch_item(client, item_id, {"status": "laundry"}, headers)
     donation = client.post(
         "/donations", json={"item_ids": [item_id], "recipient_type": "charity"}, headers=headers
     ).json()

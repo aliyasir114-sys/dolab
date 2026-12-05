@@ -10,10 +10,10 @@ import { Field, FormError, FormStatus, SelectField, generalError, showErrors } f
 import { useRequireSession } from "../../../../components/use-require-session.ts";
 import { me } from "../../../../lib/api/auth.ts";
 import { ApiError } from "../../../../lib/api/errors.ts";
-import { getItem, itemHistory, updateItem, wearItem } from "../../../../lib/api/items.ts";
+import { STALE_GENERATION, UNKNOWN_VERSION, getItem, itemHistory, updateItem, wearItem } from "../../../../lib/api/items.ts";
 import { serverLifecycle } from "../../../../lib/api/lifecycle.ts";
 import { MAX_PHOTOS_PER_ITEM, PHOTO_TYPES } from "../../../../lib/api/photos.ts";
-import type { Item, ItemStatus, Photo, StatusChange } from "../../../../lib/api/types.ts";
+import type { Item, ItemPatch, ItemStatus, Photo, StatusChange } from "../../../../lib/api/types.ts";
 import { daysAgo, formatDay, formatMoment, formatPrice, itemRef, monthsBetween, todayIn } from "../../../../lib/format.ts";
 import { fill, plural, type Messages } from "../../../../lib/i18n/messages.ts";
 import { textDir } from "../../../../lib/i18n/direction.ts";
@@ -120,14 +120,35 @@ export default function ItemPage() {
     });
   }
 
+  /**
+   * Change the item based on the version on screen (step D1). If another device changed the same
+   * fields first, this change still wins and says so. If the version cannot be used (a restore,
+   * or a version the server does not know), the item is loaded again and nothing is saved.
+   */
+  async function update(patch: ItemPatch): Promise<"saved" | "replaced" | "reloaded"> {
+    if (!item) return "reloaded";
+    try {
+      const { conflicts, ...saved } = await updateItem(api, id, item.version, patch);
+      setItem(saved);
+      return conflicts.length ? "replaced" : "saved";
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409 && (e.code === STALE_GENERATION || e.code === UNKNOWN_VERSION)) {
+        await load();
+        return "reloaded";
+      }
+      throw e;
+    }
+  }
+
   function changeStatus(event: FormEvent) {
     event.preventDefault();
     if (!nextStatus) return;
     void run("status", async () => {
-      setItem(await updateItem(api, id, { status: nextStatus }));
+      const outcome = await update({ status: nextStatus });
+      if (outcome === "reloaded") return t.itemPage.reloaded;
       setNextStatus("");
       await refreshHistory();
-      return t.itemPage.statusChanged;
+      return outcome === "replaced" ? t.itemPage.replaced : t.itemPage.statusChanged;
     });
   }
 
@@ -170,9 +191,10 @@ export default function ItemPage() {
     if (!input) return;
     void run("edit", async () => {
       const { status: _ignored, ...patch } = input;
-      setItem(await updateItem(api, id, patch));
+      const outcome = await update(patch);
+      if (outcome === "reloaded") return t.itemPage.reloaded;
       setEditing(false);
-      return t.itemPage.edited;
+      return outcome === "replaced" ? t.itemPage.replaced : t.itemPage.edited;
     });
   }
 
