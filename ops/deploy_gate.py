@@ -58,6 +58,8 @@ def plan(register_text: str, release_text: str | None) -> int:
 
 
 def announced_generation(health_url: str, timeout: float = 10.0) -> int:
+    if not health_url.startswith(("https://", "http://")):
+        raise Refused(f"{health_url} is not an http(s) address")
     try:
         with urllib.request.urlopen(health_url, timeout=timeout) as response:  # noqa: S310 (operator URL)
             body = json.loads(response.read().decode("utf-8"))

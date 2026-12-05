@@ -80,6 +80,8 @@ class Verify(unittest.TestCase):
                     G.announced_generation(self.serve(body))
         with self.assertRaises(G.Refused):
             G.announced_generation("http://127.0.0.1:9/health", timeout=1)
+        with self.assertRaisesRegex(G.Refused, "not an http"):
+            G.announced_generation("file:///etc/hostname")
 
     def test_the_command_line_exit_codes(self):
         import tempfile
