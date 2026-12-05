@@ -24,7 +24,9 @@ from app.mailer import mailer  # noqa: E402
 from app.ratelimit import login_limiter, reset_limiter  # noqa: E402
 
 
-DELETER_ONLY_TABLES = {"reconciled_entries", "audit_log"}
+# Tables only the deleter functions write (migrations 0005 and 0013). Deletion records are left
+# from one test to the next on PostgreSQL; the tests read only those of the accounts they made.
+DELETER_ONLY_TABLES = {"reconciled_entries", "audit_log", "tombstones"}
 
 
 @pytest.fixture

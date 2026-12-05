@@ -4,9 +4,9 @@ from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
-from .. import clock, item_version
+from .. import clock, item_version, sync
 from ..deps import CurrentUser, Db
-from ..models import DonationItem, Item, ItemPhoto, ItemStatusChange, User, WearLog, new_id
+from ..models import DonationItem, Item, ItemPhoto, ItemStatusChange, WearLog, new_id
 from ..schemas import FieldConflict, ItemIn, ItemOut, ItemPatch, ItemPatchOut, ItemStatus, WearIn
 from ..deletion import delete_with_ledger
 from ..services import delete_files_after_commit, item_out, items_out, set_status
@@ -22,14 +22,14 @@ def _own_item(db: Db, user_id: str, item_id: str, *, lock: bool = False) -> Item
     """The user's item, or 404. With lock=True the row is locked until commit (PostgreSQL;
     SQLite ignores it), so concurrent writes to the same item are applied one after another.
 
-    Lock order (review of #60, High 2): the user's row first (FOR KEY SHARE), then the item
-    (FOR UPDATE) - the order dolab.apply_deletion and reconcile_apply take them in. The rows
-    these requests then insert (a photo, a status change, a wear log) need FOR KEY SHARE on the
-    user anyway; taking it before the item lock means an account deletion and one of these
-    requests wait for each other in one direction only, never in a cycle. If the account is
-    deleted meanwhile, the user's row is gone and the answer is 404, before anything is saved.
+    Lock order (review of #60, High 2): the user's row first, then the item (FOR UPDATE) - the
+    order dolab.apply_deletion and reconcile_apply take them in, so an account deletion and one
+    of these requests wait for each other in one direction only, never in a cycle. The user's
+    row is locked FOR NO KEY UPDATE (step D2, app.sync): these writes then take the user's next
+    change numbers, in commit order. If the account is deleted meanwhile, the user's row is gone
+    and the answer is 404, before anything is saved.
     """
-    if lock and db.scalar(select(User.id).where(User.id == user_id).with_for_update(read=True, key_share=True)) is None:
+    if lock and not sync.lock_user(db, user_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "item not found")
     item = db.get(Item, item_id, with_for_update=lock or None)
     # 404 (not 403) so one user cannot learn which ids belong to another.
@@ -67,7 +67,9 @@ def list_items(
 def create_item(body: ItemIn, user: CurrentUser, db: Db) -> ItemOut:
     data = body.model_dump()
     first_status = data.pop("status")
+    sync.lock_user(db, user.id)  # before any other lock (app.sync)
     item = Item(id=new_id(), user_id=user.id, wear_count=0, status=first_status, **data)
+    item.seq = sync.next_seq(db, user.id)
     db.add(item)
     set_status(db, item, first_status, initial=True)
     db.commit()
@@ -116,6 +118,8 @@ def update_item(item_id: str, body: ItemPatch, user: CurrentUser, db: Db) -> Ite
             setattr(item, field, value)
         changed.append(field)
     item_version.record(db, item, changed)
+    if changed:
+        item.seq = sync.next_seq(db, user.id)
     db.commit()
     return ItemPatchOut.model_validate({**item_out(db, item).model_dump(), "conflicts": conflicts})
 
@@ -143,7 +147,8 @@ def wear_item(item_id: str, user: CurrentUser, db: Db, body: WearIn | None = Non
         raise HTTPException(422, "worn_on cannot be in the future")
     if _already_worn(db, item.id, worn_on):
         return item_out(db, item)
-    db.add(WearLog(user_id=user.id, item_id=item.id, worn_on=worn_on))
+    db.add(WearLog(user_id=user.id, item_id=item.id, worn_on=worn_on, seq=sync.next_seq(db, user.id)))
+    item.seq = sync.next_seq(db, user.id)
     item.wear_count += 1
     if item.last_worn_at is None or worn_on > item.last_worn_at:
         item.last_worn_at = worn_on

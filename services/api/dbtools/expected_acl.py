@@ -73,6 +73,8 @@ TABLES = {
     # Migration 0012 (notice #100, step D1): added by the API with each item write, never changed;
     # removed with the item by the foreign key's cascade, which runs as the table's owner.
     "item_field_changes": {APP: {"SELECT", "INSERT"}},
+    # Migration 0013 (step D2a): written by apply_deletion only, read by the API's sync.
+    "tombstones": {APP: {"SELECT"}, DELETER: {"INSERT", "DELETE"}},
     # Migration bookkeeping: owner only.
     "alembic_version": {},
 }
@@ -97,7 +99,10 @@ _DELETER_READS = {
 COLUMNS: dict[tuple[str, str], dict[str, set[str]]] = {
     (table, column): {DELETER: {"SELECT"}} for table, columns in _DELETER_READS.items() for column in columns
 }
-COLUMNS[("users", "updated_at")] = {DELETER: {"UPDATE"}}
+# Migration 0013 (step D2a): apply_deletion raises the user's change number and locks the row with
+# it; the UPDATE on users.updated_at it had only to lock the row (0005) is gone.
+COLUMNS[("users", "change_seq")] = {DELETER: {"SELECT", "UPDATE"}}
+COLUMNS[("tombstones", "user_id")] = {DELETER: {"SELECT"}}
 # Migration 0007: the API reads only the key of a queued file, to remove its row.
 COLUMNS[("pending_file_deletions", "key")] = {APP: {"SELECT"}}
 # apply_deletion locks the item it deletes (migration 0007), as it does the user.
