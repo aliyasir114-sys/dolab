@@ -77,6 +77,8 @@ TABLES = {
     "tombstones": {APP: {"SELECT"}, DELETER: {"INSERT", "DELETE"}},
     # Migration 0014 (step D2b): added by the API with each settings write; go with the account.
     "settings_field_changes": {APP: {"SELECT", "INSERT"}},
+    # Migration 0015 (step D3): saved with a keyed write, dropped when expired; go with the account.
+    "idempotency_keys": {APP: _APPEND},
     # Migration bookkeeping: owner only.
     "alembic_version": {},
 }

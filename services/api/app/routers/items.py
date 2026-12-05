@@ -1,12 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
-from .. import clock, item_version, sync
+from .. import clock, idempotency, item_version, sync
 from ..deps import CurrentUser, Db
-from ..models import DonationItem, Item, ItemPhoto, ItemStatusChange, WearLog, new_id
+from ..models import DonationItem, Item, ItemPhoto, ItemStatusChange, Tombstone, WearLog, new_id
 from ..schemas import FieldConflict, ItemIn, ItemOut, ItemPatch, ItemPatchOut, ItemStatus, WearIn
 from ..deletion import delete_with_ledger
 from ..services import delete_files_after_commit, item_out, items_out, set_status
@@ -64,16 +64,39 @@ def list_items(
 
 
 @router.post("", response_model=ItemOut, status_code=status.HTTP_201_CREATED)
-def create_item(body: ItemIn, user: CurrentUser, db: Db) -> ItemOut:
+def create_item(body: ItemIn, request: Request, user: CurrentUser, db: Db):
+    """Add an item. With an Idempotency-Key, sending the same request again adds it once (step D3).
+    The client may name the item (`id`); an id ever used before, by anyone, is 409 id_taken."""
+    key = idempotency.key_from(request)
+    request_hash = idempotency.digest(request, idempotency.json_payload(body))
+    sync.lock_user(db, user.id)  # before any other lock (app.sync)
+    if (saved := idempotency.replay(db, user.id, key, request_hash)) is not None:
+        return saved
     data = body.model_dump()
     first_status = data.pop("status")
-    sync.lock_user(db, user.id)  # before any other lock (app.sync)
-    item = Item(id=new_id(), user_id=user.id, wear_count=0, status=first_status, **data)
+    item_id = data.pop("id") or new_id()
+    if body.id is not None and _id_taken(db, item_id):
+        raise HTTPException(status.HTTP_409_CONFLICT, {"code": "id_taken"})
+    item = Item(id=item_id, user_id=user.id, wear_count=0, status=first_status, **data)
     item.seq = sync.next_seq(db, user.id)
     db.add(item)
     set_status(db, item, first_status, initial=True)
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()  # the same id, created at the same moment by another request
+        raise HTTPException(status.HTTP_409_CONFLICT, {"code": "id_taken"}) from None
+    answer = item_out(db, item)
+    idempotency.remember(db, user.id, key, request_hash, status.HTTP_201_CREATED, answer)
     db.commit()
-    return item_out(db, item)
+    return answer
+
+
+def _id_taken(db: Db, item_id: str) -> bool:
+    """An item with this id exists, or existed (its deletion record is kept, D2a)."""
+    return (db.scalar(select(Item.id).where(Item.id == item_id)) is not None
+            or db.scalar(select(Tombstone.entity_id).where(Tombstone.entity_type == "item",
+                                                           Tombstone.entity_id == item_id)) is not None)
 
 
 @router.get("/{item_id}", response_model=ItemOut)
@@ -82,13 +105,19 @@ def get_item(item_id: str, user: CurrentUser, db: Db) -> ItemOut:
 
 
 @router.patch("/{item_id}", response_model=ItemPatchOut)
-def update_item(item_id: str, body: ItemPatch, user: CurrentUser, db: Db) -> ItemPatchOut:
+def update_item(item_id: str, body: ItemPatch, request: Request, user: CurrentUser, db: Db):
     """Change some fields of an item, based on the version the client last read (plan 4.8.1,
     step D1). Fields another write changed since then are still changed (the last write wins,
     decision 6a); the answer lists them in `conflicts`, with the value each replaced."""
     if body.base_version is None:
         raise HTTPException(status.HTTP_428_PRECONDITION_REQUIRED, {"code": "base_version_required"})
+    key = idempotency.key_from(request)
+    request_hash = idempotency.digest(request, idempotency.json_payload(body))
     item = _own_item(db, user.id, item_id, lock=True)
+    # Before the version checks: a change sent again after a lost answer gets that answer, even
+    # though its base_version is older now (step D3).
+    if (saved := idempotency.replay(db, user.id, key, request_hash)) is not None:
+        return saved
     generation, base = item_version.parse(body.base_version)
     if generation != item_version.generation() or not 1 <= base <= item.version:
         # Another restore generation (D-Q1), or a version this item never had: read it again.
@@ -120,8 +149,11 @@ def update_item(item_id: str, body: ItemPatch, user: CurrentUser, db: Db) -> Ite
     item_version.record(db, item, changed)
     if changed:
         item.seq = sync.next_seq(db, user.id)
+    db.flush()  # updated_at, as the answer shows it
+    answer = ItemPatchOut.model_validate({**item_out(db, item).model_dump(), "conflicts": conflicts})
+    idempotency.remember(db, user.id, key, request_hash, status.HTTP_200_OK, answer)
     db.commit()
-    return ItemPatchOut.model_validate({**item_out(db, item).model_dump(), "conflicts": conflicts})
+    return answer
 
 
 @router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
