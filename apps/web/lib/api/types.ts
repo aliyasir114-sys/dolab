@@ -46,7 +46,18 @@ export type Item = {
   last_worn_at: string | null;
   /** Relative signed path; resolve with mediaUrl(). Expires after a few minutes. */
   cover_thumb_url: string | null;
+  /**
+   * "<generation>.<counter>", opaque: send it back as it is, as base_version with the next change
+   * (step D1, docs/proposals/step-d-sync-contract.md).
+   */
+  version: string;
 };
+
+/** A field another device changed since the version a change was based on; the change still won. */
+export type FieldConflict = { field: string; server_value_replaced: unknown; your_value: unknown };
+
+/** The item after a change, and the fields where it replaced another device's value. */
+export type ItemUpdate = Item & { conflicts: FieldConflict[] };
 
 export type ItemInput = {
   name: string;

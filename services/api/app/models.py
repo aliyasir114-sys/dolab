@@ -133,6 +133,23 @@ class Item(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
     wear_count: Mapped[int] = mapped_column(Integer, default=0)
     last_worn_at: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # Raised by every write that changes a field a client edits (PATCH, a donation), with one
+    # item_field_changes row per changed field. The API shows it with the restore generation as
+    # "<generation>.<counter>" (app.item_version; plan 4.8.1, step D1).
+    version: Mapped[int] = mapped_column(BigInteger, default=1, server_default="1")
+
+
+class ItemFieldChange(Base):
+    """Which fields of an item a write changed, and the item version it made (plan 4.8.1). Names
+    only, never values. Removed with the item by the foreign key's ON DELETE CASCADE, so every
+    deletion path (the API, the reconciliation, the restore) removes them without naming them."""
+
+    __tablename__ = "item_field_changes"
+
+    item_id: Mapped[str] = mapped_column(_ID, ForeignKey("items.id", ondelete="CASCADE"), primary_key=True)
+    version: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    field: Mapped[str] = mapped_column(String(40), primary_key=True)
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class ItemPhoto(Base):

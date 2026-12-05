@@ -109,6 +109,8 @@ export const ar = {
     deleteBody: "تُحذف القطعة وصورها وسجلها نهائياً، ولا يمكن التراجع.",
     deleteConfirm: "احذف نهائياً",
     conflict: "تغيّرت القطعة أو لم يعد هذا الإجراء متاحاً. حدّث الصفحة.",
+    replaced: "حُفظ تعديلك. كان جهاز آخر قد غيّر بعض هذه البيانات قبلك، فحلّ تعديلك محلّه.",
+    reloaded: "تغيّرت القطعة في مكان آخر، فعرضنا آخر نسخة منها. لم يُحفظ تعديلك؛ راجعها ثم أعده.",
   },
   profile: {
     title: "ملفي الشخصي",
@@ -313,6 +315,8 @@ export const en: Messages = {
     deleteBody: "The item, its photos and its history are deleted for good. This cannot be undone.",
     deleteConfirm: "Delete for good",
     conflict: "The item has changed or this action is no longer allowed. Reload the page.",
+    replaced: "Saved. Another device had changed some of these details first; your change replaced it.",
+    reloaded: "The item changed elsewhere, so its latest version is shown. Your change was not saved; check it and try again.",
   },
   profile: {
     title: "My profile",
