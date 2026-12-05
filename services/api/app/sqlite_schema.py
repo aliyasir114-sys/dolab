@@ -22,6 +22,7 @@ ADDED_COLUMNS = {
     ("profiles", "version"): "BIGINT NOT NULL DEFAULT 0",  # migration 0008
     ("deletion_intents", "profile_version"): "BIGINT",  # migration 0008
     ("deletion_intents", "confirmed_at"): "DATETIME",  # migration 0008
+    ("items", "version"): "BIGINT NOT NULL DEFAULT 1",  # migration 0012
 }
 ADDED_INDEXES = {
     "ix_deletion_intents_user_id": "CREATE INDEX IF NOT EXISTS ix_deletion_intents_user_id "

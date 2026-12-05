@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+from tests.items import patch_item
 from tests.profiles import save_profile
 
 SHIRT = {"name": "Classic white shirt", "category": "shirt", "primary_color": "white"}
@@ -118,7 +119,7 @@ def test_item_crud(client, signup):
     assert item["wear_count"] == 0
     assert item["cost_per_wear"] is None
 
-    patched = client.patch(f"/items/{item['id']}", json={"status": "laundry"}, headers=headers).json()
+    patched = patch_item(client, item['id'], {"status": "laundry"}, headers).json()
     assert patched["status"] == "laundry"
     assert patched["name"] == SHIRT["name"]
 
@@ -129,7 +130,7 @@ def test_item_crud(client, signup):
 def test_patch_null_clears_only_nullable_fields(client, signup):
     headers = signup()
     item = client.post("/items", json=SHIRT, headers=headers).json()
-    patched = client.patch(f"/items/{item['id']}", json={"primary_color": None, "name": None}, headers=headers).json()
+    patched = patch_item(client, item['id'], {"primary_color": None, "name": None}, headers).json()
     assert patched["primary_color"] is None
     assert patched["name"] == SHIRT["name"]
 
@@ -154,7 +155,7 @@ def test_users_cannot_see_or_change_each_others_items(client, signup):
     item_id = client.post("/items", json=SHIRT, headers=owner).json()["id"]
     assert client.get("/items", headers=other).json() == []
     assert client.get(f"/items/{item_id}", headers=other).status_code == 404
-    assert client.patch(f"/items/{item_id}", json={"name": "mine now"}, headers=other).status_code == 404
+    assert patch_item(client, item_id, {"name": "mine now"}, other).status_code == 404
     assert client.delete(f"/items/{item_id}", headers=other).status_code == 404
     assert client.post(f"/items/{item_id}/wear", headers=other).status_code == 404
     assert client.get(f"/items/{item_id}", headers=owner).json()["name"] == SHIRT["name"]
@@ -185,9 +186,9 @@ def test_wearing_twice_on_one_day_counts_once(client, signup):
 def test_status_history_is_recorded(client, signup):
     headers = signup()
     item_id = client.post("/items", json=SHIRT, headers=headers).json()["id"]
-    client.patch(f"/items/{item_id}", json={"status": "laundry"}, headers=headers)
-    client.patch(f"/items/{item_id}", json={"status": "laundry"}, headers=headers)
-    client.patch(f"/items/{item_id}", json={"status": "available"}, headers=headers)
+    patch_item(client, item_id, {"status": "laundry"}, headers)
+    patch_item(client, item_id, {"status": "laundry"}, headers)
+    patch_item(client, item_id, {"status": "available"}, headers)
     history = client.get(f"/items/{item_id}/history", headers=headers).json()
     assert [(h["from_status"], h["to_status"]) for h in history] == [
         (None, "available"),

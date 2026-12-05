@@ -21,6 +21,7 @@ if ADMIN_URL:
 from app import clock, deletion
 from app.db import SessionLocal
 from tests.test_photos import new_item, upload
+from tests.items import patch_item
 from tests.profiles import save_profile
 
 APPLY = "dolab.apply_deletion(text,uuid,uuid)"
@@ -81,7 +82,7 @@ def wardrobe(client, signup, email="owner@example.com"):
     other_item = new_item(client, headers)
     upload(client, headers, other_item)
     client.post(f"/items/{item_id}/wear", headers=headers)
-    client.patch(f"/items/{item_id}", json={"status": "laundry"}, headers=headers)
+    patch_item(client, item_id, {"status": "laundry"}, headers)
     save_profile(client, headers, {"height_cm": 180})
     return headers, user_id, item_id, photo["id"]
 
