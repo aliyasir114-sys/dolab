@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Request, Response, UploadFile, status
 from sqlalchemy import func, select
 
-from .. import idempotency, sync
+from .. import clock, idempotency, sync
 from ..config import settings
 from ..deps import CurrentUser, Db
 from ..media import VARIANTS, InvalidImage, process_image, signature_is_valid, signed_path
@@ -85,12 +85,12 @@ def upload_photo(item_id: str, file: UploadFile, request: Request, user: Current
         height=processed.height,
         size_bytes=len(processed.original),
         seq=sync.next_seq(db, user.id),  # the user's row is locked by _own_item (app.sync)
+        created_at=clock.now(),  # set here, for the answer saved with an Idempotency-Key (step D3)
     )
     db.add(photo)
+    answer = _out(photo)
+    idempotency.remember(db, user.id, key, request_hash, status.HTTP_201_CREATED, answer)
     try:
-        db.flush()  # the photo's created_at, for the answer saved with the key
-        answer = _out(photo)
-        idempotency.remember(db, user.id, key, request_hash, status.HTTP_201_CREATED, answer)
         db.commit()
     except Exception:
         # Do not leave files behind without a database record pointing at them.
