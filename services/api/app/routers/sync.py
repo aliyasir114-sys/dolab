@@ -15,11 +15,11 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import select
 
-from .. import sync
+from .. import account_settings, sync
 from ..db import SessionLocal, is_sqlite
 from ..deps import CurrentUser
 from ..models import Item, ItemPhoto, Tombstone, User, WearLog
-from ..schemas import ItemOut, SyncChange, SyncDeleted, SyncPage, SyncPhoto, SyncWear
+from ..schemas import ItemOut, SettingsOut, SyncChange, SyncDeleted, SyncPage, SyncPhoto, SyncWear
 
 router = APIRouter(prefix="/sync", tags=["sync"])
 
@@ -53,13 +53,19 @@ def pull(
             db.connection().exec_driver_sql("BEGIN")  # one read transaction for every SELECT below
         else:
             db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
-        counters = db.execute(select(User.change_seq, User.tombstone_floor).where(User.id == user.id)).one_or_none()
-        if counters is None:
+        account = db.get(User, user.id)
+        if account is None:
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "account not found")
-        top, floor = counters
+        top, floor = account.change_seq, account.tombstone_floor
         if cursor is not None and (after < floor or after > top):
             raise _gone()
         changes = _changes(db, user.id, after, limit + 1)
+        if cursor is None or account.settings_seq > after:
+            # The settings are one row: they come in their place, and always with a full sync.
+            changes.append(SyncChange(seq=account.settings_seq, type="settings", settings=SettingsOut(
+                locale=account.locale, timezone=account.timezone, version=account_settings.token(account))))
+            changes.sort(key=lambda change: change.seq)
+            changes = changes[:limit + 1]
     finally:
         db.rollback()
         db.close()

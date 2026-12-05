@@ -176,7 +176,7 @@ def test_the_downgrade_refuses_while_versions_are_in_use(scratch_db, monkeypatch
     with pytest.raises(Exception, match="refusing to downgrade 0008: 1 accounts may hold profile versions"):
         command.downgrade(config, "0007_file_deletion_queue")
     with connect(database=scratch_db) as admin:
-        assert value(admin, "SELECT version_num FROM dolab.alembic_version") == "0013_sync_sequence"
+        assert value(admin, "SELECT version_num FROM dolab.alembic_version") == "0014_settings_and_purge"
         assert value(admin, "SELECT profile_version FROM dolab.users") == 0
         assert value(admin, "SELECT count(*) FROM pg_trigger WHERE tgname = 'profiles_require_version'") == 1
 
@@ -691,7 +691,7 @@ def test_the_0010_downgrade_refuses_while_a_profile_deletion_is_pending(scratch_
         with pytest.raises(Exception, match=match):
             command.downgrade(config, "0009_restorer")
         with connect(database=scratch_db) as admin:  # nothing changed: fix forward
-            assert value(admin, "SELECT version_num FROM dolab.alembic_version") == "0013_sync_sequence"
+            assert value(admin, "SELECT version_num FROM dolab.alembic_version") == "0014_settings_and_purge"
             assert grants(admin) == approved
             assert value(admin, "SELECT count(*) FROM dolab.deletion_intents") == intents
             assert value(admin, "SELECT profile_version FROM dolab.users") == version

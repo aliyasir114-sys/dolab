@@ -66,6 +66,10 @@ class User(Base):
     # The highest seq of a deletion record purged after 90 days: a cursor below it must sync from
     # scratch, or it would miss deletions (plan 4.8.2).
     tombstone_floor: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+    # The settings (locale, timezone) have their own version, like an item's, and take a change
+    # number when they change (decision D-Q4, step D2b; app.account_settings).
+    settings_version: Mapped[int] = mapped_column(BigInteger, default=1, server_default="1")
+    settings_seq: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
@@ -156,6 +160,18 @@ class ItemFieldChange(Base):
     __tablename__ = "item_field_changes"
 
     item_id: Mapped[str] = mapped_column(_ID, ForeignKey("items.id", ondelete="CASCADE"), primary_key=True)
+    version: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    field: Mapped[str] = mapped_column(String(40), primary_key=True)
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class SettingsFieldChange(Base):
+    """Which settings a write changed, and the settings version it made (decision D-Q4). Names
+    only. Removed with the account by the foreign key's ON DELETE CASCADE."""
+
+    __tablename__ = "settings_field_changes"
+
+    user_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     version: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     field: Mapped[str] = mapped_column(String(40), primary_key=True)
     changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

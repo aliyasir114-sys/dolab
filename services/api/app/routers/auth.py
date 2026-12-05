@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from .. import clock
+from .. import account_settings, clock, item_version
 from ..config import settings
 
 from ..deps import CurrentUser, Db, client_ip
@@ -37,6 +37,9 @@ from ..schemas import (
     RefreshIn,
     RegisterIn,
     ResetPasswordIn,
+    SettingsOut,
+    SettingsPatch,
+    SettingsPatchOut,
     TokenOut,
     UserOut,
 )
@@ -231,11 +234,43 @@ def me(user: CurrentUser) -> User:
 
 @router.patch("/me", response_model=UserOut)
 def update_me(body: AccountPatch, user: CurrentUser, db: Db) -> User:
-    """Change account settings: language for emails, and time zone (which decides the day a wear counts on)."""
-    for field, value in body.model_dump(exclude_unset=True, exclude_none=True).items():
-        setattr(user, field, value)
+    """Change account settings: language for emails, and time zone (which decides the day a wear counts on).
+    Without a version: the change applies and is recorded for the sync (app.account_settings)."""
+    try:
+        saved, _ = account_settings.write(db, user.id, body.model_dump(exclude_unset=True), None)
+    except LookupError:
+        raise _account_gone() from None
     db.commit()
-    return user
+    return saved
+
+
+@router.get("/me/settings", response_model=SettingsOut)
+def get_settings(user: CurrentUser) -> SettingsOut:
+    return SettingsOut(locale=user.locale, timezone=user.timezone, version=account_settings.token(user))
+
+
+@router.patch("/me/settings", response_model=SettingsPatchOut)
+def patch_settings(body: SettingsPatch, user: CurrentUser, db: Db) -> SettingsPatchOut:
+    """Change the settings based on the version last read (decision D-Q4): 428 without it, 409
+    stale_generation or unknown_version when it cannot be used; a setting another device changed
+    since is still changed, and listed in `conflicts` with the value it replaced."""
+    if body.base_version is None:
+        raise HTTPException(status.HTTP_428_PRECONDITION_REQUIRED, {"code": "base_version_required"})
+    generation, base = item_version.parse(body.base_version)
+    user_id = user.id
+    current = db.scalar(select(User.settings_version).where(User.id == user_id))
+    if current is None:
+        raise _account_gone()
+    if generation != item_version.generation() or not 1 <= base <= current:
+        code = "stale_generation" if generation != item_version.generation() else "unknown_version"
+        raise HTTPException(status.HTTP_409_CONFLICT, {"code": code, "version": item_version.token(current)})
+    try:
+        saved, conflicts = account_settings.write(db, user_id, body.model_dump(exclude_unset=True), base)
+    except LookupError:
+        raise _account_gone() from None
+    db.commit()
+    return SettingsPatchOut(locale=saved.locale, timezone=saved.timezone, version=account_settings.token(saved),
+                            conflicts=conflicts)
 
 
 @router.get("/me/export")
