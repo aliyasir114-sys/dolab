@@ -108,7 +108,7 @@ def test_s4_a_deleted_item_is_a_record_with_its_id_only(client, signup):
     assert client.delete(f"/items/{item_id}", headers=headers).status_code == 204
     changes, _, _ = pull_all(client, headers, cursor)
     assert changes == [{"seq": changes[0]["seq"], "type": "deleted", "item": None, "photo": None, "wear": None,
-                        "deleted": {"entity_type": "item", "entity_id": item_id}}]
+                        "deleted": {"entity_type": "item", "entity_id": item_id}, "settings": None}]
 
 
 def test_a_deleted_photo_is_a_record_of_its_own(client, signup):
