@@ -49,7 +49,8 @@
 
 ### الطلب D1: إصدار القطعة والتعارض على مستوى الحقل (الخطة 4.8.1)
 
-- **الترحيل 0012:** عمود `items.version` (bigint، يبدأ من 1 للقطع الموجودة)، وجدول `field_changes (entity_type, entity_id, user_id, version, field, changed_at)` بمفتاح أساسي `(entity_type, entity_id, version, field)`. لا قيم قديمة ولا جديدة، أسماء الحقول فقط. صلاحيات `dolab_app`: `SELECT` و`INSERT` فقط، ولا `UPDATE` ولا `DELETE`. حذفه مع القطعة والحساب يتم داخل `dolab.apply_deletion`، ويأخذ `dolab_deleter` صلاحية `DELETE` عليه.
+- **الترحيل 0012:** عمود `items.version` (bigint، يبدأ من 1 للقطع الموجودة)، وجدول `item_field_changes (item_id, version, field, changed_at)` بمفتاح أساسي `(item_id, version, field)`. لا قيم قديمة ولا جديدة، أسماء الحقول فقط. صلاحيات `dolab_app`: `SELECT` و`INSERT` فقط، ولا `UPDATE` ولا `DELETE`. **تعديل أثناء التنفيذ:** الصفوف تُحذف مع قطعتها بمفتاح أجنبي `ON DELETE CASCADE`، لا بتعديل `dolab.apply_deletion`. PostgreSQL ينفّذ الحذف المتتالي بصلاحيات مالك الجدول، فيشمل كل مسار حذف (الخادم والمطابقة والاستعادة) دون تغيير الدالة، ودون أي صلاحية جديدة لـ `dolab_deleter`. والجدول خاص بالقطع؛ الإعدادات في D2 تُعالَج بطريقتها.
+- **التبرع** يرفع إصدار القطعة ويسجّل حقل `status`، ويقفل صف المستخدم ثم القطع بترتيب معرّفاتها قبل ذلك (ترتيب الأقفال نفسه في كل المسارات).
 - **`PATCH /v1/items/{id}`:** `base_version` إلزامي في الجسم (`428` دونه)، و`409 stale_generation` لجيل آخر، و`409` لعدّاد أكبر من الحالي. الحقول التي تغيّرت منذ `base_version` من `field_changes`. حقل متعارض: يُطبَّق الوارد، ويُعاد في `conflicts: [{field, server_value_replaced, your_value}]` (القرار 6أ). الحالة تمر بجدول الانتقالات أولاً. الرد يحمل `version` الجديد.
 - **`GET /items` و`GET /items/{id}`** يعيدان `version`.
 - **الموقع:** نموذج تعديل القطعة وتغيير الحالة يرسلان `base_version`، ويعرضان تنبيهاً عند `conflicts` غير فارغة، ويعيدان الجلب عند `409 stale_generation`. نص التنبيه بالعربية والإنجليزية، بنمط رسالة `profile_version_conflict`.
