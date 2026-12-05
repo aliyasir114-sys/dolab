@@ -538,7 +538,13 @@ def test_migrations_keep_existing_data(scratch_db, monkeypatch):
             assert acl_before[table] == expected, table
     with connect(E.APP, scratch_db) as conn:
         assert value(conn, "SELECT count(*) FROM dolab.wear_logs") == 1
-    with pytest.raises(Exception, match="refusing to downgrade 0008"):
+        # Migration 0013 numbered the existing rows 1, 2, ... per user, and set the counter.
+        numbers = [r[0] for r in rows(conn, "SELECT seq FROM dolab.items UNION ALL SELECT seq FROM dolab.item_photos "
+                                            "UNION ALL SELECT seq FROM dolab.wear_logs ORDER BY 1")]
+        assert numbers == list(range(1, len(numbers) + 1))
+        assert value(conn, "SELECT change_seq FROM dolab.users") == len(numbers)
+    # The first refusal on the way down is now 0013 (change numbers handed out), before 0008's.
+    with pytest.raises(Exception, match="refusing to downgrade 0013"):
         command.downgrade(config, "0001_baseline")
     with connect(database=scratch_db) as conn:
         assert _sample_data(conn) == before

@@ -192,10 +192,10 @@ def test_s10_each_account_syncs_its_own_rows_with_its_own_numbers(client, signup
 
 def test_p4_the_profile_is_never_in_the_sync(client, signup):
     headers = signup()
-    save_profile(client, headers, {"height_cm": 181, "usual_size": "XL"})
+    save_profile(client, headers, {"height_cm": 173.25, "usual_size": "XL"})
     new_item(client, headers)
     text = pull(client, headers).text
-    assert "height_cm" not in text and "181" not in text and "XL" not in text
+    assert "height_cm" not in text and "173.25" not in text and "XL" not in text
 
 
 def test_a_patch_and_a_donation_take_new_numbers_and_a_wear_takes_two(client, signup):
