@@ -16,9 +16,9 @@ services:
       DOLAB_LEDGER_DIR: /data/ledger
       DOLAB_EXPORT_TMP_DIR: /data/exports
       DOLAB_CORS_ORIGINS: ${DEMO_ORIGIN:-http://localhost:3000}
-      # Only the demo's own network: the site's server (and, online, Caddy) pass the visitor's
-      # address on; nothing else can reach the API (docs/ops/demo.md).
-      DOLAB_TRUSTED_PROXIES: 172.30.0.0/24
+      # Only the site's server and Caddy, at fixed addresses, may pass the visitor's address on.
+      # Not the whole network: the host reaches the API from 172.30.0.1 (docs/ops/demo.md).
+      DOLAB_TRUSTED_PROXIES: 172.30.0.10/32,172.30.0.11/32
     volumes:
       - data:/data
     networks: [demo]
@@ -33,7 +33,9 @@ services:
     environment:
       DOLAB_API_URL: http://api:8000/v1
       DOLAB_WEB_ORIGIN: ${DEMO_ORIGIN:-http://localhost:3000}
-    networks: [demo]
+    networks:
+      demo:
+        ipv4_address: 172.30.0.10
 
 volumes:
   data:

@@ -37,7 +37,7 @@
    docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
    ```
    أول مرة تأخذ بضع دقائق لبناء الصورتين.
-4. افتح **http://localhost:3000**.
+4. افتح **http://localhost:3000** في Chrome أو Firefox. Safari قد يرفض كوكي الجلسة الآمن على `http://localhost`، فلا يبقى الدخول؛ لم يُختبر.
 
 **الإيقاف:**
 ```
@@ -72,13 +72,19 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml down
    | HTTP (80) | Anywhere، لشهادة HTTPS |
    | HTTPS (443) | Anywhere |
 
-4. بعد التشغيل انسخ **Public IPv4 address**. مثال: `3.120.45.67`.
+4. **ثبّت عنوان الخادم:** EC2 ← Elastic IPs ← Allocate، ثم Associate مع `dolab-demo`، وانسخ هذا العنوان، مثل `3.120.45.67`.
+   - **لماذا:** دونه يتغير العنوان العام بعد كل إيقاف وتشغيل، فيتوقف الاسم `sslip.io` عن الوصول. وعنوان الـAPI مثبّت داخل صورة الموقع، فيحتاج تعديل `DEMO_DOMAIN` وإعادة البناء.
+   - **التكلفة:** العنوان الثابت مجاني ما دام مرتبطاً بخادم يعمل، وبتكلفة صغيرة حين يكون الخادم موقوفاً.
+   - **البديل:** نطاق حقيقي يشير إلى الخادم.
 
 ### 2. جهّز الخادم
 اتصل به بـSSH، ثم:
 ```
 sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2 git
-sudo usermod -aG docker ubuntu && newgrp docker
+sudo usermod -aG docker ubuntu
+```
+اخرج من SSH (`exit`) ثم اتصل من جديد، ليصبح Docker متاحاً دون `sudo`. ثم:
+```
 git clone https://github.com/aliyasir114-sys/dolab.git && cd dolab/demo
 ```
 
@@ -87,7 +93,7 @@ git clone https://github.com/aliyasir114-sys/dolab.git && cd dolab/demo
    ```
    docker run --rm caddy:2 caddy hash-password --plaintext 'كلمة-المرور'
    ```
-2. أنشئ `demo/.env` من `demo/.env.example` واملأه:
+2. أنشئ `demo/.env` من `demo/.env.example`، وأزل `# ` من أول أسطر قسم «Online only»، ثم املأ:
    - **`DEMO_JWT_SECRET`:** نص عشوائي طويل.
    - **`DEMO_DOMAIN`:** نطاقك إن وُجد. وإلا عنوان الخادم مع `sslip.io`، مثل `3.120.45.67.sslip.io`. هذا الاسم يشير إلى العنوان نفسه، ويسمح بشهادة HTTPS دون شراء نطاق.
    - **`DEMO_PASSWORD_HASH`:** التجزئة من الخطوة 1، بين علامتي اقتباس مفردتين `'...'`.
@@ -104,15 +110,15 @@ git pull && docker compose -f docker-compose.yml -f docker-compose.online.yml up
 ```
 
 ### 5. بعد العرض
-- **للإيقاف المؤقت:** Stop instance. التكلفة شبه صفر، والبيانات تبقى.
-- **للحذف النهائي:** Terminate instance. يحذف الخادم وكل بياناته التجريبية.
+- **للإيقاف المؤقت:** Stop instance. البيانات تبقى، والعنوان الثابت يبقى كما هو. التكلفة صغيرة: القرص والعنوان الثابت.
+- **للحذف النهائي:** Terminate instance، ثم Release للعنوان الثابت. يحذف الخادم وكل بياناته التجريبية.
 
 ---
 
 ## لماذا هذا الإعداد آمن لعرض داخلي
 - **منفذ واحد مكشوف:** Caddy فقط، على 80 و443. الخادم والموقع غير مكشوفين، وCaddy يوجّه `/v1` و`/health` إلى الخادم والباقي إلى الموقع.
 - **كلمة مرور على كل شيء، وHTTPS تلقائي** من Let's Encrypt.
-- **لا تزوير لعنوان الزائر:** الخادم لا يثق بعنوان الزائر إلا من شبكة العرض الداخلية `172.30.0.0/24`، وهي تضم موقع العرض وCaddy.
+- **لا تزوير لعنوان الزائر:** الخادم لا يثق بعنوان الزائر الممرَّر إلا من عنوانين ثابتين: موقع العرض (`172.30.0.10`) وCaddy (`172.30.0.11`). لا يثق بالجهاز المضيف، ولا ببقية الشبكة.
 - **لا أسرار في المستودع:** `demo/.env` لا يُرفع إلى Git.
 
 ## ما ليس في هذه النسخة

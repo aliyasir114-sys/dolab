@@ -17,7 +17,9 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy:/data
-    networks: [demo]
+    networks:
+      demo:
+        ipv4_address: 172.30.0.11  # trusted by the API (docker-compose.yml)
 
 volumes:
   caddy:
