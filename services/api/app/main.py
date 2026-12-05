@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 from .db import engine, is_sqlite
 from .export import Cleaner
-from .routers import auth, dashboard, donations, items, photos
+from .routers import auth, dashboard, donations, items, photos, sync
 from .sqlite_schema import ensure_sqlite_schema
 
 log = logging.getLogger("dolab")
@@ -47,7 +47,7 @@ if settings.cors_origins:
         max_age=600,
     )
 # All endpoints live under /v1 so the contract can change later without breaking old clients.
-for module in (auth, items, photos, donations, dashboard):
+for module in (auth, items, photos, donations, dashboard, sync):
     app.include_router(module.router, prefix="/v1")
 
 

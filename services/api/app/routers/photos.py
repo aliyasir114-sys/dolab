@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, Response, UploadFile, status
 from sqlalchemy import func, select
 
+from .. import sync
 from ..config import settings
 from ..deps import CurrentUser, Db
 from ..media import VARIANTS, InvalidImage, process_image, signature_is_valid, signed_path
@@ -78,6 +79,7 @@ def upload_photo(item_id: str, file: UploadFile, user: CurrentUser, db: Db) -> P
         width=processed.width,
         height=processed.height,
         size_bytes=len(processed.original),
+        seq=sync.next_seq(db, user.id),  # the user's row is locked by _own_item (app.sync)
     )
     db.add(photo)
     try:

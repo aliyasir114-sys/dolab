@@ -18,7 +18,7 @@ pytestmark = pytest.mark.skipif(not ADMIN_URL, reason="needs PostgreSQL (DOLAB_T
 if ADMIN_URL:
     from psycopg import errors
 
-from app import clock, deletion
+from app import clock, deletion, sync
 from app.db import SessionLocal
 from tests.test_photos import new_item, upload
 from tests.items import patch_item
@@ -391,7 +391,14 @@ def test_the_python_and_postgresql_deletions_do_the_same(db_client, signup, monk
     monkeypatch.setattr(deletion, "_delete_profile_row", lambda db, uid: db.execute(text(
         "SELECT dolab.apply_profile_deletion(user_id::uuid, version) FROM dolab.profiles WHERE user_id = :u"),
         {"u": uid}))
+    # Nor may it write deletion records (migration 0013): the twin's record is kept here, with the
+    # change number it takes, and compared with the function's below.
+    python_tombstones: list[tuple] = []
+    monkeypatch.setattr(deletion, "_record_tombstone", lambda db, kind, entity_id, uid: python_tombstones.append(
+        (kind, entity_id, uid, sync.next_seq(db, uid))))
+    monkeypatch.setattr(deletion, "_delete_tombstones", lambda db, uid: None)  # none exist here
     results = {}
+    tombstones = {}
     for name, logic in (("python", deletion.python_deletion), ("postgresql", deletion.function_deletion)):
         with SessionLocal() as db:
             keys = logic(db, what, entity, user_id)
@@ -401,6 +408,9 @@ def test_the_python_and_postgresql_deletions_do_the_same(db_client, signup, monk
                     continue  # the API reads the key only: compared below
                 snapshot[table] = sorted(map(tuple, db.execute(text(f"SELECT * FROM dolab.{table}")).all()), key=repr)
             queue = sorted(db.scalars(text("SELECT key FROM dolab.pending_file_deletions")))
+            tombstones[name] = sorted(map(tuple, db.execute(text(
+                "SELECT entity_type, entity_id, user_id, seq FROM dolab.tombstones WHERE user_id = :u"),
+                {"u": user_id}).all()))
             db.rollback()
         results[name] = (sorted(keys), snapshot, queue)
     assert results["python"][0] and results["python"][0] == results["postgresql"][0]
@@ -408,6 +418,10 @@ def test_the_python_and_postgresql_deletions_do_the_same(db_client, signup, monk
     assert results["python"][2] == []  # recorded instead, as above
     assert sorted(python_queued) == results["postgresql"][2] == results["postgresql"][0]
     assert len(set(results["postgresql"][0])) == len(results["postgresql"][0])  # each key once
+    # The same deletion record, with the same change number (none for an account).
+    assert tombstones["python"] == []
+    assert python_tombstones == tombstones["postgresql"]
+    assert (python_tombstones == []) == (what == "user")
 
 
 def test_both_logics_refuse_someone_elses_entity(db_client, signup):

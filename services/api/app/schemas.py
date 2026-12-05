@@ -251,3 +251,53 @@ class ItemPatchOut(ItemOut):
     """The item after a PATCH, and the fields where it replaced another write's value."""
 
     conflicts: list[FieldConflict] = []
+
+
+class SyncPhoto(BaseModel):
+    """A photo's details for the sync: no links (they expire); ask for them when showing it."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    item_id: str
+    content_type: str
+    width: int
+    height: int
+    size_bytes: int
+    created_at: datetime
+
+
+class SyncWear(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    item_id: str
+    worn_on: date
+
+
+class SyncDeleted(BaseModel):
+    """A deleted item (its photos and wear logs go with it on the device) or photo."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    entity_type: Literal["item", "photo"]
+    entity_id: str
+
+
+class SyncChange(BaseModel):
+    """One changed row in its current state, at the change number it last took. Exactly one of
+    item, photo, wear and deleted is set, as `type` says."""
+
+    seq: int
+    type: Literal["item", "photo", "wear", "deleted"]
+    item: ItemOut | None = None
+    photo: SyncPhoto | None = None
+    wear: SyncWear | None = None
+    deleted: SyncDeleted | None = None
+
+
+class SyncPage(BaseModel):
+    changes: list[SyncChange]
+    # Keep it with the changes applied (in the same local transaction), and send it next time.
+    next_cursor: str
+    has_more: bool
