@@ -54,6 +54,15 @@ class Session extends ChangeNotifier {
         json: ResetPasswordIn(token: code, newPassword: newPassword).toJson(), auth: false);
   }
 
+  /// Delete the account and everything it owns (A6), then forget it here. The server writes its
+  /// deletion record first; if it cannot, nothing is deleted (503) and this throws.
+  Future<void> deleteAccount() async {
+    await api.send('DELETE', '/v1/me');
+    await api.forget();
+    await onEnd?.call();
+    _set(SessionState.signedOut);
+  }
+
   Future<void> signOut() async {
     await api.signOut();
     await onEnd?.call();
