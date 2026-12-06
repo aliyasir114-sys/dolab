@@ -1,0 +1,346 @@
+// Generated from services/api/openapi.json by packages/api-client/generate.py. Do not edit.
+// API DOLAB API 0.1.0
+
+export type AccountPatch = {
+  locale?: "ar" | "en" | null;
+  timezone?: string | null;
+};
+
+export type Body_upload_photo_v1_items__item_id__photos_post = {
+  file: string;
+};
+
+export type ChangePasswordIn = {
+  current_password: string;
+  new_password: string;
+};
+
+export type DashboardOut = {
+  active_items: number;
+  by_status: Record<string, number>;
+  colors: Record<string, number>;
+  total_items: number;
+  usage_ratio: number | null;
+  worn_this_month: number;
+};
+
+export type DonationIn = {
+  item_ids: string[];
+  recipient_name?: string | null;
+  recipient_type: "charity" | "person";
+};
+
+export type DonationOut = {
+  confirmed_at: string;
+  id: string;
+  item_ids: string[];
+  recipient_name: string | null;
+  recipient_type: string;
+};
+
+/** A field another write changed since base_version, that this PATCH changed again. This PATCH's value was applied (decision 6a); server_value_replaced is the one it replaced. */
+export type FieldConflict = {
+  field: string;
+  server_value_replaced: unknown;
+  your_value: unknown;
+};
+
+export type ForgotPasswordIn = {
+  email: string;
+};
+
+export type HTTPValidationError = {
+  detail?: ValidationError[];
+};
+
+export type ItemIn = {
+  category: string;
+  color_confirmed?: boolean;
+  currency?: string | null;
+  id?: string | null;
+  name: string;
+  primary_color?: string | null;
+  purchase_date?: string | null;
+  purchase_price?: number | string | null;
+  secondary_colors?: string[];
+  status?: "available" | "laundry" | "repair" | "stored" | "lost";
+};
+
+export type ItemOut = {
+  added_at: string;
+  category: string;
+  color_confidence: number | null;
+  color_confirmed: boolean;
+  cost_per_wear: string | null;
+  cover_thumb_url?: string | null;
+  currency: string | null;
+  id: string;
+  last_worn_at: string | null;
+  name: string;
+  primary_color: string | null;
+  purchase_date: string | null;
+  purchase_price: string | null;
+  secondary_colors: string[];
+  status: string;
+  updated_at: string;
+  version: string;
+  wear_count: number;
+};
+
+export type ItemPatch = {
+  base_version?: string | null;
+  category?: string | null;
+  color_confirmed?: boolean | null;
+  currency?: string | null;
+  name?: string | null;
+  primary_color?: string | null;
+  purchase_date?: string | null;
+  purchase_price?: number | string | null;
+  secondary_colors?: string[] | null;
+  status?: "available" | "laundry" | "repair" | "stored" | "for_sale" | "donated" | "lost" | null;
+};
+
+/** The item after a PATCH, and the fields where it replaced another write's value. */
+export type ItemPatchOut = {
+  added_at: string;
+  category: string;
+  color_confidence: number | null;
+  color_confirmed: boolean;
+  conflicts?: FieldConflict[];
+  cost_per_wear: string | null;
+  cover_thumb_url?: string | null;
+  currency: string | null;
+  id: string;
+  last_worn_at: string | null;
+  name: string;
+  primary_color: string | null;
+  purchase_date: string | null;
+  purchase_price: string | null;
+  secondary_colors: string[];
+  status: string;
+  updated_at: string;
+  version: string;
+  wear_count: number;
+};
+
+export type LoginIn = {
+  email: string;
+  password: string;
+};
+
+export type PhotoOut = {
+  content_type: string;
+  created_at: string;
+  height: number;
+  id: string;
+  size_bytes: number;
+  thumb_url: string;
+  url: string;
+  width: number;
+};
+
+/** The profile and its version: send the version back as base_version with the next write. */
+export type ProfileOut = {
+  body_shape?: string | null;
+  face_shape?: string | null;
+  height_cm?: number | null;
+  usual_size?: string | null;
+  version: string;
+  weight_kg?: number | null;
+};
+
+/** A whole profile: every field not sent is cleared (the write replaces the profile, which the profile deletion relies on), and the version it was based on. */
+export type ProfileWrite = {
+  base_version: string;
+  body_shape?: string | null;
+  face_shape?: string | null;
+  height_cm?: number | null;
+  usual_size?: string | null;
+  weight_kg?: number | null;
+};
+
+export type RefreshIn = {
+  refresh_token: string;
+};
+
+export type RegisterIn = {
+  email: string;
+  locale?: "ar" | "en";
+  password: string;
+  timezone?: string;
+};
+
+export type ResetPasswordIn = {
+  new_password: string;
+  token: string;
+};
+
+/** The account's settings and their version ("<generation>.<counter>"; decision D-Q4). */
+export type SettingsOut = {
+  locale: "ar" | "en";
+  timezone: string;
+  version: string;
+};
+
+export type SettingsPatch = {
+  base_version?: string | null;
+  locale?: "ar" | "en" | null;
+  timezone?: string | null;
+};
+
+export type SettingsPatchOut = {
+  conflicts?: FieldConflict[];
+  locale: "ar" | "en";
+  timezone: string;
+  version: string;
+};
+
+/** One changed row in its current state, at the change number it last took. Exactly one of item, photo, wear, deleted and settings is set, as `type` says. A full sync (no cursor) always carries the settings, even if they never changed (seq 0). */
+export type SyncChange = {
+  deleted?: SyncDeleted | null;
+  item?: ItemOut | null;
+  photo?: SyncPhoto | null;
+  seq: number;
+  settings?: SettingsOut | null;
+  type: "item" | "photo" | "wear" | "deleted" | "settings";
+  wear?: SyncWear | null;
+};
+
+/** A deleted item (its photos and wear logs go with it on the device) or photo. */
+export type SyncDeleted = {
+  entity_id: string;
+  entity_type: "item" | "photo";
+};
+
+export type SyncPage = {
+  changes: SyncChange[];
+  has_more: boolean;
+  next_cursor: string;
+};
+
+/** A photo's details for the sync: no links (they expire); ask for them when showing it. */
+export type SyncPhoto = {
+  content_type: string;
+  created_at: string;
+  height: number;
+  id: string;
+  item_id: string;
+  size_bytes: number;
+  width: number;
+};
+
+export type SyncWear = {
+  id: string;
+  item_id: string;
+  worn_on: string;
+};
+
+export type TokenOut = {
+  access_token: string;
+  expires_in: number;
+  refresh_token: string;
+  token_type?: string;
+};
+
+export type UserOut = {
+  account_type: string;
+  email: string;
+  id: string;
+  locale: string;
+  timezone: string;
+};
+
+export type ValidationError = {
+  ctx?: Record<string, unknown>;
+  input?: unknown;
+  loc: (string | number)[];
+  msg: string;
+  type: string;
+};
+
+export type WearIn = {
+  worn_on?: string | null;
+};
+
+/** Every operation: its path, method, request body, query and answer. */
+export type Paths = {
+  "/health": {
+    get: { answer: Record<string, string | number> };
+  };
+  "/v1/auth/login": {
+    post: { body: LoginIn; answer: TokenOut };
+  };
+  "/v1/auth/logout": {
+    post: { body: RefreshIn; answer: void };
+  };
+  "/v1/auth/password/forgot": {
+    post: { body: ForgotPasswordIn; answer: Record<string, string> };
+  };
+  "/v1/auth/password/reset": {
+    post: { body: ResetPasswordIn; answer: void };
+  };
+  "/v1/auth/refresh": {
+    post: { body: RefreshIn; answer: TokenOut };
+  };
+  "/v1/auth/register": {
+    post: { body: RegisterIn; answer: UserOut };
+  };
+  "/v1/donations": {
+    get: { answer: DonationOut[] };
+    post: { body: DonationIn; answer: DonationOut };
+  };
+  "/v1/items": {
+    get: { query: { status?: "available" | "laundry" | "repair" | "stored" | "for_sale" | "donated" | "lost" | null; category?: string | null; color?: string | null; limit?: number; offset?: number }; answer: ItemOut[] };
+    post: { body: ItemIn; answer: ItemOut };
+  };
+  "/v1/items/{item_id}": {
+    get: { answer: ItemOut };
+    patch: { body: ItemPatch; answer: ItemPatchOut };
+    delete: { answer: void };
+  };
+  "/v1/items/{item_id}/history": {
+    get: { answer: Record<string, unknown>[] };
+  };
+  "/v1/items/{item_id}/photos": {
+    get: { answer: PhotoOut[] };
+    post: { body: Body_upload_photo_v1_items__item_id__photos_post; answer: PhotoOut };
+  };
+  "/v1/items/{item_id}/photos/{photo_id}": {
+    delete: { answer: void };
+  };
+  "/v1/items/{item_id}/wear": {
+    post: { body: WearIn | null; answer: ItemOut };
+  };
+  "/v1/me": {
+    get: { answer: UserOut };
+    patch: { body: AccountPatch; answer: UserOut };
+    delete: { answer: void };
+  };
+  "/v1/me/dashboard": {
+    get: { answer: DashboardOut };
+  };
+  "/v1/me/export": {
+    get: { answer: Record<string, unknown> };
+  };
+  "/v1/me/export.zip": {
+    get: { answer: void };
+  };
+  "/v1/me/password": {
+    post: { body: ChangePasswordIn; answer: TokenOut };
+  };
+  "/v1/me/profile": {
+    get: { answer: ProfileOut };
+    put: { body: ProfileWrite; answer: ProfileOut };
+    delete: { answer: void };
+  };
+  "/v1/me/settings": {
+    get: { answer: SettingsOut };
+    patch: { body: SettingsPatch; answer: SettingsPatchOut };
+  };
+  "/v1/media/{photo_id}/{variant}": {
+    get: { query: { exp: number; sig: string }; answer: void };
+  };
+  "/v1/sync": {
+    get: { query: { cursor?: string | null; limit?: number }; answer: SyncPage };
+  };
+};
