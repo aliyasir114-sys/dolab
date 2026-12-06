@@ -1,0 +1,202 @@
+import 'package:dolab_api/dolab_api.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../auth/session.dart';
+import '../local/wardrobe_store.dart';
+import '../strings.dart';
+import '../sync/syncer.dart';
+import '../theme.dart';
+import 'item_screen.dart';
+
+const statuses = ['available', 'laundry', 'repair', 'stored', 'for_sale', 'donated', 'lost'];
+
+/// My wardrobe (design/Wardrobe.dc.html): the device's copy, shown at once, then brought up to
+/// date. Filters by status, search by name or type, pull down to sync again. Works offline.
+class WardrobeScreen extends StatefulWidget {
+  const WardrobeScreen({
+    super.key,
+    required this.session,
+    required this.store,
+    required this.syncer,
+    required this.onSwitchLanguage,
+  });
+
+  final Session session;
+  final WardrobeStore store;
+  final Syncer syncer;
+  final VoidCallback onSwitchLanguage;
+
+  @override
+  State<WardrobeScreen> createState() => _WardrobeScreenState();
+}
+
+class _WardrobeScreenState extends State<WardrobeScreen> {
+  final _search = TextEditingController();
+  String? _status;
+  List<ItemOut> _all = const [];
+  List<ItemOut> _shown = const [];
+  SyncOutcome? _outcome;
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load().then((_) => _sync());
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final all = await widget.store.items();
+    final shown = await widget.store.items(status: _status, query: _search.text);
+    if (!mounted) return;
+    setState(() {
+      _all = all;
+      _shown = shown;
+      _loaded = true;
+    });
+  }
+
+  Future<void> _sync() async {
+    final outcome = await widget.syncer.pull();
+    if (!mounted) return;
+    setState(() => _outcome = outcome);
+    await _load();
+  }
+
+  Future<void> _signOut() async {
+    await widget.session.signOut();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final available = _all.where((i) => i.status == 'available').length;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(s.wardrobeTitle),
+        actions: [
+          TextButton(onPressed: widget.onSwitchLanguage, child: Text(s.switchLanguage)),
+          IconButton(
+            key: const Key('sign-out'),
+            tooltip: s.signOut,
+            onPressed: _signOut,
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        color: DolabColors.primary,
+        onRefresh: _sync,
+        child: ListView(
+          padding: const EdgeInsets.all(DolabSpace.m),
+          children: [
+            if (_outcome == SyncOutcome.offline) _Note(s.offlineCopy, key: const Key('offline-note')),
+            if (_outcome == SyncOutcome.failed) _Note(s.syncFailed, key: const Key('failed-note')),
+            Text(s.summary(_all.length, available), key: const Key('summary'),
+                style: const TextStyle(color: DolabColors.textSecondary)),
+            const SizedBox(height: DolabSpace.m),
+            TextField(
+              key: const Key('search'),
+              controller: _search,
+              decoration: InputDecoration(hintText: s.search, prefixIcon: const Icon(Icons.search)),
+              onChanged: (_) => _load(),
+            ),
+            const SizedBox(height: DolabSpace.s),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _filter(s.all, null),
+                  for (final code in statuses) _filter(s.status(code), code),
+                ],
+              ),
+            ),
+            const SizedBox(height: DolabSpace.s),
+            if (_loaded && _shown.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: DolabSpace.xl),
+                child: Text(
+                  _all.isEmpty ? s.empty : (_search.text.trim().isNotEmpty ? s.noMatch : s.emptyFilter),
+                  key: const Key('empty'),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            for (final item in _shown) _ItemTile(item: item, onOpen: () => _open(item)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _filter(String label, String? code) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: DolabSpace.s),
+      child: ChoiceChip(
+        key: Key('filter-${code ?? 'all'}'),
+        label: Text(label),
+        selected: _status == code,
+        showCheckmark: false,
+        selectedColor: DolabColors.primary,
+        labelStyle: TextStyle(color: _status == code ? DolabColors.background : DolabColors.textMain),
+        shape: const RoundedRectangleBorder(side: BorderSide(color: DolabColors.primary)),
+        onSelected: (_) {
+          setState(() => _status = code);
+          _load();
+        },
+      ),
+    );
+  }
+
+  Future<void> _open(ItemOut item) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => ItemScreen(itemId: item.id, store: widget.store, api: widget.syncer.api),
+    ));
+    await _load();
+  }
+}
+
+class _ItemTile extends StatelessWidget {
+  const _ItemTile({required this.item, required this.onOpen});
+
+  final ItemOut item;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    return Card(
+      key: Key('item-${item.id}'),
+      elevation: 0,
+      color: DolabColors.surface,
+      shape: const RoundedRectangleBorder(side: BorderSide(color: DolabColors.border)),
+      margin: const EdgeInsets.only(bottom: DolabSpace.s),
+      child: ListTile(
+        onTap: onOpen,
+        title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text([item.category, if (item.primaryColor != null) item.primaryColor!].join(' · ')),
+        trailing: Text(s.status(item.status)),
+      ),
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: DolabSpace.m),
+      padding: const EdgeInsets.all(DolabSpace.m),
+      decoration: BoxDecoration(border: Border.all(color: DolabColors.primary)),
+      child: Semantics(liveRegion: true, child: Text(text)),
+    );
+  }
+}

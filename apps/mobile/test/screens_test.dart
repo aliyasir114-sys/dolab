@@ -2,6 +2,8 @@ import 'package:dolab_mobile/api/api_client.dart';
 import 'package:dolab_mobile/app.dart';
 import 'package:dolab_mobile/auth/session.dart';
 import 'package:dolab_mobile/auth/token_store.dart';
+import 'package:dolab_mobile/local/wardrobe_store.dart';
+import 'package:dolab_mobile/sync/syncer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,8 +12,11 @@ import 'fake_server.dart';
 Future<(Session, FakeServer, MemoryTokenStore)> start(WidgetTester tester, FakeServer server,
     {Locale locale = const Locale('ar'), String? stored}) async {
   final store = MemoryTokenStore()..token = stored;
-  final session = Session(ApiClient(baseUrl: Uri.parse('https://api.test'), tokens: store, client: server.client));
-  await tester.pumpWidget(DolabApp(session: session, initialLocale: locale));
+  final api = ApiClient(baseUrl: Uri.parse('https://api.test'), tokens: store, client: server.client);
+  final wardrobe = MemoryWardrobeStore();
+  final session = Session(api, onEnd: wardrobe.clear);
+  await tester.pumpWidget(
+      DolabApp(session: session, store: wardrobe, syncer: Syncer(api, wardrobe), initialLocale: locale));
   await session.restore();
   await tester.pumpAndSettle();
   return (session, server, store);
@@ -64,7 +69,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('password')), 'secret-password');
     await tester.tap(find.byKey(const Key('submit')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('home-note')), findsOneWidget);
+    expect(find.byKey(const Key('summary')), findsOneWidget);
     expect(store.token, 'r1');
     await tester.tap(find.byKey(const Key('sign-out')));
     await tester.pumpAndSettle();
@@ -75,7 +80,7 @@ void main() {
   testWidgets('a stored session opens the app at launch', (tester) async {
     final server = FakeServer()..json('POST /v1/auth/refresh', 200, tokens('a2', 'r2'));
     await start(tester, server, stored: 'r1', locale: const Locale('en'));
-    expect(find.byKey(const Key('home-note')), findsOneWidget);
+    expect(find.byKey(const Key('summary')), findsOneWidget);
   });
 
   testWidgets('registering creates the account in the screen language, then signs in', (tester) async {
@@ -89,9 +94,9 @@ void main() {
     await tester.enterText(find.byKey(const Key('password')), 'secret-password');
     await tester.tap(find.byKey(const Key('submit')));
     await tester.pumpAndSettle();
-    expect(server.routes, ['POST /v1/auth/register', 'POST /v1/auth/login']);
+    expect(server.routes.take(2), ['POST /v1/auth/register', 'POST /v1/auth/login']);
     expect(server.sent.first.body, contains('"locale":"ar"'));
-    expect(find.byKey(const Key('home-note')), findsOneWidget);
+    expect(find.byKey(const Key('summary')), findsOneWidget);
   });
 
   testWidgets('a short password is refused when registering', (tester) async {

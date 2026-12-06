@@ -47,8 +47,43 @@ class Strings {
   String get unexpected => get('unexpected');
   String get signOut => get('signOut');
   String get switchLanguage => get('switchLanguage');
-  String get wardrobeSoon => get('wardrobeSoon');
   String get madeInSudan => get('madeInSudan');
+  String get wardrobeTitle => get('wardrobeTitle');
+  String get all => get('all');
+  String get empty => get('empty');
+  String get emptyFilter => get('emptyFilter');
+  String get noMatch => get('noMatch');
+  String get search => get('search');
+  String get offlineCopy => get('offlineCopy');
+  String get syncFailed => get('syncFailed');
+  String get noPhoto => get('noPhoto');
+  String get category => get('category');
+  String get color => get('color');
+  String get otherColors => get('otherColors');
+  String get statusLabel => get('statusLabel');
+  String get purchaseDate => get('purchaseDate');
+  String get price => get('price');
+  String get wearCount => get('wearCount');
+  String get lastWorn => get('lastWorn');
+  String get neverWorn => get('neverWorn');
+  String get costPerWear => get('costPerWear');
+  String get itemGone => get('itemGone');
+
+  String status(String code) => get('status.$code');
+
+  /// "N items · M ready to wear", with the Arabic number forms of the website.
+  String summary(int items, int available) =>
+      get('summary').replaceAll('{items}', count(items)).replaceAll('{available}', '$available');
+
+  String count(int n) {
+    if (!isArabic) return n == 1 ? '1 item' : '$n items';
+    if (n == 0) return 'لا قطع';
+    if (n == 1) return 'قطعة واحدة';
+    if (n == 2) return 'قطعتان';
+    final rest = n % 100;
+    if (rest >= 3 && rest <= 10) return '$n قطع';
+    return '$n قطعة';
+  }
   String get tagline => get('tagline');
   String get oneAccount => get('oneAccount');
 }
@@ -86,8 +121,35 @@ const _ar = <String, String>{
   'unexpected': 'حدث خطأ غير متوقع. حاول مجدداً.',
   'signOut': 'تسجيل الخروج',
   'switchLanguage': 'English',
-  'wardrobeSoon': 'دولابك يصل في التحديث القادم من التطبيق.',
   'madeInSudan': 'سوداني الصنع',
+  'wardrobeTitle': 'دولابي',
+  'all': 'الكل',
+  'summary': '{items} في الدولاب · {available} متاحة للارتداء',
+  'empty': 'دولابك فارغ. أضف القطع من الموقع الآن، ومن التطبيق في التحديث القادم.',
+  'emptyFilter': 'لا قطع بهذه الحالة.',
+  'noMatch': 'لا قطع تطابق البحث.',
+  'search': 'ابحث بالاسم أو النوع',
+  'offlineCopy': 'لا اتصال: تعرض آخر نسخة محفوظة على جهازك.',
+  'syncFailed': 'تعذّر تحديث الدولاب. اسحب للأسفل لتحاول مجدداً.',
+  'noPhoto': 'لا صورة',
+  'category': 'النوع',
+  'color': 'اللون الأساسي',
+  'otherColors': 'ألوان أخرى',
+  'statusLabel': 'الحالة',
+  'purchaseDate': 'تاريخ الشراء',
+  'price': 'سعر الشراء',
+  'wearCount': 'مرات الارتداء',
+  'lastWorn': 'آخر ارتداء',
+  'neverWorn': 'لم تُرتدَ بعد',
+  'costPerWear': 'تكلفة الارتداء',
+  'itemGone': 'لم تعد هذه القطعة في دولابك.',
+  'status.available': 'متاح',
+  'status.laundry': 'في الغسيل',
+  'status.repair': 'في الصيانة',
+  'status.stored': 'مخزّن',
+  'status.for_sale': 'للبيع',
+  'status.donated': 'متبرَّع به',
+  'status.lost': 'مفقود',
   'tagline': 'دولابك في جيبك… وأناقتك تبدأ مما تملك.',
   'oneAccount': 'حساب واحد للموقع والتطبيق — دولابك محفوظ ومتزامن دائماً.',
 };
@@ -125,8 +187,35 @@ const _en = <String, String>{
   'unexpected': 'Something went wrong. Try again.',
   'signOut': 'Sign out',
   'switchLanguage': 'العربية',
-  'wardrobeSoon': 'Your wardrobe comes with the next update of the app.',
   'madeInSudan': 'Made in Sudan',
+  'wardrobeTitle': 'My wardrobe',
+  'all': 'All',
+  'summary': '{items} in the wardrobe · {available} ready to wear',
+  'empty': 'Your wardrobe is empty. Add items on the website now, and in the app with the next update.',
+  'emptyFilter': 'No items with this status.',
+  'noMatch': 'No items match your search.',
+  'search': 'Search by name or type',
+  'offlineCopy': 'Offline: showing the copy saved on your device.',
+  'syncFailed': 'The wardrobe could not be updated. Pull down to try again.',
+  'noPhoto': 'No photo',
+  'category': 'Type',
+  'color': 'Main colour',
+  'otherColors': 'Other colours',
+  'statusLabel': 'Status',
+  'purchaseDate': 'Purchase date',
+  'price': 'Purchase price',
+  'wearCount': 'Times worn',
+  'lastWorn': 'Last worn',
+  'neverWorn': 'Not worn yet',
+  'costPerWear': 'Cost per wear',
+  'itemGone': 'This item is no longer in your wardrobe.',
+  'status.available': 'Available',
+  'status.laundry': 'In the laundry',
+  'status.repair': 'Being repaired',
+  'status.stored': 'Stored',
+  'status.for_sale': 'For sale',
+  'status.donated': 'Donated',
+  'status.lost': 'Lost',
   'tagline': 'Your wardrobe in your pocket, and your style starts with what you own.',
   'oneAccount': 'One account for the website and the app: your wardrobe is saved and in sync.',
 };
