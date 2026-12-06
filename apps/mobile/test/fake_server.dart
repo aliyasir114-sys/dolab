@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dolab_api/dolab_api.dart';
+import 'package:dolab_mobile/account/file_sharer.dart';
 import 'package:dolab_mobile/api/api_client.dart';
 import 'package:dolab_mobile/items/item_writer.dart';
 import 'package:dolab_mobile/items/photo_source.dart';
@@ -71,8 +72,17 @@ class FakePhotos implements PhotoSource {
   }
 }
 
-Services servicesFor(ApiClient api, WardrobeStore store, {PhotoSource? photos, String Function()? ids}) {
+class FakeFiles implements FileSharer {
+  final List<(List<int>, String, String)> shared = [];
+
+  @override
+  Future<void> share(List<int> bytes, String filename, String mimeType) async =>
+      shared.add((bytes, filename, mimeType));
+}
+
+Services servicesFor(ApiClient api, WardrobeStore store,
+    {PhotoSource? photos, FileSharer? files, String Function()? ids}) {
   final syncer = Syncer(api, store);
-  return Services(api: api, store: store, photos: photos ?? FakePhotos(), syncer: syncer,
-      writer: ItemWriter(api, syncer, ids: ids));
+  return Services(api: api, store: store, photos: photos ?? FakePhotos(), files: files ?? FakeFiles(),
+      syncer: syncer, writer: ItemWriter(api, syncer, ids: ids));
 }

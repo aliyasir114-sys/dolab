@@ -117,7 +117,49 @@ class Strings {
   String get deletePhotoBody => get('deletePhotoBody');
   String get photoDeleted => get('photoDeleted');
 
+  String get account => get('account');
+  String get settings => get('settings');
+  String get accountLanguage => get('accountLanguage');
+  String get accountLanguageHint => get('accountLanguageHint');
+  String get arabic => get('arabic');
+  String get english => get('english');
+  String get timezone => get('timezone');
+  String get timezoneHint => get('timezoneHint');
+  String get badTimezone => get('badTimezone');
+  String get saveSettings => get('saveSettings');
+  String get settingsSaved => get('settingsSaved');
+  String get settingsReplaced => get('settingsReplaced');
+  String get profileTitle => get('profileTitle');
+  String get profileIntro => get('profileIntro');
+  String get profileNote => get('profileNote');
+  String get height => get('height');
+  String get weight => get('weight');
+  String get heightRange => get('heightRange');
+  String get weightRange => get('weightRange');
+  String get usualSize => get('usualSize');
+  String get bodyShape => get('bodyShape');
+  String get faceShape => get('faceShape');
+  String get noChoice => get('noChoice');
+  String get saveMeasurements => get('saveMeasurements');
+  String get profileSaved => get('profileSaved');
+  String get changedElsewhere => get('changedElsewhere');
+  String get deletionPending => get('deletionPending');
+  String get clearProfile => get('clearProfile');
+  String get clearProfileBody => get('clearProfileBody');
+  String get cleared => get('cleared');
+  String get privacy => get('privacy');
+  String get exportHint => get('exportHint');
+  String get exportButton => get('exportButton');
+  String get exportBusy => get('exportBusy');
+  String get deleteAccount => get('deleteAccount');
+  String get deleteAccountTitle => get('deleteAccountTitle');
+  String get deleteAccountBody => get('deleteAccountBody');
+  String get deleteAccountConfirm => get('deleteAccountConfirm');
+  String get deleteUnavailable => get('deleteUnavailable');
+
   String status(String code) => get('status.$code');
+  String bodyShapeName(String code) => get('body.$code');
+  String faceShapeName(String code) => get('face.$code');
 
   /// "N items · M ready to wear", with the Arabic number forms of the website.
   String summary(int items, int available) =>
@@ -245,6 +287,55 @@ const _ar = <String, String>{
   'deletePhoto': 'احذف هذه الصورة',
   'deletePhotoBody': 'تُحذف هذه الصورة نهائياً.',
   'photoDeleted': 'حُذفت الصورة.',
+  'account': 'حسابي',
+  'settings': 'الإعدادات',
+  'accountLanguage': 'لغة الحساب',
+  'accountLanguageHint': 'لغة الرسائل التي يرسلها دولاب إليك.',
+  'arabic': 'العربية',
+  'english': 'الإنجليزية',
+  'timezone': 'المنطقة الزمنية',
+  'timezoneHint': 'مثل Africa/Khartoum. تحدد «اليوم» في سجل الارتداء.',
+  'badTimezone': 'اكتب منطقة زمنية صحيحة، مثل Africa/Khartoum.',
+  'saveSettings': 'احفظ الإعدادات',
+  'settingsSaved': 'حُفظت الإعدادات.',
+  'settingsReplaced': 'حُفظت الإعدادات، وحلّت محلّ تغيير أُجري من جهاز آخر.',
+  'profileTitle': 'ملفي الشخصي',
+  'profileIntro': 'لملاءمة الاقتراحات والمقاسات',
+  'profileNote': 'كل الحقول اختيارية. قياساتك لا يراها غيرك، ولا تُحفظ على هذا الجهاز.',
+  'height': 'الطول (سم)',
+  'weight': 'الوزن (كجم)',
+  'heightRange': 'بين 50 و260 سم.',
+  'weightRange': 'بين 20 و400 كجم.',
+  'usualSize': 'مقاسي المعتاد',
+  'bodyShape': 'شكل الجسم',
+  'faceShape': 'شكل الوجه',
+  'noChoice': 'دون تحديد',
+  'body.rectangle': 'مستطيل',
+  'body.triangle': 'مثلث',
+  'body.inverted_triangle': 'مثلث مقلوب',
+  'body.oval': 'بيضاوي',
+  'body.hourglass': 'ساعة رملية',
+  'face.oval': 'بيضاوي',
+  'face.round': 'دائري',
+  'face.square': 'مربع',
+  'face.heart': 'قلب',
+  'face.long': 'طويل',
+  'saveMeasurements': 'احفظ القياسات',
+  'profileSaved': 'تم الحفظ.',
+  'changedElsewhere': 'تغيّر ملفك من مكان آخر، فعرضنا آخر ما حُفظ منه. راجعه ثم احفظ من جديد.',
+  'deletionPending': 'يُستكمل حذف ملفك، حاول بعد قليل.',
+  'clearProfile': 'احذف قياساتي',
+  'clearProfileBody': 'تُحذف قياساتك وشكل الجسم والوجه. تبقى قطعك كما هي.',
+  'cleared': 'حُذفت القياسات.',
+  'privacy': 'الخصوصية',
+  'exportHint': 'ملف JSON فيه كل ما يحفظه دولاب عنك، تختار أين تحفظه أو ترسله.',
+  'exportButton': 'نزّل نسخة من بياناتي',
+  'exportBusy': 'التصدير مشغول الآن. حاول بعد قليل.',
+  'deleteAccount': 'احذف حسابي',
+  'deleteAccountTitle': 'حذف الحساب',
+  'deleteAccountBody': 'يُحذف حسابك وكل قطعك وصورك وسجلاتك نهائياً، ولا يمكن استعادتها. نزّل نسخة من بياناتك أولاً إن أردت.',
+  'deleteAccountConfirm': 'احذف حسابي نهائياً',
+  'deleteUnavailable': 'تعذّر الحذف الآن. لم يُحذف شيء؛ حاول بعد قليل.',
   'tagline': 'دولابك في جيبك… وأناقتك تبدأ مما تملك.',
   'oneAccount': 'حساب واحد للموقع والتطبيق — دولابك محفوظ ومتزامن دائماً.',
 };
@@ -358,6 +449,55 @@ const _en = <String, String>{
   'deletePhoto': 'Delete this photo',
   'deletePhotoBody': 'This photo is deleted for good.',
   'photoDeleted': 'Photo deleted.',
+  'account': 'My account',
+  'settings': 'Settings',
+  'accountLanguage': 'Account language',
+  'accountLanguageHint': 'The language of the messages DOLAB sends you.',
+  'arabic': 'Arabic',
+  'english': 'English',
+  'timezone': 'Time zone',
+  'timezoneHint': 'Such as Africa/Khartoum. Sets what “today” means in your wear log.',
+  'badTimezone': 'Enter a valid time zone, such as Africa/Khartoum.',
+  'saveSettings': 'Save settings',
+  'settingsSaved': 'Settings saved.',
+  'settingsReplaced': 'Settings saved; they replaced a change made on another device.',
+  'profileTitle': 'My profile',
+  'profileIntro': 'For better-fitting suggestions and sizes',
+  'profileNote': 'Every field is optional. Only you see your measurements, and they are not kept on this device.',
+  'height': 'Height (cm)',
+  'weight': 'Weight (kg)',
+  'heightRange': 'Between 50 and 260 cm.',
+  'weightRange': 'Between 20 and 400 kg.',
+  'usualSize': 'My usual size',
+  'bodyShape': 'Body shape',
+  'faceShape': 'Face shape',
+  'noChoice': 'Not set',
+  'body.rectangle': 'Rectangle',
+  'body.triangle': 'Triangle',
+  'body.inverted_triangle': 'Inverted triangle',
+  'body.oval': 'Oval',
+  'body.hourglass': 'Hourglass',
+  'face.oval': 'Oval',
+  'face.round': 'Round',
+  'face.square': 'Square',
+  'face.heart': 'Heart',
+  'face.long': 'Long',
+  'saveMeasurements': 'Save measurements',
+  'profileSaved': 'Saved.',
+  'changedElsewhere': 'Your profile was changed elsewhere, so this shows what is saved now. Check it, then save again.',
+  'deletionPending': 'Your profile deletion is being completed, try again shortly.',
+  'clearProfile': 'Delete my measurements',
+  'clearProfileBody': 'Your measurements and body and face shape are deleted. Your items stay as they are.',
+  'cleared': 'Measurements deleted.',
+  'privacy': 'Privacy',
+  'exportHint': 'A JSON file with everything DOLAB keeps about you; you choose where to save or send it.',
+  'exportButton': 'Download my data',
+  'exportBusy': 'Exports are busy right now. Try again shortly.',
+  'deleteAccount': 'Delete my account',
+  'deleteAccountTitle': 'Delete account?',
+  'deleteAccountBody': 'Your account and all your items, photos and records are deleted for good and cannot be recovered. Download a copy of your data first if you want one.',
+  'deleteAccountConfirm': 'Delete my account for good',
+  'deleteUnavailable': 'Deleting is not possible right now. Nothing was deleted; try again shortly.',
   'tagline': 'Your wardrobe in your pocket, and your style starts with what you own.',
   'oneAccount': 'One account for the website and the app: your wardrobe is saved and in sync.',
 };

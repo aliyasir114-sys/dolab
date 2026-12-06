@@ -1,6 +1,7 @@
 import 'package:dolab_api/dolab_api.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../account/account_screen.dart';
 import '../auth/session.dart';
 import '../items/item_form.dart';
 import '../services.dart';
@@ -81,6 +82,14 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         title: Text(s.wardrobeTitle),
         actions: [
           TextButton(onPressed: widget.onSwitchLanguage, child: Text(s.switchLanguage)),
+          IconButton(
+            key: const Key('account'),
+            tooltip: s.account,
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => AccountScreen(session: widget.session, services: widget.services),
+            )),
+            icon: const Icon(Icons.person_outline),
+          ),
           IconButton(
             key: const Key('sign-out'),
             tooltip: s.signOut,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import 'account/file_sharer.dart';
 import 'api/api_client.dart';
 import 'app.dart';
 import 'auth/session.dart';
@@ -24,6 +25,6 @@ Future<void> main() async {
   final store = await SqliteWardrobeStore.open(databaseFactory, p.join(await getDatabasesPath(), 'dolab.db'));
   final api = ApiClient(baseUrl: Uri.parse(apiUrl), tokens: SecureTokenStore());
   final session = Session(api, onEnd: store.clear);
-  runApp(DolabApp(session: session, services: Services(api: api, store: store, photos: DevicePhotoSource())));
+  runApp(DolabApp(session: session, services: Services(api: api, store: store, photos: DevicePhotoSource(), files: SystemFileSharer())));
   await session.restore();
 }
