@@ -33,5 +33,6 @@ def test_the_contract_file_is_what_the_server_publishes():
         "the API changed but services/api/openapi.json did not: see this file's docstring")
 
 
-def test_every_path_is_under_v1():
-    assert all(path.startswith("/v1/") for path in app.openapi()["paths"])
+def test_every_path_is_under_v1_but_the_health_check():
+    # /health is for the load balancer and the deploy gate (step H), not a client.
+    assert [path for path in app.openapi()["paths"] if not path.startswith("/v1/")] == ["/health"]
