@@ -1,0 +1,26 @@
+name: dolab_mobile
+description: DOLAB for Android (step G; docs/proposals/step-g-android.md).
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Material is its own package from Flutter 3.47 (docs.flutter.dev, material-ui-and-cupertino-ui).
+  material_ui: ^1.10.0
+  http: ^1.2.2
+  flutter_secure_storage: ^9.2.2
+  dolab_api:
+    path: ../../packages/api-client/dart
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
