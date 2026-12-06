@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dolab_api/dolab_api.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../auth/token_store.dart';
 
@@ -105,14 +106,42 @@ class ApiClient {
     Map<String, String>? query,
     Map<String, String>? headers,
     bool auth = true,
-  }) async {
+  }) {
+    return _exchange(() {
+      final request = http.Request(method, baseUrl.resolve(path).replace(queryParameters: query));
+      if (json != null) {
+        request.headers['Content-Type'] = 'application/json';
+        request.body = jsonEncode(json);
+      }
+      return request;
+    }, headers: headers, auth: auth);
+  }
+
+  /// Send a file as multipart/form-data, in the field `file` (a photo upload).
+  Future<Object?> upload(
+    String path, {
+    required List<int> bytes,
+    required String filename,
+    required String contentType,
+    Map<String, String>? headers,
+  }) {
+    return _exchange(() {
+      final parts = contentType.split('/');
+      return http.MultipartRequest('POST', baseUrl.resolve(path))
+        ..files.add(http.MultipartFile.fromBytes('file', bytes,
+            filename: filename, contentType: MediaType(parts.first, parts.last)));
+    }, headers: headers, auth: true);
+  }
+
+  Future<Object?> _exchange(http.BaseRequest Function() build,
+      {Map<String, String>? headers, required bool auth}) async {
     if (auth && _access == null && !await renew()) {
       throw ApiError(401);
     }
-    var response = await _once(method, path, json: json, query: query, headers: headers, auth: auth);
+    var response = await _once(build(), headers: headers, auth: auth);
     if (auth && response.statusCode == 401) {
       if (!await renew()) throw ApiError(401);
-      response = await _once(method, path, json: json, query: query, headers: headers, auth: auth);
+      response = await _once(build(), headers: headers, auth: auth);
     }
     final body = response.body.isEmpty ? null : jsonDecode(utf8.decode(response.bodyBytes));
     if (response.statusCode >= 200 && response.statusCode < 300) return body;
@@ -121,22 +150,10 @@ class ApiClient {
     throw ApiError(response.statusCode, code: code, detail: detail);
   }
 
-  Future<http.Response> _once(
-    String method,
-    String path, {
-    Object? json,
-    Map<String, String>? query,
-    Map<String, String>? headers,
-    required bool auth,
-  }) async {
-    final request = http.Request(method, baseUrl.resolve(path).replace(queryParameters: query));
+  Future<http.Response> _once(http.BaseRequest request, {Map<String, String>? headers, required bool auth}) async {
     request.headers['Accept'] = 'application/json';
     if (headers != null) request.headers.addAll(headers);
     if (auth && _access != null) request.headers['Authorization'] = 'Bearer $_access';
-    if (json != null) {
-      request.headers['Content-Type'] = 'application/json';
-      request.body = jsonEncode(json);
-    }
     try {
       return await http.Response.fromStream(await _http.send(request).timeout(timeout));
     } on SocketException {

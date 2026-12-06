@@ -7,7 +7,8 @@ import 'app.dart';
 import 'auth/session.dart';
 import 'auth/token_store.dart';
 import 'local/sqlite_store.dart';
-import 'sync/syncer.dart';
+import 'items/photo_source.dart';
+import 'services.dart';
 
 /// The server's address, given when the app is built:
 ///   flutter build apk --dart-define=DOLAB_API_URL=https://api.example
@@ -23,6 +24,6 @@ Future<void> main() async {
   final store = await SqliteWardrobeStore.open(databaseFactory, p.join(await getDatabasesPath(), 'dolab.db'));
   final api = ApiClient(baseUrl: Uri.parse(apiUrl), tokens: SecureTokenStore());
   final session = Session(api, onEnd: store.clear);
-  runApp(DolabApp(session: session, store: store, syncer: Syncer(api, store)));
+  runApp(DolabApp(session: session, services: Services(api: api, store: store, photos: DevicePhotoSource())));
   await session.restore();
 }

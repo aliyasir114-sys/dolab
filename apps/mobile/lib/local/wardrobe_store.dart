@@ -25,7 +25,7 @@ abstract class WardrobeStore {
 }
 
 /// What a page does to the rows, the same for every store.
-bool matches(ItemOut item, {String? status, String? query}) {
+bool itemMatches(ItemOut item, {String? status, String? query}) {
   if (status != null && item.status != status) return false;
   final q = query?.trim().toLowerCase() ?? '';
   if (q.isEmpty) return true;
@@ -82,7 +82,7 @@ class MemoryWardrobeStore implements WardrobeStore {
 
   @override
   Future<List<ItemOut>> items({String? status, String? query}) async {
-    final list = _items.values.where((i) => matches(i, status: status, query: query)).toList()
+    final list = _items.values.where((i) => itemMatches(i, status: status, query: query)).toList()
       ..sort((a, b) {
         final byDate = a.addedAt.compareTo(b.addedAt);
         return byDate != 0 ? byDate : a.id.compareTo(b.id);

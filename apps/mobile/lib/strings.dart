@@ -69,6 +69,54 @@ class Strings {
   String get costPerWear => get('costPerWear');
   String get itemGone => get('itemGone');
 
+  String get addItem => get('addItem');
+  String get addTitle => get('addTitle');
+  String get editTitle => get('editTitle');
+  String get name => get('name');
+  String get namePlaceholder => get('namePlaceholder');
+  String get categoryPlaceholder => get('categoryPlaceholder');
+  String get colorPlaceholder => get('colorPlaceholder');
+  String get dateHint => get('dateHint');
+  String get currency => get('currency');
+  String get currencyPlaceholder => get('currencyPlaceholder');
+  String get optional => get('optional');
+  String get save => get('save');
+  String get saveChanges => get('saveChanges');
+  String get cancel => get('cancel');
+  String get required => get('required');
+  String get tooLong => get('tooLong');
+  String get badPrice => get('badPrice');
+  String get badCurrency => get('badCurrency');
+  String get currencyNeedsPrice => get('currencyNeedsPrice');
+  String get futureDate => get('futureDate');
+  String get badDate => get('badDate');
+  String get saved => get('saved');
+  String get edited => get('edited');
+  String get replaced => get('replaced');
+  String get reloaded => get('reloaded');
+  String get conflict => get('conflict');
+  String get needsConnection => get('needsConnection');
+  String get wearToday => get('wearToday');
+  String get wornToday => get('wornToday');
+  String get cannotWear => get('cannotWear');
+  String get changeStatus => get('changeStatus');
+  String get statusChanged => get('statusChanged');
+  String get statusLocked => get('statusLocked');
+  String get edit => get('edit');
+  String get deleteItem => get('deleteItem');
+  String get deleteTitle => get('deleteTitle');
+  String get deleteBody => get('deleteBody');
+  String get deleteConfirm => get('deleteConfirm');
+  String get addPhoto => get('addPhoto');
+  String get camera => get('camera');
+  String get gallery => get('gallery');
+  String get photoAdded => get('photoAdded');
+  String get photosFull => get('photosFull');
+  String get photoRefused => get('photoRefused');
+  String get deletePhoto => get('deletePhoto');
+  String get deletePhotoBody => get('deletePhotoBody');
+  String get photoDeleted => get('photoDeleted');
+
   String status(String code) => get('status.$code');
 
   /// "N items · M ready to wear", with the Arabic number forms of the website.
@@ -150,6 +198,53 @@ const _ar = <String, String>{
   'status.for_sale': 'للبيع',
   'status.donated': 'متبرَّع به',
   'status.lost': 'مفقود',
+  'addItem': '+ إضافة قطعة',
+  'addTitle': 'إضافة قطعة',
+  'editTitle': 'تعديل البيانات',
+  'name': 'اسم القطعة',
+  'namePlaceholder': 'مثال: قميص كتان أسود',
+  'categoryPlaceholder': 'مثال: قميص، جلابية، حذاء',
+  'colorPlaceholder': 'مثال: أسود',
+  'dateHint': 'YYYY-MM-DD',
+  'currency': 'العملة',
+  'currencyPlaceholder': 'مثال: \u2068SDG\u2069',
+  'optional': '(اختياري)',
+  'save': 'احفظ القطعة',
+  'saveChanges': 'احفظ التعديلات',
+  'cancel': 'إلغاء',
+  'required': 'هذا الحقل مطلوب.',
+  'tooLong': 'النص أطول من المسموح ({max} حرفاً).',
+  'badPrice': 'اكتب رقماً، وحتى منزلتين عشريتين.',
+  'badCurrency': 'رمز العملة 3 أحرف لاتينية، مثل SDG.',
+  'currencyNeedsPrice': 'اكتب السعر مع العملة.',
+  'futureDate': 'التاريخ في المستقبل.',
+  'badDate': 'اكتب التاريخ بالصيغة YYYY-MM-DD.',
+  'saved': 'حُفظت القطعة.',
+  'edited': 'حُفظت التعديلات.',
+  'replaced': 'حُفظ تعديلك. كان جهاز آخر قد غيّر بعض هذه البيانات قبلك، فحلّ تعديلك محلّه.',
+  'reloaded': 'تغيّرت القطعة في مكان آخر، فعرضنا آخر نسخة منها. لم يُحفظ تعديلك؛ راجعها ثم أعده.',
+  'conflict': 'تغيّرت القطعة أو لم يعد هذا الإجراء متاحاً.',
+  'needsConnection': 'هذا يحتاج اتصالاً بالإنترنت. حاول حين يعود الاتصال.',
+  'wearToday': 'ارتديتها اليوم',
+  'wornToday': 'سُجّل الارتداء لليوم.',
+  'cannotWear': 'تُرتدى القطع المتاحة فقط.',
+  'changeStatus': 'غيّر الحالة إلى',
+  'statusChanged': 'تغيّرت الحالة.',
+  'statusLocked': 'لا تتغير حالة هذه القطعة من هنا.',
+  'edit': 'تعديل البيانات',
+  'deleteItem': 'احذف القطعة',
+  'deleteTitle': 'حذف القطعة',
+  'deleteBody': 'تُحذف القطعة وصورها وسجلها نهائياً، ولا يمكن التراجع.',
+  'deleteConfirm': 'احذف نهائياً',
+  'addPhoto': 'أضف صورة',
+  'camera': 'الكاميرا',
+  'gallery': 'المعرض',
+  'photoAdded': 'أُضيفت الصورة.',
+  'photosFull': '6 صور، وهو الحد الأقصى.',
+  'photoRefused': 'لم تُقبل الصورة: JPEG أو PNG أو WebP، حتى 8 ميغابايت.',
+  'deletePhoto': 'احذف هذه الصورة',
+  'deletePhotoBody': 'تُحذف هذه الصورة نهائياً.',
+  'photoDeleted': 'حُذفت الصورة.',
   'tagline': 'دولابك في جيبك… وأناقتك تبدأ مما تملك.',
   'oneAccount': 'حساب واحد للموقع والتطبيق — دولابك محفوظ ومتزامن دائماً.',
 };
@@ -216,6 +311,53 @@ const _en = <String, String>{
   'status.for_sale': 'For sale',
   'status.donated': 'Donated',
   'status.lost': 'Lost',
+  'addItem': '+ Add item',
+  'addTitle': 'Add an item',
+  'editTitle': 'Edit details',
+  'name': 'Item name',
+  'namePlaceholder': 'e.g. Black linen shirt',
+  'categoryPlaceholder': 'e.g. Shirt, jalabiya, shoes',
+  'colorPlaceholder': 'e.g. Black',
+  'dateHint': 'YYYY-MM-DD',
+  'currency': 'Currency',
+  'currencyPlaceholder': 'e.g. SDG',
+  'optional': '(optional)',
+  'save': 'Save item',
+  'saveChanges': 'Save changes',
+  'cancel': 'Cancel',
+  'required': 'This field is required.',
+  'tooLong': 'Too long (at most {max} characters).',
+  'badPrice': 'Enter a number with at most two decimals.',
+  'badCurrency': 'A currency is 3 Latin letters, such as SDG.',
+  'currencyNeedsPrice': 'Enter the price with the currency.',
+  'futureDate': 'The date is in the future.',
+  'badDate': 'Write the date as YYYY-MM-DD.',
+  'saved': 'Item saved.',
+  'edited': 'Changes saved.',
+  'replaced': 'Saved. Another device had changed some of these details first; your change replaced it.',
+  'reloaded': 'The item changed elsewhere, so its latest version is shown. Your change was not saved; check it and try again.',
+  'conflict': 'The item has changed or this action is no longer allowed.',
+  'needsConnection': 'This needs an internet connection. Try again when you are back online.',
+  'wearToday': 'I wore it today',
+  'wornToday': 'Today\'s wear is recorded.',
+  'cannotWear': 'Only available items can be worn.',
+  'changeStatus': 'Change status to',
+  'statusChanged': 'Status changed.',
+  'statusLocked': 'This item\'s status cannot be changed here.',
+  'edit': 'Edit details',
+  'deleteItem': 'Delete item',
+  'deleteTitle': 'Delete the item',
+  'deleteBody': 'The item, its photos and its history are deleted for good. This cannot be undone.',
+  'deleteConfirm': 'Delete for good',
+  'addPhoto': 'Add a photo',
+  'camera': 'Camera',
+  'gallery': 'Gallery',
+  'photoAdded': 'Photo added.',
+  'photosFull': '6 photos, the most an item can have.',
+  'photoRefused': 'The photo was refused: JPEG, PNG or WebP, up to 8 MB.',
+  'deletePhoto': 'Delete this photo',
+  'deletePhotoBody': 'This photo is deleted for good.',
+  'photoDeleted': 'Photo deleted.',
   'tagline': 'Your wardrobe in your pocket, and your style starts with what you own.',
   'oneAccount': 'One account for the website and the app: your wardrobe is saved and in sync.',
 };

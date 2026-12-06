@@ -1,6 +1,12 @@
 import 'dart:convert';
 
 import 'package:dolab_api/dolab_api.dart';
+import 'package:dolab_mobile/api/api_client.dart';
+import 'package:dolab_mobile/items/item_writer.dart';
+import 'package:dolab_mobile/items/photo_source.dart';
+import 'package:dolab_mobile/local/wardrobe_store.dart';
+import 'package:dolab_mobile/services.dart';
+import 'package:dolab_mobile/sync/syncer.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -53,3 +59,20 @@ http.Response jsonResponse(Object? body, [int status = 200]) =>
     http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json; charset=utf-8'});
 
 SyncPage pageFrom(Map<String, Object?> json) => SyncPage.fromJson(json);
+
+class FakePhotos implements PhotoSource {
+  PickedPhoto? next = const PickedPhoto([1, 2, 3], 'shirt.jpg', 'image/jpeg');
+  final List<PhotoFrom> asked = [];
+
+  @override
+  Future<PickedPhoto?> pick(PhotoFrom from) async {
+    asked.add(from);
+    return next;
+  }
+}
+
+Services servicesFor(ApiClient api, WardrobeStore store, {PhotoSource? photos, String Function()? ids}) {
+  final syncer = Syncer(api, store);
+  return Services(api: api, store: store, photos: photos ?? FakePhotos(), syncer: syncer,
+      writer: ItemWriter(api, syncer, ids: ids));
+}

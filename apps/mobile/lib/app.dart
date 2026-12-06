@@ -1,21 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'auth/session.dart';
-import 'local/wardrobe_store.dart';
+import 'services.dart';
 import 'screens/sign_in_screen.dart';
 import 'strings.dart';
-import 'sync/syncer.dart';
 import 'theme.dart';
 import 'wardrobe/wardrobe_screen.dart';
 
 /// The app: Arabic (RTL) and English (LTR), black and white, the account screens until someone
 /// is signed in.
 class DolabApp extends StatefulWidget {
-  const DolabApp({super.key, required this.session, required this.store, required this.syncer, this.initialLocale});
+  const DolabApp({super.key, required this.session, required this.services, this.initialLocale});
 
   final Session session;
-  final WardrobeStore store;
-  final Syncer syncer;
+  final Services services;
 
   /// The display language at launch; the device's if null (decision 17).
   final Locale? initialLocale;
@@ -58,8 +56,7 @@ class _DolabAppState extends State<DolabApp> {
             SignInScreen(session: widget.session, onSwitchLanguage: () => _switchLanguage(context)),
           SessionState.signedIn => WardrobeScreen(
               session: widget.session,
-              store: widget.store,
-              syncer: widget.syncer,
+              services: widget.services,
               onSwitchLanguage: () => _switchLanguage(context),
             ),
         },
