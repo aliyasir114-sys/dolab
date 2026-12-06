@@ -42,6 +42,11 @@ class _DolabAppState extends State<DolabApp> {
     return MaterialApp(
       onGenerateTitle: (context) => Strings.of(context).appName,
       theme: dolabTheme(),
+      // The font follows the screen's language (lib/theme.dart).
+      builder: (context, child) => Theme(
+        data: dolabTheme(arabic: Localizations.localeOf(context).languageCode == 'ar'),
+        child: child ?? const SizedBox.shrink(),
+      ),
       locale: _locale,
       supportedLocales: supported,
       localeResolutionCallback: (device, _) =>
