@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+
+/// DOLAB design system v1.0 (apps/web/app/theme.css, approved by Ali on 2026-11-29): black,
+/// white and greys only, an 8 pt grid. The fonts (IBM Plex Sans Arabic, Space Grotesk) come
+/// in G4 as TTF files; until then the system font is used.
+class DolabColors {
+  static const primary = Color(0xFF080808);
+  static const background = Color(0xFFF5F5F5);
+  static const surface = Color(0xFFF5F5F5);
+  static const textMain = Color(0xFF080808);
+  static const textSecondary = Color(0xFF5E5E5E);
+  static const placeholder = Color(0xFF6E6E6E);
+  static const border = Color(0xFFD9D9D9);
+  static const fieldBorder = Color(0xFF858585);
+  static const disabled = Color(0xFFE6E6E6);
+  static const textDisabled = Color(0xFFA8A8A8);
+}
+
+class DolabSpace {
+  static const xs = 4.0;
+  static const s = 8.0;
+  static const m = 16.0;
+  static const l = 24.0;
+  static const xl = 32.0;
+  static const xxl = 40.0;
+}
+
+ThemeData dolabTheme() {
+  const scheme = ColorScheme(
+    brightness: Brightness.light,
+    primary: DolabColors.primary,
+    onPrimary: DolabColors.background,
+    secondary: DolabColors.textSecondary,
+    onSecondary: DolabColors.background,
+    error: DolabColors.primary,
+    onError: DolabColors.background,
+    surface: DolabColors.surface,
+    onSurface: DolabColors.textMain,
+    outline: DolabColors.fieldBorder,
+    outlineVariant: DolabColors.border,
+  );
+  final field = OutlineInputBorder(
+    borderRadius: BorderRadius.zero,
+    borderSide: const BorderSide(color: DolabColors.fieldBorder),
+  );
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: DolabColors.background,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: DolabColors.background,
+      foregroundColor: DolabColors.textMain,
+      elevation: 0,
+      centerTitle: true,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      border: field,
+      enabledBorder: field,
+      focusedBorder: field.copyWith(borderSide: const BorderSide(color: DolabColors.primary, width: 2)),
+      errorBorder: field.copyWith(borderSide: const BorderSide(color: DolabColors.primary, width: 2)),
+      focusedErrorBorder: field.copyWith(borderSide: const BorderSide(color: DolabColors.primary, width: 2)),
+      hintStyle: const TextStyle(color: DolabColors.placeholder),
+      contentPadding: const EdgeInsets.symmetric(horizontal: DolabSpace.m, vertical: DolabSpace.m),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: DolabColors.primary,
+        foregroundColor: DolabColors.background,
+        disabledBackgroundColor: DolabColors.disabled,
+        disabledForegroundColor: DolabColors.textDisabled,
+        minimumSize: const Size.fromHeight(48),
+        shape: const RoundedRectangleBorder(),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: DolabColors.textMain, minimumSize: const Size(44, 44)),
+    ),
+  );
+}
