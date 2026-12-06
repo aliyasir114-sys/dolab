@@ -207,7 +207,7 @@ const _ar = <String, String>{
   'colorPlaceholder': 'مثال: أسود',
   'dateHint': 'YYYY-MM-DD',
   'currency': 'العملة',
-  'currencyPlaceholder': 'مثال: ⁨SDG⁩',
+  'currencyPlaceholder': 'مثال: \u2068SDG\u2069',
   'optional': '(اختياري)',
   'save': 'احفظ القطعة',
   'saveChanges': 'احفظ التعديلات',

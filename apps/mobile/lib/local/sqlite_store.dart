@@ -131,7 +131,7 @@ class SqliteWardrobeStore implements WardrobeStore {
     // hundreds of rows, not millions.
     return rows
         .map((r) => ItemOut.fromJson(jsonDecode(r['json']! as String) as Map<String, dynamic>))
-        .where((i) => matches(i, query: query))
+        .where((i) => itemMatches(i, query: query))
         .toList();
   }
 
