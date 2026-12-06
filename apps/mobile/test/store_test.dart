@@ -41,7 +41,7 @@ void main() {
     await store.close();
   });
 
-  test("a deleted item takes its photos and wear logs with it; a deleted photo goes alone", () async {
+  test('a deleted item takes its photos and wear logs with it; a deleted photo goes alone', () async {
     final store = await openStore();
     final photo = {'item_id': 'a', 'content_type': 'image/jpeg', 'width': 1, 'height': 1, 'size_bytes': 1,
       'created_at': '2026-12-01T10:01:00Z'};

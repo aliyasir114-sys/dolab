@@ -79,7 +79,7 @@ class _ItemScreenState extends State<ItemScreen> {
                                 padding: const EdgeInsetsDirectional.only(end: DolabSpace.s),
                                 child: Image.network(url, height: 160, fit: BoxFit.cover,
                                     semanticLabel: item.name,
-                                    errorBuilder: (_, _, _) => const SizedBox(width: 120)),
+                                    errorBuilder: (context, error, stack) => const SizedBox(width: 120)),
                               ),
                           ],
                         ),
