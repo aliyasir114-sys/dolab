@@ -29,3 +29,18 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Design system v1.0 fonts, converted losslessly to TTF from the approved WOFF2 files in
+  # apps/web/public/fonts (Flutter does not read WOFF2). Licenses (OFL 1.1) beside them.
+  fonts:
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-Regular.ttf
+        - asset: assets/fonts/SpaceGrotesk-Bold.ttf
+          weight: 700

@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 /// DOLAB design system v1.0 (apps/web/app/theme.css, approved by Ali on 2026-11-29): black,
-/// white and greys only, an 8 pt grid. The fonts (IBM Plex Sans Arabic, Space Grotesk) come
-/// in G4 as TTF files; until then the system font is used.
+/// white and greys only, an 8 pt grid. IBM Plex Sans Arabic for Arabic screens; Space Grotesk
+/// for English ones, falling back to IBM Plex Sans Arabic for any Arabic inside them (Space
+/// Grotesk has no Arabic letters), as the website does.
 class DolabColors {
   static const primary = Color(0xFF080808);
   static const background = Color(0xFFF5F5F5);
@@ -25,7 +26,7 @@ class DolabSpace {
   static const xxl = 40.0;
 }
 
-ThemeData dolabTheme() {
+ThemeData dolabTheme({bool arabic = true}) {
   const scheme = ColorScheme(
     brightness: Brightness.light,
     primary: DolabColors.primary,
@@ -45,6 +46,8 @@ ThemeData dolabTheme() {
   );
   return ThemeData(
     useMaterial3: true,
+    fontFamily: arabic ? 'IBMPlexSansArabic' : 'SpaceGrotesk',
+    fontFamilyFallback: const ['IBMPlexSansArabic'],
     colorScheme: scheme,
     scaffoldBackgroundColor: DolabColors.background,
     appBarTheme: const AppBarTheme(
