@@ -2,7 +2,7 @@ import 'package:dolab_mobile/api/api_client.dart';
 import 'package:dolab_mobile/app.dart';
 import 'package:dolab_mobile/auth/session.dart';
 import 'package:dolab_mobile/auth/token_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_server.dart';
@@ -59,7 +59,7 @@ void main() {
     final server = FakeServer()
       ..json('POST /v1/auth/login', 200, tokens('a1', 'r1'))
       ..json('POST /v1/auth/logout', 204, null);
-    final (_, __, store) = await start(tester, server, locale: const Locale('en'));
+    final (_, _, store) = await start(tester, server, locale: const Locale('en'));
     await tester.enterText(find.byKey(const Key('email')), 'me@example.com');
     await tester.enterText(find.byKey(const Key('password')), 'secret-password');
     await tester.tap(find.byKey(const Key('submit')));

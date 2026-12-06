@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// DOLAB design system v1.0 (apps/web/app/theme.css, approved by Ali on 2026-11-29): black,
 /// white and greys only, an 8 pt grid. The fonts (IBM Plex Sans Arabic, Space Grotesk) come

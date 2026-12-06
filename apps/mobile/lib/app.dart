@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'auth/session.dart';
 import 'screens/home_screen.dart';
@@ -45,11 +44,8 @@ class _DolabAppState extends State<DolabApp> {
       supportedLocales: supported,
       localeResolutionCallback: (device, _) =>
           device != null && device.languageCode == 'en' ? const Locale('en') : const Locale('ar'),
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      // Material, Cupertino and widgets strings (directions included), from material_ui.
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: ListenableBuilder(
         listenable: widget.session,
         builder: (context, _) => switch (widget.session.state) {
