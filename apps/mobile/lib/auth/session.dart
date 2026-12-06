@@ -8,11 +8,15 @@ enum SessionState { starting, signedOut, signedIn }
 /// Whether someone is signed in, and the account actions that change it. The screens listen to
 /// it; the API client tells it when the server ended the session.
 class Session extends ChangeNotifier {
-  Session(this.api) {
+  Session(this.api, {this.onEnd}) {
     api.onSignedOut = _ended;
   }
 
   final ApiClient api;
+
+  /// Run when the session ends, by signing out or because the server ended it: the device's
+  /// copy of the wardrobe is cleared, so the next person to sign in on it sees only their own.
+  final Future<void> Function()? onEnd;
   SessionState _state = SessionState.starting;
 
   SessionState get state => _state;
@@ -52,10 +56,14 @@ class Session extends ChangeNotifier {
 
   Future<void> signOut() async {
     await api.signOut();
+    await onEnd?.call();
     _set(SessionState.signedOut);
   }
 
-  void _ended() => _set(SessionState.signedOut);
+  Future<void> _ended() async {
+    await onEnd?.call();
+    _set(SessionState.signedOut);
+  }
 
   void _set(SessionState next) {
     if (next == _state) return;
