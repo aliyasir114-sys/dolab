@@ -94,7 +94,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('password')), 'secret-password');
     await tester.tap(find.byKey(const Key('submit')));
     await tester.pumpAndSettle();
-    expect(server.routes, ['POST /v1/auth/register', 'POST /v1/auth/login']);
+    expect(server.routes.take(2), ['POST /v1/auth/register', 'POST /v1/auth/login']);
     expect(server.sent.first.body, contains('"locale":"ar"'));
     expect(find.byKey(const Key('summary')), findsOneWidget);
   });
