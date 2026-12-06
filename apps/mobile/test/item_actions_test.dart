@@ -30,6 +30,10 @@ class Wardrobe {
 }
 
 Future<(FakeServer, Wardrobe, FakePhotos)> open(WidgetTester tester) async {
+  // A tall phone: every button of the item card and the form is on screen at once.
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
   final server = FakeServer()..json('POST /v1/auth/refresh', 200, tokens('a', 'r2'));
   final wardrobe = Wardrobe()..attach(server);
   wardrobe.items['item-1'] = itemJson('item-1', 'White shirt');
