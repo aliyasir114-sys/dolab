@@ -3,7 +3,6 @@ import 'package:dolab_mobile/app.dart';
 import 'package:dolab_mobile/auth/session.dart';
 import 'package:dolab_mobile/auth/token_store.dart';
 import 'package:dolab_mobile/local/wardrobe_store.dart';
-import 'package:dolab_mobile/sync/syncer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,7 +15,7 @@ Future<(Session, FakeServer, MemoryTokenStore)> start(WidgetTester tester, FakeS
   final wardrobe = MemoryWardrobeStore();
   final session = Session(api, onEnd: wardrobe.clear);
   await tester.pumpWidget(
-      DolabApp(session: session, store: wardrobe, syncer: Syncer(api, wardrobe), initialLocale: locale));
+      DolabApp(session: session, services: servicesFor(api, wardrobe), initialLocale: locale));
   await session.restore();
   await tester.pumpAndSettle();
   return (session, server, store);

@@ -2,27 +2,50 @@ import 'package:dolab_api/dolab_api.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
-import '../local/wardrobe_store.dart';
+import '../items/item_form.dart';
+import '../items/item_writer.dart';
+import '../items/photo_source.dart';
+import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
 
-/// An item's card (design/Item.dc.html), read from the device's copy. Its photos come from the
-/// server when there is a connection (their links are signed and expire, so they are not kept).
+/// The statuses PATCH may move an item to (services/api/app/transitions.py): the four
+/// editable ones among themselves and to lost; lost back to available. Donated and for sale
+/// change through their own paths only.
+List<String> patchTargets(String from) {
+  const editable = ['available', 'laundry', 'repair', 'stored'];
+  if (editable.contains(from)) return [...editable.where((s) => s != from), 'lost'];
+  if (from == 'lost') return const ['available'];
+  return const [];
+}
+
+/// An item's card (design/Item.dc.html), read from the device's copy; its actions need a
+/// connection. Photos come from the server when online (their links expire, so they are not kept).
 class ItemScreen extends StatefulWidget {
-  const ItemScreen({super.key, required this.itemId, required this.store, required this.api});
+  const ItemScreen({super.key, required this.itemId, required this.services});
 
   final String itemId;
-  final WardrobeStore store;
-  final ApiClient api;
+  final Services services;
 
   @override
   State<ItemScreen> createState() => _ItemScreenState();
 }
 
+class _Photo {
+  const _Photo(this.id, this.thumb);
+  final String id;
+  final String thumb;
+}
+
 class _ItemScreenState extends State<ItemScreen> {
   ItemOut? _item;
   bool _loaded = false;
-  List<String> _thumbs = const [];
+  int _photoCount = 0;
+  List<_Photo> _photos = const [];
+  String? _message;
+  bool _busy = false;
+
+  Services get _services => widget.services;
 
   @override
   void initState() {
@@ -31,19 +54,126 @@ class _ItemScreenState extends State<ItemScreen> {
   }
 
   Future<void> _load() async {
-    final item = await widget.store.item(widget.itemId);
+    final item = await _services.store.item(widget.itemId);
+    final count = item == null ? 0 : (await _services.store.photosOf(item.id)).length;
     if (!mounted) return;
     setState(() {
       _item = item;
       _loaded = true;
+      _photoCount = count;
+      if (count == 0) _photos = const [];
     });
-    if (item == null || (await widget.store.photosOf(item.id)).isEmpty) return;
+    if (item == null || count == 0) return;
     try {
-      final answer = await widget.api.send('GET', '/v1/items/${item.id}/photos');
-      final photos = (answer! as List<dynamic>).map((p) => (p as Map<String, dynamic>)['thumb_url'] as String);
-      if (mounted) setState(() => _thumbs = photos.map((t) => widget.api.baseUrl.resolve(t).toString()).toList());
+      final answer = await _services.api.send('GET', '/v1/items/${item.id}/photos');
+      final photos = [
+        for (final p in (answer! as List<dynamic>).cast<Map<String, dynamic>>())
+          _Photo(p['id'] as String, _services.api.baseUrl.resolve(p['thumb_url'] as String).toString()),
+      ];
+      if (mounted) setState(() => _photos = photos);
     } on ApiError {
       // Offline, or the photos changed: the card shows without them.
+    }
+  }
+
+  /// Run a write, then show what happened and read the item again.
+  Future<void> _act(Future<String?> Function(Strings s) action) async {
+    final s = Strings.of(context);
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    String? message;
+    try {
+      message = await action(s);
+    } on ApiError catch (error) {
+      message = error.offline
+          ? s.needsConnection
+          : error.status == 413 || error.status == 415 || error.status == 422
+              ? s.photoRefused
+              : s.conflict;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _message = message;
+    });
+    await _load();
+  }
+
+  Future<void> _wear() => _act((s) async {
+        if (_item!.status != 'available') return s.cannotWear;
+        await _services.writer.wear(_item!.id);
+        return s.wornToday;
+      });
+
+  Future<void> _changeStatus(String to) => _act((s) async {
+        final outcome = await _services.writer.update(_item!, {'status': to});
+        return switch (outcome) {
+          WriteOutcome.saved => s.statusChanged,
+          WriteOutcome.replaced => s.replaced,
+          WriteOutcome.reloaded => s.reloaded,
+        };
+      });
+
+  Future<void> _edit() async {
+    final message = await Navigator.of(context).push<String>(MaterialPageRoute(
+      builder: (_) => ItemFormScreen(services: _services, item: _item),
+    ));
+    if (!mounted) return;
+    setState(() => _message = message);
+    await _load();
+  }
+
+  Future<void> _addPhoto(PhotoFrom from) async {
+    final picked = await _services.photos.pick(from);
+    if (picked == null || !mounted) return;
+    await _act((s) async {
+      await _services.writer.addPhoto(_item!.id, picked.bytes, picked.filename, picked.contentType);
+      return s.photoAdded;
+    });
+  }
+
+  Future<bool> _confirm(String title, String body, String confirm) async {
+    final s = Strings.of(context);
+    final answer = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        shape: const RoundedRectangleBorder(),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(s.cancel)),
+          TextButton(key: const Key('confirm'), onPressed: () => Navigator.of(context).pop(true), child: Text(confirm)),
+        ],
+      ),
+    );
+    return answer ?? false;
+  }
+
+  Future<void> _deletePhoto(_Photo photo) async {
+    final s = Strings.of(context);
+    if (!await _confirm(s.deletePhoto, s.deletePhotoBody, s.deletePhoto)) return;
+    await _act((s) async {
+      await _services.writer.deletePhoto(_item!.id, photo.id);
+      return s.photoDeleted;
+    });
+  }
+
+  Future<void> _delete() async {
+    final s = Strings.of(context);
+    if (!await _confirm(s.deleteTitle, s.deleteBody, s.deleteConfirm)) return;
+    setState(() => _busy = true);
+    try {
+      await _services.writer.delete(_item!.id);
+      if (mounted) Navigator.of(context).pop();
+    } on ApiError catch (error) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _message = error.offline ? s.needsConnection : s.conflict;
+        });
+      }
     }
   }
 
@@ -51,56 +181,151 @@ class _ItemScreenState extends State<ItemScreen> {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final item = _item;
+    if (!_loaded) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (item == null) {
+      return Scaffold(appBar: AppBar(), body: Center(child: Text(s.itemGone, key: const Key('item-gone'))));
+    }
+    final targets = patchTargets(item.status);
     return Scaffold(
-      appBar: AppBar(title: Text(item?.name ?? '')),
-      body: !_loaded
-          ? const Center(child: CircularProgressIndicator())
-          : item == null
-              ? Center(child: Text(s.itemGone, key: const Key('item-gone')))
-              : ListView(
-                  padding: const EdgeInsets.all(DolabSpace.m),
-                  children: [
-                    if (_thumbs.isEmpty)
-                      Container(
-                        key: const Key('no-photo'),
-                        height: 160,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(border: Border.all(color: DolabColors.border)),
-                        child: Text(s.noPhoto, style: const TextStyle(color: DolabColors.textSecondary)),
-                      )
-                    else
-                      SizedBox(
-                        height: 160,
-                        child: ListView(
-                          scrollDirection: Axis.horizontal,
-                          children: [
-                            for (final url in _thumbs)
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(end: DolabSpace.s),
-                                child: Image.network(url, height: 160, fit: BoxFit.cover,
-                                    semanticLabel: item.name,
-                                    errorBuilder: (context, error, stack) => const SizedBox(width: 120)),
-                              ),
-                          ],
-                        ),
-                      ),
-                    const SizedBox(height: DolabSpace.m),
-                    Text(item.name, key: const Key('item-name'),
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: DolabSpace.m),
-                    _row(s.statusLabel, s.status(item.status)),
-                    _row(s.category, item.category),
-                    if (item.primaryColor != null) _row(s.color, item.primaryColor!),
-                    if (item.secondaryColors.isNotEmpty) _row(s.otherColors, item.secondaryColors.join('، ')),
-                    if (item.purchaseDate != null) _row(s.purchaseDate, item.purchaseDate!),
-                    if (item.purchasePrice != null)
-                      _row(s.price, '${item.purchasePrice} ${item.currency ?? ''}'.trim()),
-                    _row(s.wearCount, '${item.wearCount}'),
-                    _row(s.lastWorn, item.lastWornAt ?? s.neverWorn),
-                    if (item.costPerWear != null)
-                      _row(s.costPerWear, '${item.costPerWear} ${item.currency ?? ''}'.trim()),
-                  ],
+      appBar: AppBar(
+        title: Text(item.name),
+        actions: [IconButton(key: const Key('edit'), tooltip: s.edit, onPressed: _busy ? null : _edit, icon: const Icon(Icons.edit))],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(DolabSpace.m),
+        children: [
+          if (_message != null)
+            Container(
+              margin: const EdgeInsets.only(bottom: DolabSpace.m),
+              padding: const EdgeInsets.all(DolabSpace.m),
+              decoration: BoxDecoration(border: Border.all(color: DolabColors.primary)),
+              child: Semantics(liveRegion: true, child: Text(_message!, key: const Key('item-message'))),
+            ),
+          _photosRow(s),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('add-camera'),
+                  onPressed: _busy || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.camera),
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: Text(s.camera),
+                  style: _outlined,
                 ),
+              ),
+              const SizedBox(width: DolabSpace.s),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('add-gallery'),
+                  onPressed: _busy || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.gallery),
+                  icon: const Icon(Icons.photo_library_outlined),
+                  label: Text(s.gallery),
+                  style: _outlined,
+                ),
+              ),
+            ],
+          ),
+          if (_photoCount >= 6) Text(s.photosFull, style: const TextStyle(color: DolabColors.textSecondary)),
+          const SizedBox(height: DolabSpace.m),
+          Text(item.name, key: const Key('item-name'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+          const SizedBox(height: DolabSpace.m),
+          _row(s.statusLabel, s.status(item.status)),
+          _row(s.category, item.category),
+          if (item.primaryColor != null) _row(s.color, item.primaryColor!),
+          if (item.secondaryColors.isNotEmpty) _row(s.otherColors, item.secondaryColors.join('، ')),
+          if (item.purchaseDate != null) _row(s.purchaseDate, item.purchaseDate!),
+          if (item.purchasePrice != null) _row(s.price, '${item.purchasePrice} ${item.currency ?? ''}'.trim()),
+          _row(s.wearCount, '${item.wearCount}'),
+          _row(s.lastWorn, item.lastWornAt ?? s.neverWorn),
+          if (item.costPerWear != null) _row(s.costPerWear, '${item.costPerWear} ${item.currency ?? ''}'.trim()),
+          const SizedBox(height: DolabSpace.l),
+          FilledButton(
+            key: const Key('wear'),
+            onPressed: _busy || item.status != 'available' ? null : _wear,
+            child: Text(s.wearToday),
+          ),
+          if (item.status != 'available')
+            Padding(
+              padding: const EdgeInsets.only(top: DolabSpace.xs),
+              child: Text(s.cannotWear, style: const TextStyle(color: DolabColors.textSecondary)),
+            ),
+          const SizedBox(height: DolabSpace.l),
+          Text(s.changeStatus, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: DolabSpace.s),
+          if (targets.isEmpty)
+            Text(s.statusLocked, style: const TextStyle(color: DolabColors.textSecondary))
+          else
+            Wrap(
+              spacing: DolabSpace.s,
+              runSpacing: DolabSpace.s,
+              children: [
+                for (final to in targets)
+                  OutlinedButton(
+                    key: Key('status-$to'),
+                    onPressed: _busy ? null : () => _changeStatus(to),
+                    style: _outlined,
+                    child: Text(s.status(to)),
+                  ),
+              ],
+            ),
+          const SizedBox(height: DolabSpace.xl),
+          TextButton(
+            key: const Key('delete'),
+            onPressed: _busy ? null : _delete,
+            child: Text(s.deleteItem, style: const TextStyle(decoration: TextDecoration.underline)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static final _outlined = OutlinedButton.styleFrom(
+    foregroundColor: DolabColors.textMain,
+    side: const BorderSide(color: DolabColors.primary),
+    shape: const RoundedRectangleBorder(),
+    minimumSize: const Size(44, 44),
+  );
+
+  Widget _photosRow(Strings s) {
+    if (_photos.isEmpty) {
+      return Container(
+        key: const Key('no-photo'),
+        height: 160,
+        margin: const EdgeInsets.only(bottom: DolabSpace.s),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(border: Border.all(color: DolabColors.border)),
+        child: Text(s.noPhoto, style: const TextStyle(color: DolabColors.textSecondary)),
+      );
+    }
+    return Container(
+      height: 160,
+      margin: const EdgeInsets.only(bottom: DolabSpace.s),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          for (final photo in _photos)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: DolabSpace.s),
+              child: Stack(
+                children: [
+                  Image.network(photo.thumb, height: 160, fit: BoxFit.cover, semanticLabel: _item!.name,
+                      errorBuilder: (context, error, stack) => const SizedBox(width: 120, height: 160)),
+                  PositionedDirectional(
+                    top: 0,
+                    end: 0,
+                    child: IconButton(
+                      key: Key('delete-photo-${photo.id}'),
+                      tooltip: s.deletePhoto,
+                      onPressed: _busy ? null : () => _deletePhoto(photo),
+                      style: IconButton.styleFrom(backgroundColor: DolabColors.background),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 

@@ -3,7 +3,6 @@ import 'package:dolab_mobile/app.dart';
 import 'package:dolab_mobile/auth/session.dart';
 import 'package:dolab_mobile/auth/token_store.dart';
 import 'package:dolab_mobile/local/wardrobe_store.dart';
-import 'package:dolab_mobile/sync/syncer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +21,7 @@ Future<MemoryWardrobeStore> open(WidgetTester tester, FakeServer server, {Locale
       client: server.client);
   final store = MemoryWardrobeStore();
   final session = Session(api, onEnd: store.clear);
-  await tester.pumpWidget(DolabApp(session: session, store: store, syncer: Syncer(api, store), initialLocale: locale));
+  await tester.pumpWidget(DolabApp(session: session, services: servicesFor(api, store), initialLocale: locale));
   await session.restore();
   await tester.pumpAndSettle();
   return store;
@@ -65,8 +64,7 @@ void main() {
     final store = MemoryWardrobeStore();
     await store.apply(pageFrom(wardrobe));
     final session = Session(api, onEnd: store.clear);
-    await tester.pumpWidget(DolabApp(session: session, store: store, syncer: Syncer(api, store),
-        initialLocale: const Locale('en')));
+    await tester.pumpWidget(DolabApp(session: session, services: servicesFor(api, store), initialLocale: const Locale('en')));
     await session.restore();
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('offline-note')), findsOneWidget);

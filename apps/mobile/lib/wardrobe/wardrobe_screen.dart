@@ -2,7 +2,8 @@ import 'package:dolab_api/dolab_api.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/session.dart';
-import '../local/wardrobe_store.dart';
+import '../items/item_form.dart';
+import '../services.dart';
 import '../strings.dart';
 import '../sync/syncer.dart';
 import '../theme.dart';
@@ -16,14 +17,12 @@ class WardrobeScreen extends StatefulWidget {
   const WardrobeScreen({
     super.key,
     required this.session,
-    required this.store,
-    required this.syncer,
+    required this.services,
     required this.onSwitchLanguage,
   });
 
   final Session session;
-  final WardrobeStore store;
-  final Syncer syncer;
+  final Services services;
   final VoidCallback onSwitchLanguage;
 
   @override
@@ -37,6 +36,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   List<ItemOut> _shown = const [];
   SyncOutcome? _outcome;
   bool _loaded = false;
+  String? _message;
 
   @override
   void initState() {
@@ -51,8 +51,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   }
 
   Future<void> _load() async {
-    final all = await widget.store.items();
-    final shown = await widget.store.items(status: _status, query: _search.text);
+    final all = await widget.services.store.items();
+    final shown = await widget.services.store.items(status: _status, query: _search.text);
     if (!mounted) return;
     setState(() {
       _all = all;
@@ -62,7 +62,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   }
 
   Future<void> _sync() async {
-    final outcome = await widget.syncer.pull();
+    final outcome = await widget.services.syncer.pull();
     if (!mounted) return;
     setState(() => _outcome = outcome);
     await _load();
@@ -89,14 +89,23 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           ),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('add-item'),
+        onPressed: _add,
+        backgroundColor: DolabColors.primary,
+        foregroundColor: DolabColors.background,
+        shape: const RoundedRectangleBorder(),
+        label: Text(s.addItem),
+      ),
       body: RefreshIndicator(
         color: DolabColors.primary,
         onRefresh: _sync,
         child: ListView(
-          padding: const EdgeInsets.all(DolabSpace.m),
+          padding: const EdgeInsets.fromLTRB(DolabSpace.m, DolabSpace.m, DolabSpace.m, 96),
           children: [
             if (_outcome == SyncOutcome.offline) _Note(s.offlineCopy, key: const Key('offline-note')),
             if (_outcome == SyncOutcome.failed) _Note(s.syncFailed, key: const Key('failed-note')),
+            if (_message != null) _Note(_message!, key: const Key('wardrobe-message')),
             Text(s.summary(_all.length, available), key: const Key('summary'),
                 style: const TextStyle(color: DolabColors.textSecondary)),
             const SizedBox(height: DolabSpace.m),
@@ -154,8 +163,18 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   Future<void> _open(ItemOut item) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => ItemScreen(itemId: item.id, store: widget.store, api: widget.syncer.api),
+      builder: (_) => ItemScreen(itemId: item.id, services: widget.services),
     ));
+    setState(() => _message = null);
+    await _load();
+  }
+
+  Future<void> _add() async {
+    final message = await Navigator.of(context).push<String>(MaterialPageRoute(
+      builder: (_) => ItemFormScreen(services: widget.services),
+    ));
+    if (!mounted) return;
+    setState(() => _message = message);
     await _load();
   }
 }
