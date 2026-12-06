@@ -27,6 +27,13 @@ jobs:
           cache-dependency-path: services/api/requirements-dev.txt
       - run: pip install -r requirements-dev.txt -c constraints.txt
       - run: pytest -q
+        env:
+          DOLAB_OPENAPI_OUT: ${{ runner.temp }}/openapi.json
+      # The contract as the server publishes it (tests/test_openapi_contract.py), printed
+      # compressed in the log, to update services/api/openapi.json from an environment without
+      # FastAPI (step E, notice #108): base64 -d | gunzip.
+      - if: always()
+        run: test -f "$RUNNER_TEMP/openapi.json" && echo "OPENAPI_GZ_B64 $(gzip -9c "$RUNNER_TEMP/openapi.json" | base64 -w0)" || true
 
   # The run that counts (plan 4.5): PostgreSQL 16 set up as production will be.
   # bootstrap.sql -> migrations as dolab_deploy -> alembic check -> every test as dolab_app,

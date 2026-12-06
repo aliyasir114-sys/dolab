@@ -1,0 +1,1185 @@
+// Generated from services/api/openapi.json by packages/api-client/generate.py. Do not edit.
+// API DOLAB API 0.1.0
+// ignore_for_file: unnecessary_null_comparison
+
+library;
+
+class AccountPatch {
+  const AccountPatch({
+    this.locale,
+    this.timezone,
+  });
+
+  /// JSON `locale`.
+  final String? locale;
+  /// JSON `timezone`.
+  final String? timezone;
+
+  factory AccountPatch.fromJson(Map<String, dynamic> json) => AccountPatch(
+        locale: json["locale"] == null ? null : json["locale"] as String,
+        timezone: json["timezone"] == null ? null : json["timezone"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (locale != null) "locale": locale!,
+        if (timezone != null) "timezone": timezone!,
+      };
+}
+
+class Body_upload_photo_v1_items__item_id__photos_post {
+  const Body_upload_photo_v1_items__item_id__photos_post({
+    required this.file,
+  });
+
+  /// JSON `file`.
+  final String file;
+
+  factory Body_upload_photo_v1_items__item_id__photos_post.fromJson(Map<String, dynamic> json) => Body_upload_photo_v1_items__item_id__photos_post(
+        file: json["file"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "file": file,
+      };
+}
+
+class ChangePasswordIn {
+  const ChangePasswordIn({
+    required this.currentPassword,
+    required this.newPassword,
+  });
+
+  /// JSON `current_password`.
+  final String currentPassword;
+  /// JSON `new_password`.
+  final String newPassword;
+
+  factory ChangePasswordIn.fromJson(Map<String, dynamic> json) => ChangePasswordIn(
+        currentPassword: json["current_password"] as String,
+        newPassword: json["new_password"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "current_password": currentPassword,
+        "new_password": newPassword,
+      };
+}
+
+class DashboardOut {
+  const DashboardOut({
+    required this.activeItems,
+    required this.byStatus,
+    required this.colors,
+    required this.totalItems,
+    required this.usageRatio,
+    required this.wornThisMonth,
+  });
+
+  /// JSON `active_items`.
+  final int activeItems;
+  /// JSON `by_status`.
+  final Map<String, dynamic> byStatus;
+  /// JSON `colors`.
+  final Map<String, dynamic> colors;
+  /// JSON `total_items`.
+  final int totalItems;
+  /// JSON `usage_ratio`.
+  final double? usageRatio;
+  /// JSON `worn_this_month`.
+  final int wornThisMonth;
+
+  factory DashboardOut.fromJson(Map<String, dynamic> json) => DashboardOut(
+        activeItems: (json["active_items"] as num).toInt(),
+        byStatus: json["by_status"] as Map<String, dynamic>,
+        colors: json["colors"] as Map<String, dynamic>,
+        totalItems: (json["total_items"] as num).toInt(),
+        usageRatio: json["usage_ratio"] == null ? null : (json["usage_ratio"] as num).toDouble(),
+        wornThisMonth: (json["worn_this_month"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "active_items": activeItems,
+        "by_status": byStatus,
+        "colors": colors,
+        "total_items": totalItems,
+        if (usageRatio != null) "usage_ratio": usageRatio!,
+        "worn_this_month": wornThisMonth,
+      };
+}
+
+class DonationIn {
+  const DonationIn({
+    required this.itemIds,
+    this.recipientName,
+    required this.recipientType,
+  });
+
+  /// JSON `item_ids`.
+  final List<String> itemIds;
+  /// JSON `recipient_name`.
+  final String? recipientName;
+  /// JSON `recipient_type`.
+  final String recipientType;
+
+  factory DonationIn.fromJson(Map<String, dynamic> json) => DonationIn(
+        itemIds: (json["item_ids"] as List<dynamic>).map((e) => e as String).toList(),
+        recipientName: json["recipient_name"] == null ? null : json["recipient_name"] as String,
+        recipientType: json["recipient_type"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "item_ids": itemIds.map((e) => e).toList(),
+        if (recipientName != null) "recipient_name": recipientName!,
+        "recipient_type": recipientType,
+      };
+}
+
+class DonationOut {
+  const DonationOut({
+    required this.confirmedAt,
+    required this.id,
+    required this.itemIds,
+    required this.recipientName,
+    required this.recipientType,
+  });
+
+  /// JSON `confirmed_at`.
+  final DateTime confirmedAt;
+  /// JSON `id`.
+  final String id;
+  /// JSON `item_ids`.
+  final List<String> itemIds;
+  /// JSON `recipient_name`.
+  final String? recipientName;
+  /// JSON `recipient_type`.
+  final String recipientType;
+
+  factory DonationOut.fromJson(Map<String, dynamic> json) => DonationOut(
+        confirmedAt: DateTime.parse(json["confirmed_at"] as String),
+        id: json["id"] as String,
+        itemIds: (json["item_ids"] as List<dynamic>).map((e) => e as String).toList(),
+        recipientName: json["recipient_name"] == null ? null : json["recipient_name"] as String,
+        recipientType: json["recipient_type"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "confirmed_at": confirmedAt.toIso8601String(),
+        "id": id,
+        "item_ids": itemIds.map((e) => e).toList(),
+        if (recipientName != null) "recipient_name": recipientName!,
+        "recipient_type": recipientType,
+      };
+}
+
+/// A field another write changed since base_version, that this PATCH changed again
+/// This PATCH's value was applied (decision 6a); server_value_replaced is the one it replaced.
+class FieldConflict {
+  const FieldConflict({
+    required this.field,
+    required this.serverValueReplaced,
+    required this.yourValue,
+  });
+
+  /// JSON `field`.
+  final String field;
+  /// JSON `server_value_replaced`.
+  final Object serverValueReplaced;
+  /// JSON `your_value`.
+  final Object yourValue;
+
+  factory FieldConflict.fromJson(Map<String, dynamic> json) => FieldConflict(
+        field: json["field"] as String,
+        serverValueReplaced: json["server_value_replaced"] as Object,
+        yourValue: json["your_value"] as Object,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "field": field,
+        "server_value_replaced": serverValueReplaced,
+        "your_value": yourValue,
+      };
+}
+
+class ForgotPasswordIn {
+  const ForgotPasswordIn({
+    required this.email,
+  });
+
+  /// JSON `email`.
+  final String email;
+
+  factory ForgotPasswordIn.fromJson(Map<String, dynamic> json) => ForgotPasswordIn(
+        email: json["email"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "email": email,
+      };
+}
+
+class HTTPValidationError {
+  const HTTPValidationError({
+    this.detail,
+  });
+
+  /// JSON `detail`.
+  final List<ValidationError>? detail;
+
+  factory HTTPValidationError.fromJson(Map<String, dynamic> json) => HTTPValidationError(
+        detail: json["detail"] == null ? null : (json["detail"] as List<dynamic>).map((e) => ValidationError.fromJson(e as Map<String, dynamic>)).toList(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (detail != null) "detail": detail!.map((e) => e.toJson()).toList(),
+      };
+}
+
+class ItemIn {
+  const ItemIn({
+    required this.category,
+    this.colorConfirmed,
+    this.currency,
+    this.id,
+    required this.name,
+    this.primaryColor,
+    this.purchaseDate,
+    this.purchasePrice,
+    this.secondaryColors,
+    this.status,
+  });
+
+  /// JSON `category`.
+  final String category;
+  /// JSON `color_confirmed`.
+  final bool? colorConfirmed;
+  /// JSON `currency`.
+  final String? currency;
+  /// JSON `id`.
+  final String? id;
+  /// JSON `name`.
+  final String name;
+  /// JSON `primary_color`.
+  final String? primaryColor;
+  /// JSON `purchase_date`.
+  final String? purchaseDate;
+  /// JSON `purchase_price`.
+  final Object? purchasePrice;
+  /// JSON `secondary_colors`.
+  final List<String>? secondaryColors;
+  /// JSON `status`.
+  final String? status;
+
+  factory ItemIn.fromJson(Map<String, dynamic> json) => ItemIn(
+        category: json["category"] as String,
+        colorConfirmed: json["color_confirmed"] == null ? null : json["color_confirmed"] as bool,
+        currency: json["currency"] == null ? null : json["currency"] as String,
+        id: json["id"] == null ? null : json["id"] as String,
+        name: json["name"] as String,
+        primaryColor: json["primary_color"] == null ? null : json["primary_color"] as String,
+        purchaseDate: json["purchase_date"] == null ? null : json["purchase_date"] as String,
+        purchasePrice: json["purchase_price"] == null ? null : json["purchase_price"] as Object,
+        secondaryColors: json["secondary_colors"] == null ? null : (json["secondary_colors"] as List<dynamic>).map((e) => e as String).toList(),
+        status: json["status"] == null ? null : json["status"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "category": category,
+        if (colorConfirmed != null) "color_confirmed": colorConfirmed!,
+        if (currency != null) "currency": currency!,
+        if (id != null) "id": id!,
+        "name": name,
+        if (primaryColor != null) "primary_color": primaryColor!,
+        if (purchaseDate != null) "purchase_date": purchaseDate!,
+        if (purchasePrice != null) "purchase_price": purchasePrice!,
+        if (secondaryColors != null) "secondary_colors": secondaryColors!.map((e) => e).toList(),
+        if (status != null) "status": status!,
+      };
+}
+
+class ItemOut {
+  const ItemOut({
+    required this.addedAt,
+    required this.category,
+    required this.colorConfidence,
+    required this.colorConfirmed,
+    required this.costPerWear,
+    this.coverThumbUrl,
+    required this.currency,
+    required this.id,
+    required this.lastWornAt,
+    required this.name,
+    required this.primaryColor,
+    required this.purchaseDate,
+    required this.purchasePrice,
+    required this.secondaryColors,
+    required this.status,
+    required this.updatedAt,
+    required this.version,
+    required this.wearCount,
+  });
+
+  /// JSON `added_at`.
+  final DateTime addedAt;
+  /// JSON `category`.
+  final String category;
+  /// JSON `color_confidence`.
+  final double? colorConfidence;
+  /// JSON `color_confirmed`.
+  final bool colorConfirmed;
+  /// JSON `cost_per_wear`.
+  final String? costPerWear;
+  /// JSON `cover_thumb_url`.
+  final String? coverThumbUrl;
+  /// JSON `currency`.
+  final String? currency;
+  /// JSON `id`.
+  final String id;
+  /// JSON `last_worn_at`.
+  final String? lastWornAt;
+  /// JSON `name`.
+  final String name;
+  /// JSON `primary_color`.
+  final String? primaryColor;
+  /// JSON `purchase_date`.
+  final String? purchaseDate;
+  /// JSON `purchase_price`.
+  final String? purchasePrice;
+  /// JSON `secondary_colors`.
+  final List<String> secondaryColors;
+  /// JSON `status`.
+  final String status;
+  /// JSON `updated_at`.
+  final DateTime updatedAt;
+  /// JSON `version`.
+  final String version;
+  /// JSON `wear_count`.
+  final int wearCount;
+
+  factory ItemOut.fromJson(Map<String, dynamic> json) => ItemOut(
+        addedAt: DateTime.parse(json["added_at"] as String),
+        category: json["category"] as String,
+        colorConfidence: json["color_confidence"] == null ? null : (json["color_confidence"] as num).toDouble(),
+        colorConfirmed: json["color_confirmed"] as bool,
+        costPerWear: json["cost_per_wear"] == null ? null : json["cost_per_wear"] as String,
+        coverThumbUrl: json["cover_thumb_url"] == null ? null : json["cover_thumb_url"] as String,
+        currency: json["currency"] == null ? null : json["currency"] as String,
+        id: json["id"] as String,
+        lastWornAt: json["last_worn_at"] == null ? null : json["last_worn_at"] as String,
+        name: json["name"] as String,
+        primaryColor: json["primary_color"] == null ? null : json["primary_color"] as String,
+        purchaseDate: json["purchase_date"] == null ? null : json["purchase_date"] as String,
+        purchasePrice: json["purchase_price"] == null ? null : json["purchase_price"] as String,
+        secondaryColors: (json["secondary_colors"] as List<dynamic>).map((e) => e as String).toList(),
+        status: json["status"] as String,
+        updatedAt: DateTime.parse(json["updated_at"] as String),
+        version: json["version"] as String,
+        wearCount: (json["wear_count"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "added_at": addedAt.toIso8601String(),
+        "category": category,
+        if (colorConfidence != null) "color_confidence": colorConfidence!,
+        "color_confirmed": colorConfirmed,
+        if (costPerWear != null) "cost_per_wear": costPerWear!,
+        if (coverThumbUrl != null) "cover_thumb_url": coverThumbUrl!,
+        if (currency != null) "currency": currency!,
+        "id": id,
+        if (lastWornAt != null) "last_worn_at": lastWornAt!,
+        "name": name,
+        if (primaryColor != null) "primary_color": primaryColor!,
+        if (purchaseDate != null) "purchase_date": purchaseDate!,
+        if (purchasePrice != null) "purchase_price": purchasePrice!,
+        "secondary_colors": secondaryColors.map((e) => e).toList(),
+        "status": status,
+        "updated_at": updatedAt.toIso8601String(),
+        "version": version,
+        "wear_count": wearCount,
+      };
+}
+
+class ItemPatch {
+  const ItemPatch({
+    this.baseVersion,
+    this.category,
+    this.colorConfirmed,
+    this.currency,
+    this.name,
+    this.primaryColor,
+    this.purchaseDate,
+    this.purchasePrice,
+    this.secondaryColors,
+    this.status,
+  });
+
+  /// JSON `base_version`.
+  final String? baseVersion;
+  /// JSON `category`.
+  final String? category;
+  /// JSON `color_confirmed`.
+  final bool? colorConfirmed;
+  /// JSON `currency`.
+  final String? currency;
+  /// JSON `name`.
+  final String? name;
+  /// JSON `primary_color`.
+  final String? primaryColor;
+  /// JSON `purchase_date`.
+  final String? purchaseDate;
+  /// JSON `purchase_price`.
+  final Object? purchasePrice;
+  /// JSON `secondary_colors`.
+  final List<String>? secondaryColors;
+  /// JSON `status`.
+  final String? status;
+
+  factory ItemPatch.fromJson(Map<String, dynamic> json) => ItemPatch(
+        baseVersion: json["base_version"] == null ? null : json["base_version"] as String,
+        category: json["category"] == null ? null : json["category"] as String,
+        colorConfirmed: json["color_confirmed"] == null ? null : json["color_confirmed"] as bool,
+        currency: json["currency"] == null ? null : json["currency"] as String,
+        name: json["name"] == null ? null : json["name"] as String,
+        primaryColor: json["primary_color"] == null ? null : json["primary_color"] as String,
+        purchaseDate: json["purchase_date"] == null ? null : json["purchase_date"] as String,
+        purchasePrice: json["purchase_price"] == null ? null : json["purchase_price"] as Object,
+        secondaryColors: json["secondary_colors"] == null ? null : (json["secondary_colors"] as List<dynamic>).map((e) => e as String).toList(),
+        status: json["status"] == null ? null : json["status"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (baseVersion != null) "base_version": baseVersion!,
+        if (category != null) "category": category!,
+        if (colorConfirmed != null) "color_confirmed": colorConfirmed!,
+        if (currency != null) "currency": currency!,
+        if (name != null) "name": name!,
+        if (primaryColor != null) "primary_color": primaryColor!,
+        if (purchaseDate != null) "purchase_date": purchaseDate!,
+        if (purchasePrice != null) "purchase_price": purchasePrice!,
+        if (secondaryColors != null) "secondary_colors": secondaryColors!.map((e) => e).toList(),
+        if (status != null) "status": status!,
+      };
+}
+
+/// The item after a PATCH, and the fields where it replaced another write's value.
+class ItemPatchOut {
+  const ItemPatchOut({
+    required this.addedAt,
+    required this.category,
+    required this.colorConfidence,
+    required this.colorConfirmed,
+    this.conflicts,
+    required this.costPerWear,
+    this.coverThumbUrl,
+    required this.currency,
+    required this.id,
+    required this.lastWornAt,
+    required this.name,
+    required this.primaryColor,
+    required this.purchaseDate,
+    required this.purchasePrice,
+    required this.secondaryColors,
+    required this.status,
+    required this.updatedAt,
+    required this.version,
+    required this.wearCount,
+  });
+
+  /// JSON `added_at`.
+  final DateTime addedAt;
+  /// JSON `category`.
+  final String category;
+  /// JSON `color_confidence`.
+  final double? colorConfidence;
+  /// JSON `color_confirmed`.
+  final bool colorConfirmed;
+  /// JSON `conflicts`.
+  final List<FieldConflict>? conflicts;
+  /// JSON `cost_per_wear`.
+  final String? costPerWear;
+  /// JSON `cover_thumb_url`.
+  final String? coverThumbUrl;
+  /// JSON `currency`.
+  final String? currency;
+  /// JSON `id`.
+  final String id;
+  /// JSON `last_worn_at`.
+  final String? lastWornAt;
+  /// JSON `name`.
+  final String name;
+  /// JSON `primary_color`.
+  final String? primaryColor;
+  /// JSON `purchase_date`.
+  final String? purchaseDate;
+  /// JSON `purchase_price`.
+  final String? purchasePrice;
+  /// JSON `secondary_colors`.
+  final List<String> secondaryColors;
+  /// JSON `status`.
+  final String status;
+  /// JSON `updated_at`.
+  final DateTime updatedAt;
+  /// JSON `version`.
+  final String version;
+  /// JSON `wear_count`.
+  final int wearCount;
+
+  factory ItemPatchOut.fromJson(Map<String, dynamic> json) => ItemPatchOut(
+        addedAt: DateTime.parse(json["added_at"] as String),
+        category: json["category"] as String,
+        colorConfidence: json["color_confidence"] == null ? null : (json["color_confidence"] as num).toDouble(),
+        colorConfirmed: json["color_confirmed"] as bool,
+        conflicts: json["conflicts"] == null ? null : (json["conflicts"] as List<dynamic>).map((e) => FieldConflict.fromJson(e as Map<String, dynamic>)).toList(),
+        costPerWear: json["cost_per_wear"] == null ? null : json["cost_per_wear"] as String,
+        coverThumbUrl: json["cover_thumb_url"] == null ? null : json["cover_thumb_url"] as String,
+        currency: json["currency"] == null ? null : json["currency"] as String,
+        id: json["id"] as String,
+        lastWornAt: json["last_worn_at"] == null ? null : json["last_worn_at"] as String,
+        name: json["name"] as String,
+        primaryColor: json["primary_color"] == null ? null : json["primary_color"] as String,
+        purchaseDate: json["purchase_date"] == null ? null : json["purchase_date"] as String,
+        purchasePrice: json["purchase_price"] == null ? null : json["purchase_price"] as String,
+        secondaryColors: (json["secondary_colors"] as List<dynamic>).map((e) => e as String).toList(),
+        status: json["status"] as String,
+        updatedAt: DateTime.parse(json["updated_at"] as String),
+        version: json["version"] as String,
+        wearCount: (json["wear_count"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "added_at": addedAt.toIso8601String(),
+        "category": category,
+        if (colorConfidence != null) "color_confidence": colorConfidence!,
+        "color_confirmed": colorConfirmed,
+        if (conflicts != null) "conflicts": conflicts!.map((e) => e.toJson()).toList(),
+        if (costPerWear != null) "cost_per_wear": costPerWear!,
+        if (coverThumbUrl != null) "cover_thumb_url": coverThumbUrl!,
+        if (currency != null) "currency": currency!,
+        "id": id,
+        if (lastWornAt != null) "last_worn_at": lastWornAt!,
+        "name": name,
+        if (primaryColor != null) "primary_color": primaryColor!,
+        if (purchaseDate != null) "purchase_date": purchaseDate!,
+        if (purchasePrice != null) "purchase_price": purchasePrice!,
+        "secondary_colors": secondaryColors.map((e) => e).toList(),
+        "status": status,
+        "updated_at": updatedAt.toIso8601String(),
+        "version": version,
+        "wear_count": wearCount,
+      };
+}
+
+class LoginIn {
+  const LoginIn({
+    required this.email,
+    required this.password,
+  });
+
+  /// JSON `email`.
+  final String email;
+  /// JSON `password`.
+  final String password;
+
+  factory LoginIn.fromJson(Map<String, dynamic> json) => LoginIn(
+        email: json["email"] as String,
+        password: json["password"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "email": email,
+        "password": password,
+      };
+}
+
+class PhotoOut {
+  const PhotoOut({
+    required this.contentType,
+    required this.createdAt,
+    required this.height,
+    required this.id,
+    required this.sizeBytes,
+    required this.thumbUrl,
+    required this.url,
+    required this.width,
+  });
+
+  /// JSON `content_type`.
+  final String contentType;
+  /// JSON `created_at`.
+  final DateTime createdAt;
+  /// JSON `height`.
+  final int height;
+  /// JSON `id`.
+  final String id;
+  /// JSON `size_bytes`.
+  final int sizeBytes;
+  /// JSON `thumb_url`.
+  final String thumbUrl;
+  /// JSON `url`.
+  final String url;
+  /// JSON `width`.
+  final int width;
+
+  factory PhotoOut.fromJson(Map<String, dynamic> json) => PhotoOut(
+        contentType: json["content_type"] as String,
+        createdAt: DateTime.parse(json["created_at"] as String),
+        height: (json["height"] as num).toInt(),
+        id: json["id"] as String,
+        sizeBytes: (json["size_bytes"] as num).toInt(),
+        thumbUrl: json["thumb_url"] as String,
+        url: json["url"] as String,
+        width: (json["width"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "content_type": contentType,
+        "created_at": createdAt.toIso8601String(),
+        "height": height,
+        "id": id,
+        "size_bytes": sizeBytes,
+        "thumb_url": thumbUrl,
+        "url": url,
+        "width": width,
+      };
+}
+
+/// The profile and its version: send the version back as base_version with the next write.
+class ProfileOut {
+  const ProfileOut({
+    this.bodyShape,
+    this.faceShape,
+    this.heightCm,
+    this.usualSize,
+    required this.version,
+    this.weightKg,
+  });
+
+  /// JSON `body_shape`.
+  final String? bodyShape;
+  /// JSON `face_shape`.
+  final String? faceShape;
+  /// JSON `height_cm`.
+  final double? heightCm;
+  /// JSON `usual_size`.
+  final String? usualSize;
+  /// JSON `version`.
+  final String version;
+  /// JSON `weight_kg`.
+  final double? weightKg;
+
+  factory ProfileOut.fromJson(Map<String, dynamic> json) => ProfileOut(
+        bodyShape: json["body_shape"] == null ? null : json["body_shape"] as String,
+        faceShape: json["face_shape"] == null ? null : json["face_shape"] as String,
+        heightCm: json["height_cm"] == null ? null : (json["height_cm"] as num).toDouble(),
+        usualSize: json["usual_size"] == null ? null : json["usual_size"] as String,
+        version: json["version"] as String,
+        weightKg: json["weight_kg"] == null ? null : (json["weight_kg"] as num).toDouble(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (bodyShape != null) "body_shape": bodyShape!,
+        if (faceShape != null) "face_shape": faceShape!,
+        if (heightCm != null) "height_cm": heightCm!,
+        if (usualSize != null) "usual_size": usualSize!,
+        "version": version,
+        if (weightKg != null) "weight_kg": weightKg!,
+      };
+}
+
+/// A whole profile: every field not sent is cleared (the write replaces the profile, which the profile deletion relies on), and the version it was based on.
+class ProfileWrite {
+  const ProfileWrite({
+    required this.baseVersion,
+    this.bodyShape,
+    this.faceShape,
+    this.heightCm,
+    this.usualSize,
+    this.weightKg,
+  });
+
+  /// JSON `base_version`.
+  final String baseVersion;
+  /// JSON `body_shape`.
+  final String? bodyShape;
+  /// JSON `face_shape`.
+  final String? faceShape;
+  /// JSON `height_cm`.
+  final double? heightCm;
+  /// JSON `usual_size`.
+  final String? usualSize;
+  /// JSON `weight_kg`.
+  final double? weightKg;
+
+  factory ProfileWrite.fromJson(Map<String, dynamic> json) => ProfileWrite(
+        baseVersion: json["base_version"] as String,
+        bodyShape: json["body_shape"] == null ? null : json["body_shape"] as String,
+        faceShape: json["face_shape"] == null ? null : json["face_shape"] as String,
+        heightCm: json["height_cm"] == null ? null : (json["height_cm"] as num).toDouble(),
+        usualSize: json["usual_size"] == null ? null : json["usual_size"] as String,
+        weightKg: json["weight_kg"] == null ? null : (json["weight_kg"] as num).toDouble(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "base_version": baseVersion,
+        if (bodyShape != null) "body_shape": bodyShape!,
+        if (faceShape != null) "face_shape": faceShape!,
+        if (heightCm != null) "height_cm": heightCm!,
+        if (usualSize != null) "usual_size": usualSize!,
+        if (weightKg != null) "weight_kg": weightKg!,
+      };
+}
+
+class RefreshIn {
+  const RefreshIn({
+    required this.refreshToken,
+  });
+
+  /// JSON `refresh_token`.
+  final String refreshToken;
+
+  factory RefreshIn.fromJson(Map<String, dynamic> json) => RefreshIn(
+        refreshToken: json["refresh_token"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "refresh_token": refreshToken,
+      };
+}
+
+class RegisterIn {
+  const RegisterIn({
+    required this.email,
+    this.locale,
+    required this.password,
+    this.timezone,
+  });
+
+  /// JSON `email`.
+  final String email;
+  /// JSON `locale`.
+  final String? locale;
+  /// JSON `password`.
+  final String password;
+  /// JSON `timezone`.
+  final String? timezone;
+
+  factory RegisterIn.fromJson(Map<String, dynamic> json) => RegisterIn(
+        email: json["email"] as String,
+        locale: json["locale"] == null ? null : json["locale"] as String,
+        password: json["password"] as String,
+        timezone: json["timezone"] == null ? null : json["timezone"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "email": email,
+        if (locale != null) "locale": locale!,
+        "password": password,
+        if (timezone != null) "timezone": timezone!,
+      };
+}
+
+class ResetPasswordIn {
+  const ResetPasswordIn({
+    required this.newPassword,
+    required this.token,
+  });
+
+  /// JSON `new_password`.
+  final String newPassword;
+  /// JSON `token`.
+  final String token;
+
+  factory ResetPasswordIn.fromJson(Map<String, dynamic> json) => ResetPasswordIn(
+        newPassword: json["new_password"] as String,
+        token: json["token"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "new_password": newPassword,
+        "token": token,
+      };
+}
+
+/// The account's settings and their version ("<generation>.<counter>"; decision D-Q4).
+class SettingsOut {
+  const SettingsOut({
+    required this.locale,
+    required this.timezone,
+    required this.version,
+  });
+
+  /// JSON `locale`.
+  final String locale;
+  /// JSON `timezone`.
+  final String timezone;
+  /// JSON `version`.
+  final String version;
+
+  factory SettingsOut.fromJson(Map<String, dynamic> json) => SettingsOut(
+        locale: json["locale"] as String,
+        timezone: json["timezone"] as String,
+        version: json["version"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "locale": locale,
+        "timezone": timezone,
+        "version": version,
+      };
+}
+
+class SettingsPatch {
+  const SettingsPatch({
+    this.baseVersion,
+    this.locale,
+    this.timezone,
+  });
+
+  /// JSON `base_version`.
+  final String? baseVersion;
+  /// JSON `locale`.
+  final String? locale;
+  /// JSON `timezone`.
+  final String? timezone;
+
+  factory SettingsPatch.fromJson(Map<String, dynamic> json) => SettingsPatch(
+        baseVersion: json["base_version"] == null ? null : json["base_version"] as String,
+        locale: json["locale"] == null ? null : json["locale"] as String,
+        timezone: json["timezone"] == null ? null : json["timezone"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (baseVersion != null) "base_version": baseVersion!,
+        if (locale != null) "locale": locale!,
+        if (timezone != null) "timezone": timezone!,
+      };
+}
+
+class SettingsPatchOut {
+  const SettingsPatchOut({
+    this.conflicts,
+    required this.locale,
+    required this.timezone,
+    required this.version,
+  });
+
+  /// JSON `conflicts`.
+  final List<FieldConflict>? conflicts;
+  /// JSON `locale`.
+  final String locale;
+  /// JSON `timezone`.
+  final String timezone;
+  /// JSON `version`.
+  final String version;
+
+  factory SettingsPatchOut.fromJson(Map<String, dynamic> json) => SettingsPatchOut(
+        conflicts: json["conflicts"] == null ? null : (json["conflicts"] as List<dynamic>).map((e) => FieldConflict.fromJson(e as Map<String, dynamic>)).toList(),
+        locale: json["locale"] as String,
+        timezone: json["timezone"] as String,
+        version: json["version"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (conflicts != null) "conflicts": conflicts!.map((e) => e.toJson()).toList(),
+        "locale": locale,
+        "timezone": timezone,
+        "version": version,
+      };
+}
+
+/// One changed row in its current state, at the change number it last took
+/// Exactly one of item, photo, wear, deleted and settings is set, as `type` says
+/// A full sync (no cursor) always carries the settings, even if they never changed (seq 0).
+class SyncChange {
+  const SyncChange({
+    this.deleted,
+    this.item,
+    this.photo,
+    required this.seq,
+    this.settings,
+    required this.type,
+    this.wear,
+  });
+
+  /// JSON `deleted`.
+  final SyncDeleted? deleted;
+  /// JSON `item`.
+  final ItemOut? item;
+  /// JSON `photo`.
+  final SyncPhoto? photo;
+  /// JSON `seq`.
+  final int seq;
+  /// JSON `settings`.
+  final SettingsOut? settings;
+  /// JSON `type`.
+  final String type;
+  /// JSON `wear`.
+  final SyncWear? wear;
+
+  factory SyncChange.fromJson(Map<String, dynamic> json) => SyncChange(
+        deleted: json["deleted"] == null ? null : SyncDeleted.fromJson(json["deleted"] as Map<String, dynamic>),
+        item: json["item"] == null ? null : ItemOut.fromJson(json["item"] as Map<String, dynamic>),
+        photo: json["photo"] == null ? null : SyncPhoto.fromJson(json["photo"] as Map<String, dynamic>),
+        seq: (json["seq"] as num).toInt(),
+        settings: json["settings"] == null ? null : SettingsOut.fromJson(json["settings"] as Map<String, dynamic>),
+        type: json["type"] as String,
+        wear: json["wear"] == null ? null : SyncWear.fromJson(json["wear"] as Map<String, dynamic>),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (deleted != null) "deleted": deleted!.toJson(),
+        if (item != null) "item": item!.toJson(),
+        if (photo != null) "photo": photo!.toJson(),
+        "seq": seq,
+        if (settings != null) "settings": settings!.toJson(),
+        "type": type,
+        if (wear != null) "wear": wear!.toJson(),
+      };
+}
+
+/// A deleted item (its photos and wear logs go with it on the device) or photo.
+class SyncDeleted {
+  const SyncDeleted({
+    required this.entityId,
+    required this.entityType,
+  });
+
+  /// JSON `entity_id`.
+  final String entityId;
+  /// JSON `entity_type`.
+  final String entityType;
+
+  factory SyncDeleted.fromJson(Map<String, dynamic> json) => SyncDeleted(
+        entityId: json["entity_id"] as String,
+        entityType: json["entity_type"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "entity_id": entityId,
+        "entity_type": entityType,
+      };
+}
+
+class SyncPage {
+  const SyncPage({
+    required this.changes,
+    required this.hasMore,
+    required this.nextCursor,
+  });
+
+  /// JSON `changes`.
+  final List<SyncChange> changes;
+  /// JSON `has_more`.
+  final bool hasMore;
+  /// JSON `next_cursor`.
+  final String nextCursor;
+
+  factory SyncPage.fromJson(Map<String, dynamic> json) => SyncPage(
+        changes: (json["changes"] as List<dynamic>).map((e) => SyncChange.fromJson(e as Map<String, dynamic>)).toList(),
+        hasMore: json["has_more"] as bool,
+        nextCursor: json["next_cursor"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "changes": changes.map((e) => e.toJson()).toList(),
+        "has_more": hasMore,
+        "next_cursor": nextCursor,
+      };
+}
+
+/// A photo's details for the sync: no links (they expire); ask for them when showing it.
+class SyncPhoto {
+  const SyncPhoto({
+    required this.contentType,
+    required this.createdAt,
+    required this.height,
+    required this.id,
+    required this.itemId,
+    required this.sizeBytes,
+    required this.width,
+  });
+
+  /// JSON `content_type`.
+  final String contentType;
+  /// JSON `created_at`.
+  final DateTime createdAt;
+  /// JSON `height`.
+  final int height;
+  /// JSON `id`.
+  final String id;
+  /// JSON `item_id`.
+  final String itemId;
+  /// JSON `size_bytes`.
+  final int sizeBytes;
+  /// JSON `width`.
+  final int width;
+
+  factory SyncPhoto.fromJson(Map<String, dynamic> json) => SyncPhoto(
+        contentType: json["content_type"] as String,
+        createdAt: DateTime.parse(json["created_at"] as String),
+        height: (json["height"] as num).toInt(),
+        id: json["id"] as String,
+        itemId: json["item_id"] as String,
+        sizeBytes: (json["size_bytes"] as num).toInt(),
+        width: (json["width"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "content_type": contentType,
+        "created_at": createdAt.toIso8601String(),
+        "height": height,
+        "id": id,
+        "item_id": itemId,
+        "size_bytes": sizeBytes,
+        "width": width,
+      };
+}
+
+class SyncWear {
+  const SyncWear({
+    required this.id,
+    required this.itemId,
+    required this.wornOn,
+  });
+
+  /// JSON `id`.
+  final String id;
+  /// JSON `item_id`.
+  final String itemId;
+  /// JSON `worn_on`.
+  final String wornOn;
+
+  factory SyncWear.fromJson(Map<String, dynamic> json) => SyncWear(
+        id: json["id"] as String,
+        itemId: json["item_id"] as String,
+        wornOn: json["worn_on"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "id": id,
+        "item_id": itemId,
+        "worn_on": wornOn,
+      };
+}
+
+class TokenOut {
+  const TokenOut({
+    required this.accessToken,
+    required this.expiresIn,
+    required this.refreshToken,
+    this.tokenType,
+  });
+
+  /// JSON `access_token`.
+  final String accessToken;
+  /// JSON `expires_in`.
+  final int expiresIn;
+  /// JSON `refresh_token`.
+  final String refreshToken;
+  /// JSON `token_type`.
+  final String? tokenType;
+
+  factory TokenOut.fromJson(Map<String, dynamic> json) => TokenOut(
+        accessToken: json["access_token"] as String,
+        expiresIn: (json["expires_in"] as num).toInt(),
+        refreshToken: json["refresh_token"] as String,
+        tokenType: json["token_type"] == null ? null : json["token_type"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "access_token": accessToken,
+        "expires_in": expiresIn,
+        "refresh_token": refreshToken,
+        if (tokenType != null) "token_type": tokenType!,
+      };
+}
+
+class UserOut {
+  const UserOut({
+    required this.accountType,
+    required this.email,
+    required this.id,
+    required this.locale,
+    required this.timezone,
+  });
+
+  /// JSON `account_type`.
+  final String accountType;
+  /// JSON `email`.
+  final String email;
+  /// JSON `id`.
+  final String id;
+  /// JSON `locale`.
+  final String locale;
+  /// JSON `timezone`.
+  final String timezone;
+
+  factory UserOut.fromJson(Map<String, dynamic> json) => UserOut(
+        accountType: json["account_type"] as String,
+        email: json["email"] as String,
+        id: json["id"] as String,
+        locale: json["locale"] as String,
+        timezone: json["timezone"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "account_type": accountType,
+        "email": email,
+        "id": id,
+        "locale": locale,
+        "timezone": timezone,
+      };
+}
+
+class ValidationError {
+  const ValidationError({
+    this.ctx,
+    this.input,
+    required this.loc,
+    required this.msg,
+    required this.type,
+  });
+
+  /// JSON `ctx`.
+  final Map<String, dynamic>? ctx;
+  /// JSON `input`.
+  final Object? input;
+  /// JSON `loc`.
+  final List<Object> loc;
+  /// JSON `msg`.
+  final String msg;
+  /// JSON `type`.
+  final String type;
+
+  factory ValidationError.fromJson(Map<String, dynamic> json) => ValidationError(
+        ctx: json["ctx"] == null ? null : json["ctx"] as Map<String, dynamic>,
+        input: json["input"] == null ? null : json["input"] as Object,
+        loc: (json["loc"] as List<dynamic>).map((e) => e as Object).toList(),
+        msg: json["msg"] as String,
+        type: json["type"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (ctx != null) "ctx": ctx!,
+        if (input != null) "input": input!,
+        "loc": loc.map((e) => e).toList(),
+        "msg": msg,
+        "type": type,
+      };
+}
+
+class WearIn {
+  const WearIn({
+    this.wornOn,
+  });
+
+  /// JSON `worn_on`.
+  final String? wornOn;
+
+  factory WearIn.fromJson(Map<String, dynamic> json) => WearIn(
+        wornOn: json["worn_on"] == null ? null : json["worn_on"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (wornOn != null) "worn_on": wornOn!,
+      };
+}

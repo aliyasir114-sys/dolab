@@ -1,0 +1,10 @@
+name: dolab_api
+description: Models of the DOLAB API, generated from services/api/openapi.json (step E2, notice #108). Do not edit lib/.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dev_dependencies:
+  test: ^1.25.0
