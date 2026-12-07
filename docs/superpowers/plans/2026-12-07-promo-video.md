@@ -21,7 +21,7 @@
 - No real people (faces or personal data) in any frame. No statistics without a source.
 - Site URL is the single config value `SITE_URL = "dolab.app"` (placeholder decided by Ali).
 - Text safe zone: nothing written within 220 px of the top or 420 px of the bottom.
-- Photos: licence in {`CC0`, `Unsplash`, `Pexels`} only, recorded in `promo/video/assets/CREDITS.md`.
+- Clothing images: drawn in code by this project (spec §9, revised); `CREDITS.md` says so. Garment colours are free; video elements stay grey.
 - Committed: sources and scripts. Not committed (`promo/video/.gitignore`): `assets/photos/`, `shots/`, `out/`.
 - Scene boundaries (seconds): 1 `hook` 0–4, 2 `problem` 4–12, 3 `logo` 12–18, 4 `snap` 18–35, 5 `sorted` 35–50, 6 `story` 50–62, 7 `insight` 62–75, 8 `soon` 75–83, 9 `cta` 83–90.
 - Copy is fixed verbatim by the spec's storyboard table (§5); `copy.js` carries it exactly.
@@ -47,7 +47,7 @@ promo/video/
   assets/CREDITS.md         generated from photos.json
   assets/icon.svg           copied from branch claude/app-icon (apps/web/app/icon.svg)
   scripts/lib.mjs           shared: paths, API base, demo accounts, ffprobe wrapper
-  scripts/fetch-photos.mjs  download manifest photos, write CREDITS.md
+  scripts/draw-photos.mjs   render assets/garments.mjs to JPEGs
   scripts/seed.mjs          fill demo accounts through the API
   scripts/capture.mjs       screenshots of the live site per locale
   scripts/render.mjs        frames → ffmpeg → out/dolab-promo-<lang>.mp4
@@ -63,21 +63,20 @@ promo/video/
 
 ---
 
-### Task 1: Photo manifest and credits
+### Task 1: Drawn garment images (spec §9, revised)
 
 **Files:**
-- Create: `promo/video/assets/photos.json`, `promo/video/scripts/lib.mjs`, `promo/video/scripts/fetch-photos.mjs`, `promo/video/.gitignore`
+- Create: `promo/video/assets/photos.json`, `promo/video/assets/garments.mjs`, `promo/video/assets/CREDITS.md`, `promo/video/scripts/lib.mjs`, `promo/video/scripts/draw-photos.mjs`, `promo/video/.gitignore`
 - Test: `promo/video/test/manifest.test.mjs`
 
 **Interfaces:**
-- Produces: `photos.json` is an array of `{file, name_ar, name_en, category_ar, category_en, color_ar, color_en, status, wears, source_url, download_url, author, license}`; `status` ∈ API enum (`available`, `laundry`, `for_sale`, `stored`). `lib.mjs` exports `ROOT`, `PHOTOS_DIR`, `SHOTS_DIR`, `OUT_DIR`, `readManifest(): Promise<Photo[]>`.
+- Produces: `photos.json` is an array of `{file, garment, name_ar, name_en, category_ar, category_en, color_ar, color_en, status, wears}`; `garment` is a key of `GARMENTS` exported by `garments.mjs` (`GARMENTS[key](): string`, a complete 1080×1350 SVG). `lib.mjs` exports `ROOT`, `PHOTOS_DIR`, `SHOTS_DIR`, `OUT_DIR`, `readManifest(): Promise<Photo[]>`. `draw-photos.mjs` renders each SVG with Playwright to `assets/photos/<file>` (JPEG, 1080×1350).
 
-- [ ] **Step 1: Write the failing test** `manifest.test.mjs`: `readManifest()` has exactly 12 entries; every field above non-empty; `license` ∈ `["CC0","Unsplash","Pexels"]`; `file` names unique and end in `.jpg`; statuses include `available` (≥6), `laundry` (≥2), `for_sale` (≥2); `wears` integers 0–30, at least two entries with `wears === 0` (so the dashboard shows forgotten pieces); no `name_*` contains `Zol` or `زول`.
-- [ ] **Step 2: Run** `node --test promo/video/test/` → FAIL (no manifest).
-- [ ] **Step 3: Find 12 photos** of single garments on a plain background, no person, mixed men's and women's items and colours. Check the network first: `curl -sI https://images.unsplash.com/` and `https://images.pexels.com/` and `https://upload.wikimedia.org/`; use the first reachable source. Open each photo's page and confirm its licence before adding it. Fill `photos.json`.
-- [ ] **Step 4: Implement** `fetch-photos.mjs`: downloads each `download_url` to `assets/photos/<file>` (skip if present), resizes nothing, then writes `CREDITS.md` (table: file, author, source link, licence). Run it; expected: 12 files, each > 20 KB.
-- [ ] **Step 5: Run tests** → PASS. Look at all 12 photos (Read tool) and replace any that shows a person.
-- [ ] **Step 6: Commit** `photos.json`, `CREDITS.md`, scripts, test, `.gitignore`: "Promo video: free-licence photo manifest and credits (notice #118)".
+- [ ] **Step 1: Write the failing test** `manifest.test.mjs`: exactly 12 entries; every field non-empty; `garment` keys unique and present in `GARMENTS`; each `GARMENTS[k]()` is a string starting `<svg` containing `viewBox="0 0 1080 1350"`; `file` unique, ends `.jpg`; statuses include `available` (≥6), `laundry` (≥2), `for_sale` (≥2); `wears` integers 0–30, at least two `0`; no `Zol`/`زول`.
+- [ ] **Step 2: Run** `node --test promo/video/test/` → FAIL.
+- [ ] **Step 3: Implement** `garments.mjs` (12 flat-lay garments, shared helpers for fabric gradient, folds, stitching, soft shadow, light grey backdrop), `photos.json`, `draw-photos.mjs`, `CREDITS.md`.
+- [ ] **Step 4: Run** `node promo/video/scripts/draw-photos.mjs` and the tests → PASS; look at all 12 images and redraw any that reads poorly at thumbnail size.
+- [ ] **Step 5: Commit** "Promo video: drawn garment images and manifest (notice #118)".
 
 ### Task 2: Demo stack and seed
 
@@ -186,7 +185,7 @@ promo/video/
 - Create: `promo/video/README.md`
 - Modify: `docs/WORKLOG.md` (one line, format of the existing entries)
 
-- [ ] **Step 1: Write** `README.md` (Arabic first, then English, like the repo): what it is, prerequisites (Docker, Node 22, ffmpeg, Playwright), the commands in order (`demo up` → `fetch-photos` → `seed` → `capture` → `render all` → `check-video all` → `node --test`), how to change copy or `SITE_URL`, where outputs land, the licence note pointing at `CREDITS.md`.
+- [ ] **Step 1: Write** `README.md` (Arabic first, then English, like the repo): what it is, prerequisites (Docker, Node 22, ffmpeg, Playwright), the commands in order (`demo up` → `draw-photos` → `seed` → `capture` → `render all` → `check-video all` → `node --test`), how to change copy or `SITE_URL`, where outputs land, the licence note pointing at `CREDITS.md`.
 - [ ] **Step 2: Run the full pipeline from a clean `shots/` and `out/`** following README word for word; expected: both MP4s pass `check-video`, `node --test promo/video/test/` all pass.
 - [ ] **Step 3: Add the WORKLOG line**, commit "Promo video: README and WORKLOG (notice #118)", push the branch.
 - [ ] **Step 4: Send Ali** both MP4s and contact sheets (SendUserFile). Ask before opening the pull request that links notice #118 (AGENTS.md §3.5–3.7: the author merges once checks pass, then closes the notice).
