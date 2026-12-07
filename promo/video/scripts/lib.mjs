@@ -40,3 +40,33 @@ export async function apiUp() {
 
 // Screens captured from the live site, in the order the scenes use them.
 export const SHOT_NAMES = ["wardrobe-all", "wardrobe-laundry", "wardrobe-stored", "new-empty", "new-filled", "new-photo", "item", "item-worn", "dashboard"];
+
+/** Serve the repository over HTTP (the composition loads fonts from apps/web/public/fonts). */
+export async function serveStatic(port = 4173) {
+  const http = await import("node:http");
+  const { readFile: rf } = await import("node:fs/promises");
+  const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+  const server = http.createServer(async (req, res) => {
+    const rel = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    const file = path.join(REPO, rel);
+    if (!file.startsWith(REPO + path.sep)) { res.writeHead(403).end(); return; }
+    try {
+      const body = await rf(file);
+      res.writeHead(200, { "content-type": types[path.extname(file)] ?? "application/octet-stream" }).end(body);
+    } catch { res.writeHead(404).end(); }
+  });
+  await new Promise((r) => server.listen(port, "127.0.0.1", r));
+  return { url: `http://127.0.0.1:${port}`, close: () => new Promise((r) => server.close(r)) };
+}
+
+/** A 1080x1920 page with the composition loaded and ready to seek. */
+export async function openStage(lang, { port = 4173 + Math.floor(Math.random() * 500) } = {}) {
+  const { createRequire } = await import("node:module");
+  const { chromium } = createRequire(import.meta.url)("playwright");
+  const srv = await serveStatic(port);
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  await page.goto(`${srv.url}/promo/video/composition/index.html?lang=${lang}`);
+  await page.evaluate(() => window.ready);
+  return { page, close: async () => { await browser.close(); await srv.close(); } };
+}
