@@ -64,7 +64,9 @@ test("a picture of the icon at tab size, for the review", async () => {
   await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
   const shot = await page.screenshot();
   writeFileSync(`${SHOTS}/app-icon.png`, shot);
-  // For a reviewer without access to the artifact (notice #116): the picture, in the log.
-  console.log(`APP_ICON_PNG_B64 ${shot.toString("base64")}`);
+  // For a reviewer without access to the artifact (notice #116): the picture, in the log, in
+  // lines short enough not to be cut.
+  const b64 = shot.toString("base64");
+  for (let i = 0; i * 20_000 < b64.length; i++) console.log(`APP_ICON_PNG_B64 ${i} ${b64.slice(i * 20_000, (i + 1) * 20_000)}`);
   await page.close();
 });
