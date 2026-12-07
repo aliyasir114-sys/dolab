@@ -1,6 +1,6 @@
 // Screenshots of the live demo site, per locale, for the app scenes (Task 3).
 // Re-seeds first so every run starts from the same wardrobe.
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { ACCOUNTS, SHOTS_DIR, WEB, readManifest } from "./lib.mjs";
@@ -30,6 +30,9 @@ export async function capture(lang) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, locale: lang });
   const shot = async (name, opts = {}) => { await settle(page); await page.screenshot({ path: path.join(dir, `${name}.png`), ...opts }); };
   const L = LABELS[lang];
+  // Where the scenes draw their tap rings: centre of each control, in 390-wide CSS px of the screenshot.
+  const taps = {};
+  const tap = async (key, loc) => { const b = await loc.boundingBox(); taps[key] = { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
 
   await page.goto(`${WEB}/${lang}/sign-in`);
   await page.fill("#email", ACCOUNTS[lang].email);
@@ -37,6 +40,8 @@ export async function capture(lang) {
   await page.click("button[type=submit]");
   await page.waitForURL(new RegExp(`/${lang}/wardrobe`));
   await shot("wardrobe-all");
+  await tap("laundry", page.getByRole("button", { name: L.laundry }));
+  await tap("stored", page.getByRole("button", { name: L.stored }));
   await page.getByRole("button", { name: L.laundry }).click();
   await shot("wardrobe-laundry");
   await page.getByRole("button", { name: L.stored }).click();
@@ -52,6 +57,7 @@ export async function capture(lang) {
   const buffer = await readFile(path.join(path.dirname(SHOTS_DIR), "assets", "photos", first.file));
   await page.setInputFiles("#photos", { name: `${first.garment.split("_")[0]}.jpg`, mimeType: "image/jpeg", buffer });
   await page.locator("#photos-summary").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await tap("photos", page.locator("label.file-button"));
   await shot("new-photo");
 
   await page.goto(`${WEB}/${lang}/wardrobe`);
@@ -60,6 +66,7 @@ export async function capture(lang) {
   const centre = () => page.getByRole("button", { name: L.wearToday }).evaluate((el) => el.scrollIntoView({ block: "center" }));
   await centre();
   await shot("item");
+  await tap("wear", page.getByRole("button", { name: L.wearToday }));
   await page.getByRole("button", { name: L.wearToday }).click();
   await page.waitForTimeout(800);
   await centre();
@@ -67,6 +74,8 @@ export async function capture(lang) {
 
   await page.goto(`${WEB}/${lang}/dashboard`);
   await shot("dashboard", { fullPage: true });
+  taps.dashboardHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+  await writeFile(path.join(dir, "taps.json"), JSON.stringify(taps, null, 2));
   await browser.close();
 }
 
