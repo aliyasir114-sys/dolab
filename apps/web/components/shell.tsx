@@ -4,14 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useApp } from "./app-context.tsx";
-
-function Logo() {
-  return (
-    <svg aria-hidden="true" width="48" height="24" viewBox="0 0 48 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-      <path d="M2 22L10 4l8 18M15 22L24 2l9 20M30 22l8-16 8 16M1 22h46" />
-    </svg>
-  );
-}
+import { Logo } from "./logo.tsx";
 
 /** The same page in the other language: /ar/x <-> /en/x. */
 function otherLanguageHref(pathname: string, locale: string): string {

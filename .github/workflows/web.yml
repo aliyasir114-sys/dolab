@@ -68,6 +68,8 @@ jobs:
         env:
           # CI stands in for the reverse proxy that appends the visitor's address.
           DOLAB_WEB_BEHIND_PROXY: "1"
+          # Turns on the page that fails on purpose, for the 500 page test (e2e/error-pages.test.ts).
+          DOLAB_E2E_ERROR_PAGE: "1"
         run: |
           npm ci --no-audit --no-fund
           npm run build

@@ -169,6 +169,16 @@ export const ar = {
     colors: "ألوان دولابك",
     noColors: "لم تُحدَّد ألوان للقطع بعد.",
   },
+  errors: {
+    notFoundCode: "404",
+    notFoundTitle: "هذه الصفحة غير موجودة",
+    notFoundBody: "ربما تغيّر العنوان أو حُذفت الصفحة. تحقّق من العنوان، أو عُد إلى دولابك.",
+    serverCode: "500",
+    serverTitle: "حدث خطأ من جهتنا",
+    serverBody: "لم نستطع عرض هذه الصفحة الآن. أعد المحاولة بعد قليل.",
+    retry: "أعد المحاولة",
+    home: "العودة إلى دولابي",
+  },
   status: {
     available: "متاح",
     laundry: "في الغسيل",
@@ -373,6 +383,16 @@ export const en: Messages = {
     totals: "{items} in total, {active} active",
     colors: "Your wardrobe's colours",
     noColors: "No item colours set yet.",
+  },
+  errors: {
+    notFoundCode: "404",
+    notFoundTitle: "This page does not exist",
+    notFoundBody: "The address may have changed, or the page was removed. Check the address, or go back to your wardrobe.",
+    serverCode: "500",
+    serverTitle: "Something went wrong on our side",
+    serverBody: "We could not show this page right now. Try again in a moment.",
+    retry: "Try again",
+    home: "Back to my wardrobe",
   },
   status: {
     available: "Available",

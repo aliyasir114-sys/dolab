@@ -24,6 +24,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   // No image optimisation: photos are signed links from the API, shown as they are.
   images: { unoptimized: true },
+  // One 404 page (app/global-not-found.tsx) for addresses with no language: the root layout is
+  // per language (app/[locale]/layout.tsx), so there is no single layout to build it from.
+  experimental: { globalNotFound: true },
   async redirects() {
     return [{ source: "/", destination: "/ar", permanent: false }];
   },
