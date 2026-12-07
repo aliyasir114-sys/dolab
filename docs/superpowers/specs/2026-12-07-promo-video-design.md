@@ -59,7 +59,7 @@ A promo for young people on social media; success is a viewer who goes to the si
 | 2 | 4–12 ث | المشكلة | نفس القطع كل يوم. والباقي منسي. | Same pieces every day. The rest, forgotten. | قطع ملابس تتكدّس وتتداخل |
 | 3 | 12–18 ث | الشعار | دولاب | DOLAB | ينقلب المشهد للأسود، وتظهر الأيقونة ثم الاسم |
 | 4 | 18–35 ث | صوّر قطعك | صوّر قطعك. دولابك صار في جيبك. | Snap your clothes. Your closet, in your pocket. | لقطات «إضافة قطعة» مع الصور (`/wardrobe/new`) |
-| 5 | 35–50 ث | دولابك مرتّب | كل قطعة في مكانها: متاح، في الغسيل، للبيع. | Everything in its place: available, in the wash, for sale. | شبكة «دولابي» والتنقل بين فلاتر الحالة (`/wardrobe`) |
+| 5 | 35–50 ث | دولابك مرتّب | كل قطعة في مكانها: متاح، في الغسيل، مخزّن. | Everything in its place: available, in the laundry, stored. | شبكة «دولابي» والتنقل بين فلاتر الحالة (`/wardrobe`). «للبيع» ليست في النسخة الأولى من الموقع (تأتي مع السوق)، فلا تظهر |
 | 6 | 50–62 ث | كل قطعة لها قصة | لبستها اليوم؟ دولاب يتذكّر. | Wore it today? DOLAB remembers. | بطاقة القطعة، ضغطة «لبستها اليوم»، وعدد مرات الارتداء يزيد (`/wardrobe/[id]`) |
 | 7 | 62–75 ث | اعرف ماذا تلبس فعلاً | اعرف ماذا تلبس فعلاً… وماذا نسيت. | See what you really wear… and what you forgot. | لوحة الإحصائيات: الاستفادة والحالات والألوان (`/dashboard`) |
 | 8 | 75–83 ث | قريباً | قريباً: مستشار أزيائك، وجرّبها قبل أن تلبسها. | Coming soon: your stylist, and try it before you wear it. | شاشتا المستشار والتجربة الافتراضية، مرسومتان مبسّطتين، وعليهما «قريباً» |

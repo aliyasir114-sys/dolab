@@ -92,7 +92,7 @@
     "category_en": "Jacket",
     "color_ar": "أزرق",
     "color_en": "Blue",
-    "status": "for_sale",
+    "status": "stored",
     "wears": 2
   },
   {
@@ -140,7 +140,7 @@
     "category_en": "Cap",
     "color_ar": "أحمر",
     "color_en": "Red",
-    "status": "for_sale",
+    "status": "repair",
     "wears": 0
   }
 ]

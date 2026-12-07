@@ -72,7 +72,7 @@ promo/video/
 **Interfaces:**
 - Produces: `photos.json` is an array of `{file, garment, name_ar, name_en, category_ar, category_en, color_ar, color_en, status, wears}`; `garment` is a key of `GARMENTS` exported by `garments.mjs` (`GARMENTS[key](): string`, a complete 1080×1350 SVG). `lib.mjs` exports `ROOT`, `PHOTOS_DIR`, `SHOTS_DIR`, `OUT_DIR`, `readManifest(): Promise<Photo[]>`. `draw-photos.mjs` renders each SVG with Playwright to `assets/photos/<file>` (JPEG, 1080×1350).
 
-- [ ] **Step 1: Write the failing test** `manifest.test.mjs`: exactly 12 entries; every field non-empty; `garment` keys unique and present in `GARMENTS`; each `GARMENTS[k]()` is a string starting `<svg` containing `viewBox="0 0 1080 1350"`; `file` unique, ends `.jpg`; statuses include `available` (≥6), `laundry` (≥2), `for_sale` (≥2); `wears` integers 0–30, at least two `0`; no `Zol`/`زول`.
+- [ ] **Step 1: Write the failing test** `manifest.test.mjs`: exactly 12 entries; every field non-empty; `garment` keys unique and present in `GARMENTS`; each `GARMENTS[k]()` is a string starting `<svg` containing `viewBox="0 0 1080 1350"`; `file` unique, ends `.jpg`; statuses include `available` (≥6), `laundry` (≥2), `stored` (≥2), never `for_sale` or `donated`; `wears` integers 0–30, at least two `0`; no `Zol`/`زول`.
 - [ ] **Step 2: Run** `node --test promo/video/test/` → FAIL.
 - [ ] **Step 3: Implement** `garments.mjs` (12 flat-lay garments, shared helpers for fabric gradient, folds, stitching, soft shadow, light grey backdrop), `photos.json`, `draw-photos.mjs`, `CREDITS.md`.
 - [ ] **Step 4: Run** `node promo/video/scripts/draw-photos.mjs` and the tests → PASS; look at all 12 images and redraw any that reads poorly at thumbnail size.
@@ -104,7 +104,7 @@ promo/video/
 
 **Interfaces:**
 - Consumes: `ACCOUNTS`, `WEB`, `SHOTS_DIR`, seeded data.
-- Produces: `SHOTS_DIR/<locale>/<name>.png` for `SHOT_NAMES = ["wardrobe-all","wardrobe-laundry","wardrobe-for_sale","new-empty","new-filled","new-photo","item","item-worn","dashboard"]` (exported from `lib.mjs`). Phone viewport 390×844, `deviceScaleFactor: 3`; `dashboard` is `fullPage`.
+- Produces: `SHOTS_DIR/<locale>/<name>.png` for `SHOT_NAMES = ["wardrobe-all","wardrobe-laundry","wardrobe-stored","new-empty","new-filled","new-photo","item","item-worn","dashboard"]` (exported from `lib.mjs`). Phone viewport 390×844, `deviceScaleFactor: 3`; `dashboard` is `fullPage`.
 
 - [ ] **Step 1: Write the failing test**: for both locales every `SHOT_NAMES` file exists, is 1170 px wide, and (except `dashboard`) 2532 px tall; `item-worn` differs from `item` (bytes).
 - [ ] **Step 2: Run** → FAIL.
@@ -157,7 +157,7 @@ promo/video/
 - Consumes: `ctx.shots(name)` → `../shots/<lang>/<name>.png` (Task 3 `SHOT_NAMES`), scene contract.
 - Produces: `phoneFrame` used by all five scenes.
 
-- [ ] **Step 1: Write failing tests**, both languages: `safe_zone` for caption text at each midpoint; each app scene's phone shows the screenshots in this order — snap: `new-empty`→`new-filled`→`new-photo`; sorted: `wardrobe-all`→`wardrobe-laundry`→`wardrobe-for_sale`; story: `item`→`item-worn`; insight: `dashboard` scrolled from top toward bottom (assert `img.src` at p=0.1 and p=0.9; for insight assert scrollY grows); `soon` contains the `soonBadge` text and no `<img>` from `shots/` (deferred screens are redrawn, never captured); `grey_only` on `soon` midpoint.
+- [ ] **Step 1: Write failing tests**, both languages: `safe_zone` for caption text at each midpoint; each app scene's phone shows the screenshots in this order — snap: `new-empty`→`new-filled`→`new-photo`; sorted: `wardrobe-all`→`wardrobe-laundry`→`wardrobe-stored`; story: `item`→`item-worn`; insight: `dashboard` scrolled from top toward bottom (assert `img.src` at p=0.1 and p=0.9; for insight assert scrollY grows); `soon` contains the `soonBadge` text and no `<img>` from `shots/` (deferred screens are redrawn, never captured); `grey_only` on `soon` midpoint.
 - [ ] **Step 2: Run** → FAIL.
 - [ ] **Step 3: Implement** `phoneFrame` (dark grey rounded frame, screenshot scaled to fit ~760 px wide, tap ring that grows and fades) and the five scenes with their captions from `COPY`. `soon`: two simplified phone screens redrawn in HTML from the structure of `design/Stylist.dc.html` (occasion chips, an outfit of 3 slots, "complete from your wardrobe" vs "missing a piece") and `design/TryOn.dc.html` (silhouette, garment strip), all greys, with a large «قريباً» / «Coming soon» badge across them.
 - [ ] **Step 4: Run tests** → PASS. Look at a contact sheet of all nine scenes in both languages.

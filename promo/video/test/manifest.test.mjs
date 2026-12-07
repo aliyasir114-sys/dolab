@@ -23,8 +23,8 @@ test("statuses and wears give the screens something to show", async () => {
   const n = (s) => m.filter((e) => e.status === s).length;
   assert.ok(n("available") >= 6);
   assert.ok(n("laundry") >= 2);
-  assert.ok(n("for_sale") >= 2);
-  for (const e of m) assert.ok(["available", "laundry", "for_sale", "stored"].includes(e.status));
+  assert.ok(n("stored") >= 2);
+  for (const e of m) assert.ok(["available", "laundry", "repair", "stored"].includes(e.status));
   assert.ok(m.filter((e) => e.wears === 0).length >= 2);
 });
 
