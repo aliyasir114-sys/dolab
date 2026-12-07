@@ -9,9 +9,9 @@ on:
         description: "The API address the APK calls, e.g. https://api.example (no trailing slash)"
         required: true
   push:
-    paths: ["apps/mobile/**", "packages/api-client/dart/**", ".github/workflows/mobile.yml"]
+    paths: ["apps/mobile/**", "apps/web/app/icon.svg", "packages/api-client/dart/**", ".github/workflows/mobile.yml"]
   pull_request:
-    paths: ["apps/mobile/**", "packages/api-client/dart/**", ".github/workflows/mobile.yml"]
+    paths: ["apps/mobile/**", "apps/web/app/icon.svg", "packages/api-client/dart/**", ".github/workflows/mobile.yml"]
 
 permissions:
   contents: read
