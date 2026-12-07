@@ -8,6 +8,7 @@ import logging
 from dataclasses import dataclass, field
 
 from .config import settings
+from .email_templates import password_reset
 
 log = logging.getLogger("dolab.mail")
 
@@ -16,15 +17,16 @@ log = logging.getLogger("dolab.mail")
 class Message:
     to: str
     subject: str
-    body: str
+    body: str  # the plain-text part
+    html: str = ""  # the HTML part, same content (app/email_templates.py)
 
 
 @dataclass
 class MemoryMailer:
     sent: list[Message] = field(default_factory=list)
 
-    def send(self, to: str, subject: str, body: str) -> None:
-        self.sent.append(Message(to, subject, body))
+    def send(self, to: str, subject: str, body: str, html: str = "") -> None:
+        self.sent.append(Message(to, subject, body, html))
         if settings.environment == "production":
             log.error("email provider not configured; message to a user was not delivered")
         elif settings.environment == "development":
@@ -35,18 +37,5 @@ mailer = MemoryMailer()
 
 
 def send_password_reset(email: str, token: str, locale: str) -> None:
-    if locale == "en":
-        subject = "Reset your DOLAB password"
-        body = (
-            f"Use this code to choose a new password. It works once and expires in "
-            f"{settings.reset_minutes} minutes:\n\n{token}\n\n"
-            "If you did not ask for this, ignore this message; your password has not changed."
-        )
-    else:
-        subject = "إعادة تعيين كلمة مرور دولاب"
-        body = (
-            f"استخدم هذا الرمز لاختيار كلمة مرور جديدة. يعمل مرة واحدة وتنتهي صلاحيته بعد "
-            f"{settings.reset_minutes} دقيقة:\n\n{token}\n\n"
-            "إن لم تطلب ذلك فتجاهل هذه الرسالة؛ كلمة مرورك لم تتغير."
-        )
-    mailer.send(email, subject, body)
+    message = password_reset(token, locale, settings.reset_minutes, settings.web_url)
+    mailer.send(email, message.subject, message.text, message.html)
