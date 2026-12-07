@@ -1,7 +1,7 @@
 // Check a rendered video against the spec and write a 3x3 contact sheet (one frame per scene).
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { OUT_DIR, frameAt, greyOnly, probe } from "./lib.mjs";
+import { OUT_DIR, frameAt, greyOnly, isMain, probe } from "./lib.mjs";
 import { SCENES } from "../composition/timeline.js";
 
 export async function check(lang) {
@@ -21,7 +21,7 @@ export async function check(lang) {
   return { file, problems, sheet };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const arg = process.argv[2] ?? "ar";
   let bad = 0;
   for (const lang of arg === "all" ? ["ar", "en"] : arg.split(",")) {

@@ -2,7 +2,7 @@
 import { mkdir } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import path from "node:path";
-import { OUT_DIR, openStage } from "./lib.mjs";
+import { OUT_DIR, isMain, openStage } from "./lib.mjs";
 import { DURATION, FPS } from "../composition/timeline.js";
 
 export async function render(lang) {
@@ -29,7 +29,7 @@ export async function render(lang) {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const arg = process.argv[2] ?? "ar";
   for (const lang of arg === "all" ? ["ar", "en"] : arg.split(",")) console.log(await render(lang));
 }

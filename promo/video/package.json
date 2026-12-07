@@ -1,0 +1,9 @@
+{
+  "name": "dolab-promo-video",
+  "private": true,
+  "description": "Builds the DOLAB promo video (notice #118). See README.md.",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

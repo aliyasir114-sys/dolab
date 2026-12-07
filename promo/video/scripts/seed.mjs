@@ -1,7 +1,7 @@
 // Fill a demo account on the local demo stack with the drawn wardrobe (test data only).
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { ACCOUNTS, PHOTOS_DIR, api, readManifest } from "./lib.mjs";
+import { ACCOUNTS, PHOTOS_DIR, api, isMain, readManifest } from "./lib.mjs";
 
 async function signIn(lang) {
   const acc = ACCOUNTS[lang];
@@ -42,7 +42,7 @@ export async function seed(lang) {
   return { token, items };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   for (const lang of (process.argv[2] ?? "ar").split(",")) {
     const r = await seed(lang);
     console.log(`${lang}: ${r.items.length} items`);

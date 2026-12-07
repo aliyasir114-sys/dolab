@@ -7,7 +7,7 @@ A 90-second vertical (1080×1920, 30 fps, silent) promo built in code from real 
 
 ## المتطلبات / Requirements
 
-Node 22، و Playwright مع Chromium، و ffmpeg و ffprobe. ونسخة العرض من الموقع والخادم على `localhost:3000` و`localhost:8000` (بيانات تجريبية فقط):
+Node 22، و ffmpeg و ffprobe، و Playwright مع Chromium: مرة واحدة داخل `promo/video` نفّذ `npm install && npx playwright install chromium` (إن لم يكن Playwright مثبّتاً على الجهاز). ونسخة العرض من الموقع والخادم على `localhost:3000` و`localhost:8000` (بيانات تجريبية فقط):
 - **بـ Docker:** كما في [`docs/ops/demo.md`](../../docs/ops/demo.md).
 - **بدون Docker** (هكذا بُني الإصدار الأول): الخادم من `services/api` بـ `uvicorn app.main:app --port 8000`، بإعدادات `development` و SQLite كما في `demo/docker-compose.yml`، و `DOLAB_CORS_ORIGINS=http://localhost:3000`. والموقع من `apps/web` بـ `NEXT_PUBLIC_API_URL=http://localhost:8000/v1 npm run build`، ثم `DOLAB_API_URL=http://localhost:8000/v1 DOLAB_WEB_ORIGIN=http://localhost:3000 npm start -- -p 3000`.
 

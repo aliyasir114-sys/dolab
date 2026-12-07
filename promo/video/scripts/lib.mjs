@@ -1,7 +1,10 @@
 // Shared paths and helpers for the promo video pipeline (notice #118).
 import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
+
+/** True when the module at `url` is the script node was started with (works with spaces and non-ASCII paths). */
+export const isMain = (url, argv1 = process.argv[1]) => Boolean(argv1) && url === pathToFileURL(argv1).href;
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const REPO = path.resolve(ROOT, "..", "..");
@@ -59,12 +62,16 @@ export async function serveStatic(port = 4173) {
   return { url: `http://127.0.0.1:${port}`, close: () => new Promise((r) => server.close(r)) };
 }
 
+/** Chromium from Playwright: promo/video/node_modules (npm install), else a global install on NODE_PATH. */
+export async function launchChromium() {
+  const { createRequire } = await import("node:module");
+  return createRequire(import.meta.url)("playwright").chromium.launch();
+}
+
 /** A 1080x1920 page with the composition loaded and ready to seek. */
 export async function openStage(lang, { port = 4173 + Math.floor(Math.random() * 500) } = {}) {
-  const { createRequire } = await import("node:module");
-  const { chromium } = createRequire(import.meta.url)("playwright");
   const srv = await serveStatic(port);
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   await page.goto(`${srv.url}/promo/video/composition/index.html?lang=${lang}`);
   await page.evaluate(() => window.ready);

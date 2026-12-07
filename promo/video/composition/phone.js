@@ -9,9 +9,16 @@ export const SCREEN_H = Math.round(844 * SCALE);
  * layers: [{ name, src, opacity }] drawn bottom to top; the top visible one names the phone (data-shot).
  * scroll: CSS px of the screenshot scrolled up (for full-page shots). tap: { x, y, k } in CSS px, k in [0,1].
  */
+export const SCREEN_TOP = 440 + 22; // stage y of the screen's top edge when the phone is in place
+// The phone fades out above the bottom 420 px, which the platforms' UI covers (spec §5).
+const FADE_FROM = 1400, FADE_TO = 1495;
+
 export function phone(root, { layers, scroll = 0, tap = null, top = 440, rise = 1, tilt = 0 }) {
+  const y = top + (1 - rise) * 900;
+  const mask = `linear-gradient(to bottom, #000 ${FADE_FROM - y}px, transparent ${FADE_TO - y}px)`;
   const frame = el("div", {
-    position: "absolute", left: `${(1080 - SCREEN_W - 44) / 2}px`, top: `${top + (1 - rise) * 900}px`, padding: "22px",
+    position: "absolute", left: `${(1080 - SCREEN_W - 44) / 2}px`, top: `${y}px`, padding: "22px",
+    maskImage: mask, webkitMaskImage: mask,
     background: "#161616", borderRadius: "96px", boxShadow: "0 40px 90px rgba(8,8,8,0.35), inset 0 0 0 3px #2A2A2A",
     transform: `rotate(${tilt}deg)`,
   });
@@ -41,7 +48,10 @@ export function caption(root, text, k = 1) {
   const parts = text.split(/(?<=[.:؟?…]) /);
   const box = el("div", { position: "absolute", left: "90px", right: "90px", top: "240px", fontSize: "64px", fontWeight: "700", lineHeight: "1.25",
     opacity: String(k), transform: `translateY(${(1 - k) * 30}px)` });
+  box.className = "caption-app";
   box.innerHTML = `<div>${parts[0]}</div>${parts[1] ? `<div style="color:#5E5E5E">${parts.slice(1).join(" ")}</div>` : ""}`;
   root.appendChild(box);
+  // Fit in two lines above the phone (180 px): long English lines shrink.
+  for (let size = 64; box.offsetHeight > 180 && size > 40; size -= 4) box.style.fontSize = `${size - 4}px`;
   return box;
 }

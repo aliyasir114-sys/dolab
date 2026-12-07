@@ -2,14 +2,12 @@
 // Re-seeds first so every run starts from the same wardrobe.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createRequire } from "node:module";
-import { ACCOUNTS, SHOTS_DIR, WEB, readManifest } from "./lib.mjs";
+import { ACCOUNTS, SHOTS_DIR, WEB, isMain, launchChromium, readManifest } from "./lib.mjs";
 import { seed } from "./seed.mjs";
 
-const { chromium } = createRequire(import.meta.url)("playwright");
 const LABELS = {
-  ar: { laundry: "في الغسيل", stored: "مخزّن", wearToday: "ارتديتها اليوم" },
-  en: { laundry: "In the laundry", stored: "Stored", wearToday: "I wore it today" },
+  ar: { laundry: "في الغسيل", stored: "مخزّن", wearToday: "ارتديتها اليوم", wearCount: "مرات الارتداء" },
+  en: { laundry: "In the laundry", stored: "Stored", wearToday: "I wore it today", wearCount: "Times worn" },
 };
 
 async function settle(page) {
@@ -26,7 +24,7 @@ export async function capture(lang) {
   const first = (await readManifest())[0];
   const dir = path.join(SHOTS_DIR, lang);
   await mkdir(dir, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, locale: lang });
   const shot = async (name, opts = {}) => { await settle(page); await page.screenshot({ path: path.join(dir, `${name}.png`), ...opts }); };
   const L = LABELS[lang];
@@ -67,6 +65,12 @@ export async function capture(lang) {
   await centre();
   await shot("item");
   await tap("wear", page.getByRole("button", { name: L.wearToday }));
+  // The wear count's number: the element right after its label.
+  taps.wearCount = await page.getByText(L.wearCount, { exact: true }).first().locator("xpath=following-sibling::*[1]").evaluate((el) => {
+    const range = document.createRange(); range.selectNodeContents(el);
+    const r = range.getBoundingClientRect(); // the digits, not the full-width row
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
   await page.getByRole("button", { name: L.wearToday }).click();
   await page.waitForTimeout(800);
   await centre();
@@ -79,6 +83,6 @@ export async function capture(lang) {
   await browser.close();
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   for (const lang of (process.argv[2] ?? "ar").split(",")) { await capture(lang); console.log(`${lang}: captured`); }
 }
