@@ -37,3 +37,6 @@ export async function api(p, { token, method = "GET", json, form, ok = [] } = {}
 export async function apiUp() {
   try { return (await fetch(API.replace(/\/v1$/, "") + "/health")).ok; } catch { return false; }
 }
+
+// Screens captured from the live site, in the order the scenes use them.
+export const SHOT_NAMES = ["wardrobe-all", "wardrobe-laundry", "wardrobe-stored", "new-empty", "new-filled", "new-photo", "item", "item-worn", "dashboard"];

@@ -1,0 +1,75 @@
+// Screenshots of the live demo site, per locale, for the app scenes (Task 3).
+// Re-seeds first so every run starts from the same wardrobe.
+import { mkdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { ACCOUNTS, SHOTS_DIR, WEB, readManifest } from "./lib.mjs";
+import { seed } from "./seed.mjs";
+
+const { chromium } = createRequire(import.meta.url)("playwright");
+const LABELS = {
+  ar: { laundry: "في الغسيل", stored: "مخزّن", wearToday: "ارتديتها اليوم" },
+  en: { laundry: "In the laundry", stored: "Stored", wearToday: "I wore it today" },
+};
+
+async function settle(page) {
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))));
+  });
+  await page.waitForTimeout(300);
+}
+
+export async function capture(lang) {
+  await seed(lang);
+  const first = (await readManifest())[0];
+  const dir = path.join(SHOTS_DIR, lang);
+  await mkdir(dir, { recursive: true });
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, locale: lang });
+  const shot = async (name, opts = {}) => { await settle(page); await page.screenshot({ path: path.join(dir, `${name}.png`), ...opts }); };
+  const L = LABELS[lang];
+
+  await page.goto(`${WEB}/${lang}/sign-in`);
+  await page.fill("#email", ACCOUNTS[lang].email);
+  await page.fill("#password", ACCOUNTS[lang].password);
+  await page.click("button[type=submit]");
+  await page.waitForURL(new RegExp(`/${lang}/wardrobe`));
+  await shot("wardrobe-all");
+  await page.getByRole("button", { name: L.laundry }).click();
+  await shot("wardrobe-laundry");
+  await page.getByRole("button", { name: L.stored }).click();
+  await shot("wardrobe-stored");
+
+  await page.goto(`${WEB}/${lang}/wardrobe/new`);
+  await shot("new-empty");
+  await page.fill("#name", first[`name_${lang}`]);
+  await page.fill("#category", first[`category_${lang}`]);
+  await page.fill("#primaryColor", first[`color_${lang}`]);
+  await shot("new-filled");
+  // Uploaded under a plain name: the pilot shows "01-shirt.jpg" reordered in RTL ("shirt.jpg-01").
+  const buffer = await readFile(path.join(path.dirname(SHOTS_DIR), "assets", "photos", first.file));
+  await page.setInputFiles("#photos", { name: `${first.garment.split("_")[0]}.jpg`, mimeType: "image/jpeg", buffer });
+  await page.locator("#photos-summary").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await shot("new-photo");
+
+  await page.goto(`${WEB}/${lang}/wardrobe`);
+  await page.locator(".item-card").filter({ hasText: first[`name_${lang}`] }).first().click();
+  await page.getByRole("button", { name: L.wearToday }).waitFor();
+  const centre = () => page.getByRole("button", { name: L.wearToday }).evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await centre();
+  await shot("item");
+  await page.getByRole("button", { name: L.wearToday }).click();
+  await page.waitForTimeout(800);
+  await centre();
+  await shot("item-worn");
+
+  await page.goto(`${WEB}/${lang}/dashboard`);
+  await shot("dashboard", { fullPage: true });
+  await browser.close();
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  for (const lang of (process.argv[2] ?? "ar").split(",")) { await capture(lang); console.log(`${lang}: captured`); }
+}
