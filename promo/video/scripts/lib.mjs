@@ -105,3 +105,20 @@ export async function textBoxes(page) {
     return out;
   });
 }
+
+/** ffprobe a video: { width, height, r_frame_rate, codec_name, pix_fmt, nb_frames, duration, audio }. */
+export async function probe(file) {
+  const { execFile } = await import("node:child_process");
+  const out = await new Promise((res, rej) => execFile("ffprobe", ["-v", "error", "-count_frames", "-show_streams", "-show_format", "-of", "json", file], (e, o) => (e ? rej(e) : res(o))));
+  const j = JSON.parse(out);
+  const v = j.streams.find((s) => s.codec_type === "video");
+  return { width: v.width, height: v.height, r_frame_rate: v.r_frame_rate, codec_name: v.codec_name, pix_fmt: v.pix_fmt,
+    nb_frames: Number(v.nb_read_frames ?? v.nb_frames), duration: Number(j.format.duration), audio: j.streams.some((s) => s.codec_type === "audio") };
+}
+
+/** One frame of a video at time t, as PNG bytes. */
+export async function frameAt(file, t) {
+  const { execFile } = await import("node:child_process");
+  return new Promise((res, rej) => execFile("ffmpeg", ["-loglevel", "error", "-ss", String(t), "-i", file, "-frames:v", "1", "-f", "image2", "-c:v", "png", "pipe:1"],
+    { encoding: "buffer", maxBuffer: 64 << 20 }, (e, o) => (e ? rej(e) : res(o))));
+}
