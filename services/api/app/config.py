@@ -56,6 +56,9 @@ class Settings:
     # after it. Injected by the deploy gate from ops/restore-generations.json; required in
     # staging and production, 0 in development and tests.
     restore_generation: int = 0
+    # The site's public address (e.g. https://dolab.app), for links in emails. Optional: without
+    # it, the reset email gives the code only. Never carries a code or token (notice #123).
+    web_url: str = ""
 
 
 def load_settings() -> Settings:
@@ -93,6 +96,7 @@ def load_settings() -> Settings:
         cors_origins=_cors_origins(os.getenv("DOLAB_CORS_ORIGINS", "")),
         trusted_proxies=_trusted_proxies(os.getenv("DOLAB_TRUSTED_PROXIES", "")),
         restore_generation=_restore_generation(environment),
+        web_url=_web_url(os.getenv("DOLAB_WEB_URL", ""), environment),
     )
 
 
@@ -202,6 +206,18 @@ def _trusted_proxies(raw: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Ne
         except ValueError as error:
             raise RuntimeError(f"DOLAB_TRUSTED_PROXIES: not an address or range: {part!r}") from error
     return tuple(networks)
+
+
+def _web_url(raw: str, environment: str) -> str:
+    """The site's origin for email links: https (http only for localhost outside staging and
+    production), no path, query or fragment, no trailing slash."""
+    url = raw.strip().rstrip("/")
+    if not url:
+        return ""
+    local = environment not in ("staging", "production") and re.fullmatch(r"http://(localhost|127\.0\.0\.1)(:\d{1,5})?", url)
+    if not (local or re.fullmatch(r"https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:\d{1,5})?", url)):
+        raise RuntimeError(f"DOLAB_WEB_URL must be the site's https origin, e.g. https://dolab.app; got {raw!r}")
+    return url
 
 
 def _cors_origins(raw: str) -> tuple[str, ...]:
