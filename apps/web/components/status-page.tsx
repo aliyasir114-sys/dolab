@@ -20,7 +20,7 @@ export function StatusPage({ code, title, body, lang, level = 1, children }: Pro
   const Heading = level === 1 ? "h1" : "h2";
   return (
     <section className="status-page" lang={lang} dir={lang ? (lang === "ar" ? "rtl" : "ltr") : undefined}>
-      {code ? <p className="status-code" dir="ltr">{code}</p> : null}
+      {code ? <p className="status-code">{code}</p> : null}
       <Heading className="page-title">{title}</Heading>
       <p className="status-body">{body}</p>
       <div className="status-actions">{children}</div>

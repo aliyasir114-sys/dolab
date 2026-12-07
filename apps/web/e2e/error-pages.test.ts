@@ -58,6 +58,10 @@ for (const [locale, t] of [["ar", ar], ["en", en]] as const) {
     // The language switch keeps the address, so it lands on the other language's 404.
     const other = locale === "ar" ? "en" : "ar";
     assert.deepEqual(await hrefs(page, "header a.lang-switch"), [`/${other}/no-such-page`]);
+    // The code sits at the start of the line, like the title: right in Arabic, left in English.
+    const [code, title] = await Promise.all([".status-code", "h1"].map((s) => page.locator(s).boundingBox()));
+    const start = (b: typeof code) => (locale === "ar" ? b!.x + b!.width : b!.x);
+    assert.ok(Math.abs(start(code) - start(title)) < 2, `code at ${start(code)}, title at ${start(title)}`);
     assert.equal(await page.getAttribute('meta[name="robots"]', "content").then((c) => /noindex/.test(c ?? "")), true);
     await shot(page, `404-${locale}`);
     await page.close();
