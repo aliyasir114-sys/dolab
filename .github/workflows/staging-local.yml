@@ -45,6 +45,33 @@ jobs:
           $COMPOSE logs storage-init migrate | tail -n 30
       - name: Smoke test
         run: $COMPOSE --profile check run --rm smoke
+      - name: The schedule ran its start-up round, in order, cleanly (notice #131)
+        run: |
+          for i in $(seq 1 60); do
+            $COMPOSE logs --no-log-prefix scheduler | grep -q "verify exit" && break
+            sleep 2
+          done
+          log=$($COMPOSE logs --no-log-prefix scheduler)
+          echo "$log"
+          echo "$log" | grep -E "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z start file-deletions$"
+          ! echo "$log" | grep -q ALERT
+          # The order: file queue, reconciliation dry run, then the generation check.
+          echo "$log" | grep -oE "(file-deletions|reconcile --dry-run|verify) exit 0" | head -3 | tr '\n' ',' \
+            | grep -qx "file-deletions exit 0,reconcile --dry-run exit 0,verify exit 0,"
+          echo "$log" | grep -q "reconcile dry run clean"
+          # The scheduler holds no API secret.
+          ! $COMPOSE exec -T scheduler env | grep -E "^(DOLAB_JWT_SECRET|DOLAB_LEDGER_SIGNING_KEY)="
+      - name: Each job by hand through the scheduler; reconciliation now applies
+        run: |
+          $COMPOSE exec -T scheduler python /scheduler/scheduler.py --run file-deletions
+          $COMPOSE exec -T scheduler python /scheduler/scheduler.py --run reconcile 2>&1 | tee /tmp/reconcile.log
+          grep -q "start reconcile$" /tmp/reconcile.log
+          grep -q "reconcile exit 0" /tmp/reconcile.log
+          $COMPOSE exec -T scheduler python /scheduler/scheduler.py --run verify
+          # A restart keeps the dry-run mark: the gate is not repeated.
+          $COMPOSE restart scheduler
+          sleep 20
+          $COMPOSE logs --no-log-prefix --since 30s scheduler | grep -q "reconcile applies: True"
       - name: The site, in UTC
         run: |
           curl -fsS -o /dev/null -w "sign-in %{http_code}\n" http://localhost:3000/ar/sign-in

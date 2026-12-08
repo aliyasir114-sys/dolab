@@ -2,8 +2,9 @@
 
     python -m app.jobs.file_deletions [--dry-run]
 
-NOT SCHEDULED ANYWHERE (Ali, 2026-11-26). Until it runs on a schedule (the plan says every 10
-minutes), nothing processes the queue on its own: queued files stay in storage, and the orphan
+Scheduled on the local staging only (staging-local/scheduler.py, every 10 minutes, UTC; Ali,
+2026-12-08, notice #131); on no server yet. Where it does not run on a schedule, nothing
+processes the queue on its own: queued files stay in storage, and the orphan
 job (`python -m app.jobs.orphans`) is the only other way they are removed. Reconciliation is not
 to be enabled until the queue job is scheduled, or the orphan job is.
 

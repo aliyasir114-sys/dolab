@@ -2,11 +2,12 @@
 
     python -m app.jobs.reconcile [--dry-run]
 
-NOT SCHEDULED OR ENABLED ANYWHERE (Ali, 2026-11-26). Before it runs on a schedule in any
-environment, `python -m app.jobs.orphans` must already run there on a schedule, or the file
+Scheduled on the local staging only (staging-local/scheduler.py: daily 01:13 UTC, applying only
+after a clean dry run; Ali, 2026-12-08, notice #131), after the file queue job. Before it runs
+on a schedule in any other environment, `python -m app.jobs.orphans` must already run there on a schedule, or the file
 deletion queue's job must (`python -m app.jobs.file_deletions`; notice #59): this job deletes
 database rows only. Their photo files are queued by apply_deletion in the same transaction, and
-removed from storage by the queue job or the orphan job, neither of which is scheduled yet.
+removed from storage by the queue job or the orphan job.
 
 What it may do, and nothing more:
 - read the deletion ledger (list and get; it has no way to write or delete there) with the
