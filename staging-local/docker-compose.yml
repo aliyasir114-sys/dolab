@@ -10,7 +10,7 @@
 #
 # Site http://localhost:3000, API http://localhost:8000, email inbox http://localhost:8025,
 # MinIO console https://localhost:9001. Every port listens on 127.0.0.1 only.
-# The jobs run on a schedule in UTC (Ali, 2026-12-08; item 8 on #97): the "scheduler" service.
+# The jobs run on a schedule in UTC (Ali, 2026-12-08; #131, #133): "scheduler" and "api-jobs".
 name: dolab-staging-local
 
 x-utc: &utc
@@ -244,6 +244,25 @@ services:
       - ../ops:/ops:ro
     networks: [staging]
 
+  # The orphan-file job, daily 02:43 UTC after a clean dry run (notice #133). It uses the API's
+  # own settings, database role and storage identity, so it runs here, with exactly the "api"
+  # container's environment, and not in "scheduler", which refuses the API's secrets.
+  api-jobs:
+    build: ../services/api
+    image: dolab-api:staging-local
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+    command: ["python", "/scheduler/scheduler.py", "--set", "api"]
+    environment:
+      <<: *api-env
+      SCHEDULER_STATE_DIR: /data/scheduler
+    volumes:
+      - certs:/certs:ro
+      - apijobsstate:/data
+      - ./scheduler.py:/scheduler/scheduler.py:ro
+    networks: [staging]
+
   # One job by hand, outside the schedule:
   #   docker compose -f staging-local/docker-compose.yml exec scheduler python /scheduler/scheduler.py --run file-deletions
   file-deletions:
@@ -289,6 +308,7 @@ services:
 
 volumes:
   schedulerstate:
+  apijobsstate:
   pgdata:
   miniodata:
   certs:

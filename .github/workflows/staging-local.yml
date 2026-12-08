@@ -59,6 +59,18 @@ jobs:
           echo "$log" | grep -oE "(file-deletions|reconcile --dry-run|verify) exit 0" | head -3 | tr '\n' ',' \
             | grep -qx "file-deletions exit 0,reconcile --dry-run exit 0,verify exit 0,"
           echo "$log" | grep -q "reconcile dry run clean"
+          echo "$log" | grep -q "tombstones --dry-run exit 0"
+          echo "$log" | grep -q "tombstones dry run clean"
+          # The orphan job, in its own container with the API's identity (notice #133).
+          for i in $(seq 1 60); do
+            $COMPOSE logs --no-log-prefix api-jobs | grep -q "orphans dry run clean" && break
+            sleep 2
+          done
+          apilog=$($COMPOSE logs --no-log-prefix api-jobs)
+          echo "$apilog"
+          ! echo "$apilog" | grep -q ALERT
+          echo "$apilog" | grep -q "orphans --dry-run exit 0"
+          echo "$apilog" | grep -q "orphans dry run clean"
           # The scheduler holds no API secret.
           ! $COMPOSE exec -T scheduler env | grep -E "^(DOLAB_JWT_SECRET|DOLAB_LEDGER_SIGNING_KEY)="
       - name: Each job by hand through the scheduler; reconciliation now applies
@@ -68,10 +80,16 @@ jobs:
           grep -q "start reconcile$" /tmp/reconcile.log
           grep -q "reconcile exit 0" /tmp/reconcile.log
           $COMPOSE exec -T scheduler python /scheduler/scheduler.py --run verify
+          $COMPOSE exec -T scheduler python /scheduler/scheduler.py --run tombstones 2>&1 | tee /tmp/tomb.log
+          grep -q "tombstones exit 0" /tmp/tomb.log
+          $COMPOSE exec -T api-jobs python /scheduler/scheduler.py --set api --run orphans 2>&1 | tee /tmp/orph.log
+          grep -q "start orphans$" /tmp/orph.log && grep -q "orphans exit 0" /tmp/orph.log
+          # The scheduler refuses the API's set, and the orphan job is not in its set.
+          ! $COMPOSE exec -T scheduler python /scheduler/scheduler.py --run orphans
           # A restart keeps the dry-run mark: the gate is not repeated.
           $COMPOSE restart scheduler
           sleep 20
-          $COMPOSE logs --no-log-prefix --since 30s scheduler | grep -q "reconcile applies: True"
+          $COMPOSE logs --no-log-prefix --since 30s scheduler | grep -q "'reconcile': True"
       - name: The site, in UTC
         run: |
           curl -fsS -o /dev/null -w "sign-in %{http_code}\n" http://localhost:3000/ar/sign-in

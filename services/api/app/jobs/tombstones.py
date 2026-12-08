@@ -2,7 +2,8 @@
 
     python -m app.jobs.tombstones [--dry-run]
 
-NOT SCHEDULED ANYWHERE: schedules are set by Ali's order only. The plan asks for a daily run.
+Scheduled on the local staging only (staging-local/scheduler.py: daily 02:13 UTC, applying only
+after a clean dry run; Ali, 2026-12-08, notice #133); on no server yet. The plan asks for a daily run.
 
 It connects to PostgreSQL as dolab_reconciler (DOLAB_RECONCILER_DATABASE_URL), which may run
 dolab.purge_tombstones and has no privilege on any table. The function does all the work in one
