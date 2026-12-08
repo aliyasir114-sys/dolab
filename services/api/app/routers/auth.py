@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from fastapi import APIRouter, HTTPException, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response, status
 from fastapi.responses import FileResponse
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
@@ -169,7 +169,7 @@ def logout(body: RefreshIn, db: Db) -> Response:
 
 
 @router.post("/auth/password/forgot", status_code=status.HTTP_202_ACCEPTED)
-def forgot_password(body: ForgotPasswordIn, db: Db) -> dict[str, str]:
+def forgot_password(body: ForgotPasswordIn, db: Db, background: BackgroundTasks) -> dict[str, str]:
     """Email a single-use reset code. The answer is the same whether or not the email is registered."""
     answer = {"detail": "if this email is registered, a reset code has been sent"}
     if not reset_limiter.allow(body.email):
@@ -192,7 +192,8 @@ def forgot_password(body: ForgotPasswordIn, db: Db) -> dict[str, str]:
         )
     )
     db.commit()
-    send_password_reset(user.email, code, user.locale)
+    # After the response: its time must not depend on whether the email is registered.
+    background.add_task(send_password_reset, user.email, code, user.locale)
     return answer
 
 
