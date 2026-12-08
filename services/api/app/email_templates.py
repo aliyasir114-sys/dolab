@@ -93,6 +93,16 @@ def password_reset(code: str, locale: str, minutes: int, web_url: str = "") -> E
     return Email(subject=t["subject"], text=text, html=_reset_html(lang, t, code, expiry, link))
 
 
+CODE_GROUP = 11  # characters between break points: a 43-character code is 22 + 21 on a phone
+
+
+def _code_html(code: str) -> str:
+    """The code with a break point every CODE_GROUP characters, so narrow screens wrap it in
+    near-equal lines instead of leaving a character alone. <wbr> adds no character: a copy
+    gives the exact code."""
+    return "<wbr>".join(escape(code[i:i + CODE_GROUP]) for i in range(0, len(code), CODE_GROUP))
+
+
 def _reset_html(lang: str, t: dict, code: str, expiry: str, link: str) -> str:
     direction = "rtl" if lang == "ar" else "ltr"
     align = "right" if lang == "ar" else "left"
@@ -133,7 +143,7 @@ def _reset_html(lang: str, t: dict, code: str, expiry: str, link: str) -> str:
 <tr><td style="padding:8px 32px 16px 32px;" align="{align}"><p style="{paragraph}">{e(t["intro"])}</p></td></tr>
 <tr><td style="padding:0 32px 16px 32px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td dir="ltr" align="center" style="border:2px solid {BLACK};padding:16px;font-family:{MONO};font-size:18px;line-height:1.5;font-weight:700;letter-spacing:1px;color:{BLACK};word-break:break-all;">{e(code)}</td>
+<td dir="ltr" align="center" style="border:2px solid {BLACK};padding:16px;font-family:{MONO};font-size:16px;line-height:1.6;font-weight:700;letter-spacing:0.5px;color:{BLACK};overflow-wrap:anywhere;word-wrap:break-word;">{_code_html(code)}</td>
 </tr></table>
 </td></tr>
 <tr><td style="padding:0 32px 24px 32px;" align="{align}"><p style="{paragraph}">{e(expiry)}</p></td></tr>
