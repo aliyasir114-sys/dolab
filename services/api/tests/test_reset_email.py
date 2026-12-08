@@ -111,6 +111,7 @@ def test_english_minutes():
     ("https://dolab.app/", "production", "https://dolab.app"),
     ("https://www.dolab.app", "staging", "https://www.dolab.app"),
     ("http://localhost:3000", "development", "http://localhost:3000"),
+    ("http://localhost:3000", "staging", "http://localhost:3000"),  # the local staging (#129)
 ])
 def test_web_url_accepted(raw, environment, expected):
     assert config._web_url(raw, environment) == expected
