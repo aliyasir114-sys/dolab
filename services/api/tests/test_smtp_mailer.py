@@ -4,6 +4,7 @@ import email.policy
 import re
 import socket
 import threading
+from datetime import timedelta
 from dataclasses import replace
 
 import pytest
@@ -83,7 +84,7 @@ def test_a_reset_email_goes_out_with_both_parts(smtp_server):
     assert sent["To"] == "ali@example.com"
     assert sent["Subject"] == reset.subject  # Arabic, encoded and decoded intact
     assert sent["Auto-Submitted"] == "auto-generated"
-    assert sent["Date"].endswith("GMT")  # UTC
+    assert sent["Date"].datetime.utcoffset() == timedelta(0)  # UTC
     assert re.fullmatch(r"<[^@>]+@dolab\.example>", sent["Message-ID"])
     assert sent.get_content_type() == "multipart/alternative"
     text, html = (part.get_content() for part in sent.iter_parts())
