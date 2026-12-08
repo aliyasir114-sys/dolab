@@ -3,8 +3,9 @@ name: API tests
 on:
   push:
     paths: ["services/api/**", "ops/**", ".github/workflows/api.yml"]
+  # Every pull request, with no path filter: these checks are required on main (step H1,
+  # notice #97), and a required check that never runs would leave a pull request waiting.
   pull_request:
-    paths: ["services/api/**", "ops/**", ".github/workflows/api.yml"]
 
 permissions:
   contents: read
