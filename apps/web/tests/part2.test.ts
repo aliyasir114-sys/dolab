@@ -6,7 +6,7 @@ import { createApiClient } from "../lib/api/client.ts";
 import { serverLifecycle } from "../lib/api/lifecycle.ts";
 import { PROFILE_VERSION_CONFLICT, saveProfile } from "../lib/api/account.ts";
 import { ApiError, codeFrom } from "../lib/api/errors.ts";
-import { wearItem } from "../lib/api/items.ts";
+import { STALE_GENERATION, updateItem, wearItem } from "../lib/api/items.ts";
 import { fakeFetch, json } from "./fake-fetch.ts";
 
 test("status targets mirror the server's transition table", () => {
@@ -93,4 +93,23 @@ test("today follows the account's time zone", () => {
   assert.equal(todayIn("Africa/Khartoum", now), "2026-11-23");
   assert.equal(todayIn("America/New_York", now), "2026-11-22");
   assert.equal(todayIn("Not/AZone", now).length, 10);
+});
+
+test("an item change carries the version it was based on, and reads back what it replaced", async () => {
+  const conflicts = [{ field: "name", server_value_replaced: "S", your_value: "P" }];
+  const f = fakeFetch([() => json(200, { id: "x", version: "0.3", conflicts })]);
+  const api = createApiClient({ baseUrl: BASE, tokens, fetch: f.fn });
+  const updated = await updateItem(api, "x", "0.1", { name: "P" });
+  assert.deepEqual(f.sent[0].body, { name: "P", base_version: "0.1" });
+  assert.equal(updated.version, "0.3");
+  assert.deepEqual(updated.conflicts, conflicts);
+});
+
+test("an item change on a version from before a restore is refused with its code", async () => {
+  const f = fakeFetch([() => json(409, { detail: { code: "stale_generation", version: "1.4" } })]);
+  const api = createApiClient({ baseUrl: BASE, tokens, fetch: f.fn });
+  await assert.rejects(
+    updateItem(api, "x", "0.4", { status: "laundry" }),
+    (e: unknown) => e instanceof ApiError && e.status === 409 && e.code === STALE_GENERATION,
+  );
 });

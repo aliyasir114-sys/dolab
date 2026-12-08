@@ -1,13 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
-from .. import clock
+from .. import clock, idempotency, item_version, sync
 from ..deps import CurrentUser, Db
-from ..models import DonationItem, Item, ItemPhoto, ItemStatusChange, User, WearLog, new_id
-from ..schemas import ItemIn, ItemOut, ItemPatch, ItemStatus, WearIn
+from ..models import DonationItem, Item, ItemPhoto, ItemStatusChange, Tombstone, WearLog, new_id
+from ..schemas import FieldConflict, ItemIn, ItemOut, ItemPatch, ItemPatchOut, ItemStatus, WearIn
 from ..deletion import delete_with_ledger
 from ..services import delete_files_after_commit, item_out, items_out, set_status
 from ..transitions import path_for, refusal
@@ -22,14 +22,14 @@ def _own_item(db: Db, user_id: str, item_id: str, *, lock: bool = False) -> Item
     """The user's item, or 404. With lock=True the row is locked until commit (PostgreSQL;
     SQLite ignores it), so concurrent writes to the same item are applied one after another.
 
-    Lock order (review of #60, High 2): the user's row first (FOR KEY SHARE), then the item
-    (FOR UPDATE) - the order dolab.apply_deletion and reconcile_apply take them in. The rows
-    these requests then insert (a photo, a status change, a wear log) need FOR KEY SHARE on the
-    user anyway; taking it before the item lock means an account deletion and one of these
-    requests wait for each other in one direction only, never in a cycle. If the account is
-    deleted meanwhile, the user's row is gone and the answer is 404, before anything is saved.
+    Lock order (review of #60, High 2): the user's row first, then the item (FOR UPDATE) - the
+    order dolab.apply_deletion and reconcile_apply take them in, so an account deletion and one
+    of these requests wait for each other in one direction only, never in a cycle. The user's
+    row is locked FOR NO KEY UPDATE (step D2, app.sync): these writes then take the user's next
+    change numbers, in commit order. If the account is deleted meanwhile, the user's row is gone
+    and the answer is 404, before anything is saved.
     """
-    if lock and db.scalar(select(User.id).where(User.id == user_id).with_for_update(read=True, key_share=True)) is None:
+    if lock and not sync.lock_user(db, user_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "item not found")
     item = db.get(Item, item_id, with_for_update=lock or None)
     # 404 (not 403) so one user cannot learn which ids belong to another.
@@ -64,14 +64,39 @@ def list_items(
 
 
 @router.post("", response_model=ItemOut, status_code=status.HTTP_201_CREATED)
-def create_item(body: ItemIn, user: CurrentUser, db: Db) -> ItemOut:
+def create_item(body: ItemIn, request: Request, user: CurrentUser, db: Db):
+    """Add an item. With an Idempotency-Key, sending the same request again adds it once (step D3).
+    The client may name the item (`id`); an id ever used before, by anyone, is 409 id_taken."""
+    key = idempotency.key_from(request)
+    request_hash = idempotency.digest(request, idempotency.json_payload(body))
+    sync.lock_user(db, user.id)  # before any other lock (app.sync)
+    if (saved := idempotency.replay(db, user.id, key, request_hash)) is not None:
+        return saved
     data = body.model_dump()
     first_status = data.pop("status")
-    item = Item(id=new_id(), user_id=user.id, wear_count=0, status=first_status, **data)
+    item_id = data.pop("id") or new_id()
+    if body.id is not None and _id_taken(db, item_id):
+        raise HTTPException(status.HTTP_409_CONFLICT, {"code": "id_taken"})
+    item = Item(id=item_id, user_id=user.id, wear_count=0, status=first_status, **data)
+    item.seq = sync.next_seq(db, user.id)
     db.add(item)
     set_status(db, item, first_status, initial=True)
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()  # the same id, created at the same moment by another request
+        raise HTTPException(status.HTTP_409_CONFLICT, {"code": "id_taken"}) from None
+    answer = item_out(db, item)
+    idempotency.remember(db, user.id, key, request_hash, status.HTTP_201_CREATED, answer)
     db.commit()
-    return item_out(db, item)
+    return answer
+
+
+def _id_taken(db: Db, item_id: str) -> bool:
+    """An item with this id exists, or existed (its deletion record is kept, D2a)."""
+    return (db.scalar(select(Item.id).where(Item.id == item_id)) is not None
+            or db.scalar(select(Tombstone.entity_id).where(Tombstone.entity_type == "item",
+                                                           Tombstone.entity_id == item_id)) is not None)
 
 
 @router.get("/{item_id}", response_model=ItemOut)
@@ -79,22 +104,56 @@ def get_item(item_id: str, user: CurrentUser, db: Db) -> ItemOut:
     return item_out(db, _own_item(db, user.id, item_id))
 
 
-@router.patch("/{item_id}", response_model=ItemOut)
-def update_item(item_id: str, body: ItemPatch, user: CurrentUser, db: Db) -> ItemOut:
+@router.patch("/{item_id}", response_model=ItemPatchOut)
+def update_item(item_id: str, body: ItemPatch, request: Request, user: CurrentUser, db: Db):
+    """Change some fields of an item, based on the version the client last read (plan 4.8.1,
+    step D1). Fields another write changed since then are still changed (the last write wins,
+    decision 6a); the answer lists them in `conflicts`, with the value each replaced."""
+    if body.base_version is None:
+        raise HTTPException(status.HTTP_428_PRECONDITION_REQUIRED, {"code": "base_version_required"})
+    key = idempotency.key_from(request)
+    request_hash = idempotency.digest(request, idempotency.json_payload(body))
     item = _own_item(db, user.id, item_id, lock=True)
-    changes = body.model_dump(exclude_unset=True)
+    # Before the version checks: a change sent again after a lost answer gets that answer, even
+    # though its base_version is older now (step D3).
+    if (saved := idempotency.replay(db, user.id, key, request_hash)) is not None:
+        return saved
+    generation, base = item_version.parse(body.base_version)
+    if generation != item_version.generation() or not 1 <= base <= item.version:
+        # Another restore generation (D-Q1), or a version this item never had: read it again.
+        current = item_version.token(item.version)
+        db.rollback()
+        code = "stale_generation" if generation != item_version.generation() else "unknown_version"
+        raise HTTPException(status.HTTP_409_CONFLICT, {"code": code, "version": current})
+    changes = body.model_dump(exclude_unset=True, exclude={"base_version"})
     new_status = changes.get("status")
     if new_status is not None and new_status != item.status and path_for(item.status, new_status) != "patch":
         raise HTTPException(status.HTTP_409_CONFLICT, refusal(item.status, new_status))
+    before = item_out(db, item).model_dump(mode="json")
+    sent = body.model_dump(mode="json", exclude_unset=True, exclude={"base_version"})
+    moved = item_version.changed_since(db, item.id, base)
+    changed: list[str] = []
+    conflicts: list[FieldConflict] = []
     for field, value in changes.items():
         if value is None and field not in _NULLABLE:
             continue
+        if getattr(item, field) == value:
+            continue  # the same value: nothing changes, and no conflict (plan 4.8.1, C3)
+        if field in moved:
+            conflicts.append(FieldConflict(field=field, server_value_replaced=before[field], your_value=sent[field]))
         if field == "status":
             set_status(db, item, value)
         else:
             setattr(item, field, value)
+        changed.append(field)
+    item_version.record(db, item, changed)
+    if changed:
+        item.seq = sync.next_seq(db, user.id)
+    db.flush()  # updated_at, as the answer shows it
+    answer = ItemPatchOut.model_validate({**item_out(db, item).model_dump(), "conflicts": conflicts})
+    idempotency.remember(db, user.id, key, request_hash, status.HTTP_200_OK, answer)
     db.commit()
-    return item_out(db, item)
+    return answer
 
 
 @router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -120,7 +179,8 @@ def wear_item(item_id: str, user: CurrentUser, db: Db, body: WearIn | None = Non
         raise HTTPException(422, "worn_on cannot be in the future")
     if _already_worn(db, item.id, worn_on):
         return item_out(db, item)
-    db.add(WearLog(user_id=user.id, item_id=item.id, worn_on=worn_on))
+    db.add(WearLog(user_id=user.id, item_id=item.id, worn_on=worn_on, seq=sync.next_seq(db, user.id)))
+    item.seq = sync.next_seq(db, user.id)
     item.wear_count += 1
     if item.last_worn_at is None or worn_on > item.last_worn_at:
         item.last_worn_at = worn_on

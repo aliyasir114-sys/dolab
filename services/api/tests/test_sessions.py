@@ -153,7 +153,8 @@ def test_forgot_password_answers_the_same_for_unknown_emails(client):
 def test_reset_email_is_in_the_users_language(client):
     register(client, locale="en")
     client.post("/auth/password/forgot", json={"email": EMAIL})
-    assert mailer.sent[-1].subject == "Reset your DOLAB password"
+    assert mailer.sent[-1].subject == "Your DOLAB password reset code"
+    assert mailer.sent[-1].html.startswith("<!DOCTYPE html>\n<html lang=\"en\" dir=\"ltr\">")
 
 
 def test_full_password_reset(client):

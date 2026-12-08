@@ -42,12 +42,12 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from . import clock, ledger, ledger_store, profile_version
+from . import clock, ledger, ledger_store, profile_version, sync
 from .config import settings
 from .db import SessionLocal, is_sqlite
 from .models import (
     DeletionIntent, Donation, DonationItem, Item, ItemPhoto, ItemStatusChange, PasswordResetToken,
-    PendingFileDeletion, Profile, RefreshToken, User, WearLog,
+    PendingFileDeletion, Profile, RefreshToken, Tombstone, User, WearLog,
 )
 
 log = logging.getLogger("dolab.deletion")
@@ -108,6 +108,18 @@ def _queue_files(db: Session, keys: list[str]) -> None:
                .on_conflict_do_nothing())
 
 
+def _record_tombstone(db: Session, entity_type: str, entity_id: str, user_id: str) -> None:
+    """The sync's deletion record, with the user's next change number (migration 0013). On
+    PostgreSQL only the deleter writes these; the parity test records this call instead."""
+    db.add(Tombstone(entity_type=entity_type, entity_id=entity_id, user_id=user_id,
+                     seq=sync.next_seq(db, user_id), deleted_at=clock.now()))
+    db.flush()
+
+
+def _delete_tombstones(db: Session, user_id: str) -> None:
+    db.execute(delete(Tombstone).where(Tombstone.user_id == user_id))
+
+
 def _delete_rows(db: Session, entity_type: str, entity_id: str, user_id: str) -> list[str]:
     if entity_type == "item":
         if db.scalar(select(Item.id).where(Item.id == entity_id, Item.user_id == user_id)) is None:
@@ -121,6 +133,7 @@ def _delete_rows(db: Session, entity_type: str, entity_id: str, user_id: str) ->
         # would not know the photos must go before the item (PostgreSQL enforces the foreign key).
         db.execute(delete(ItemPhoto).where(ItemPhoto.item_id == entity_id))
         db.execute(delete(Item).where(Item.id == entity_id))
+        _record_tombstone(db, "item", entity_id, user_id)
         return keys
     if entity_type == "photo":
         rows = db.execute(select(ItemPhoto.original_key, ItemPhoto.thumb_key)
@@ -128,6 +141,7 @@ def _delete_rows(db: Session, entity_type: str, entity_id: str, user_id: str) ->
         if not rows:
             raise NotFound("no such photo for this user")
         db.execute(delete(ItemPhoto).where(ItemPhoto.id == entity_id))
+        _record_tombstone(db, "photo", entity_id, user_id)
         return _keys(rows)
     if entity_type == "user":
         if entity_id != user_id or db.scalar(select(User.id).where(User.id == user_id)) is None:
@@ -144,6 +158,7 @@ def _delete_rows(db: Session, entity_type: str, entity_id: str, user_id: str) ->
         _delete_profile_row(db, user_id)
         db.execute(delete(RefreshToken).where(RefreshToken.user_id == user_id))
         db.execute(delete(PasswordResetToken).where(PasswordResetToken.user_id == user_id))
+        _delete_tombstones(db, user_id)
         db.execute(delete(User).where(User.id == user_id))
         return keys
     raise ValueError("unknown entity type")

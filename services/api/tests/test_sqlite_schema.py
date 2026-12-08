@@ -5,7 +5,7 @@ from sqlalchemy import Column, MetaData, Table, create_engine, inspect, text
 
 from app.base import SCHEMA, Base
 from app.db import is_sqlite
-from app.sqlite_schema import ADDED_COLUMNS, OutdatedDatabase, ensure_sqlite_schema
+from app.sqlite_schema import ADDED_COLUMNS, ADDED_INDEXES, OutdatedDatabase, ensure_sqlite_schema
 
 pytestmark = pytest.mark.skipif(not is_sqlite, reason="SQLite development databases only")
 
@@ -36,8 +36,8 @@ def test_a_database_from_before_0008_gets_the_profile_version_columns(tmp_path):
                           "'2026-12-01 00:00:00', '2026-12-01 00:00:00')"))
         conn.execute(text("INSERT INTO profiles (user_id, height_cm, updated_at) VALUES ('u1', 170, '2026-12-01 00:00:00')"))
     added = ensure_sqlite_schema(engine)
-    assert set(added) == {f"{t}.{c}" for t, c in ADDED_COLUMNS} | {"ix_deletion_intents_user_id"}
-    columns = {t: {c["name"] for c in inspect(engine).get_columns(t)} for t in ("users", "profiles", "deletion_intents")}
+    assert set(added) == {f"{t}.{c}" for t, c in ADDED_COLUMNS} | set(ADDED_INDEXES)
+    columns = {t: {c["name"] for c in inspect(engine).get_columns(t)} for t in {t for t, _ in ADDED_COLUMNS}}
     for table, column in ADDED_COLUMNS:
         assert column in columns[table]
     with engine.connect() as conn:  # existing rows start at version 0, as in the migration
@@ -98,5 +98,5 @@ def test_two_servers_starting_on_one_old_database_take_turns(tmp_path, monkeypat
     go_on.set()
     first.join(30)
     second.join(30)
-    assert set(results["first"]) == {f"{t}.{c}" for t, c in ADDED_COLUMNS} | {"ix_deletion_intents_user_id"}
+    assert set(results["first"]) == {f"{t}.{c}" for t, c in ADDED_COLUMNS} | set(ADDED_INDEXES)
     assert results["second"] == []

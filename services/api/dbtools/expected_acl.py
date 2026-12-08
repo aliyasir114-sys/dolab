@@ -70,6 +70,15 @@ TABLES = {
     # Migration 0005: written by the deleter functions only; no operating role reads them.
     "reconciled_entries": {DELETER: {"INSERT"}},
     "audit_log": {DELETER: {"INSERT"}},
+    # Migration 0012 (notice #100, step D1): added by the API with each item write, never changed;
+    # removed with the item by the foreign key's cascade, which runs as the table's owner.
+    "item_field_changes": {APP: {"SELECT", "INSERT"}},
+    # Migration 0013 (step D2a): written by apply_deletion only, read by the API's sync.
+    "tombstones": {APP: {"SELECT"}, DELETER: {"INSERT", "DELETE"}},
+    # Migration 0014 (step D2b): added by the API with each settings write; go with the account.
+    "settings_field_changes": {APP: {"SELECT", "INSERT"}},
+    # Migration 0015 (step D3): saved with a keyed write, dropped when expired; go with the account.
+    "idempotency_keys": {APP: _APPEND},
     # Migration bookkeeping: owner only.
     "alembic_version": {},
 }
@@ -94,7 +103,14 @@ _DELETER_READS = {
 COLUMNS: dict[tuple[str, str], dict[str, set[str]]] = {
     (table, column): {DELETER: {"SELECT"}} for table, columns in _DELETER_READS.items() for column in columns
 }
-COLUMNS[("users", "updated_at")] = {DELETER: {"UPDATE"}}
+# Migration 0013 (step D2a): apply_deletion raises the user's change number and locks the row with
+# it; the UPDATE on users.updated_at it had only to lock the row (0005) is gone.
+COLUMNS[("users", "change_seq")] = {DELETER: {"SELECT", "UPDATE"}}
+COLUMNS[("tombstones", "user_id")] = {DELETER: {"SELECT"}}
+# Migration 0014: purge_tombstones reads the records' numbers and ages and raises the floor.
+COLUMNS[("tombstones", "seq")] = {DELETER: {"SELECT"}}
+COLUMNS[("tombstones", "deleted_at")] = {DELETER: {"SELECT"}}
+COLUMNS[("users", "tombstone_floor")] = {DELETER: {"SELECT", "UPDATE"}}
 # Migration 0007: the API reads only the key of a queued file, to remove its row.
 COLUMNS[("pending_file_deletions", "key")] = {APP: {"SELECT"}}
 # apply_deletion locks the item it deletes (migration 0007), as it does the user.
@@ -138,6 +154,7 @@ FUNCTIONS: dict[str, dict[str, set[str]]] = {
     # Migration 0006 (notice #57).
     "dolab.reconcile_purge_intents(boolean)": {RECONCILER: {"EXECUTE"}},
     "dolab.reconcile_stuck_profile_intents(interval)": {RECONCILER: {"EXECUTE"}},  # migration 0011
+    "dolab.purge_tombstones(boolean)": {RECONCILER: {"EXECUTE"}},  # migration 0014 (step D2b)
 }
 TYPES: dict[str, dict[str, set[str]]] = {}
 

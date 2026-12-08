@@ -18,9 +18,10 @@ pytestmark = pytest.mark.skipif(not ADMIN_URL, reason="needs PostgreSQL (DOLAB_T
 if ADMIN_URL:
     from psycopg import errors
 
-from app import clock, deletion
+from app import clock, deletion, sync
 from app.db import SessionLocal
 from tests.test_photos import new_item, upload
+from tests.items import patch_item
 from tests.profiles import save_profile
 
 APPLY = "dolab.apply_deletion(text,uuid,uuid)"
@@ -81,7 +82,7 @@ def wardrobe(client, signup, email="owner@example.com"):
     other_item = new_item(client, headers)
     upload(client, headers, other_item)
     client.post(f"/items/{item_id}/wear", headers=headers)
-    client.patch(f"/items/{item_id}", json={"status": "laundry"}, headers=headers)
+    patch_item(client, item_id, {"status": "laundry"}, headers)
     save_profile(client, headers, {"height_cm": 180})
     return headers, user_id, item_id, photo["id"]
 
@@ -126,7 +127,9 @@ def test_db3_the_functions_are_locked_down():
 
 
 def test_db4_who_may_run_what():
-    expected = {E.RECONCILER: {RECONCILE, RECORD, PURGE, STUCK}, E.APP: {APPLY, APPLY_PROFILE}, E.DEPLOY: set()}
+    # purge_tombstones: migration 0014 (step D2b).
+    expected = {E.RECONCILER: {RECONCILE, RECORD, PURGE, STUCK, "dolab.purge_tombstones(boolean)"},
+                E.APP: {APPLY, APPLY_PROFILE}, E.DEPLOY: set()}
     with connect() as admin:
         functions = [f for (f,) in rows(admin, "SELECT p.oid::regprocedure::text FROM pg_proc p "
                                                "JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'dolab'")]
@@ -390,7 +393,14 @@ def test_the_python_and_postgresql_deletions_do_the_same(db_client, signup, monk
     monkeypatch.setattr(deletion, "_delete_profile_row", lambda db, uid: db.execute(text(
         "SELECT dolab.apply_profile_deletion(user_id::uuid, version) FROM dolab.profiles WHERE user_id = :u"),
         {"u": uid}))
+    # Nor may it write deletion records (migration 0013): the twin's record is kept here, with the
+    # change number it takes, and compared with the function's below.
+    python_tombstones: list[tuple] = []
+    monkeypatch.setattr(deletion, "_record_tombstone", lambda db, kind, entity_id, uid: python_tombstones.append(
+        (kind, entity_id, uid, sync.next_seq(db, uid))))
+    monkeypatch.setattr(deletion, "_delete_tombstones", lambda db, uid: None)  # none exist here
     results = {}
+    tombstones = {}
     for name, logic in (("python", deletion.python_deletion), ("postgresql", deletion.function_deletion)):
         with SessionLocal() as db:
             keys = logic(db, what, entity, user_id)
@@ -400,6 +410,9 @@ def test_the_python_and_postgresql_deletions_do_the_same(db_client, signup, monk
                     continue  # the API reads the key only: compared below
                 snapshot[table] = sorted(map(tuple, db.execute(text(f"SELECT * FROM dolab.{table}")).all()), key=repr)
             queue = sorted(db.scalars(text("SELECT key FROM dolab.pending_file_deletions")))
+            tombstones[name] = sorted(map(tuple, db.execute(text(
+                "SELECT entity_type, entity_id, user_id, seq FROM dolab.tombstones WHERE user_id = :u"),
+                {"u": user_id}).all()))
             db.rollback()
         results[name] = (sorted(keys), snapshot, queue)
     assert results["python"][0] and results["python"][0] == results["postgresql"][0]
@@ -407,6 +420,10 @@ def test_the_python_and_postgresql_deletions_do_the_same(db_client, signup, monk
     assert results["python"][2] == []  # recorded instead, as above
     assert sorted(python_queued) == results["postgresql"][2] == results["postgresql"][0]
     assert len(set(results["postgresql"][0])) == len(results["postgresql"][0])  # each key once
+    # The same deletion record, with the same change number (none for an account).
+    assert tombstones["python"] == []
+    assert python_tombstones == tombstones["postgresql"]
+    assert (python_tombstones == []) == (what == "user")
 
 
 def test_both_logics_refuse_someone_elses_entity(db_client, signup):

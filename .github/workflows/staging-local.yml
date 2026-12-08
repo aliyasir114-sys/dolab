@@ -1,0 +1,69 @@
+# The local staging (notice #129): starts the whole stack with the strict staging settings, the
+# way Ali runs it on our own machine, then runs staging-local/smoke.py inside it.
+name: Local staging
+
+on:
+  pull_request:
+    paths: ["staging-local/**", "ops/storage/**", "services/api/**", "apps/web/**", ".github/workflows/staging-local.yml"]
+  push:
+    branches: [main]
+    paths: ["staging-local/**", "ops/storage/**", "services/api/**", "apps/web/**", ".github/workflows/staging-local.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE: docker compose -f staging-local/docker-compose.yml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets (setup.py, as on our machine)
+        run: |
+          python3 staging-local/setup.py
+          # Twice refuses: an existing .env is never replaced by accident.
+          if python3 staging-local/setup.py; then echo "setup.py replaced .env" >&2; exit 1; fi
+      - name: Start
+        run: |
+          $COMPOSE up -d --build
+          for i in $(seq 1 120); do
+            web=$($COMPOSE ps web --format '{{.Health}}' 2>/dev/null || true)
+            [ "$web" = "healthy" ] && break
+            sleep 5
+          done
+          $COMPOSE ps -a
+          [ "$($COMPOSE ps web --format '{{.Health}}')" = "healthy" ]
+      - name: Set-up steps finished cleanly
+        run: |
+          for s in certs storage-init migrate; do
+            code=$(docker inspect "$($COMPOSE ps -a -q $s)" --format '{{.State.ExitCode}}')
+            echo "$s exit $code"; [ "$code" = 0 ]
+          done
+          $COMPOSE logs storage-init migrate | tail -n 30
+      - name: Smoke test
+        run: $COMPOSE --profile check run --rm smoke
+      - name: The site, in UTC
+        run: |
+          curl -fsS -o /dev/null -w "sign-in %{http_code}\n" http://localhost:3000/ar/sign-in
+          curl -fsS http://localhost:8000/health
+          echo
+          $COMPOSE exec -T postgres psql -U postgres -d dolab -tAc "SHOW timezone" | grep -qx UTC
+          echo "PostgreSQL timezone UTC"
+      - name: A restart keeps the data and repeats the set-up safely
+        run: |
+          $COMPOSE restart api
+          $COMPOSE up -d storage-init certs migrate
+          sleep 15
+          for s in certs storage-init migrate; do
+            code=$(docker inspect "$($COMPOSE ps -a -q $s)" --format '{{.State.ExitCode}}')
+            echo "$s exit $code"; [ "$code" = 0 ]
+          done
+      - name: Logs
+        if: failure()
+        run: $COMPOSE logs --tail 80
+      - name: Stop
+        if: always()
+        run: $COMPOSE down -v

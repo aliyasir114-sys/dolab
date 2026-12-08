@@ -1,0 +1,503 @@
+import 'package:flutter/widgets.dart';
+
+/// The app's words in Arabic and English, the same as the website's
+/// (apps/web/lib/i18n/messages.ts). The display language is the device's own (decision 17).
+class Strings {
+  const Strings._(this._words, this.isArabic);
+
+  final Map<String, String> _words;
+  final bool isArabic;
+
+  static Strings forLocale(Locale locale) =>
+      locale.languageCode == 'ar' ? const Strings._(_ar, true) : const Strings._(_en, false);
+
+  static Strings of(BuildContext context) => forLocale(Localizations.localeOf(context));
+
+  String get(String key) => _words[key] ?? key;
+
+  String get appName => get('appName');
+  String get signInTitle => get('signInTitle');
+  String get signUpTitle => get('signUpTitle');
+  String get email => get('email');
+  String get password => get('password');
+  String get passwordHint => get('passwordHint');
+  String get signIn => get('signIn');
+  String get signUp => get('signUp');
+  String get noAccount => get('noAccount');
+  String get haveAccount => get('haveAccount');
+  String get forgot => get('forgot');
+  String get wrongCredentials => get('wrongCredentials');
+  String get tooManyAttempts => get('tooManyAttempts');
+  String get emailTaken => get('emailTaken');
+  String get badEmail => get('badEmail');
+  String get shortPassword => get('shortPassword');
+  String get forgotTitle => get('forgotTitle');
+  String get forgotIntro => get('forgotIntro');
+  String get sendCode => get('sendCode');
+  String get codeSent => get('codeSent');
+  String get haveCode => get('haveCode');
+  String get resetTitle => get('resetTitle');
+  String get code => get('code');
+  String get newPassword => get('newPassword');
+  String get resetSubmit => get('resetSubmit');
+  String get badCode => get('badCode');
+  String get resetDone => get('resetDone');
+  String get backToSignIn => get('backToSignIn');
+  String get offline => get('offline');
+  String get unexpected => get('unexpected');
+  String get signOut => get('signOut');
+  String get switchLanguage => get('switchLanguage');
+  String get madeInSudan => get('madeInSudan');
+  String get wardrobeTitle => get('wardrobeTitle');
+  String get all => get('all');
+  String get empty => get('empty');
+  String get emptyFilter => get('emptyFilter');
+  String get noMatch => get('noMatch');
+  String get search => get('search');
+  String get offlineCopy => get('offlineCopy');
+  String get syncFailed => get('syncFailed');
+  String get noPhoto => get('noPhoto');
+  String get category => get('category');
+  String get color => get('color');
+  String get otherColors => get('otherColors');
+  String get statusLabel => get('statusLabel');
+  String get purchaseDate => get('purchaseDate');
+  String get price => get('price');
+  String get wearCount => get('wearCount');
+  String get lastWorn => get('lastWorn');
+  String get neverWorn => get('neverWorn');
+  String get costPerWear => get('costPerWear');
+  String get itemGone => get('itemGone');
+
+  String get addItem => get('addItem');
+  String get addTitle => get('addTitle');
+  String get editTitle => get('editTitle');
+  String get name => get('name');
+  String get namePlaceholder => get('namePlaceholder');
+  String get categoryPlaceholder => get('categoryPlaceholder');
+  String get colorPlaceholder => get('colorPlaceholder');
+  String get dateHint => get('dateHint');
+  String get currency => get('currency');
+  String get currencyPlaceholder => get('currencyPlaceholder');
+  String get optional => get('optional');
+  String get save => get('save');
+  String get saveChanges => get('saveChanges');
+  String get cancel => get('cancel');
+  String get required => get('required');
+  String get tooLong => get('tooLong');
+  String get badPrice => get('badPrice');
+  String get badCurrency => get('badCurrency');
+  String get currencyNeedsPrice => get('currencyNeedsPrice');
+  String get futureDate => get('futureDate');
+  String get badDate => get('badDate');
+  String get saved => get('saved');
+  String get edited => get('edited');
+  String get replaced => get('replaced');
+  String get reloaded => get('reloaded');
+  String get conflict => get('conflict');
+  String get needsConnection => get('needsConnection');
+  String get wearToday => get('wearToday');
+  String get wornToday => get('wornToday');
+  String get cannotWear => get('cannotWear');
+  String get changeStatus => get('changeStatus');
+  String get statusChanged => get('statusChanged');
+  String get statusLocked => get('statusLocked');
+  String get edit => get('edit');
+  String get deleteItem => get('deleteItem');
+  String get deleteTitle => get('deleteTitle');
+  String get deleteBody => get('deleteBody');
+  String get deleteConfirm => get('deleteConfirm');
+  String get addPhoto => get('addPhoto');
+  String get camera => get('camera');
+  String get gallery => get('gallery');
+  String get photoAdded => get('photoAdded');
+  String get photosFull => get('photosFull');
+  String get photoRefused => get('photoRefused');
+  String get deletePhoto => get('deletePhoto');
+  String get deletePhotoBody => get('deletePhotoBody');
+  String get photoDeleted => get('photoDeleted');
+
+  String get account => get('account');
+  String get settings => get('settings');
+  String get accountLanguage => get('accountLanguage');
+  String get accountLanguageHint => get('accountLanguageHint');
+  String get arabic => get('arabic');
+  String get english => get('english');
+  String get timezone => get('timezone');
+  String get timezoneHint => get('timezoneHint');
+  String get badTimezone => get('badTimezone');
+  String get saveSettings => get('saveSettings');
+  String get settingsSaved => get('settingsSaved');
+  String get settingsReplaced => get('settingsReplaced');
+  String get profileTitle => get('profileTitle');
+  String get profileIntro => get('profileIntro');
+  String get profileNote => get('profileNote');
+  String get height => get('height');
+  String get weight => get('weight');
+  String get heightRange => get('heightRange');
+  String get weightRange => get('weightRange');
+  String get usualSize => get('usualSize');
+  String get bodyShape => get('bodyShape');
+  String get faceShape => get('faceShape');
+  String get noChoice => get('noChoice');
+  String get saveMeasurements => get('saveMeasurements');
+  String get profileSaved => get('profileSaved');
+  String get changedElsewhere => get('changedElsewhere');
+  String get deletionPending => get('deletionPending');
+  String get clearProfile => get('clearProfile');
+  String get clearProfileBody => get('clearProfileBody');
+  String get cleared => get('cleared');
+  String get privacy => get('privacy');
+  String get exportHint => get('exportHint');
+  String get exportButton => get('exportButton');
+  String get exportBusy => get('exportBusy');
+  String get deleteAccount => get('deleteAccount');
+  String get deleteAccountTitle => get('deleteAccountTitle');
+  String get deleteAccountBody => get('deleteAccountBody');
+  String get deleteAccountConfirm => get('deleteAccountConfirm');
+  String get deleteUnavailable => get('deleteUnavailable');
+
+  String status(String code) => get('status.$code');
+  String bodyShapeName(String code) => get('body.$code');
+  String faceShapeName(String code) => get('face.$code');
+
+  /// "N items · M ready to wear", with the Arabic number forms of the website.
+  String summary(int items, int available) =>
+      get('summary').replaceAll('{items}', count(items)).replaceAll('{available}', '$available');
+
+  String count(int n) {
+    if (!isArabic) return n == 1 ? '1 item' : '$n items';
+    if (n == 0) return 'لا قطع';
+    if (n == 1) return 'قطعة واحدة';
+    if (n == 2) return 'قطعتان';
+    final rest = n % 100;
+    if (rest >= 3 && rest <= 10) return '$n قطع';
+    return '$n قطعة';
+  }
+  String get tagline => get('tagline');
+  String get oneAccount => get('oneAccount');
+}
+
+const _ar = <String, String>{
+  'appName': 'دولاب',
+  'signInTitle': 'تسجيل الدخول',
+  'signUpTitle': 'حساب جديد',
+  'email': 'البريد الإلكتروني',
+  'password': 'كلمة المرور',
+  'passwordHint': '8 أحرف على الأقل.',
+  'signIn': 'دخول',
+  'signUp': 'إنشاء الحساب',
+  'noAccount': 'ليس لديك حساب؟',
+  'haveAccount': 'لديك حساب؟',
+  'forgot': 'نسيت كلمة المرور؟',
+  'wrongCredentials': 'البريد أو كلمة المرور غير صحيحة.',
+  'tooManyAttempts': 'محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.',
+  'emailTaken': 'هذا البريد مسجّل. سجّل الدخول أو استعد كلمة المرور.',
+  'badEmail': 'اكتب بريداً إلكترونياً صحيحاً.',
+  'shortPassword': 'كلمة المرور 8 أحرف على الأقل.',
+  'forgotTitle': 'استعادة كلمة المرور',
+  'forgotIntro': 'اكتب بريدك وسنرسل إليه رمز الاستعادة.',
+  'sendCode': 'أرسل الرمز',
+  'codeSent': 'إن كان البريد مسجّلاً، فقد أُرسل إليه رمز صالح لمدة 30 دقيقة.',
+  'haveCode': 'لديّ رمز',
+  'resetTitle': 'كلمة مرور جديدة',
+  'code': 'رمز الاستعادة',
+  'newPassword': 'كلمة المرور الجديدة',
+  'resetSubmit': 'احفظ كلمة المرور',
+  'badCode': 'الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً.',
+  'resetDone': 'تغيّرت كلمة المرور. سجّل الدخول بها.',
+  'backToSignIn': 'العودة إلى تسجيل الدخول',
+  'offline': 'لا اتصال بالخادم. تحقق من الإنترنت ثم حاول مجدداً.',
+  'unexpected': 'حدث خطأ غير متوقع. حاول مجدداً.',
+  'signOut': 'تسجيل الخروج',
+  'switchLanguage': 'English',
+  'madeInSudan': 'سوداني الصنع',
+  'wardrobeTitle': 'دولابي',
+  'all': 'الكل',
+  'summary': '{items} في الدولاب · {available} متاحة للارتداء',
+  'empty': 'دولابك فارغ. أضف القطع من الموقع الآن، ومن التطبيق في التحديث القادم.',
+  'emptyFilter': 'لا قطع بهذه الحالة.',
+  'noMatch': 'لا قطع تطابق البحث.',
+  'search': 'ابحث بالاسم أو النوع',
+  'offlineCopy': 'لا اتصال: تعرض آخر نسخة محفوظة على جهازك.',
+  'syncFailed': 'تعذّر تحديث الدولاب. اسحب للأسفل لتحاول مجدداً.',
+  'noPhoto': 'لا صورة',
+  'category': 'النوع',
+  'color': 'اللون الأساسي',
+  'otherColors': 'ألوان أخرى',
+  'statusLabel': 'الحالة',
+  'purchaseDate': 'تاريخ الشراء',
+  'price': 'سعر الشراء',
+  'wearCount': 'مرات الارتداء',
+  'lastWorn': 'آخر ارتداء',
+  'neverWorn': 'لم تُرتدَ بعد',
+  'costPerWear': 'تكلفة الارتداء',
+  'itemGone': 'لم تعد هذه القطعة في دولابك.',
+  'status.available': 'متاح',
+  'status.laundry': 'في الغسيل',
+  'status.repair': 'في الصيانة',
+  'status.stored': 'مخزّن',
+  'status.for_sale': 'للبيع',
+  'status.donated': 'متبرَّع به',
+  'status.lost': 'مفقود',
+  'addItem': '+ إضافة قطعة',
+  'addTitle': 'إضافة قطعة',
+  'editTitle': 'تعديل البيانات',
+  'name': 'اسم القطعة',
+  'namePlaceholder': 'مثال: قميص كتان أسود',
+  'categoryPlaceholder': 'مثال: قميص، جلابية، حذاء',
+  'colorPlaceholder': 'مثال: أسود',
+  'dateHint': 'YYYY-MM-DD',
+  'currency': 'العملة',
+  'currencyPlaceholder': 'مثال: \u2068SDG\u2069',
+  'optional': '(اختياري)',
+  'save': 'احفظ القطعة',
+  'saveChanges': 'احفظ التعديلات',
+  'cancel': 'إلغاء',
+  'required': 'هذا الحقل مطلوب.',
+  'tooLong': 'النص أطول من المسموح ({max} حرفاً).',
+  'badPrice': 'اكتب رقماً، وحتى منزلتين عشريتين.',
+  'badCurrency': 'رمز العملة 3 أحرف لاتينية، مثل SDG.',
+  'currencyNeedsPrice': 'اكتب السعر مع العملة.',
+  'futureDate': 'التاريخ في المستقبل.',
+  'badDate': 'اكتب التاريخ بالصيغة YYYY-MM-DD.',
+  'saved': 'حُفظت القطعة.',
+  'edited': 'حُفظت التعديلات.',
+  'replaced': 'حُفظ تعديلك. كان جهاز آخر قد غيّر بعض هذه البيانات قبلك، فحلّ تعديلك محلّه.',
+  'reloaded': 'تغيّرت القطعة في مكان آخر، فعرضنا آخر نسخة منها. لم يُحفظ تعديلك؛ راجعها ثم أعده.',
+  'conflict': 'تغيّرت القطعة أو لم يعد هذا الإجراء متاحاً.',
+  'needsConnection': 'هذا يحتاج اتصالاً بالإنترنت. حاول حين يعود الاتصال.',
+  'wearToday': 'ارتديتها اليوم',
+  'wornToday': 'سُجّل الارتداء لليوم.',
+  'cannotWear': 'تُرتدى القطع المتاحة فقط.',
+  'changeStatus': 'غيّر الحالة إلى',
+  'statusChanged': 'تغيّرت الحالة.',
+  'statusLocked': 'لا تتغير حالة هذه القطعة من هنا.',
+  'edit': 'تعديل البيانات',
+  'deleteItem': 'احذف القطعة',
+  'deleteTitle': 'حذف القطعة',
+  'deleteBody': 'تُحذف القطعة وصورها وسجلها نهائياً، ولا يمكن التراجع.',
+  'deleteConfirm': 'احذف نهائياً',
+  'addPhoto': 'أضف صورة',
+  'camera': 'الكاميرا',
+  'gallery': 'المعرض',
+  'photoAdded': 'أُضيفت الصورة.',
+  'photosFull': '6 صور، وهو الحد الأقصى.',
+  'photoRefused': 'لم تُقبل الصورة: JPEG أو PNG أو WebP، حتى 8 ميغابايت.',
+  'deletePhoto': 'احذف هذه الصورة',
+  'deletePhotoBody': 'تُحذف هذه الصورة نهائياً.',
+  'photoDeleted': 'حُذفت الصورة.',
+  'account': 'حسابي',
+  'settings': 'الإعدادات',
+  'accountLanguage': 'لغة الحساب',
+  'accountLanguageHint': 'لغة الرسائل التي يرسلها دولاب إليك.',
+  'arabic': 'العربية',
+  'english': 'الإنجليزية',
+  'timezone': 'المنطقة الزمنية',
+  'timezoneHint': 'مثل Africa/Khartoum. تحدد «اليوم» في سجل الارتداء.',
+  'badTimezone': 'اكتب منطقة زمنية صحيحة، مثل Africa/Khartoum.',
+  'saveSettings': 'احفظ الإعدادات',
+  'settingsSaved': 'حُفظت الإعدادات.',
+  'settingsReplaced': 'حُفظت الإعدادات، وحلّت محلّ تغيير أُجري من جهاز آخر.',
+  'profileTitle': 'ملفي الشخصي',
+  'profileIntro': 'لملاءمة الاقتراحات والمقاسات',
+  'profileNote': 'كل الحقول اختيارية. قياساتك لا يراها غيرك، ولا تُحفظ على هذا الجهاز.',
+  'height': 'الطول (سم)',
+  'weight': 'الوزن (كجم)',
+  'heightRange': 'بين 50 و260 سم.',
+  'weightRange': 'بين 20 و400 كجم.',
+  'usualSize': 'مقاسي المعتاد',
+  'bodyShape': 'شكل الجسم',
+  'faceShape': 'شكل الوجه',
+  'noChoice': 'دون تحديد',
+  'body.rectangle': 'مستطيل',
+  'body.triangle': 'مثلث',
+  'body.inverted_triangle': 'مثلث مقلوب',
+  'body.oval': 'بيضاوي',
+  'body.hourglass': 'ساعة رملية',
+  'face.oval': 'بيضاوي',
+  'face.round': 'دائري',
+  'face.square': 'مربع',
+  'face.heart': 'قلب',
+  'face.long': 'طويل',
+  'saveMeasurements': 'احفظ القياسات',
+  'profileSaved': 'تم الحفظ.',
+  'changedElsewhere': 'تغيّر ملفك من مكان آخر، فعرضنا آخر ما حُفظ منه. راجعه ثم احفظ من جديد.',
+  'deletionPending': 'يُستكمل حذف ملفك، حاول بعد قليل.',
+  'clearProfile': 'احذف قياساتي',
+  'clearProfileBody': 'تُحذف قياساتك وشكل الجسم والوجه. تبقى قطعك كما هي.',
+  'cleared': 'حُذفت القياسات.',
+  'privacy': 'الخصوصية',
+  'exportHint': 'ملف JSON فيه كل ما يحفظه دولاب عنك، تختار أين تحفظه أو ترسله.',
+  'exportButton': 'نزّل نسخة من بياناتي',
+  'exportBusy': 'التصدير مشغول الآن. حاول بعد قليل.',
+  'deleteAccount': 'احذف حسابي',
+  'deleteAccountTitle': 'حذف الحساب',
+  'deleteAccountBody': 'يُحذف حسابك وكل قطعك وصورك وسجلاتك نهائياً، ولا يمكن استعادتها. نزّل نسخة من بياناتك أولاً إن أردت.',
+  'deleteAccountConfirm': 'احذف حسابي نهائياً',
+  'deleteUnavailable': 'تعذّر الحذف الآن. لم يُحذف شيء؛ حاول بعد قليل.',
+  'tagline': 'دولابك في جيبك… وأناقتك تبدأ مما تملك.',
+  'oneAccount': 'حساب واحد للموقع والتطبيق — دولابك محفوظ ومتزامن دائماً.',
+};
+
+const _en = <String, String>{
+  'appName': 'DOLAB',
+  'signInTitle': 'Sign in',
+  'signUpTitle': 'Create an account',
+  'email': 'Email',
+  'password': 'Password',
+  'passwordHint': 'At least 8 characters.',
+  'signIn': 'Sign in',
+  'signUp': 'Create account',
+  'noAccount': 'No account yet?',
+  'haveAccount': 'Already have an account?',
+  'forgot': 'Forgot your password?',
+  'wrongCredentials': 'Wrong email or password.',
+  'tooManyAttempts': 'Too many attempts. Wait a little, then try again.',
+  'emailTaken': 'This email is already registered. Sign in or reset your password.',
+  'badEmail': 'Enter a valid email address.',
+  'shortPassword': 'The password needs at least 8 characters.',
+  'forgotTitle': 'Reset your password',
+  'forgotIntro': 'Enter your email and we will send you a reset code.',
+  'sendCode': 'Send code',
+  'codeSent': 'If this email is registered, a code valid for 30 minutes has been sent to it.',
+  'haveCode': 'I have a code',
+  'resetTitle': 'New password',
+  'code': 'Reset code',
+  'newPassword': 'New password',
+  'resetSubmit': 'Save password',
+  'badCode': 'The code is wrong or has expired. Ask for a new one.',
+  'resetDone': 'Your password has changed. Sign in with it.',
+  'backToSignIn': 'Back to sign in',
+  'offline': 'Cannot reach the server. Check your connection, then try again.',
+  'unexpected': 'Something went wrong. Try again.',
+  'signOut': 'Sign out',
+  'switchLanguage': 'العربية',
+  'madeInSudan': 'Made in Sudan',
+  'wardrobeTitle': 'My wardrobe',
+  'all': 'All',
+  'summary': '{items} in the wardrobe · {available} ready to wear',
+  'empty': 'Your wardrobe is empty. Add items on the website now, and in the app with the next update.',
+  'emptyFilter': 'No items with this status.',
+  'noMatch': 'No items match your search.',
+  'search': 'Search by name or type',
+  'offlineCopy': 'Offline: showing the copy saved on your device.',
+  'syncFailed': 'The wardrobe could not be updated. Pull down to try again.',
+  'noPhoto': 'No photo',
+  'category': 'Type',
+  'color': 'Main colour',
+  'otherColors': 'Other colours',
+  'statusLabel': 'Status',
+  'purchaseDate': 'Purchase date',
+  'price': 'Purchase price',
+  'wearCount': 'Times worn',
+  'lastWorn': 'Last worn',
+  'neverWorn': 'Not worn yet',
+  'costPerWear': 'Cost per wear',
+  'itemGone': 'This item is no longer in your wardrobe.',
+  'status.available': 'Available',
+  'status.laundry': 'In the laundry',
+  'status.repair': 'Being repaired',
+  'status.stored': 'Stored',
+  'status.for_sale': 'For sale',
+  'status.donated': 'Donated',
+  'status.lost': 'Lost',
+  'addItem': '+ Add item',
+  'addTitle': 'Add an item',
+  'editTitle': 'Edit details',
+  'name': 'Item name',
+  'namePlaceholder': 'e.g. Black linen shirt',
+  'categoryPlaceholder': 'e.g. Shirt, jalabiya, shoes',
+  'colorPlaceholder': 'e.g. Black',
+  'dateHint': 'YYYY-MM-DD',
+  'currency': 'Currency',
+  'currencyPlaceholder': 'e.g. SDG',
+  'optional': '(optional)',
+  'save': 'Save item',
+  'saveChanges': 'Save changes',
+  'cancel': 'Cancel',
+  'required': 'This field is required.',
+  'tooLong': 'Too long (at most {max} characters).',
+  'badPrice': 'Enter a number with at most two decimals.',
+  'badCurrency': 'A currency is 3 Latin letters, such as SDG.',
+  'currencyNeedsPrice': 'Enter the price with the currency.',
+  'futureDate': 'The date is in the future.',
+  'badDate': 'Write the date as YYYY-MM-DD.',
+  'saved': 'Item saved.',
+  'edited': 'Changes saved.',
+  'replaced': 'Saved. Another device had changed some of these details first; your change replaced it.',
+  'reloaded': 'The item changed elsewhere, so its latest version is shown. Your change was not saved; check it and try again.',
+  'conflict': 'The item has changed or this action is no longer allowed.',
+  'needsConnection': 'This needs an internet connection. Try again when you are back online.',
+  'wearToday': 'I wore it today',
+  'wornToday': 'Today\'s wear is recorded.',
+  'cannotWear': 'Only available items can be worn.',
+  'changeStatus': 'Change status to',
+  'statusChanged': 'Status changed.',
+  'statusLocked': 'This item\'s status cannot be changed here.',
+  'edit': 'Edit details',
+  'deleteItem': 'Delete item',
+  'deleteTitle': 'Delete the item',
+  'deleteBody': 'The item, its photos and its history are deleted for good. This cannot be undone.',
+  'deleteConfirm': 'Delete for good',
+  'addPhoto': 'Add a photo',
+  'camera': 'Camera',
+  'gallery': 'Gallery',
+  'photoAdded': 'Photo added.',
+  'photosFull': '6 photos, the most an item can have.',
+  'photoRefused': 'The photo was refused: JPEG, PNG or WebP, up to 8 MB.',
+  'deletePhoto': 'Delete this photo',
+  'deletePhotoBody': 'This photo is deleted for good.',
+  'photoDeleted': 'Photo deleted.',
+  'account': 'My account',
+  'settings': 'Settings',
+  'accountLanguage': 'Account language',
+  'accountLanguageHint': 'The language of the messages DOLAB sends you.',
+  'arabic': 'Arabic',
+  'english': 'English',
+  'timezone': 'Time zone',
+  'timezoneHint': 'Such as Africa/Khartoum. Sets what “today” means in your wear log.',
+  'badTimezone': 'Enter a valid time zone, such as Africa/Khartoum.',
+  'saveSettings': 'Save settings',
+  'settingsSaved': 'Settings saved.',
+  'settingsReplaced': 'Settings saved; they replaced a change made on another device.',
+  'profileTitle': 'My profile',
+  'profileIntro': 'For better-fitting suggestions and sizes',
+  'profileNote': 'Every field is optional. Only you see your measurements, and they are not kept on this device.',
+  'height': 'Height (cm)',
+  'weight': 'Weight (kg)',
+  'heightRange': 'Between 50 and 260 cm.',
+  'weightRange': 'Between 20 and 400 kg.',
+  'usualSize': 'My usual size',
+  'bodyShape': 'Body shape',
+  'faceShape': 'Face shape',
+  'noChoice': 'Not set',
+  'body.rectangle': 'Rectangle',
+  'body.triangle': 'Triangle',
+  'body.inverted_triangle': 'Inverted triangle',
+  'body.oval': 'Oval',
+  'body.hourglass': 'Hourglass',
+  'face.oval': 'Oval',
+  'face.round': 'Round',
+  'face.square': 'Square',
+  'face.heart': 'Heart',
+  'face.long': 'Long',
+  'saveMeasurements': 'Save measurements',
+  'profileSaved': 'Saved.',
+  'changedElsewhere': 'Your profile was changed elsewhere, so this shows what is saved now. Check it, then save again.',
+  'deletionPending': 'Your profile deletion is being completed, try again shortly.',
+  'clearProfile': 'Delete my measurements',
+  'clearProfileBody': 'Your measurements and body and face shape are deleted. Your items stay as they are.',
+  'cleared': 'Measurements deleted.',
+  'privacy': 'Privacy',
+  'exportHint': 'A JSON file with everything DOLAB keeps about you; you choose where to save or send it.',
+  'exportButton': 'Download my data',
+  'exportBusy': 'Exports are busy right now. Try again shortly.',
+  'deleteAccount': 'Delete my account',
+  'deleteAccountTitle': 'Delete account?',
+  'deleteAccountBody': 'Your account and all your items, photos and records are deleted for good and cannot be recovered. Download a copy of your data first if you want one.',
+  'deleteAccountConfirm': 'Delete my account for good',
+  'deleteUnavailable': 'Deleting is not possible right now. Nothing was deleted; try again shortly.',
+  'tagline': 'Your wardrobe in your pocket, and your style starts with what you own.',
+  'oneAccount': 'One account for the website and the app: your wardrobe is saved and in sync.',
+};

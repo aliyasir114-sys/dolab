@@ -1,0 +1,46 @@
+name: API client
+
+# The generated clients follow the committed contract (step E, notice #108): the generator's
+# output must be what is committed, and it must type-check.
+on:
+  push:
+    paths: ["packages/api-client/**", "services/api/openapi.json", ".github/workflows/api-client.yml"]
+  pull_request:
+    paths: ["packages/api-client/**", "services/api/openapi.json", ".github/workflows/api-client.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python packages/api-client/generate.py --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npx --yes --package typescript@5.9 tsc --noEmit --strict packages/api-client/typescript/schema.ts
+
+  dart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/api-client/dart
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python ../generate.py --check
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: "3.5"
+      - run: dart pub get
+      - run: dart analyze --fatal-infos
+      - run: dart test

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
+from .. import item_version, sync
 from ..deps import CurrentUser, Db
 from ..models import Donation, DonationItem, Item
 from ..schemas import DonationIn, DonationOut
@@ -24,7 +25,13 @@ def _out(donation: Donation, item_ids: list[str]) -> DonationOut:
 def donate(body: DonationIn, user: CurrentUser, db: Db) -> DonationOut:
     """Donate wardrobe items. They move to 'donated' and leave outfit suggestions (PRD D1-D3)."""
     item_ids = sorted(set(body.item_ids))
-    items = list(db.scalars(select(Item).where(Item.user_id == user.id, Item.id.in_(item_ids))))
+    # The user's row first, then the items in id order: the lock order of every path (items.py,
+    # dolab.apply_deletion). The items are locked because their version is raised (step D1).
+    if not sync.lock_user(db, user.id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "one or more items not found")
+    items = list(db.scalars(
+        select(Item).where(Item.user_id == user.id, Item.id.in_(item_ids)).order_by(Item.id).with_for_update()
+    ))
     if len(items) != len(item_ids):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "one or more items not found")
     refused = sorted(item.id for item in items if path_for(item.status, "donated") != "donation")
@@ -35,6 +42,8 @@ def donate(body: DonationIn, user: CurrentUser, db: Db) -> DonationOut:
     db.flush()
     for item in items:
         set_status(db, item, "donated", reason="donation", ref_id=donation.id)
+        item_version.record(db, item, ["status"])
+        item.seq = sync.next_seq(db, user.id)
         db.add(DonationItem(donation_id=donation.id, item_id=item.id))
     db.commit()
     return _out(donation, item_ids)

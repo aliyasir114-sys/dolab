@@ -1,0 +1,47 @@
+# DOLAB internal demo (notice #103; docs/ops/demo.md). TEST DATA ONLY: development settings,
+# SQLite and photos on a local volume, no backups. Not staging, not a release.
+# Use it with docker-compose.local.yml (your computer) or docker-compose.online.yml (a server).
+name: dolab-demo
+
+services:
+  api:
+    build: ../services/api
+    restart: unless-stopped
+    environment:
+      DOLAB_ENV: development
+      DOLAB_RESTORE_GENERATION: "0"
+      DOLAB_JWT_SECRET: ${DEMO_JWT_SECRET:?set DEMO_JWT_SECRET in demo/.env}
+      DOLAB_DATABASE_URL: sqlite:////data/dolab.db
+      DOLAB_MEDIA_DIR: /data/media
+      DOLAB_LEDGER_DIR: /data/ledger
+      DOLAB_EXPORT_TMP_DIR: /data/exports
+      DOLAB_CORS_ORIGINS: ${DEMO_ORIGIN:-http://localhost:3000}
+      # Only the site's server and Caddy, at fixed addresses, may pass the visitor's address on.
+      # Not the whole network: the host reaches the API from 172.30.0.1 (docs/ops/demo.md).
+      DOLAB_TRUSTED_PROXIES: 172.30.0.10/32,172.30.0.11/32
+    volumes:
+      - data:/data
+    networks: [demo]
+
+  web:
+    build:
+      context: ../apps/web
+      args:
+        NEXT_PUBLIC_API_URL: ${DEMO_PUBLIC_API_URL:-http://localhost:8000/v1}
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      DOLAB_API_URL: http://api:8000/v1
+      DOLAB_WEB_ORIGIN: ${DEMO_ORIGIN:-http://localhost:3000}
+    networks:
+      demo:
+        ipv4_address: 172.30.0.10
+
+volumes:
+  data:
+
+networks:
+  demo:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

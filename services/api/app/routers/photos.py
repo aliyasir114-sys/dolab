@@ -1,6 +1,7 @@
-from fastapi import APIRouter, HTTPException, Response, UploadFile, status
+from fastapi import APIRouter, HTTPException, Request, Response, UploadFile, status
 from sqlalchemy import func, select
 
+from .. import clock, idempotency, sync
 from ..config import settings
 from ..deps import CurrentUser, Db
 from ..media import VARIANTS, InvalidImage, process_image, signature_is_valid, signed_path
@@ -35,19 +36,24 @@ def _unavailable() -> HTTPException:
 
 
 @router.post("/items/{item_id}/photos", response_model=PhotoOut, status_code=status.HTTP_201_CREATED)
-def upload_photo(item_id: str, file: UploadFile, user: CurrentUser, db: Db) -> PhotoOut:
+def upload_photo(item_id: str, file: UploadFile, request: Request, user: CurrentUser, db: Db):
     """Attach a photo to one of the user's items.
 
     The file is checked by its real content, re-encoded (which removes location and device
     data), and stored privately together with a thumbnail.
     """
     # Lock the item so two uploads at once cannot both pass the per-item photo limit.
+    key = idempotency.key_from(request)
     item = _own_item(db, user.id, item_id, lock=True)
     data = file.file.read(settings.max_upload_bytes + 1)
     if len(data) > settings.max_upload_bytes:
         raise HTTPException(413, "photo is too large")
     if not data:
         raise HTTPException(422, "empty file")
+    # The same file sent again with the same key after a lost answer is stored once (step D3).
+    request_hash = idempotency.digest(request, data)
+    if (saved := idempotency.replay(db, user.id, key, request_hash)) is not None:
+        return saved
     count = db.scalar(select(func.count()).select_from(ItemPhoto).where(ItemPhoto.item_id == item.id))
     if count >= MAX_PHOTOS_PER_ITEM:
         raise HTTPException(status.HTTP_409_CONFLICT, f"an item can have at most {MAX_PHOTOS_PER_ITEM} photos")
@@ -78,15 +84,19 @@ def upload_photo(item_id: str, file: UploadFile, user: CurrentUser, db: Db) -> P
         width=processed.width,
         height=processed.height,
         size_bytes=len(processed.original),
+        seq=sync.next_seq(db, user.id),  # the user's row is locked by _own_item (app.sync)
+        created_at=clock.now(),  # set here, for the answer saved with an Idempotency-Key (step D3)
     )
     db.add(photo)
+    answer = _out(photo)
+    idempotency.remember(db, user.id, key, request_hash, status.HTTP_201_CREATED, answer)
     try:
         db.commit()
     except Exception:
         # Do not leave files behind without a database record pointing at them.
         delete_photo_files([photo])
         raise
-    return _out(photo)
+    return answer
 
 
 @router.get("/items/{item_id}/photos", response_model=list[PhotoOut])

@@ -1,0 +1,12 @@
+# DOLAB internal demo (notice #103): HTTPS from Let's Encrypt, one password for the whole site.
+{$DEMO_DOMAIN} {
+	basic_auth {
+		{$DEMO_USER} {$DEMO_PASSWORD_HASH}
+	}
+	header {
+		X-Robots-Tag "noindex, nofollow"
+	}
+	@api path /v1/* /health
+	reverse_proxy @api api:8000
+	reverse_proxy web:3000
+}

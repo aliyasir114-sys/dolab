@@ -1,0 +1,72 @@
+name: Mobile
+
+# The Android app (step G; docs/proposals/step-g-android.md, notice #110).
+on:
+  # By hand, to build an APK for a server of your choice (the trial, the internal demo).
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "The API address the APK calls, e.g. https://api.example (no trailing slash)"
+        required: true
+  push:
+    paths: ["apps/mobile/**", "apps/web/app/icon.svg", "packages/api-client/dart/**", ".github/workflows/mobile.yml"]
+  pull_request:
+    paths: ["apps/mobile/**", "apps/web/app/icon.svg", "packages/api-client/dart/**", ".github/workflows/mobile.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Pinned: a new Flutter can deprecate APIs, and the analysis fails on any notice.
+          flutter-version: 3.50.2
+          cache: true
+      - run: flutter --version
+      # sqflite_common_ffi (the local store tests) needs SQLite on the runner.
+      - run: sudo apt-get install -y libsqlite3-dev
+      - run: flutter pub get
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
+
+  # The installable app. Release mode, signed with a throwaway debug key: an APK to install by
+  # hand for the closed trial, never one for Google Play. Kept 14 days as the run's artifact.
+  apk:
+    needs: flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      # A push builds against an address that cannot exist, to prove the build; a run by hand
+      # gives the real one.
+      API_URL: ${{ github.event.inputs.api_url || 'https://api.invalid' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # 21: the Android lint of this Flutter's Gradle plugin calls List.removeLast (Java 21).
+          java-version: "21"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --release --dart-define=DOLAB_API_URL="$API_URL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dolab-android-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14

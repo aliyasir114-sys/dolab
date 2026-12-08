@@ -21,9 +21,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: The checker's own tests
+      - name: The checker's and the deploy gate's tests
         working-directory: ops
-        run: python -m unittest -v test_check_restore_generations
+        run: python -m unittest -v test_check_restore_generations test_deploy_gate
       - name: The register only grows
         env:
           EVENT: ${{ github.event_name }}

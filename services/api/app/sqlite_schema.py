@@ -22,10 +22,21 @@ ADDED_COLUMNS = {
     ("profiles", "version"): "BIGINT NOT NULL DEFAULT 0",  # migration 0008
     ("deletion_intents", "profile_version"): "BIGINT",  # migration 0008
     ("deletion_intents", "confirmed_at"): "DATETIME",  # migration 0008
+    ("items", "version"): "BIGINT NOT NULL DEFAULT 1",  # migration 0012
+    ("users", "change_seq"): "BIGINT NOT NULL DEFAULT 0",  # migration 0013
+    ("users", "tombstone_floor"): "BIGINT NOT NULL DEFAULT 0",  # migration 0013
+    ("items", "seq"): "BIGINT NOT NULL DEFAULT 0",  # migration 0013
+    ("item_photos", "seq"): "BIGINT NOT NULL DEFAULT 0",  # migration 0013
+    ("wear_logs", "seq"): "BIGINT NOT NULL DEFAULT 0",  # migration 0013
+    ("users", "settings_version"): "BIGINT NOT NULL DEFAULT 1",  # migration 0014
+    ("users", "settings_seq"): "BIGINT NOT NULL DEFAULT 0",  # migration 0014
 }
+# name: (table, statement). Only indexes on columns added after the table first existed.
 ADDED_INDEXES = {
-    "ix_deletion_intents_user_id": "CREATE INDEX IF NOT EXISTS ix_deletion_intents_user_id "
-                                   "ON deletion_intents (user_id, entity_type)",  # migration 0008
+    "ix_deletion_intents_user_id": ("deletion_intents", "CREATE INDEX IF NOT EXISTS ix_deletion_intents_user_id "
+                                    "ON deletion_intents (user_id, entity_type)"),  # migration 0008
+    **{f"ix_{t}_user_seq": (t, f"CREATE INDEX IF NOT EXISTS ix_{t}_user_seq ON {t} (user_id, seq)")
+       for t in ("items", "item_photos", "wear_logs")},  # migration 0013
 }
 
 
@@ -75,8 +86,8 @@ def ensure_sqlite_schema(engine: Engine) -> list[str]:
             for table, column in missing:
                 conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ADDED_COLUMNS[(table, column)]}"))
                 added.append(f"{table}.{column}")
-            for name, statement in ADDED_INDEXES.items():
-                if name not in {i["name"] for i in inspect(conn).get_indexes("deletion_intents")}:
+            for name, (table, statement) in ADDED_INDEXES.items():
+                if name not in {i["name"] for i in inspect(conn).get_indexes(table)}:
                     conn.execute(text(statement))
                     added.append(name)
     finally:

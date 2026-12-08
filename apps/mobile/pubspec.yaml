@@ -1,0 +1,48 @@
+name: dolab_mobile
+description: DOLAB for Android (step G; docs/proposals/step-g-android.md).
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Material is its own package from Flutter 3.47 (docs.flutter.dev, material-ui-and-cupertino-ui).
+  material_ui: ^1.10.0
+  http: ^1.2.2
+  http_parser: ^4.0.2
+  image_picker: ^1.1.2
+  # Below 13.1, which needs win32 6 while flutter_secure_storage 9 needs win32 5.
+  share_plus: ">=11.0.0 <13.1.0"
+  flutter_secure_storage: ^9.2.2
+  sqflite: ^2.4.1
+  path: ^1.9.0
+  dolab_api:
+    path: ../../packages/api-client/dart
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  sqflite_common_ffi: ^2.3.4
+
+flutter:
+  uses-material-design: true
+  # Design system v1.0 fonts, converted losslessly to TTF from the approved WOFF2 files in
+  # apps/web/public/fonts (Flutter does not read WOFF2). Licenses (OFL 1.1) beside them.
+  fonts:
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-Regular.ttf
+        - asset: assets/fonts/SpaceGrotesk-Bold.ttf
+          weight: 700

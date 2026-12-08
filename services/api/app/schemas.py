@@ -1,7 +1,7 @@
 import re
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
@@ -128,7 +128,14 @@ def _clean_currency(value: str | None) -> str | None:
     return value
 
 
+# A client-made identifier: a lowercase UUID, as the server makes them (step D3).
+CLIENT_ID = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+
+
 class ItemIn(BaseModel):
+    # Optional: a device that works offline names the item itself, so its queued changes can
+    # refer to it before the server has seen it (plan 4.8.2). 409 id_taken if it was ever used.
+    id: str | None = Field(default=None, pattern=CLIENT_ID)
     name: str = Field(min_length=1, max_length=120)
     category: str = Field(min_length=1, max_length=60)
     primary_color: str | None = Field(default=None, max_length=40)
@@ -143,6 +150,9 @@ class ItemIn(BaseModel):
 
 
 class ItemPatch(BaseModel):
+    # The item version this change was based on (step D1). Required: without it the server answers
+    # 428 (base_version_required); it is optional here only so that answer can name the problem.
+    base_version: str | None = Field(default=None, pattern=PROFILE_VERSION)
     name: str | None = Field(default=None, min_length=1, max_length=120)
     category: str | None = Field(default=None, min_length=1, max_length=60)
     primary_color: str | None = Field(default=None, max_length=40)
@@ -154,6 +164,15 @@ class ItemPatch(BaseModel):
     currency: str | None = None
 
     _currency = field_validator("currency")(_clean_currency)
+
+
+class FieldConflict(BaseModel):
+    """A field another write changed since base_version, that this PATCH changed again. This
+    PATCH's value was applied (decision 6a); server_value_replaced is the one it replaced."""
+
+    field: str
+    server_value_replaced: Any
+    your_value: Any
 
 
 class ItemOut(BaseModel):
@@ -176,6 +195,17 @@ class ItemOut(BaseModel):
     last_worn_at: date | None
     # Short-lived signed link to the first photo's thumbnail, if the item has a photo.
     cover_thumb_url: str | None = None
+    # "<restore generation>.<counter>": send it back as base_version with the next PATCH.
+    version: str
+
+    @field_validator("version", mode="before")
+    @classmethod
+    def _version_token(cls, value: object) -> object:
+        if isinstance(value, int) and not isinstance(value, bool):
+            from .item_version import token  # imports the settings; schemas stay importable without them
+
+            return token(value)
+        return value
 
     @computed_field
     @property
@@ -222,3 +252,78 @@ class DashboardOut(BaseModel):
     colors: dict[str, int]
     worn_this_month: int
     usage_ratio: float | None
+
+
+class ItemPatchOut(ItemOut):
+    """The item after a PATCH, and the fields where it replaced another write's value."""
+
+    conflicts: list[FieldConflict] = []
+
+
+class SettingsOut(BaseModel):
+    """The account's settings and their version ("<generation>.<counter>"; decision D-Q4)."""
+
+    locale: Locale
+    timezone: str
+    version: str
+
+
+class SettingsPatch(AccountPatch):
+    # Required: without it the server answers 428 (base_version_required), as for an item.
+    base_version: str | None = Field(default=None, pattern=PROFILE_VERSION)
+
+
+class SettingsPatchOut(SettingsOut):
+    conflicts: list[FieldConflict] = []
+
+
+class SyncPhoto(BaseModel):
+    """A photo's details for the sync: no links (they expire); ask for them when showing it."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    item_id: str
+    content_type: str
+    width: int
+    height: int
+    size_bytes: int
+    created_at: datetime
+
+
+class SyncWear(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    item_id: str
+    worn_on: date
+
+
+class SyncDeleted(BaseModel):
+    """A deleted item (its photos and wear logs go with it on the device) or photo."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    entity_type: Literal["item", "photo"]
+    entity_id: str
+
+
+class SyncChange(BaseModel):
+    """One changed row in its current state, at the change number it last took. Exactly one of
+    item, photo, wear, deleted and settings is set, as `type` says. A full sync (no cursor)
+    always carries the settings, even if they never changed (seq 0)."""
+
+    seq: int
+    type: Literal["item", "photo", "wear", "deleted", "settings"]
+    item: ItemOut | None = None
+    photo: SyncPhoto | None = None
+    wear: SyncWear | None = None
+    deleted: SyncDeleted | None = None
+    settings: SettingsOut | None = None
+
+
+class SyncPage(BaseModel):
+    changes: list[SyncChange]
+    # Keep it with the changes applied (in the same local transaction), and send it next time.
+    next_cursor: str
+    has_more: bool

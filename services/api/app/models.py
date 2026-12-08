@@ -15,6 +15,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
+    Text,
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -60,6 +61,16 @@ class User(Base):
     # profile, and kept when the profile row is gone. The API shows it with the restore
     # generation as "<generation>.<counter>" (app.profile_version).
     profile_version: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+    # The user's change counter (plan 4.8.2, step D2): every changed item, photo and wear log, and
+    # every deletion record, takes the next value, under this row's lock (app.sync).
+    change_seq: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+    # The highest seq of a deletion record purged after 90 days: a cursor below it must sync from
+    # scratch, or it would miss deletions (plan 4.8.2).
+    tombstone_floor: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+    # The settings (locale, timezone) have their own version, like an item's, and take a change
+    # number when they change (decision D-Q4, step D2b; app.account_settings).
+    settings_version: Mapped[int] = mapped_column(BigInteger, default=1, server_default="1")
+    settings_seq: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
@@ -115,6 +126,7 @@ class Profile(Base):
 
 class Item(Base):
     __tablename__ = "items"
+    __table_args__ = (Index("ix_items_user_seq", "user_id", "seq"),)
 
     id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id"), index=True)
@@ -133,12 +145,60 @@ class Item(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
     wear_count: Mapped[int] = mapped_column(Integer, default=0)
     last_worn_at: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # Raised by every write that changes a field a client edits (PATCH, a donation), with one
+    # item_field_changes row per changed field. The API shows it with the restore generation as
+    # "<generation>.<counter>" (app.item_version; plan 4.8.1, step D1).
+    version: Mapped[int] = mapped_column(BigInteger, default=1, server_default="1")
+    # users.change_seq at the item's last change (step D2).
+    seq: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+
+
+class ItemFieldChange(Base):
+    """Which fields of an item a write changed, and the item version it made (plan 4.8.1). Names
+    only, never values. Removed with the item by the foreign key's ON DELETE CASCADE, so every
+    deletion path (the API, the reconciliation, the restore) removes them without naming them."""
+
+    __tablename__ = "item_field_changes"
+
+    item_id: Mapped[str] = mapped_column(_ID, ForeignKey("items.id", ondelete="CASCADE"), primary_key=True)
+    version: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    field: Mapped[str] = mapped_column(String(40), primary_key=True)
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class SettingsFieldChange(Base):
+    """Which settings a write changed, and the settings version it made (decision D-Q4). Names
+    only. Removed with the account by the foreign key's ON DELETE CASCADE."""
+
+    __tablename__ = "settings_field_changes"
+
+    user_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    version: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    field: Mapped[str] = mapped_column(String(40), primary_key=True)
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class IdempotencyKey(Base):
+    """A write the client may send again after a lost answer (plan 4.8.2, step D3): its key, a
+    hash of what was asked, and the answer given. Kept 24 hours; removed with the account by
+    the foreign key's ON DELETE CASCADE. The answer holds what the write returned (an item, a
+    photo's details, the settings), never the profile."""
+
+    __tablename__ = "idempotency_keys"
+
+    user_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    key: Mapped[str] = mapped_column(String(36), primary_key=True)
+    request_hash: Mapped[str] = mapped_column(String(64))
+    status_code: Mapped[int] = mapped_column(Integer)
+    response_body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class ItemPhoto(Base):
     """A private photo of an item. Files are reached only through short-lived signed URLs."""
 
     __tablename__ = "item_photos"
+    __table_args__ = (Index("ix_item_photos_user_seq", "user_id", "seq"),)
 
     id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
     item_id: Mapped[str] = mapped_column(_ID, ForeignKey("items.id"), index=True)
@@ -151,6 +211,7 @@ class ItemPhoto(Base):
     height: Mapped[int] = mapped_column(Integer)
     size_bytes: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    seq: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")  # step D2
 
 
 class ItemStatusChange(Base):
@@ -173,12 +234,33 @@ class ItemStatusChange(Base):
 class WearLog(Base):
     __tablename__ = "wear_logs"
     # One wear per item per day: a double tap cannot inflate the count.
-    __table_args__ = (UniqueConstraint("item_id", "worn_on", name="uq_wear_item_day"),)
+    __table_args__ = (
+        UniqueConstraint("item_id", "worn_on", name="uq_wear_item_day"),
+        Index("ix_wear_logs_user_seq", "user_id", "seq"),
+    )
 
     id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id"), index=True)
     item_id: Mapped[str] = mapped_column(_ID, ForeignKey("items.id"), index=True)
     worn_on: Mapped[date] = mapped_column(Date)
+    seq: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")  # step D2
+
+
+class Tombstone(Base):
+    """A deleted item or photo, for the sync (plan 4.8.2, decision D-Q3). Identifiers only.
+
+    Written by dolab.apply_deletion (and its Python twin) in the deletion's own transaction, so
+    the server, the reconciliation and the restore all leave one. An item's photos and wear logs
+    have none: a device removes them with the item. An account deletion removes the user's."""
+
+    __tablename__ = "tombstones"
+    __table_args__ = (Index("ix_tombstones_user_seq", "user_id", "seq"),)
+
+    entity_type: Mapped[str] = mapped_column(String(10), primary_key=True)
+    entity_id: Mapped[str] = mapped_column(_ID, primary_key=True)
+    user_id: Mapped[str] = mapped_column(_ID)
+    seq: Mapped[int] = mapped_column(BigInteger)
+    deleted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class Donation(Base):

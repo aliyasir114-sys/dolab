@@ -4,6 +4,7 @@ import os
 import re
 import tempfile
 from dataclasses import dataclass
+from email.utils import parseaddr
 from urllib.parse import urlparse
 
 from . import ledger
@@ -56,6 +57,17 @@ class Settings:
     # after it. Injected by the deploy gate from ops/restore-generations.json; required in
     # staging and production, 0 in development and tests.
     restore_generation: int = 0
+    # The site's public address (e.g. https://dolab.app), for links in emails. Optional: without
+    # it, the reset email gives the code only. Never carries a code or token (notice #123).
+    web_url: str = ""
+    # Outgoing email over SMTP (notice #127): Mailpit for the local staging, Amazon SES SMTP later.
+    # No host: messages stay in memory (tests) and development prints the reset code to its log.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_tls: str = "starttls"  # "starttls", "tls" (implicit, port 465) or "none" (not in production)
+    smtp_user: str = ""
+    smtp_password: str = ""
+    mail_from: str = ""
 
 
 def load_settings() -> Settings:
@@ -93,6 +105,8 @@ def load_settings() -> Settings:
         cors_origins=_cors_origins(os.getenv("DOLAB_CORS_ORIGINS", "")),
         trusted_proxies=_trusted_proxies(os.getenv("DOLAB_TRUSTED_PROXIES", "")),
         restore_generation=_restore_generation(environment),
+        web_url=_web_url(os.getenv("DOLAB_WEB_URL", ""), environment),
+        **_smtp_settings(environment),
     )
 
 
@@ -202,6 +216,57 @@ def _trusted_proxies(raw: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Ne
         except ValueError as error:
             raise RuntimeError(f"DOLAB_TRUSTED_PROXIES: not an address or range: {part!r}") from error
     return tuple(networks)
+
+
+def _smtp_settings(environment: str) -> dict:
+    """DOLAB_SMTP_*: optional; when DOLAB_SMTP_HOST is set, DOLAB_MAIL_FROM is required."""
+    host = os.getenv("DOLAB_SMTP_HOST", "").strip()
+    if not host:
+        for name in ("DOLAB_SMTP_PORT", "DOLAB_SMTP_TLS", "DOLAB_SMTP_USER", "DOLAB_SMTP_PASSWORD"):
+            if os.getenv(name):
+                raise RuntimeError(f"{name} is set but DOLAB_SMTP_HOST is not")
+        return {}
+    if not re.fullmatch(r"[A-Za-z0-9.-]{1,253}", host):
+        raise RuntimeError("DOLAB_SMTP_HOST must be a host name or address")
+    tls = os.getenv("DOLAB_SMTP_TLS", "starttls")
+    if tls not in ("starttls", "tls", "none"):
+        raise RuntimeError("DOLAB_SMTP_TLS must be 'starttls', 'tls' or 'none'")
+    if tls == "none" and environment == "production":
+        # Reset codes would cross the network in clear text.
+        raise RuntimeError("DOLAB_SMTP_TLS cannot be 'none' in production")
+    port = _positive_int("DOLAB_SMTP_PORT", {"starttls": 587, "tls": 465, "none": 25}[tls])
+    if port > 65535:
+        raise RuntimeError("DOLAB_SMTP_PORT must be at most 65535")
+    user, password = os.getenv("DOLAB_SMTP_USER", ""), os.getenv("DOLAB_SMTP_PASSWORD", "")
+    if bool(user) != bool(password):
+        raise RuntimeError("DOLAB_SMTP_USER and DOLAB_SMTP_PASSWORD go together")
+    if user and tls == "none":
+        raise RuntimeError("DOLAB_SMTP_USER needs TLS: the password would cross the network in clear text")
+    mail_from = os.getenv("DOLAB_MAIL_FROM", "").strip()
+    _name, address = parseaddr(mail_from)
+    if not re.fullmatch(r"[^@\s<>]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", address) or "\n" in mail_from or "\r" in mail_from:
+        raise RuntimeError("DOLAB_MAIL_FROM must be an address, e.g. 'DOLAB <no-reply@dolab.app>'")
+    return {
+        "smtp_host": host,
+        "smtp_port": port,
+        "smtp_tls": tls,
+        "smtp_user": user,
+        "smtp_password": password,
+        "mail_from": mail_from,
+    }
+
+
+def _web_url(raw: str, environment: str) -> str:
+    """The site's origin for email links: https (http only for localhost outside production),
+    no path, query or fragment, no trailing slash."""
+    url = raw.strip().rstrip("/")
+    if not url:
+        return ""
+    # A local staging (notice #129) runs the site on http://localhost; production never does.
+    local = environment != "production" and re.fullmatch(r"http://(localhost|127\.0\.0\.1)(:\d{1,5})?", url)
+    if not (local or re.fullmatch(r"https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:\d{1,5})?", url)):
+        raise RuntimeError(f"DOLAB_WEB_URL must be the site's https origin, e.g. https://dolab.app; got {raw!r}")
+    return url
 
 
 def _cors_origins(raw: str) -> tuple[str, ...]:

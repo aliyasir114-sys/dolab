@@ -1,11 +1,11 @@
 from datetime import timedelta
 
-from fastapi import APIRouter, HTTPException, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response, status
 from fastapi.responses import FileResponse
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from .. import clock
+from .. import account_settings, clock, idempotency, item_version, sync
 from ..config import settings
 
 from ..deps import CurrentUser, Db, client_ip
@@ -37,6 +37,9 @@ from ..schemas import (
     RefreshIn,
     RegisterIn,
     ResetPasswordIn,
+    SettingsOut,
+    SettingsPatch,
+    SettingsPatchOut,
     TokenOut,
     UserOut,
 )
@@ -166,7 +169,7 @@ def logout(body: RefreshIn, db: Db) -> Response:
 
 
 @router.post("/auth/password/forgot", status_code=status.HTTP_202_ACCEPTED)
-def forgot_password(body: ForgotPasswordIn, db: Db) -> dict[str, str]:
+def forgot_password(body: ForgotPasswordIn, db: Db, background: BackgroundTasks) -> dict[str, str]:
     """Email a single-use reset code. The answer is the same whether or not the email is registered."""
     answer = {"detail": "if this email is registered, a reset code has been sent"}
     if not reset_limiter.allow(body.email):
@@ -189,7 +192,8 @@ def forgot_password(body: ForgotPasswordIn, db: Db) -> dict[str, str]:
         )
     )
     db.commit()
-    send_password_reset(user.email, code, user.locale)
+    # After the response: its time must not depend on whether the email is registered.
+    background.add_task(send_password_reset, user.email, code, user.locale)
     return answer
 
 
@@ -231,11 +235,51 @@ def me(user: CurrentUser) -> User:
 
 @router.patch("/me", response_model=UserOut)
 def update_me(body: AccountPatch, user: CurrentUser, db: Db) -> User:
-    """Change account settings: language for emails, and time zone (which decides the day a wear counts on)."""
-    for field, value in body.model_dump(exclude_unset=True, exclude_none=True).items():
-        setattr(user, field, value)
+    """Change account settings: language for emails, and time zone (which decides the day a wear counts on).
+    Without a version: the change applies and is recorded for the sync (app.account_settings)."""
+    try:
+        saved, _ = account_settings.write(db, user.id, body.model_dump(exclude_unset=True), None)
+    except LookupError:
+        raise _account_gone() from None
     db.commit()
-    return user
+    return saved
+
+
+@router.get("/me/settings", response_model=SettingsOut)
+def get_settings(user: CurrentUser) -> SettingsOut:
+    return SettingsOut(locale=user.locale, timezone=user.timezone, version=account_settings.token(user))
+
+
+@router.patch("/me/settings", response_model=SettingsPatchOut)
+def patch_settings(body: SettingsPatch, request: Request, user: CurrentUser, db: Db):
+    """Change the settings based on the version last read (decision D-Q4): 428 without it, 409
+    stale_generation or unknown_version when it cannot be used; a setting another device changed
+    since is still changed, and listed in `conflicts` with the value it replaced."""
+    if body.base_version is None:
+        raise HTTPException(status.HTTP_428_PRECONDITION_REQUIRED, {"code": "base_version_required"})
+    key = idempotency.key_from(request)
+    request_hash = idempotency.digest(request, idempotency.json_payload(body))
+    generation, base = item_version.parse(body.base_version)
+    user_id = user.id
+    if not sync.lock_user(db, user_id):  # first, as every write (app.sync); then the key (step D3)
+        raise _account_gone()
+    if (saved := idempotency.replay(db, user_id, key, request_hash)) is not None:
+        return saved
+    current = db.scalar(select(User.settings_version).where(User.id == user_id))
+    if current is None:
+        raise _account_gone()
+    if generation != item_version.generation() or not 1 <= base <= current:
+        code = "stale_generation" if generation != item_version.generation() else "unknown_version"
+        raise HTTPException(status.HTTP_409_CONFLICT, {"code": code, "version": item_version.token(current)})
+    try:
+        saved, conflicts = account_settings.write(db, user_id, body.model_dump(exclude_unset=True), base)
+    except LookupError:
+        raise _account_gone() from None
+    answer = SettingsPatchOut(locale=saved.locale, timezone=saved.timezone, version=account_settings.token(saved),
+                              conflicts=conflicts)
+    idempotency.remember(db, user_id, key, request_hash, status.HTTP_200_OK, answer)
+    db.commit()
+    return answer
 
 
 @router.get("/me/export")
