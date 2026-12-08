@@ -32,14 +32,23 @@ def test_each_language_is_complete_and_points_the_right_way(locale, lang, direct
     email = password_reset(CODE, locale, 30)
     assert email.html.startswith(f'<!DOCTYPE html>\n<html lang="{lang}" dir="{direction}">')
     assert CODE in email.text.splitlines()  # alone on its line, easy to copy
-    parsed = Parsed(email.html)
+    parsed = Parsed(email.html.replace("<wbr>", ""))
     assert CODE in parsed.text
     # The code reads left to right in both languages.
-    assert re.search(rf'<td dir="ltr"[^>]*>{re.escape(CODE)}</td>', email.html)
+    assert re.search(rf'<td dir="ltr"[^>]*>{re.escape(CODE)}</td>', email.html.replace("<wbr>", ""))
     # Every sentence of the plain-text part is in the HTML part too.
     for line in email.text.splitlines():
         if line and line != "-- ":
             assert line in parsed.text, line
+
+
+def test_the_code_wraps_in_groups_and_copies_whole():
+    html = password_reset(CODE, "ar", 30).html
+    cell = re.search(r'<td dir="ltr"[^>]*>(.*?)</td>', html).group(1)
+    groups = cell.split("<wbr>")
+    assert "".join(groups) == CODE
+    assert [len(g) for g in groups] == [11, 11, 11, 10]
+    assert "overflow-wrap:anywhere" in html and "break-all" not in html
 
 
 def test_arabic_for_an_unknown_language():
@@ -80,7 +89,7 @@ def test_without_a_site_address_there_is_no_link():
 
 def test_text_is_escaped():
     email = password_reset("<b>&", "en", 30, "https://dolab.app")
-    assert "<b>&" not in email.html and "&lt;b&gt;&amp;" in email.html
+    assert "<b>&" not in email.html and "&lt;b&gt;&amp;" in email.html.replace("<wbr>", "")
 
 
 @pytest.mark.parametrize("n, text", [
@@ -129,4 +138,4 @@ def test_the_sent_email_has_both_parts(client):
     message = mailer.sent[-1]
     assert message.subject == "رمز إعادة تعيين كلمة مرور دولاب"
     code = re.search(r"^([A-Za-z0-9_-]{30,})$", message.body, re.MULTILINE).group(1)
-    assert code in message.html
+    assert code in message.html.replace("<wbr>", "")
