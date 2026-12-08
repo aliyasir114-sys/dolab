@@ -257,12 +257,13 @@ def _smtp_settings(environment: str) -> dict:
 
 
 def _web_url(raw: str, environment: str) -> str:
-    """The site's origin for email links: https (http only for localhost outside staging and
-    production), no path, query or fragment, no trailing slash."""
+    """The site's origin for email links: https (http only for localhost outside production),
+    no path, query or fragment, no trailing slash."""
     url = raw.strip().rstrip("/")
     if not url:
         return ""
-    local = environment not in ("staging", "production") and re.fullmatch(r"http://(localhost|127\.0\.0\.1)(:\d{1,5})?", url)
+    # A local staging (notice #129) runs the site on http://localhost; production never does.
+    local = environment != "production" and re.fullmatch(r"http://(localhost|127\.0\.0\.1)(:\d{1,5})?", url)
     if not (local or re.fullmatch(r"https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:\d{1,5})?", url)):
         raise RuntimeError(f"DOLAB_WEB_URL must be the site's https origin, e.g. https://dolab.app; got {raw!r}")
     return url
