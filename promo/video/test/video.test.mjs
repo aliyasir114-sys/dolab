@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { OUT_DIR, frameAt, greyOnly, loudness, probe } from "../scripts/lib.mjs";
+import { OUT_DIR, frameAt, greyFrame, loudness, probe } from "../scripts/lib.mjs";
 import { NARRATION } from "../composition/narration.js";
 
 const LANGS = (process.env.PROMO_LANGS ?? "ar").split(",");
@@ -30,8 +30,8 @@ for (const lang of LANGS) {
     const spoken = await loudness(file, snap.at + 1, snap.at + 8), musicOnly = await loudness(file, 30.5, 34.5);
     assert.ok(spoken.I - musicOnly.I >= 4, `voice ${spoken.I} vs music ${musicOnly.I}`);
     for (const t of [3.5, 15, 86]) {
-      const g = await greyOnly(await frameAt(file, t), 10); // tolerance 10: chroma subsampling in yuv420p
-      assert.ok(g.ok, `frame ${t}s spread ${g.worst}`);
+      const g = await greyFrame(await frameAt(file, t)); // H.264 rings a few pixels at white-on-black edges
+      assert.ok(g.ok, `frame ${t}s: worst ${g.worst}, ${g.over} px past 10`);
     }
   });
 }

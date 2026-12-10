@@ -97,6 +97,33 @@ export async function greyOnly(png, tol = 6) {
   return { ok: worst <= tol, worst };
 }
 
+/**
+ * A decoded video frame is grey. H.264 in yuv420p rings at sharp white-on-black edges, tinting a few pixels
+ * by a few levels; so a frame passes when at most `share` of its pixels are past `tol` and none past `max`.
+ * Real colour (a photo left in colour, a coloured element) fails one or the other by far.
+ * The strict check, before encoding, is greyOnly on the stage itself.
+ */
+export async function greyFrame(png, { tol = 10, share = 0.001, max = 32 } = {}) {
+  const { spawn } = await import("node:child_process");
+  const raw = await new Promise((resolve, reject) => {
+    const ff = spawn("ffmpeg", ["-loglevel", "error", "-i", "pipe:0", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"]);
+    const out = [];
+    ff.stdout.on("data", (d) => out.push(d));
+    ff.on("error", reject);
+    ff.on("close", (c) => (c === 0 ? resolve(Buffer.concat(out)) : reject(new Error(`ffmpeg ${c}`))));
+    ff.stdin.end(png);
+  });
+  let worst = 0, over = 0;
+  for (let i = 0; i < raw.length; i += 3) {
+    const r = raw[i], g = raw[i + 1], b = raw[i + 2];
+    const sp = Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b));
+    if (sp > worst) worst = sp;
+    if (sp > tol) over++;
+  }
+  const pixels = raw.length / 3;
+  return { ok: worst <= max && over / pixels <= share, worst, over, share: over / pixels };
+}
+
 /** Text boxes on the stage: every visible element holding its own text. */
 export async function textBoxes(page) {
   return page.evaluate(() => {

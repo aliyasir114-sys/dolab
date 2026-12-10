@@ -1,7 +1,7 @@
 // Check a rendered video against the spec and write a 3x3 contact sheet (one frame per scene).
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { OUT_DIR, frameAt, greyOnly, isMain, loudness, probe } from "./lib.mjs";
+import { OUT_DIR, frameAt, greyFrame, isMain, loudness, probe } from "./lib.mjs";
 import { SCENES } from "../composition/timeline.js";
 
 export async function check(lang) {
@@ -14,7 +14,7 @@ export async function check(lang) {
   if (p.codec_name !== "h264" || p.pix_fmt !== "yuv420p") problems.push(`${p.codec_name}/${p.pix_fmt}`);
   if (p.audioStream?.codec_name !== "aac") problems.push("no AAC audio");
   else { const l = await loudness(file); if (Math.abs(l.I + 14) > 1.5 || l.peak > -0.5) problems.push(`loudness ${l.I} LUFS, peak ${l.peak}`); }
-  for (const t of [3.5, 15, 86]) { const g = await greyOnly(await frameAt(file, t), 10); if (!g.ok) problems.push(`colour at ${t}s (${g.worst})`); }
+  for (const t of [3.5, 15, 86]) { const g = await greyFrame(await frameAt(file, t)); if (!g.ok) problems.push(`colour at ${t}s (worst ${g.worst}, ${g.over} px)`); }
   const mids = SCENES.map((s) => (s.start + s.end) / 2);
   const sheet = path.join(OUT_DIR, `contact-${lang}.png`);
   const sel = mids.map((t) => `between(t\\,${t - 0.02}\\,${t + 0.02})`).join("+");
