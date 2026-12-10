@@ -4,29 +4,29 @@
 // `sub: false` for lines already written on screen (hook, the "soon" caption over its cards, call to action).
 
 export const VOICES = {
-  w: { name: "Jessica", id: "cgSgspJ2msm6clMCkdW9" }, // ElevenLabs premade voice, Ali's choice 2026-12-10
-  m: { name: "Liam", id: "TX3LPaxmHKxFdv7VOQHJ" },
+  // ElevenLabs premade voices, Ali's choice 2026-12-10. tag: a tone direction read by eleven_v3, put before every line.
+  w: { name: "Jessica", id: "cgSgspJ2msm6clMCkdW9", stability: 0.5 },
+  m: { name: "Liam", id: "TX3LPaxmHKxFdv7VOQHJ", stability: 1.0, tag: "[calm, confident]", tempo: 1.08 }, // "steady" sample (Ali 2026-12-10), a touch faster to fit
 };
 export const VOICE_MODEL = "eleven_v3";
 
 export const NARRATION = {
   ar: [
     { id: "hook-w", scene: "hook", speaker: "w", at: 0.3, text: "دولابك مليان…", say: "[curious] دولابك مليان…", sub: false },
-    { id: "hook-m", scene: "hook", speaker: "m", at: 1.95, text: "وما عندك شي تلبسه؟", sub: false },
+    { id: "hook-m", scene: "hook", speaker: "m", at: 2.2, text: "وما عندك شي تلبسه؟", sub: false },
     { id: "problem-m", scene: "problem", speaker: "m", at: 4.4, text: "نفس القطع كل يوم، والباقي منسي في آخر الدولاب." },
-    { id: "problem-w", scene: "problem", speaker: "w", at: 8.4, text: "المشكلة ليست في ملابسك… بل في أنك لا تراها." },
-    { id: "logo-w", scene: "logo", speaker: "w", at: 12.3, text: "نقدّم لكم… دولاب.", say: "[excited] نقدّم لكم… دولاب." },
-    { id: "logo-m", scene: "logo", speaker: "m", at: 15.45, text: "دولابك الذكي، في جيبك." },
+    { id: "problem-w", scene: "problem", speaker: "w", at: 9.0, text: "المشكلة ليست في ملابسك… بل في أنك لا تراها." },
+    { id: "logo-w", scene: "logo", speaker: "w", at: 12.6, text: "نقدّم لكم… دولاب.", say: "[excited] نقدّم لكم… دولاب." },
+    { id: "logo-m", scene: "logo", speaker: "m", at: 15.75, text: "دولابك الذكي، في جيبك." },
     { id: "snap-w", scene: "snap", speaker: "w", at: 19, text: "صوّري فستانك، واكتبي اسمه ونوعه ولونه… وخلاص. في ثوانٍ يصير في دولابك الرقمي، بصورته وتفاصيله، معك أينما كنتِ." },
     { id: "sorted-m", scene: "sorted", speaker: "m", at: 36, text: "كل قطعة في مكانها: متاحة، في الغسيل، أو مخزّنة. بضغطة واحدة تعرف ماذا تلبس اليوم." },
     { id: "story-m", scene: "story", speaker: "m", at: 50.8, text: "لبست قميصك اليوم؟ اضغط «ارتديتها اليوم»، ودولاب يسجّل كم مرة لبسته، ومتى آخر مرة." },
     { id: "insight-w", scene: "insight", speaker: "w", at: 63, text: "وشاشة الإحصائيات تكشف الحقيقة: ماذا نلبس فعلاً، وماذا نسينا، وما هي ألوان دولابنا." },
-    { id: "soon-m", scene: "soon", speaker: "m", at: 75.2, text: "وقريباً: مستشار أزياء يقترح إطلالتك…", say: "وقريباً: مستشار أزياء يقترح إطلالتك،" , sub: false },
-    { id: "soon-w", scene: "soon", speaker: "w", at: 78.85, text: "وجرّبيها قبل أن تلبسيها…", say: "وجرّبيها قبل أن تلبسيها،" , sub: false },
-    { id: "soon-m2", scene: "soon", speaker: "m", at: 81.35, text: "وتراث أزياء العالم." , sub: false },
-    { id: "cta-w", scene: "cta", speaker: "w", at: 83.4, text: "دولاب.", sub: false },
-    { id: "cta-m", scene: "cta", speaker: "m", at: 84.6, text: "ابدأ الآن على dolab.app", say: "ابدأ الآن على دولاب دوت آب", sub: false },
-    { id: "cta-w2", scene: "cta", speaker: "w", at: 87.2, text: "وقريباً على أندرويد.", sub: false },
+    { id: "soon-m", scene: "soon", speaker: "m", at: 75.1, text: "وقريباً: مستشار أزياء يقترح إطلالتك…", say: "وقريباً: مستشار أزياء يقترح إطلالتك،" , sub: false },
+    { id: "soon-w", scene: "soon", speaker: "w", at: 78.8, text: "وجرّبيها قبل أن تلبسيها…", say: "وجرّبيها قبل أن تلبسيها،" , sub: false },
+    { id: "soon-m2", scene: "soon", speaker: "m", at: 81.7, text: "وتراث أزياء العالم." , sub: false },
+    { id: "cta-m", scene: "cta", speaker: "m", at: 83.75, text: "ابدأ الآن على dolab.app", say: "ابدأ الآن على دولاب دوت آب", sub: false },
+    { id: "cta-w2", scene: "cta", speaker: "w", at: 86.2, text: "وقريباً على أندرويد.", sub: false },
   ],
   en: [], // the English narration comes with the English version
 };
