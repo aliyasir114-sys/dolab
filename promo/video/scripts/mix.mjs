@@ -10,7 +10,7 @@ import { DURATION } from "../composition/timeline.js";
 import { VOICE_DIR } from "./voice.mjs";
 import { music } from "./music.mjs";
 
-export const MUSIC_GAIN = 0.3; // the bed's level before ducking (the music sits near -14 LUFS on its own)
+export const MUSIC_GAIN = 0.24; // the bed's level before ducking (the music sits near -14 LUFS on its own)
 
 export async function mix(lang) {
   const silent = path.join(OUT_DIR, `dolab-promo-${lang}.silent.mp4`);

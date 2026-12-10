@@ -44,10 +44,11 @@ window.ready = (async () => {
 
 // The words being spoken, on a dark band just above the platform UI (bottom 420 px), with the speaker's name above
 // it. Karaoke style: words already said are white, the rest grey, timed in proportion to their length.
-function subtitle(sub, t) {
+// A scene may move it (subtitleBottom: speaker → px), as the split screen does for the person in the top half.
+function subtitle(sub, t, bottom = 430) {
   if (!sub) return;
   const wrap = document.createElement("div");
-  wrap.style.cssText = "position:absolute;left:60px;right:60px;bottom:430px;text-align:center";
+  wrap.style.cssText = `position:absolute;left:60px;right:60px;bottom:${bottom}px;text-align:center`;
   const who = document.createElement("div");
   who.className = "speaker";
   who.style.cssText = "display:inline-block;margin-bottom:10px;padding:4px 22px;border-radius:999px;background:#F5F5F5;color:#080808;font-size:32px;font-weight:700";
@@ -93,6 +94,7 @@ window.seek = async (t) => {
   if (m) await m.render(root, p, { lang, dir: dir(lang), copy: COPY[lang], shots, asset, photo, taps, manifest, t, scene, voice: voiceLine,
     mouth: (who, x = t) => mouthOf(NARRATION[lang] ?? [], timing, envelope, who, x) });
   else placeholder(root, scene.id);
-  subtitle(activeSub(NARRATION[lang] ?? [], timing, t), t);
+  const sub = activeSub(NARRATION[lang] ?? [], timing, t);
+  subtitle(sub, t, (sub && m?.subtitleBottom?.(sub.speaker)) ?? 430);
   await waitImages(stage);
 };

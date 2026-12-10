@@ -32,7 +32,9 @@ for (const lang of LANGS) {
         assert.ok(b, `${l.id}: no subtitle`);
         assert.ok(l.text.startsWith(b.text.split(" ")[0]), `${l.id}: "${b.text}"`);
         assert.equal(b.speaker, l.speaker);
-        assert.ok(b.top >= 1300 && b.bottom <= 1500, `${l.id}: ${Math.round(b.top)}–${Math.round(b.bottom)}`);
+        // The opening split screen puts Rana's words in her own (top) half, above the line between the two rooms.
+        const band = l.scene === "chaos" && l.speaker === "rana" ? [700, 960] : [1300, 1500];
+        assert.ok(b.top >= band[0] && b.bottom <= band[1], `${l.id}: ${Math.round(b.top)}–${Math.round(b.bottom)}`);
         assert.ok(b.left >= 40 && b.right <= 1040, `${l.id}: ${Math.round(b.left)}–${Math.round(b.right)}`);
         assert.ok(b.bottom - b.top <= 100, `${l.id}: "${b.text}" wraps (${Math.round(b.bottom - b.top)} px)`);
       }

@@ -6,6 +6,9 @@ import { act, dim, divider, marks } from "../story.js";
 import { ease, step } from "../timeline.js";
 
 const TOP = [0, 0, 1080, 955], BOTTOM = [0, 965, 1080, 955];
+
+/** Each subtitle sits in its speaker's half: Rana's in the top one. */
+export const subtitleBottom = (who) => (who === "rana" ? 1920 - TOP[3] + 50 : undefined);
 const RANA_TRIES = [["dress", "#7A3FA0"], ["shirt", "#B5D334"], ["skirt", "#E8457C"], ["dress", "#2E8FD8"]];
 const KHALED_TRIES = [["shirt", "#F2C230"], ["jacket", "#7A3FA0"], ["shirt", "#1FB5A8"], ["jacket", "#F07F23"]];
 
