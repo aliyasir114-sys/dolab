@@ -14,9 +14,9 @@ orphans) start with a DRY RUN and apply only once a dry run has finished cleanly
 mark is kept in SCHEDULER_STATE_DIR (a volume), so a restart does not repeat the gate. Until
 then each scheduled run is a dry run again. Any non-zero exit is logged as an ALERT line.
 
-The orphan job reads the API's full settings and uses the API's own database role and storage
-identity, so it cannot run here, where the API's secrets are refused. Its set runs in its own
-"api-jobs" container, which holds exactly what the "api" container holds.
+The orphan job uses the API's database role and photo-storage identity. Its set runs in a separate
+"api-jobs" container with only those settings; the child gets an explicit allowlist, not the
+container's full environment.
 
 Each job runs as its own process with only its own settings (JOBS below): the queue gets the file
 cleaner's database role and storage identity, reconciliation the reconciler's role, the ledger
@@ -67,8 +67,19 @@ JOBS = {
         "command": ["python", "-m", "app.jobs.tombstones"],
         "env": {**COMMON, "DOLAB_RECONCILER_DATABASE_URL": "RECONCILER_DATABASE_URL"},
     },
-    # The API's own job: its whole environment (the "api-jobs" container's, the API's settings).
-    "orphans": {"command": ["python", "-m", "app.jobs.orphans"], "env": None},
+    "orphans": {
+        "command": ["python", "-m", "app.jobs.orphans"],
+        "env": {**COMMON,
+                "DOLAB_PROCESS_ROLE": "DOLAB_PROCESS_ROLE",
+                "DOLAB_DATABASE_URL": "DOLAB_DATABASE_URL",
+                "DOLAB_RESTORE_GENERATION": "DOLAB_RESTORE_GENERATION",
+                "DOLAB_STORAGE": "DOLAB_STORAGE",
+                "DOLAB_S3_BUCKET": "DOLAB_S3_BUCKET",
+                "DOLAB_S3_REGION": "DOLAB_S3_REGION",
+                "DOLAB_S3_ENCRYPTION": "DOLAB_S3_ENCRYPTION",
+                "AWS_ACCESS_KEY_ID": "AWS_ACCESS_KEY_ID",
+                "AWS_SECRET_ACCESS_KEY": "AWS_SECRET_ACCESS_KEY"},
+    },
     "verify": {
         "command": ["python", "/ops/deploy_gate.py", "verify", "--register", "/ops/restore-generations.json",
                     "--health-url", "http://api:8000/health"],
@@ -94,8 +105,6 @@ def say(message: str) -> None:
 
 
 def job_env(job: str) -> dict[str, str]:
-    if JOBS[job]["env"] is None:
-        return dict(os.environ)
     env = {name: os.environ[source] for name, source in JOBS[job]["env"].items() if source in os.environ}
     if job == "reconcile":
         env["DOLAB_LEDGER_PUBLIC_KEYS"] = PUBLIC_KEYS_FILE.read_text(encoding="utf-8").strip()
@@ -143,10 +152,9 @@ def due(entry, moment: datetime) -> bool:
 
 
 def check_set(name: str) -> None:
-    if name == "jobs":
-        for secret in FORBIDDEN:
-            if os.environ.get(secret):
-                sys.exit(f"{secret} must not be in the scheduler's environment")
+    for secret in FORBIDDEN:
+        if os.environ.get(secret):
+            sys.exit(f"{secret} must not be in the scheduler's environment")
 
 
 def start_up(name: str) -> None:

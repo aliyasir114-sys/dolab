@@ -158,9 +158,18 @@ def main() -> None:
     # S5
     expected = json.load(open("/ops-storage/photos-lifecycle.json"))["Rules"]
     actual = admin.get_bucket_lifecycle_configuration(Bucket=PHOTOS)["Rules"]
-    check(len(actual) == 1 and actual[0]["NoncurrentVersionExpiration"]["NoncurrentDays"] == 25
-          and actual[0]["Status"] == "Enabled" and actual[0]["ID"] == expected[0]["ID"],
-          f"S5 lifecycle read back from the bucket: {json.dumps(actual[0], default=str)}")
+    # The whole rule, as in the file (review #137). One documented exception: MinIO drops
+    # AbortIncompleteMultipartUpload (docs/ops/staging-local.md); it may be missing here, never
+    # different. AWS is checked against the file in full.
+    want = dict(expected[0])
+    if "AbortIncompleteMultipartUpload" not in actual[0]:
+        want.pop("AbortIncompleteMultipartUpload", None)
+    check(len(expected) == 1 and len(actual) == 1 and actual[0] == want,
+          f"S5 lifecycle read back from the bucket equals ops/storage/photos-lifecycle.json: "
+          f"{json.dumps(actual[0], default=str, sort_keys=True)}")
+    check(actual[0]["NoncurrentVersionExpiration"] == {"NoncurrentDays": 25}
+          and actual[0]["Expiration"] == {"ExpiredObjectDeleteMarker": True},
+          "S5 old versions expire after 25 days, and expired delete markers are removed")
     check(admin.get_bucket_versioning(Bucket=PHOTOS).get("Status") == "Enabled", "S5 photo versions kept")
     for bucket in (PHOTOS, LEDGER):
         rule = admin.get_bucket_encryption(Bucket=bucket)["ServerSideEncryptionConfiguration"]["Rules"][0]
