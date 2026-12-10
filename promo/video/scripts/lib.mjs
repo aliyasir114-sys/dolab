@@ -120,7 +120,17 @@ export async function probe(file) {
   const j = JSON.parse(out);
   const v = j.streams.find((s) => s.codec_type === "video");
   return { width: v.width, height: v.height, r_frame_rate: v.r_frame_rate, codec_name: v.codec_name, pix_fmt: v.pix_fmt,
-    nb_frames: Number(v.nb_read_frames ?? v.nb_frames), duration: Number(j.format.duration), audio: j.streams.some((s) => s.codec_type === "audio") };
+    nb_frames: Number(v.nb_read_frames ?? v.nb_frames), duration: Number(j.format.duration), audio: j.streams.some((s) => s.codec_type === "audio"),
+    audioStream: j.streams.find((s) => s.codec_type === "audio") ?? null };
+}
+
+/** Integrated loudness (LUFS) and true peak (dBTP) of a file's audio, over [from, to) seconds or the whole. */
+export async function loudness(file, from = 0, to = null) {
+  const { execFile } = await import("node:child_process");
+  const args = ["-hide_banner", "-nostats", "-ss", String(from), ...(to ? ["-t", String(to - from)] : []), "-i", file, "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"];
+  const err = await new Promise((res, rej) => execFile("ffmpeg", args, { maxBuffer: 64 << 20 }, (e, _o, se) => (e ? rej(e) : res(se))));
+  const sum = err.slice(err.lastIndexOf("Summary:"));
+  return { I: Number(sum.match(/I:\s+(-?[\d.]+|-inf) LUFS/)[1]), peak: Number(sum.match(/Peak:\s+(-?[\d.]+|-inf) dBFS/)?.[1] ?? NaN) };
 }
 
 /** One frame of a video at time t, as PNG bytes. */

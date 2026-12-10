@@ -1,4 +1,5 @@
-// Render the composition frame by frame into ffmpeg: out/dolab-promo-<lang>.mp4 (silent, 1080x1920, 30 fps).
+// Render the composition frame by frame into ffmpeg: out/dolab-promo-<lang>.silent.mp4 (1080x1920, 30 fps, no sound yet).
+// mix.mjs then adds the voice and the music to make out/dolab-promo-<lang>.mp4.
 import { mkdir } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import path from "node:path";
@@ -7,7 +8,7 @@ import { DURATION, FPS } from "../composition/timeline.js";
 
 export async function render(lang) {
   await mkdir(OUT_DIR, { recursive: true });
-  const out = path.join(OUT_DIR, `dolab-promo-${lang}.mp4`);
+  const out = path.join(OUT_DIR, `dolab-promo-${lang}.silent.mp4`);
   const ff = spawn("ffmpeg", ["-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "slow", "-r", String(FPS), "-movflags", "+faststart", "-an", out],
     { stdio: ["pipe", "inherit", "inherit"] });

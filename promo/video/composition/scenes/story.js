@@ -5,8 +5,8 @@ import { ease, step } from "../timeline.js";
 
 export function render(root, p, { copy, shots, taps }) {
   caption(root, copy.story, ease.out(step(p, 0.02, 0.08)));
-  // Scroll so the wear count (the point of the scene) sits above the faded bottom of the phone.
-  const visible = (1380 - SCREEN_TOP) / (SCREEN_W / 390);
+  // Scroll so the wear count (the point of the scene) and its +1 sit above the subtitle band.
+  const visible = (1290 - SCREEN_TOP) / (SCREEN_W / 390);
   const scroll = taps.wearCount ? Math.max(0, Math.min(260, taps.wearCount.y + 40 - visible)) : 0;
   phone(root, {
     scroll,
