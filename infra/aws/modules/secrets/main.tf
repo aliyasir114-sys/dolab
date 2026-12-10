@@ -43,5 +43,5 @@ output "scheduler_secret_arns" {
 }
 
 output "api_jobs_secret_arns" {
-  value = { for name, secret in aws_secretsmanager_secret.api : name => secret.arn }
+  value = { DOLAB_DATABASE_URL = aws_secretsmanager_secret.api["DOLAB_DATABASE_URL"].arn }
 }
