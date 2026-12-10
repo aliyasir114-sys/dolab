@@ -48,24 +48,19 @@ for (const lang of LANGS) {
       }
     });
 
-    await t.test("none over the soon cards (the caption says it)", async () => {
-      for (const l of lines.filter((x) => x.scene === "soon")) {
-        await page.evaluate((v) => window.seek(v), l.at + 0.5);
-        assert.equal(await box(page), null, l.id);
-      }
-    });
-
     await t.test("none between lines", async () => {
-      await page.evaluate((v) => window.seek(v), 33);
+      await page.evaluate((v) => window.seek(v), 30);
       assert.equal(await box(page), null);
     });
 
-    await t.test("the +1 bubble sits above the subtitle", async () => {
-      await page.evaluate((v) => window.seek(v), 57.5);
-      const b = await box(page);
-      const plus = await page.evaluate(() => { const r = document.querySelector("#stage .plus-one").getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
-      assert.ok(b, "subtitle during story");
-      assert.ok(plus.bottom <= b.top, `+1 ${Math.round(plus.bottom)} vs subtitle ${Math.round(b.top)}`);
+    await t.test("the speaker's name sits above the words", async () => {
+      const { COPY } = await import("../composition/copy.js");
+      for (const l of lines.filter((x) => x.sub !== false)) {
+        await page.evaluate((v) => window.seek(v), l.at + 0.3);
+        const who = await page.$eval("#stage .speaker", (e) => ({ text: e.textContent, bottom: e.getBoundingClientRect().bottom, top: e.getBoundingClientRect().top }));
+        assert.equal(who.text, COPY[lang].names[l.speaker], l.id);
+        assert.ok(who.bottom <= (await box(page)).top && who.top >= 220, l.id);
+      }
     });
   });
 }

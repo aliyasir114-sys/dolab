@@ -1,20 +1,19 @@
-// The video's clock: eleven story scenes on a 115-second, 30 fps timeline (spec §13).
-export const DURATION = 115;
+// The video's clock: nine story scenes on a 90-second, 30 fps timeline (spec §13).
+export const DURATION = 90;
 export const FPS = 30;
 export const BEAT = 0.5; // seconds; cuts land on half-second beats (the music is 120 BPM)
 
+// Ali's story, paced as in Gemini's proposal (Ali, 2026-12-10): drawn characters, 90 seconds.
 export const SCENES = [
-  { id: "room", start: 0, end: 9 }, // Rana's room: a full closet, nothing goes together
-  { id: "call", start: 9, end: 27 }, // she calls Lamees, who tells her about DOLAB
-  { id: "rana-app", start: 27, end: 39 }, // dolab.app, her closet, the outfit it suggests (soon)
-  { id: "khaled", start: 39, end: 52 }, // Khaled's room, the same problem, the ad, the same steps
-  { id: "date", start: 52, end: 67 }, // the café: their outfits match
-  { id: "khaled-life", start: 67, end: 76.5 }, // since then: interview, traditional celebration, party
-  { id: "rana-life", start: 76.5, end: 90 }, // formal, traditional, festive, special occasions
-  { id: "world", start: 90, end: 98 }, // the stylist and the market (soon)
-  { id: "delivery", start: 98, end: 105 }, // the DOLAB courier at both doors (soon)
-  { id: "thanks", start: 105, end: 108 }, // "thank you, DOLAB!"
-  { id: "cta", start: 108, end: 115 }, // the logo, dolab.app, what is here now and what is coming
+  { id: "chaos", start: 0, end: 11 }, // split screen: Rana and Khaled, full closets, nothing goes together
+  { id: "call", start: 11, end: 27.5 }, // Rana calls Lamees, who tells her about DOLAB
+  { id: "app", start: 27.5, end: 35.5 }, // both open dolab.app (Khaled from an ad): closet, try-on (soon), the outfit
+  { id: "date", start: 35.5, end: 48 }, // the café: their outfits match; the joke, the blush, the laughter
+  { id: "life", start: 48, end: 69.5 }, // the occasion bar: a tap, a new outfit, for each of them
+  { id: "world", start: 69.5, end: 76.5 }, // the stylist and the brands market (soon)
+  { id: "delivery", start: 76.5, end: 83 }, // the DOLAB courier at both doors (soon)
+  { id: "thanks", start: 83, end: 85 }, // "thank you, DOLAB!"
+  { id: "cta", start: 85, end: 90 }, // the logo as it is, dolab.app, coming on Android
 ];
 
 /** The scene at time t (seconds) and the progress p in [0, 1) inside it. */

@@ -1,9 +1,10 @@
-// Original background music, synthesised here (no samples, no licence questions): out/music.wav, 90 s, 48 kHz stereo.
+// Original background music and sound effects, synthesised here (no samples, no licence questions): out/music.wav, 48 kHz stereo.
 // 120 BPM, so a beat is half a second and every scene cut lands on one (timeline.js). Deterministic: same file every run.
 //
-// Sections follow the story: a ticking clock under the hook, a dark heartbeat under the problem, a riser and a bell
-// for the logo, a half-time groove while the item is added, the full groove (four on the floor, sidechain pump,
-// ping-pong arpeggio) through the app, a break for "soon", and the groove back with a bell for the call to action.
+// Sections follow the story (spec §13): a ticking clock over the messy closets, a soft heartbeat under the call, the
+// arpeggio and a riser as the app opens, a drop and a bell when the outfits change, a warm break in the café, the full
+// groove (four on the floor, sidechain pump, ping-pong arpeggio) through every occasion, and the bell for the end card.
+// Effects on the same clock: the ring, typing, taps, whooshes on every change of outfit, a chime, the doorbell.
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { OUT_DIR, isMain } from "./lib.mjs";
@@ -19,12 +20,12 @@ const ROOTS = [33, 29, 36, 31];
 const chordIx = (t) => Math.floor(t / 4) % 4;
 
 export function section(t) {
-  if (t < 4) return "hook";
-  if (t < 12) return "problem";
-  if (t < 18) return "logo";
-  if (t < 35) return "half";
-  if (t < 75) return "full";
-  if (t < 83) return "break";
+  if (t < 11) return "hook"; // the clock ticks: the date is tonight, nothing to wear
+  if (t < 27.5) return "problem"; // the call: a soft heartbeat under the words
+  if (t < 33) return "logo"; // the app opens: the arpeggio starts, a riser into the change of clothes
+  if (t < 35.5) return "full";
+  if (t < 48) return "break"; // the café: no drums, warm
+  if (t < 83) return "full"; // every occasion, the stylist, the market, the courier
   if (t < 88.5) return "cta";
   return "end";
 }
@@ -90,7 +91,7 @@ export function synth() {
       put(dry, i, v * 0.95, v); put(send, i, v * 0.5);
     }); };
     if ((grooving(sec) && s % 8 === 4) || (sec === "half" && s % 16 === 8)) clap(0.4);
-    if (t >= 73 && t < 75) clap(0.08 + 0.22 * ((t - 73) / 2));
+    if (t >= 46 && t < 48) clap(0.08 + 0.22 * ((t - 46) / 2)); // a roll out of the café
 
     // Hats: sixteenths with accents in the groove, eighths in half time, a soft tick under the hook.
     const hat = (amp, decay, pan) => { let lp = 0; hit(t, 0.2, (i, x) => { const n = noise(); lp += 0.5 * (n - lp); const v = amp * (n - lp) * Math.exp(-x * decay); put(dry, i, v * (1 - pan), v * pan); }); };
@@ -110,7 +111,7 @@ export function synth() {
     }
 
     // Arpeggio: chord tones rising and falling; sixteenths in the groove, eighths elsewhere.
-    const arpOn = (sec === "logo" && t >= 14) || sec === "half" || grooving(sec) || sec === "break";
+    const arpOn = (sec === "logo" && t >= 29.5) || sec === "half" || grooving(sec) || sec === "break";
     if (arpOn && (grooving(sec) || s % 2 === 0)) {
       const notes = CHORDS[chordIx(t)], pat = [0, 2, 4, 3, 1, 3, 2, 4];
       const n = notes[pat[s % 8]] + 12, f = hz(n), amp = sec === "break" ? 0.07 : grooving(sec) ? 0.075 : 0.06;
@@ -136,7 +137,7 @@ export function synth() {
   }
 
   // Risers into the logo and the call to action: filtered noise and a rising tone, cut just before the drop.
-  for (const end of [12, 83]) {
+  for (const end of [33, 83]) {
     let lp = 0;
     hit(end - 2.5, 2.47, (i, x) => {
       const k = x / 2.5, n = noise(); lp += (0.01 + 0.4 * k * k) * (n - lp);
@@ -147,7 +148,7 @@ export function synth() {
     });
   }
   // Impacts: a sub boom and a crash on the drops and the last chord.
-  for (const t0 of [12, 83, 88.5]) {
+  for (const t0 of [33, 83, 88.5]) {
     let lp = 0;
     hit(t0, 2.2, (i, x) => {
       const boom = 0.75 * Math.sin(TAU * (42 + 70 * Math.exp(-x * 18)) * x) * Math.exp(-x * 2.2);
@@ -157,7 +158,7 @@ export function synth() {
     });
   }
   // A bell motif (A, C, E rising) on the logo and the call to action: the sound of DOLAB.
-  for (const t0 of [12, 83]) for (const [k, n] of [76, 81, 84, 88].entries()) {
+  for (const t0 of [33, 83]) for (const [k, n] of [76, 81, 84, 88].entries()) {
     const f = hz(n);
     hit(t0 + k * STEP, 2.5, (i, x) => {
       const v = 0.11 * (Math.sin(TAU * f * x) + 0.45 * Math.sin(TAU * 2.76 * f * x) * Math.exp(-x * 4) + 0.2 * Math.sin(TAU * 5.4 * f * x) * Math.exp(-x * 8)) * Math.exp(-x * 2.2);
@@ -165,6 +166,8 @@ export function synth() {
       put(dry, i, v * (1 - pan), v * pan); put(send, i, v * 1.2);
     });
   }
+
+  sfx(dry, send, put, hit, noise);
 
   // Reverb on the send (Schroeder: four damped combs, two all-passes, offset for width), pads sent too.
   for (let i = 0; i < N; i++) { send.L[i] += pad.L[i] * 0.6; send.R[i] += pad.R[i] * 0.6; }
@@ -194,6 +197,40 @@ export function synth() {
   const k = 10 ** (-1 / 20) / peak;
   for (let i = 0; i < N; i++) { L[i] *= k; R[i] *= k; }
   return { L, R };
+}
+
+// Times of the effects, from the story's timeline and dialogue (scenes and narration.js).
+export const CUES = {
+  ring: [10.2],
+  typing: [[27.7, 28.4], [30.4, 30.9]],
+  tap: [29.2, 31.5, 65.6, 73.9],
+  pop: [0.5, 6.0, 17.9, 29.4, 30.95, 63.3, 76.7],
+  whoosh: [33, 51.7, 53.6, 55.8, 58.2, 59.1, 60.25, 61.4],
+  chime: [36.7],
+  doorbell: [76.55, 80.8],
+};
+
+/** The effects, on the music's buses (they duck under the voice with it). */
+function sfx(dry, send, put, hit, noise) {
+  const sine = (f, x) => Math.sin(TAU * f * x);
+  for (const t0 of CUES.ring) for (let r = 0; r < 2; r++) hit(t0 + r * 0.42, 0.34, (i, x) => {
+    const v = 0.1 * (sine(880, x) + sine(1320, x) * 0.6) * (Math.sin(TAU * 18 * x) > 0 ? 1 : 0.25) * Math.min(1, x / 0.01) * Math.min(1, (0.34 - x) / 0.03);
+    put(dry, i, v * 0.7, v); put(send, i, v * 0.4);
+  });
+  for (const [a, b] of CUES.typing) for (let t = a; t < b; t += 0.085) hit(t, 0.03, (i, x) => { const v = 0.18 * noise() * Math.exp(-x * 220); put(dry, i, v, v * 0.8); });
+  for (const t0 of CUES.tap) hit(t0, 0.06, (i, x) => { const v = 0.3 * sine(1800 * Math.exp(-x * 30), x) * Math.exp(-x * 90); put(dry, i, v); });
+  for (const t0 of CUES.pop) hit(t0, 0.15, (i, x) => { const v = 0.16 * sine(500 + 900 * (1 - Math.exp(-x * 40)), x) * Math.exp(-x * 30); put(dry, i, v, v * 0.9); put(send, i, v * 0.3); });
+  for (const t0 of CUES.whoosh) { let lp = 0; hit(t0 - 0.35, 0.6, (i, x) => {
+    const k = x / 0.6, n = noise(), env = Math.sin(Math.PI * Math.min(1, k)) ** 2; lp += (0.02 + 0.3 * env) * (n - lp);
+    const v = 0.4 * lp * env; put(dry, i, v * (1 - k), v * k); put(send, i, v * 0.5);
+  }); }
+  for (const t0 of CUES.chime) for (const [k, n] of [84, 88].entries()) hit(t0 + k * 0.12, 1.2, (i, x) => {
+    const v = 0.07 * (sine(hz(n), x) + 0.3 * sine(hz(n) * 2.76, x) * Math.exp(-x * 5)) * Math.exp(-x * 3); put(dry, i, v, v); put(send, i, v);
+  });
+  for (const t0 of CUES.doorbell) for (const [k, n] of [76, 72].entries()) hit(t0 + k * 0.45, 1.4, (i, x) => {
+    const f = hz(n), v = 0.16 * (sine(f, x) + 0.4 * sine(f * 2.01, x) * Math.exp(-x * 3) + 0.15 * sine(f * 3.9, x) * Math.exp(-x * 6)) * Math.exp(-x * 2.6);
+    put(dry, i, v, v * 0.85); put(send, i, v * 0.8);
+  });
 }
 
 export function wav({ L, R }) {

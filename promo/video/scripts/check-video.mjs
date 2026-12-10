@@ -14,7 +14,7 @@ export async function check(lang) {
   if (p.codec_name !== "h264" || p.pix_fmt !== "yuv420p") problems.push(`${p.codec_name}/${p.pix_fmt}`);
   if (p.audioStream?.codec_name !== "aac") problems.push("no AAC audio");
   else { const l = await loudness(file); if (Math.abs(l.I + 14) > 1.5 || l.peak > -0.5) problems.push(`loudness ${l.I} LUFS, peak ${l.peak}`); }
-  for (const t of [3.5, 15, 86]) { const g = await greyFrame(await frameAt(file, t)); if (!g.ok) problems.push(`colour at ${t}s (worst ${g.worst}, ${g.over} px)`); }
+  for (const t of [86.5, 89.2]) { const g = await greyFrame(await frameAt(file, t)); if (!g.ok) problems.push(`colour at ${t}s (worst ${g.worst}, ${g.over} px)`); }
   const mids = SCENES.map((s) => (s.start + s.end) / 2);
   const sheet = path.join(OUT_DIR, `contact-${lang}.png`);
   const sel = mids.map((t) => `between(t\\,${t - 0.02}\\,${t + 0.02})`).join("+");

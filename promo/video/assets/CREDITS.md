@@ -9,6 +9,6 @@ Fonts: IBM Plex Sans Arabic and Space Grotesk (SIL OFL), from `apps/web/public/f
 
 ## الصوت / Audio
 
-- **التعليق الصوتي:** مولَّد بـ ElevenLabs (الصوتان Jessica و Liam من أصواته الجاهزة، النموذج `eleven_v3`). سُجّل على **الخطة المجانية**، وشروطها لا تسمح بالاستعمال التجاري. **قبل النشر:** خطة مدفوعة، ثم إعادة التسجيل بـ `scripts/voice.mjs`. الملفات في `assets/voice/` خارج git.
+- **التعليق الصوتي:** مولَّد بـ ElevenLabs (الأصوات Jessica لرنا و Liam لخالد و Laura للميس، من أصواته الجاهزة، النموذج `eleven_v3`). سُجّل على **الخطة المجانية**، وشروطها لا تسمح بالاستعمال التجاري. **قبل النشر:** خطة مدفوعة، ثم إعادة التسجيل بـ `scripts/voice.mjs`. الملفات في `assets/voice/` خارج git.
   Voice-over generated with ElevenLabs on the free plan, which does not allow commercial use: subscribe and re-record before publishing.
 - **الموسيقى:** مؤلَّفة بالكود في `scripts/music.mjs`، من عمل المشروع. / Music: synthesised in code by the project.

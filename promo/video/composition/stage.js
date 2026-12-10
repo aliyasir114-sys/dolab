@@ -2,7 +2,7 @@
 // so a frame depends on t alone, never on what was drawn before.
 import { SCENES, sceneAt } from "./timeline.js";
 import { COPY, dir } from "./copy.js";
-import { NARRATION, activeSub } from "./narration.js";
+import { NARRATION, activeSub, mouthOf } from "./narration.js";
 
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ar";
 document.documentElement.lang = lang;
@@ -30,22 +30,30 @@ async function waitImages(root) {
 let taps = {};
 let timing = {}; // seconds per narration line, from the recorded voice; none means no subtitles
 let manifest = [];
+let envelope = {}; // loudness per frame of each recorded voice, for the mouths
 window.ready = (async () => {
   await loadScenes();
   try { manifest = await (await fetch("/promo/video/assets/photos.json")).json(); } catch { manifest = []; }
   try { taps = await (await fetch(`/promo/video/shots/${lang}/taps.json`)).json(); } catch { taps = {}; }
   try { timing = await (await fetch(`/promo/video/assets/voice/${lang}/timing.json`)).json(); } catch { timing = {}; }
+  try { envelope = await (await fetch(`/promo/video/assets/voice/${lang}/envelope.json`)).json(); } catch { envelope = {}; }
   const families = ['400 40px "IBM Plex Sans Arabic"', '600 40px "IBM Plex Sans Arabic"', '700 40px "IBM Plex Sans Arabic"', '400 40px "Space Grotesk"', '700 40px "Space Grotesk"'];
   await Promise.all(families.map((f) => document.fonts.load(f, "دولاب DOLAB")));
   await document.fonts.ready;
 })();
 
-// The words being spoken, on a dark band just above the platform UI (bottom 420 px). Karaoke style: words
-// already said are white, the rest grey, timed in proportion to their length.
+// The words being spoken, on a dark band just above the platform UI (bottom 420 px), with the speaker's name above
+// it. Karaoke style: words already said are white, the rest grey, timed in proportion to their length.
 function subtitle(sub, t) {
   if (!sub) return;
   const wrap = document.createElement("div");
   wrap.style.cssText = "position:absolute;left:60px;right:60px;bottom:430px;text-align:center";
+  const who = document.createElement("div");
+  who.className = "speaker";
+  who.style.cssText = "display:inline-block;margin-bottom:10px;padding:4px 22px;border-radius:999px;background:#F5F5F5;color:#080808;font-size:32px;font-weight:700";
+  who.textContent = COPY[lang].names?.[sub.speaker] ?? "";
+  wrap.appendChild(who);
+  wrap.appendChild(document.createElement("br"));
   const band = document.createElement("span");
   band.className = "subtitle";
   band.dataset.speaker = sub.speaker;
@@ -82,7 +90,8 @@ window.seek = async (t) => {
   root.className = "layer";
   stage.appendChild(root);
   const m = modules[scene.id];
-  if (m) await m.render(root, p, { lang, dir: dir(lang), copy: COPY[lang], shots, asset, photo, taps, manifest, t, scene, voice: voiceLine });
+  if (m) await m.render(root, p, { lang, dir: dir(lang), copy: COPY[lang], shots, asset, photo, taps, manifest, t, scene, voice: voiceLine,
+    mouth: (who, x = t) => mouthOf(NARRATION[lang] ?? [], timing, envelope, who, x) });
   else placeholder(root, scene.id);
   subtitle(activeSub(NARRATION[lang] ?? [], timing, t), t);
   await waitImages(stage);

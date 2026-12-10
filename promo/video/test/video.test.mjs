@@ -26,10 +26,10 @@ for (const lang of LANGS) {
     assert.ok(Math.abs(all.I + 14) <= 1.5, `loudness ${all.I} LUFS`);
     assert.ok(all.peak <= -0.5, `true peak ${all.peak}`);
     // The voice stands out: a spoken stretch is louder than the music alone right after it.
-    const snap = NARRATION[lang].find((l) => l.scene === "snap");
-    const spoken = await loudness(file, snap.at + 1, snap.at + 8), musicOnly = await loudness(file, 30.5, 34.5);
+    const life = NARRATION[lang].find((l) => l.id === "khaled-life");
+    const spoken = await loudness(file, life.at + 0.5, life.at + 7.5), musicOnly = await loudness(file, 28, 32);
     assert.ok(spoken.I - musicOnly.I >= 4, `voice ${spoken.I} vs music ${musicOnly.I}`);
-    for (const t of [3.5, 15, 86]) {
+    for (const t of [86.5, 89.2]) { // the end card
       const g = await greyFrame(await frameAt(file, t)); // H.264 rings a few pixels at white-on-black edges
       assert.ok(g.ok, `frame ${t}s: worst ${g.worst}, ${g.over} px past 10`);
     }

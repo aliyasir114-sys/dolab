@@ -13,7 +13,7 @@ const rms = (from, to) => {
 };
 const db = (x) => 20 * Math.log10(x);
 
-test("90 s of stereo, under -1 dBFS", () => {
+test("the length of the video, in stereo, under -1 dBFS", () => {
   assert.equal(a.L.length, DURATION * RATE);
   assert.equal(a.R.length, DURATION * RATE);
   let peak = 0;
@@ -27,8 +27,8 @@ test("same music every run", () => {
   assert.equal(h(a), h(b));
 });
 
-test("it builds: quiet hook, full groove, a break for 'soon', back for the call to action", () => {
-  const hook = rms(0.5, 3.5), full = rms(40, 70), brk = rms(76, 80.5), cta = rms(83.5, 88);
+test("it builds: quiet opening, full groove through the occasions, a softer café, back for the end card", () => {
+  const hook = rms(1, 4), full = rms(49, 68), brk = rms(37, 45), cta = rms(83.5, 88);
   assert.ok(db(full) - db(hook) >= 6, `hook ${db(hook).toFixed(1)} vs full ${db(full).toFixed(1)}`);
   assert.ok(db(full) - db(brk) >= 3, `break ${db(brk).toFixed(1)} vs full ${db(full).toFixed(1)}`);
   assert.ok(db(cta) - db(brk) >= 3, `cta ${db(cta).toFixed(1)} vs break ${db(brk).toFixed(1)}`);
@@ -36,11 +36,11 @@ test("it builds: quiet hook, full groove, a break for 'soon', back for the call 
 
 test("stereo, not mono", () => {
   let d = 0, s = 0;
-  for (let i = 40 * RATE; i < 50 * RATE; i++) { d += (a.L[i] - a.R[i]) ** 2; s += (a.L[i] + a.R[i]) ** 2; }
+  for (let i = 50 * RATE; i < 60 * RATE; i++) { d += (a.L[i] - a.R[i]) ** 2; s += (a.L[i] + a.R[i]) ** 2; }
   assert.ok(d / s > 0.02, `side/mid ${(d / s).toFixed(3)}`);
 });
 
-test("the beat lands on the scene cuts (kick at 36 s, half a beat later quieter)", () => {
-  const onBeat = rms(36, 36.06), offBeat = rms(36.25, 36.31);
+test("the beat lands on the scene cuts (kick at 50 s, half a beat later quieter)", () => {
+  const onBeat = rms(50, 50.06), offBeat = rms(50.25, 50.31);
   assert.ok(onBeat > offBeat * 1.5, `${onBeat} vs ${offBeat}`);
 });
