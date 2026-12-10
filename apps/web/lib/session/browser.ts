@@ -17,7 +17,31 @@ export type Session = TokenSource & {
   changePassword(currentPassword: string, newPassword: string): Promise<void>;
 };
 
-type Options = { fetch?: typeof fetch; base?: string };
+/**
+ * The name of the lock that lets one tab at a time refresh the session (notice #142). All of the
+ * site's tabs share the refresh cookie, and the server ends the whole sign-in when a used refresh
+ * token comes back (#20). Two tabs refreshing at once would send the same token, so the second
+ * would sign the user out everywhere. Inside the lock, each tab sends the cookie the tab before
+ * it renewed.
+ */
+export const REFRESH_LOCK = "dolab-session-refresh";
+
+/** The part of the Web Locks API (navigator.locks) the session uses. */
+export type Locks = { request(name: string, callback: () => Promise<string | null>): Promise<unknown> };
+
+type Options = {
+  fetch?: typeof fetch;
+  base?: string;
+  /** Default: navigator.locks. null: no lock (browsers without the Web Locks API). */
+  locks?: Locks | null;
+};
+
+function browserLocks(): Locks | null {
+  // Missing in very old browsers and on pages served over plain HTTP from another computer
+  // (not a secure context). There the tabs refresh as before, without coordination.
+  const locks = (globalThis.navigator as { locks?: unknown } | undefined)?.locks;
+  return locks ? (locks as Locks) : null;
+}
 
 export function createSession(options: Options = {}): Session {
   const doFetch = options.fetch ?? globalThis.fetch.bind(globalThis);
@@ -51,7 +75,7 @@ export function createSession(options: Options = {}): Session {
     throw new ApiError(response.status, detailFrom(body), retryAfterFrom(response.headers));
   }
 
-  async function doRefresh(): Promise<string | null> {
+  async function exchange(): Promise<string | null> {
     const response = await post("refresh");
     if (!response.ok) {
       token = null;
@@ -61,10 +85,19 @@ export function createSession(options: Options = {}): Session {
     return token;
   }
 
+  async function doRefresh(): Promise<string | null> {
+    // One tab at a time across the site (REFRESH_LOCK). The lock is held until this tab has read
+    // the response, so its new cookie is in place before the next tab sends one.
+    const locks = options.locks === undefined ? browserLocks() : options.locks;
+    if (!locks) return exchange();
+    return (await locks.request(REFRESH_LOCK, exchange)) as string | null;
+  }
+
   return {
     get: () => token,
     // Several requests can get a 401 at once: they share one refresh, so the refresh token is
     // used once (a reused refresh token would end the whole session family on the server).
+    // Other tabs wait for the same lock (doRefresh).
     refresh() {
       refreshing ??= doRefresh().finally(() => {
         refreshing = null;
