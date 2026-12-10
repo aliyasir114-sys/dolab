@@ -26,8 +26,10 @@ async function waitImages(root) {
 }
 
 let taps = {};
+let manifest = [];
 window.ready = (async () => {
   await loadScenes();
+  try { manifest = await (await fetch("/promo/video/assets/photos.json")).json(); } catch { manifest = []; }
   try { taps = await (await fetch(`/promo/video/shots/${lang}/taps.json`)).json(); } catch { taps = {}; }
   const families = ['400 40px "IBM Plex Sans Arabic"', '600 40px "IBM Plex Sans Arabic"', '700 40px "IBM Plex Sans Arabic"', '400 40px "Space Grotesk"', '700 40px "Space Grotesk"'];
   await Promise.all(families.map((f) => document.fonts.load(f, "دولاب DOLAB")));
@@ -43,7 +45,7 @@ window.seek = async (t) => {
   root.className = "layer";
   stage.appendChild(root);
   const m = modules[scene.id];
-  if (m) await m.render(root, p, { lang, dir: dir(lang), copy: COPY[lang], shots, asset, taps, t, scene });
+  if (m) await m.render(root, p, { lang, dir: dir(lang), copy: COPY[lang], shots, asset, taps, manifest, t, scene });
   else placeholder(root, scene.id);
   await waitImages(stage);
 };

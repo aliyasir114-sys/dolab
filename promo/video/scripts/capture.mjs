@@ -21,7 +21,8 @@ async function settle(page) {
 
 export async function capture(lang) {
   await seed(lang);
-  const first = (await readManifest())[0];
+  const m = await readManifest();
+  const snapItem = m.find((e) => e.role === "snap"), storyItem = m.find((e) => e.role === "story");
   const dir = path.join(SHOTS_DIR, lang);
   await mkdir(dir, { recursive: true });
   const browser = await launchChromium();
@@ -47,19 +48,19 @@ export async function capture(lang) {
 
   await page.goto(`${WEB}/${lang}/wardrobe/new`);
   await shot("new-empty");
-  await page.fill("#name", first[`name_${lang}`]);
-  await page.fill("#category", first[`category_${lang}`]);
-  await page.fill("#primaryColor", first[`color_${lang}`]);
+  await page.fill("#name", snapItem[`name_${lang}`]);
+  await page.fill("#category", snapItem[`category_${lang}`]);
+  await page.fill("#primaryColor", snapItem[`color_${lang}`]);
   await shot("new-filled");
   // Uploaded under a plain name: the pilot shows "01-shirt.jpg" reordered in RTL ("shirt.jpg-01").
-  const buffer = await readFile(path.join(path.dirname(SHOTS_DIR), "assets", "photos", first.file));
-  await page.setInputFiles("#photos", { name: `${first.garment.split("_")[0]}.jpg`, mimeType: "image/jpeg", buffer });
+  const buffer = await readFile(path.join(path.dirname(SHOTS_DIR), "assets", "photos", snapItem.file));
+  await page.setInputFiles("#photos", { name: "dress.jpg", mimeType: "image/jpeg", buffer });
   await page.locator("#photos-summary").evaluate((el) => el.scrollIntoView({ block: "center" }));
   await tap("photos", page.locator("label.file-button"));
   await shot("new-photo");
 
   await page.goto(`${WEB}/${lang}/wardrobe`);
-  await page.locator(".item-card").filter({ hasText: first[`name_${lang}`] }).first().click();
+  await page.locator(".item-card").filter({ hasText: storyItem[`name_${lang}`] }).first().click();
   await page.getByRole("button", { name: L.wearToday }).waitFor();
   const centre = () => page.getByRole("button", { name: L.wearToday }).evaluate((el) => el.scrollIntoView({ block: "center" }));
   await centre();

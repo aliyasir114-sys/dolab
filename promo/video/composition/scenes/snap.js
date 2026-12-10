@@ -3,7 +3,7 @@ import { el } from "../kit.js";
 import { caption, phone } from "../phone.js";
 import { ease, step } from "../timeline.js";
 
-export function render(root, p, { copy, shots, asset, taps }) {
+export function render(root, p, { copy, shots, asset, taps, manifest }) {
   caption(root, copy.snap, ease.out(step(p, 0.02, 0.08)));
   const filled = step(p, 0.3, 0.34), photo = step(p, 0.66, 0.7);
   phone(root, {
@@ -12,13 +12,13 @@ export function render(root, p, { copy, shots, asset, taps }) {
       { name: "new-photo", src: shots("new-photo"), opacity: photo }],
     tap: taps.photos ? { ...taps.photos, k: step(p, 0.56, 0.66) } : null,
   });
-  // The garment "photo" flies into the phone just before it appears in the form.
+  // The dress's photo flies into the phone just before it appears in the form.
   const f = step(p, 0.48, 0.68);
   if (f > 0 && f < 1) {
     const k = ease.inOut(f);
     const card = el("img", { position: "absolute", width: `${380 - 260 * k}px`, left: `${120 + 300 * k}px`, top: `${1180 - 300 * k}px`, borderRadius: "20px",
       boxShadow: "0 24px 60px rgba(8,8,8,0.3)", transform: `rotate(${-8 + 8 * k}deg)`, opacity: String(1 - step(f, 0.85, 1)) });
-    card.src = asset("photos/01-shirt.jpg");
+    card.src = asset(`photos/${(manifest.find((e) => e.role === "snap") ?? manifest[0]).file}`);
     root.appendChild(card);
   }
 }

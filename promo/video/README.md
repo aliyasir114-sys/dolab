@@ -16,7 +16,7 @@ Node 22، و ffmpeg و ffprobe، و Playwright مع Chromium: مرة واحدة 
 من جذر المستودع / from the repository root (`ar`، أو `en`، أو `ar,en`):
 
 ```
-node promo/video/scripts/draw-photos.mjs        # رسم القطع الـ 12 إلى assets/photos/
+node promo/video/scripts/make-photos.mjs        # اقتطاع صور القطع الـ 12 من assets/supplied/ إلى assets/photos/
 node promo/video/scripts/seed.mjs ar             # تعبئة الحساب التجريبي عبر الـ API (يُعاد بأمان)
 node promo/video/scripts/capture.mjs ar          # لقطات الموقع إلى shots/ar/ (يعيد التعبئة أولاً)
 node promo/video/scripts/render.mjs ar           # out/dolab-promo-ar.mp4 (نحو 3 دقائق)
@@ -29,6 +29,6 @@ PROMO_LANGS=ar node --test promo/video/test/*.test.mjs
 - **النصوص والرابط:** [`composition/copy.js`](composition/copy.js) وحده (`SITE_URL` الآن `dolab.app` مؤقتاً). ثم `render` من جديد.
 - **التوقيت:** [`composition/timeline.js`](composition/timeline.js). **كل مشهد:** `composition/scenes/<id>.js`، دالة `render(root, p, ctx)` تعتمد على `p` وحدها.
 - **المعاينة:** افتح `composition/index.html?lang=ar` عبر خادم من جذر المستودع، ثم `await seek(40)` في الكونسول.
-- **القطع:** [`assets/garments.mjs`](assets/garments.mjs) و [`assets/photos.json`](assets/photos.json). الرسوم من عمل المشروع، انظر [`assets/CREDITS.md`](assets/CREDITS.md).
+- **القطع:** [`assets/photos.json`](assets/photos.json): لكل قطعة صورة مصدر في `assets/supplied/` (صور Ali، خارج git) ومستطيل اقتطاع 4:5. انظر [`assets/CREDITS.md`](assets/CREDITS.md).
 
-لا تُحفظ في git: `assets/photos/` و `shots/` و `out/`. / Not committed: generated images, screenshots, videos.
+لا تُحفظ في git: `assets/supplied/` و `assets/photos/` و `shots/` و `out/`. / Not committed: generated images, screenshots, videos.

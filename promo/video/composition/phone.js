@@ -44,14 +44,14 @@ export function phone(root, { layers, scroll = 0, tap = null, top = 440, rise = 
 }
 
 /** A caption above the phone: up to two lines, the second one grey. */
-export function caption(root, text, k = 1) {
+export function caption(root, text, k = 1, maxHeight = 180) {
   const parts = text.split(/(?<=[.:؟?…]) /);
   const box = el("div", { position: "absolute", left: "90px", right: "90px", top: "240px", fontSize: "64px", fontWeight: "700", lineHeight: "1.25",
     opacity: String(k), transform: `translateY(${(1 - k) * 30}px)` });
   box.className = "caption-app";
   box.innerHTML = `<div>${parts[0]}</div>${parts[1] ? `<div style="color:#5E5E5E">${parts.slice(1).join(" ")}</div>` : ""}`;
   root.appendChild(box);
-  // Fit in two lines above the phone (180 px): long English lines shrink.
-  for (let size = 64; box.offsetHeight > 180 && size > 40; size -= 4) box.style.fontSize = `${size - 4}px`;
+  // Fit above what follows (two lines by default): long English lines shrink.
+  for (let size = 64; box.offsetHeight > maxHeight && size > 40; size -= 4) box.style.fontSize = `${size - 4}px`;
   return box;
 }

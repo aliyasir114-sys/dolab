@@ -1,9 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readManifest } from "../scripts/lib.mjs";
-import { GARMENTS } from "../assets/garments.mjs";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { ROOT, readManifest } from "../scripts/lib.mjs";
 
-const FIELDS = ["file", "garment", "name_ar", "name_en", "category_ar", "category_en", "color_ar", "color_en", "status"];
+const FIELDS = ["file", "source", "name_ar", "name_en", "category_ar", "category_en", "color_ar", "color_en", "status"];
+const SUPPLIED = path.join(ROOT, "assets", "supplied");
 
 test("manifest has 12 complete entries", async () => {
   const m = await readManifest();
@@ -15,7 +18,6 @@ test("manifest has 12 complete entries", async () => {
     assert.doesNotMatch(JSON.stringify(e), /Zol|زول/);
   }
   assert.equal(new Set(m.map((e) => e.file)).size, 12);
-  assert.equal(new Set(m.map((e) => e.garment)).size, 12);
 });
 
 test("statuses and wears give the screens something to show", async () => {
@@ -28,12 +30,21 @@ test("statuses and wears give the screens something to show", async () => {
   assert.ok(m.filter((e) => e.wears === 0).length >= 2);
 });
 
-test("every garment draws a 1080x1350 SVG", async () => {
+test("one piece for the snap scene (a dress, her voice), one for the story scene (a shirt, his)", async () => {
   const m = await readManifest();
-  for (const e of m) {
-    assert.equal(typeof GARMENTS[e.garment], "function", e.garment);
-    const svg = GARMENTS[e.garment]();
-    assert.ok(svg.startsWith("<svg"), e.garment);
-    assert.ok(svg.includes('viewBox="0 0 1080 1350"'), e.garment);
+  const snap = m.filter((e) => e.role === "snap"), story = m.filter((e) => e.role === "story");
+  assert.equal(snap.length, 1);
+  assert.equal(story.length, 1);
+  assert.equal(snap[0].category_en, "Dress");
+  assert.equal(story[0].category_en, "Shirt");
+  assert.equal(story[0].status, "available"); // only available items can be worn
+});
+
+test("every crop lies inside its supplied image (Ali's images, no people)", { skip: !existsSync(SUPPLIED) && "assets/supplied/ not present" }, async () => {
+  for (const e of await readManifest()) {
+    const [w, h] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", path.join(SUPPLIED, e.source)]).toString().trim().split(",").map(Number);
+    const [x, y, cw, ch] = e.crop;
+    assert.ok(x >= 0 && y >= 0 && x + cw <= w && y + ch <= h, `${e.file}: ${e.crop} outside ${w}x${h}`);
+    assert.ok(Math.abs(cw / ch - 0.8) < 0.02, `${e.file}: crop is not 4:5`);
   }
 });

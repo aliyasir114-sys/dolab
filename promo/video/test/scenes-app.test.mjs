@@ -40,10 +40,14 @@ for (const lang of LANGS) {
       assert.ok(y2 > y1 + 200, `${y1} → ${y2}`);
     });
 
-    await t.test("soon is redrawn, badged, grey", async () => {
+    await t.test("soon: photos, never app screens; badged; its own elements grey", async () => {
       await seek(at("soon", 0.5));
       assert.equal(await page.$$eval("#stage img", (is) => is.filter((i) => i.src.includes("/shots/")).length), 0);
-      assert.ok((await page.textContent("#stage")).includes(COPY[lang].soonBadge));
+      assert.equal(await page.$$eval("#stage img", (is) => is.filter((i) => i.src.includes("/supplied/")).length), 3);
+      const text = await page.textContent("#stage");
+      for (const k of ["soonBadge", "stylist", "tryOn", "heritage"]) assert.ok(text.includes(COPY[lang][k]), k);
+      // Photos are content (spec §2); everything else in the frame stays grey.
+      await page.$$eval("#stage img", (is) => is.forEach((i) => (i.style.visibility = "hidden")));
       const g = await greyOnly(await page.screenshot());
       assert.ok(g.ok, `spread ${g.worst}`);
     });
