@@ -1,37 +1,58 @@
-// The voice-over: who says what, and when (spec §11). Change narration here only.
-// w = the woman (things that concern her), m = the man (things that concern him).
-// `say` is what the voice reads when it differs from the subtitle `text` (a URL, a tone tag for the voice model).
-// `sub: false` for lines already written large on screen (hook, problem, logo, "soon", call to action).
+// The story's dialogue (spec §13): who says what, and when. Change the words here only.
+// speaker: a character in VOICES, or a name in CHORUS for words said together (recorded once per voice, then mixed).
+// `say` is what the voice reads when it differs from the subtitle `text` (a URL, tone tags for the voice model).
+// `tag` replaces the voice's own tone tag for one line ("" for none).
+// `sub: false` for lines already written large on screen, and for laughter.
 
 export const VOICES = {
-  // ElevenLabs premade voices, Ali's choice 2026-12-10. tag: a tone direction read by eleven_v3, put before every line.
-  w: { name: "Jessica", id: "cgSgspJ2msm6clMCkdW9", stability: 0.5 },
-  m: { name: "Liam", id: "TX3LPaxmHKxFdv7VOQHJ", stability: 1.0, tag: "[calm, confident]", tempo: 1.08 }, // "steady" sample (Ali 2026-12-10), a touch faster to fit
+  // ElevenLabs premade voices. Jessica and Liam "steady" were chosen by ear by Ali on 2026-12-10.
+  rana: { name: "Jessica", id: "cgSgspJ2msm6clMCkdW9", stability: 0.5 },
+  khaled: { name: "Liam", id: "TX3LPaxmHKxFdv7VOQHJ", stability: 1.0, tag: "[calm, confident]", tempo: 1.08 },
+  lamees: { name: "Laura", id: "FGY2WhTYpPnrIDTdsKH5", stability: 0.5 },
 };
+export const CHORUS = { both: ["rana", "khaled"] };
 export const VOICE_MODEL = "eleven_v3";
+
+/** The voices of a speaker: one for a character, several for a chorus. */
+export const partsOf = (speaker) => CHORUS[speaker] ?? [speaker];
 
 export const NARRATION = {
   ar: [
-    { id: "hook-w", scene: "hook", speaker: "w", at: 0.3, text: "دولابك مليان…", say: "[curious] دولابك مليان…", sub: false },
-    { id: "hook-m", scene: "hook", speaker: "m", at: 2.2, text: "وما عندك شي تلبسه؟", sub: false },
-    { id: "problem-m", scene: "problem", speaker: "m", at: 4.4, text: "نفس القطع كل يوم، والباقي منسي في آخر الدولاب.", sub: false },
-    { id: "problem-w", scene: "problem", speaker: "w", at: 9.0, text: "المشكلة ليست في ملابسك… بل في أنك لا تراها.", sub: false },
-    { id: "logo-w", scene: "logo", speaker: "w", at: 12.6, text: "نقدّم لكم… دولاب.", say: "[excited] نقدّم لكم… دولاب.", sub: false },
-    { id: "logo-m", scene: "logo", speaker: "m", at: 15.75, text: "دولابك الذكي، في جيبك.", sub: false },
-    { id: "snap-w", scene: "snap", speaker: "w", at: 19, text: "صوّري فستانك، واكتبي اسمه ونوعه ولونه… وخلاص. في ثوانٍ يصير في دولابك الرقمي، بصورته وتفاصيله، معك أينما كنتِ." },
-    { id: "sorted-m", scene: "sorted", speaker: "m", at: 36, text: "كل قطعة في مكانها: متاحة، في الغسيل، أو مخزّنة. بضغطة واحدة تعرف ماذا تلبس اليوم." },
-    { id: "story-m", scene: "story", speaker: "m", at: 50.8, text: "لبست قميصك اليوم؟ اضغط «ارتديتها اليوم»، ودولاب يسجّل كم مرة لبسته، ومتى آخر مرة." },
-    { id: "insight-w", scene: "insight", speaker: "w", at: 63, text: "وشاشة الإحصائيات تكشف الحقيقة: ماذا نلبس فعلاً، وماذا نسينا، وما هي ألوان دولابنا." },
-    { id: "soon-m", scene: "soon", speaker: "m", at: 75.1, text: "وقريباً: مستشار أزياء يقترح إطلالتك…", say: "وقريباً: مستشار أزياء يقترح إطلالتك،" , sub: false },
-    { id: "soon-w", scene: "soon", speaker: "w", at: 78.8, text: "وجرّبيها قبل أن تلبسيها…", say: "وجرّبيها قبل أن تلبسيها،" , sub: false },
-    { id: "soon-m2", scene: "soon", speaker: "m", at: 81.7, text: "وتراث أزياء العالم." , sub: false },
-    { id: "cta-m", scene: "cta", speaker: "m", at: 83.75, text: "ابدأ الآن على dolab.app", say: "ابدأ الآن على دولاب دوت آب", sub: false },
-    { id: "cta-w2", scene: "cta", speaker: "w", at: 86.2, text: "وقريباً على أندرويد.", sub: false },
+    { id: "rana-sigh", scene: "room", speaker: "rana", at: 2.6, text: "إنه يوم مهم بالنسبة لي… ولكن لا أعرف ماذا أرتدي!",
+      say: "[sighs] إنه يومٌ مهمٌّ بالنسبة لي… ولكن لا أعرف ماذا أرتدي!" },
+    { id: "rana-call", scene: "call", speaker: "rana", at: 10.4, text: "لميس! الليلة موعدي… ودولابي مليء بالملابس، ولا أعرف ماذا أرتدي!",
+      say: "[worried] لميس! الليلة موعدي… ودولابي مليءٌ بالملابس، ولا أعرف ماذا أرتدي!" },
+    { id: "lamees", scene: "call", speaker: "lamees", at: 16.7, text: "هل جرّبتِ تطبيق دولاب؟ اعتدتُ على استعماله. جرّبيه، صدّقيني لن تندمي!",
+      say: "[excited] هل جرّبتِ تطبيق دولاب؟ اعتدتُ على استعماله. جرّبيه، صدّقيني لن تندمي!" },
+    { id: "rana-thanks", scene: "call", speaker: "rana", at: 22.6, text: "حسناً، شكراً لكِ… لا أعرف ماذا أفعل من دونك!",
+      say: "[relieved] حسناً، شكراً لكِ… لا أعرف ماذا أفعل من دونكِ!" },
+    { id: "rana-wow", scene: "rana-app", speaker: "rana", at: 36.2, text: "واو… هذا هو!", say: "[excited] واو… هذا هو!" },
+    { id: "khaled-sigh", scene: "khaled", speaker: "khaled", at: 39.6, text: "ماذا أرتدي الليلة؟… لا شيء يتناسق مع أي شيء!", tag: "[frustrated]" },
+    { id: "khaled-joke", scene: "date", speaker: "khaled", at: 54.6, text: "يا لها من صدفة!… هل استخدمتِ تطبيق دولاب أم ماذا؟",
+      say: "[laughs] يا لها من صدفة!… [playfully] هل استخدمتِ تطبيق دولاب أم ماذا؟", tag: "" },
+    { id: "rana-blush", scene: "date", speaker: "rana", at: 59.4, text: "لقد فعلتُ ذلك بالضبط!", say: "[giggles] [shyly] لقد فعلتُ ذلك بالضبط!" },
+    { id: "laugh", scene: "date", speaker: "both", at: 63.0, text: "ها ها ها", say: "[laughs] ها ها ها!", tag: "", sub: false },
+    { id: "khaled-life", scene: "khaled-life", speaker: "khaled", at: 67.6,
+      text: "لقد أصبحتُ أستخدم دولاب في كل شيء: المقابلات الرسمية… والاحتفالات التقليدية… والحفلات." },
+    { id: "rana-life", scene: "rana-life", speaker: "rana", at: 77.0, text: "وأنا أيضاً: الرسمي… والتقليدي… والاحتفالي… والمناسبات الخاصة." },
+    { id: "rana-closet", scene: "rana-life", speaker: "rana", at: 83.1, text: "كل ملابسي هنا الآن، وأرتدي التنسيق الذي يقترحه لي للمناسبة التي أخبره بها." },
+    { id: "khaled-world", scene: "world", speaker: "khaled", at: 90.5, text: "كما أن هناك مستشار أزياء عالمياً، وسوق براندات عالمية، أشتري منه ويصلني طلبي." },
+    { id: "rana-door", scene: "delivery", speaker: "rana", at: 99.0, text: "لقد وصل مندوب التوصيل من دولاب!", say: "[excited] لقد وصل مندوب التوصيل من دولاب!" },
+    { id: "thanks", scene: "thanks", speaker: "both", at: 105.4, text: "شكراً دولاب!", say: "[happy] شكراً دولاب!", tag: "", sub: false },
+    // Recorded for the first video; kept word for word so the voice is not paid for twice.
+    { id: "cta-m", scene: "cta", speaker: "khaled", at: 108.6, text: "ابدأ الآن على dolab.app", say: "ابدأ الآن على دولاب دوت آب", sub: false },
+    { id: "cta-w2", scene: "cta", speaker: "rana", at: 111.1, text: "وقريباً على أندرويد.", sub: false },
   ],
   en: [], // the English narration comes with the English version
 };
 
-const MAX = 32; // characters in one subtitle chunk: one line at 50 px
+/** What the voice model reads for a line in a voice: its tone tag, then the words. */
+export function sayFor(line, voice) {
+  const tag = line.tag ?? voice.tag ?? "";
+  return (tag ? `${tag} ` : "") + (line.say ?? line.text);
+}
+
+const MAX = 32; // characters in one subtitle chunk: one line at 52 px
 
 /** Split a line's subtitle into short chunks timed in proportion to their length over [at, at + dur). */
 export function subChunks(line, dur) {
@@ -72,4 +93,20 @@ export function activeSub(lines, timing, t) {
     return { id: l.id, speaker: l.speaker, text: c.text, from: c.from, to: c.to };
   }
   return null;
+}
+
+/**
+ * How open a character's mouth is at time t (0..1), from the voice envelopes (envelope.json: 30 values a second per
+ * recorded voice, keyed "<line>" or "<line>-<character>" for a chorus). 0 when the character is not speaking.
+ */
+export function mouthOf(lines, timing, envelope, who, t, fps = 30) {
+  for (const l of lines) {
+    const d = timing[l.id];
+    if (!d || t < l.at || t >= l.at + d || !partsOf(l.speaker).includes(who)) continue;
+    const env = envelope[CHORUS[l.speaker] ? `${l.id}-${who}` : l.id];
+    if (!env?.length) return 0;
+    const x = (t - l.at) * fps, i = Math.floor(x), f = x - i;
+    return (env[Math.min(i, env.length - 1)] ?? 0) * (1 - f) + (env[Math.min(i + 1, env.length - 1)] ?? 0) * f;
+  }
+  return 0;
 }
