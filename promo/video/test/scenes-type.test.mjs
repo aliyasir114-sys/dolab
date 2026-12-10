@@ -41,8 +41,9 @@ for (const lang of LANGS) {
     });
 
     await t.test("grey_only on hook, logo and cta", async () => {
-      for (const id of ["hook", "logo", "cta"]) {
-        await page.evaluate((v) => window.seek(v), mid(id));
+      // The hook ends grey (its pile of clothes drains as the question lands), so it is checked at its end.
+      for (const [id, x] of [["hook", 3.5], ["logo", mid("logo")], ["cta", mid("cta")]]) {
+        await page.evaluate((v) => window.seek(v), x);
         const g = await greyOnly(await page.screenshot());
         assert.ok(g.ok, `${id}: channel spread ${g.worst}`);
       }

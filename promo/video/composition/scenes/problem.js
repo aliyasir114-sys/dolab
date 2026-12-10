@@ -1,27 +1,36 @@
-// Scene 2 (4–12 s): a closet packed full (Ali's photos 1 and 2), slowly pushing in;
-// on "the rest, forgotten" the picture drains to grey and dims.
-import { el } from "../kit.js";
+// Scene 2 (4–12 s): three fast cuts on a packed closet (Ali's photos 1 and 2): "same pieces every day",
+// "the rest, forgotten" as the picture drains to grey, then the point, big, in the middle.
+import { bg, cover, cut, el, shade } from "../kit.js";
 import { ease, step } from "../timeline.js";
 
-function photo(root, src, k, opacity, grey) {
-  const img = el("img", { position: "absolute", left: "0", top: "0", width: "1080px", height: "1920px", objectFit: "cover",
-    transform: `scale(${1.04 + 0.14 * k})`, opacity: String(opacity), filter: `grayscale(${grey}) brightness(${1 - 0.45 * grey})` });
-  img.src = src;
-  root.appendChild(img);
+function line(root, text, k, { top, size = 84, color = "#F5F5F5", align = "start" }) {
+  const d = el("div", { position: "absolute", left: "80px", right: "80px", top: `${top}px`, fontSize: `${size}px`, fontWeight: "700", lineHeight: "1.25",
+    color, textAlign: align, opacity: String(k), transform: `translateY(${(1 - k) * 36}px)`, textShadow: "0 6px 30px rgba(0,0,0,0.6)" }, text);
+  root.appendChild(d);
+  return d;
 }
 
-export function render(root, p, { copy, asset }) {
-  root.style.background = "#080808";
-  const grey = ease.inOut(step(p, 0.64, 0.82));
-  photo(root, asset("supplied/1.webp"), p, 1, grey);
-  const swap = ease.inOut(step(p, 0.4, 0.5));
-  if (swap > 0) photo(root, asset("supplied/2.webp"), p, swap, grey);
-  root.appendChild(el("div", { position: "absolute", left: "0", right: "0", top: "0", height: "760px", background: "linear-gradient(to bottom, rgba(8,8,8,0.85), rgba(8,8,8,0))" }));
+export function render(root, p, { copy, asset, t, voice }) {
+  bg(root, t);
+  const c = cut(t, [4, 6.6, 9.0, 12]);
   const [a, b] = copy.problem.split(/(?<=\.) /);
-  const cap = el("div", { position: "absolute", left: "90px", right: "90px", top: "250px", fontSize: "80px", fontWeight: "700", lineHeight: "1.3", color: "#F5F5F5" });
-  cap.innerHTML = `<div class="l1">${a}</div><div class="l2" style="color:#A8A8A8">${b}</div>`;
-  root.appendChild(cap);
-  const k1 = ease.out(step(p, 0.05, 0.12)), k2 = ease.out(step(p, 0.62, 0.7));
-  Object.assign(cap.querySelector(".l1").style, { opacity: String(k1), transform: `translateY(${(1 - k1) * 30}px)` });
-  Object.assign(cap.querySelector(".l2").style, { opacity: String(k2), transform: `translateY(${(1 - k2) * 30}px)` });
+  if (c.i === 0) {
+    cover(root, asset("supplied/1.webp"), c.k, { from: 1.05, to: 1.2 });
+    shade(root, "top", 760);
+    line(root, a, ease.out(step(t, 4.3, 4.7)), { top: 260 });
+  } else if (c.i === 1) {
+    const grey = ease.inOut(step(t, 7.4, 8.4));
+    cover(root, asset("supplied/2.webp"), c.k, { from: 1.25, to: 1.08, grey, dim: 0.45 * grey });
+    shade(root, "top", 760);
+    line(root, a, 1, { top: 260 });
+    line(root, b, ease.out(step(t, 7.3, 7.7)), { top: 370, color: "#A8A8A8" });
+  } else {
+    cover(root, asset("supplied/2.webp"), c.k, { from: 1.5, to: 1.62, grey: 1, dim: 0.7, x: 30, y: 60 });
+    const w = voice("problem-w");
+    const [x, y] = copy.forgotten.split("|");
+    line(root, x, ease.out(step(t, w.at, w.at + 0.35)), { top: 600, size: 92, align: "center" });
+    const k2 = ease.out(step(w.k(t), 0.42, 0.52));
+    const second = line(root, y, k2, { top: 880, size: 92, align: "center" });
+    if (k2 >= 1) second.innerHTML = `<span style="background:#F5F5F5;color:#080808;padding:0 18px">${y}</span>`;
+  }
 }

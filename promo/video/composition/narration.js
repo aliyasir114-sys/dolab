@@ -1,7 +1,7 @@
 // The voice-over: who says what, and when (spec §11). Change narration here only.
 // w = the woman (things that concern her), m = the man (things that concern him).
 // `say` is what the voice reads when it differs from the subtitle `text` (a URL, a tone tag for the voice model).
-// `sub: false` for lines already written on screen (hook, the "soon" caption over its cards, call to action).
+// `sub: false` for lines already written large on screen (hook, problem, logo, "soon", call to action).
 
 export const VOICES = {
   // ElevenLabs premade voices, Ali's choice 2026-12-10. tag: a tone direction read by eleven_v3, put before every line.
@@ -14,10 +14,10 @@ export const NARRATION = {
   ar: [
     { id: "hook-w", scene: "hook", speaker: "w", at: 0.3, text: "دولابك مليان…", say: "[curious] دولابك مليان…", sub: false },
     { id: "hook-m", scene: "hook", speaker: "m", at: 2.2, text: "وما عندك شي تلبسه؟", sub: false },
-    { id: "problem-m", scene: "problem", speaker: "m", at: 4.4, text: "نفس القطع كل يوم، والباقي منسي في آخر الدولاب." },
-    { id: "problem-w", scene: "problem", speaker: "w", at: 9.0, text: "المشكلة ليست في ملابسك… بل في أنك لا تراها." },
-    { id: "logo-w", scene: "logo", speaker: "w", at: 12.6, text: "نقدّم لكم… دولاب.", say: "[excited] نقدّم لكم… دولاب." },
-    { id: "logo-m", scene: "logo", speaker: "m", at: 15.75, text: "دولابك الذكي، في جيبك." },
+    { id: "problem-m", scene: "problem", speaker: "m", at: 4.4, text: "نفس القطع كل يوم، والباقي منسي في آخر الدولاب.", sub: false },
+    { id: "problem-w", scene: "problem", speaker: "w", at: 9.0, text: "المشكلة ليست في ملابسك… بل في أنك لا تراها.", sub: false },
+    { id: "logo-w", scene: "logo", speaker: "w", at: 12.6, text: "نقدّم لكم… دولاب.", say: "[excited] نقدّم لكم… دولاب.", sub: false },
+    { id: "logo-m", scene: "logo", speaker: "m", at: 15.75, text: "دولابك الذكي، في جيبك.", sub: false },
     { id: "snap-w", scene: "snap", speaker: "w", at: 19, text: "صوّري فستانك، واكتبي اسمه ونوعه ولونه… وخلاص. في ثوانٍ يصير في دولابك الرقمي، بصورته وتفاصيله، معك أينما كنتِ." },
     { id: "sorted-m", scene: "sorted", speaker: "m", at: 36, text: "كل قطعة في مكانها: متاحة، في الغسيل، أو مخزّنة. بضغطة واحدة تعرف ماذا تلبس اليوم." },
     { id: "story-m", scene: "story", speaker: "m", at: 50.8, text: "لبست قميصك اليوم؟ اضغط «ارتديتها اليوم»، ودولاب يسجّل كم مرة لبسته، ومتى آخر مرة." },
@@ -69,7 +69,7 @@ export function activeSub(lines, timing, t) {
     if (l.sub === false) return null;
     const chunks = subChunks(l, d);
     const c = chunks.find((x) => t < x.to) ?? chunks.at(-1);
-    return { id: l.id, speaker: l.speaker, text: c.text };
+    return { id: l.id, speaker: l.speaker, text: c.text, from: c.from, to: c.to };
   }
   return null;
 }

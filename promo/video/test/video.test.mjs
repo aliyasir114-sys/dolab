@@ -29,7 +29,7 @@ for (const lang of LANGS) {
     const snap = NARRATION[lang].find((l) => l.scene === "snap");
     const spoken = await loudness(file, snap.at + 1, snap.at + 8), musicOnly = await loudness(file, 30.5, 34.5);
     assert.ok(spoken.I - musicOnly.I >= 4, `voice ${spoken.I} vs music ${musicOnly.I}`);
-    for (const t of [2, 15, 86]) {
+    for (const t of [3.5, 15, 86]) {
       const g = await greyOnly(await frameAt(file, t), 10); // tolerance 10: chroma subsampling in yuv420p
       assert.ok(g.ok, `frame ${t}s spread ${g.worst}`);
     }

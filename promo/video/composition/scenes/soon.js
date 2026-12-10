@@ -1,34 +1,28 @@
-// Scene 8 (75–83 s): what comes after the pilot, under a "coming soon" badge: the stylist,
-// virtual try-on and world fashion heritage, shown with Ali's photos (never app screens: not in the pilot).
-import { el } from "../kit.js";
-import { caption } from "../phone.js";
+// Scene 8 (75–83 s): what comes after the pilot, under "coming soon": the stylist, virtual try-on and world
+// fashion heritage, each one big as it is named, shown with Ali's photos (never app screens: not in the pilot).
+import { bg, el, stamp } from "../kit.js";
 import { ease, step } from "../timeline.js";
 
-const CARDS = [
-  { key: "stylist", src: "supplied/3.png", x: 80, y: 600, w: 440, h: 400, r: -4, at: 0.04 },
-  { key: "tryOn", src: "supplied/5.png", x: 560, y: 580, w: 440, h: 400, r: 4, at: 0.1 },
-  { key: "heritage", src: "supplied/4.png", x: 250, y: 1080, w: 580, h: 300, r: -2, at: 0.16 },
-];
+const CARDS = [{ key: "stylist", src: "supplied/3.png", line: "soon-m" }, { key: "tryOn", src: "supplied/5.png", line: "soon-w" }, { key: "heritage", src: "supplied/4.png", line: "soon-m2" }];
 
-function card(root, { src, x, y, w, h, r }, label, k) {
-  const c = el("div", { position: "absolute", left: `${x}px`, top: `${y + (1 - k) * 600}px`, width: `${w}px`, background: "#F5F5F5", padding: "14px 14px 0",
-    transform: `rotate(${r}deg)`, boxShadow: "0 30px 70px rgba(8,8,8,0.35)", opacity: String(k) });
-  const img = el("img", { display: "block", width: `${w - 28}px`, height: `${h - 28}px`, objectFit: "cover" });
-  img.src = src;
-  c.appendChild(img);
-  c.appendChild(el("div", { padding: "14px 6px 16px", fontSize: "34px", fontWeight: "700", color: "#080808" }, label));
-  root.appendChild(c);
-}
-
-export function render(root, p, { copy, asset, dir }) {
-  root.style.background = "#F5F5F5";
-  caption(root, copy.soon, ease.out(step(p, 0.02, 0.1)), 300);
-  // Reading order: the first card sits on the reading side (right in Arabic).
-  for (const c of CARDS) {
-    const x = dir === "rtl" ? 1080 - c.x - c.w : c.x;
-    card(root, { ...c, x, r: dir === "rtl" ? -c.r : c.r, src: asset(c.src) }, copy[c.key], ease.out(step(p, c.at, c.at + 0.2)));
-  }
-  const b = ease.out(step(p, 0.36, 0.48));
-  root.appendChild(el("div", { position: "absolute", left: "0", right: "0", top: "1150px", textAlign: "center" },
-    `<span style="display:inline-block;padding:24px 64px;background:#080808;color:#F5F5F5;font-size:96px;font-weight:700;transform:rotate(-6deg) scale(${0.6 + 0.4 * b});opacity:${b};box-shadow:0 20px 60px rgba(8,8,8,0.4)">${copy.soonBadge}</span>`));
+export function render(root, p, { copy, asset, dir, t, voice }) {
+  bg(root, t);
+  stamp(root, copy.soonBadge, ease.out(step(t, 75.0, 75.4)), { top: 250, size: 104, invert: true });
+  const sgn = dir === "rtl" ? 1 : -1; // cards come in from the reading side and leave on the other
+  CARDS.forEach((c, i) => {
+    const v = voice(c.line), next = CARDS[i + 1] ? voice(CARDS[i + 1].line) : null;
+    const inK = ease.out(step(t, v.at - 0.3, v.at + 0.25)), outK = next ? ease.inOut(step(t, next.at - 0.3, next.at + 0.2)) : 0;
+    // Big in the middle while named; then it shrinks into a row of three below.
+    const big = { x: 540, y: 800, w: 720, h: 680, r: sgn * -2 }, small = { x: 540 + sgn * (1 - i) * 290, y: 1340, w: 250, h: 150, r: sgn * (i - 1) * 4 };
+    const from = { ...big, x: 540 + sgn * 1100 };
+    const g = (a, b, k) => a + (b - a) * k;
+    const pos = outK > 0 ? Object.fromEntries(Object.keys(big).map((k2) => [k2, g(big[k2], small[k2], outK)])) : Object.fromEntries(Object.keys(big).map((k2) => [k2, g(from[k2], big[k2], inK)]));
+    const card = el("div", { position: "absolute", left: `${pos.x - pos.w / 2}px`, top: `${pos.y - pos.h / 2}px`, width: `${pos.w}px`, background: "#F5F5F5",
+      padding: `${pos.w / 40}px ${pos.w / 40}px 0`, transform: `rotate(${pos.r}deg)`, boxShadow: "0 40px 90px rgba(0,0,0,0.55)", opacity: String(inK > 0 ? 1 : 0) });
+    const img = el("img", { display: "block", width: "100%", height: `${pos.h}px`, objectFit: "cover" });
+    img.src = asset(c.src);
+    card.appendChild(img);
+    card.appendChild(el("div", { padding: `${pos.w / 40}px 4px ${pos.w / 30}px`, fontSize: `${Math.max(22, pos.w / 13)}px`, fontWeight: "700", color: "#080808", whiteSpace: "nowrap" }, copy[c.key]));
+    root.appendChild(card);
+  });
 }

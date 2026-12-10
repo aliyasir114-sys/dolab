@@ -10,6 +10,7 @@ document.documentElement.dir = dir(lang);
 const stage = document.getElementById("stage");
 const shots = (name) => `/promo/video/shots/${lang}/${name}.png`;
 const asset = (p) => `/promo/video/assets/${p}`;
+const photo = (file) => asset(`photos/${file}`);
 
 const modules = {};
 async function loadScenes() {
@@ -39,19 +40,37 @@ window.ready = (async () => {
   await document.fonts.ready;
 })();
 
-// The words being spoken, on a dark band just above the platform UI (bottom 420 px).
-function subtitle(sub) {
+// The words being spoken, on a dark band just above the platform UI (bottom 420 px). Karaoke style: words
+// already said are white, the rest grey, timed in proportion to their length.
+function subtitle(sub, t) {
   if (!sub) return;
   const wrap = document.createElement("div");
   wrap.style.cssText = "position:absolute;left:60px;right:60px;bottom:430px;text-align:center";
   const band = document.createElement("span");
   band.className = "subtitle";
   band.dataset.speaker = sub.speaker;
-  band.textContent = sub.text;
-  band.style.cssText = "display:inline-block;max-width:900px;padding:14px 34px;border-radius:28px;background:rgba(8,8,8,0.82);" +
-    "color:#F5F5F5;font-size:50px;font-weight:600;line-height:1.35";
+  band.style.cssText = "display:inline-block;max-width:960px;padding:14px 34px;border-radius:28px;background:rgba(8,8,8,0.86);" +
+    "color:#F5F5F5;font-size:52px;font-weight:700;line-height:1.35;box-shadow:0 0 0 2px #2A2A2A";
+  const ws = sub.text.split(" "), total = ws.reduce((n, w) => n + w.length + 1, 0);
+  let acc = 0;
+  ws.forEach((w, i) => {
+    const said = (t - sub.from) / Math.max(0.01, sub.to - sub.from) >= acc / total;
+    acc += w.length + 1;
+    const span = document.createElement("span");
+    span.textContent = w + (i < ws.length - 1 ? " " : "");
+    span.style.color = said ? "#F5F5F5" : "#6E6E6E";
+    band.appendChild(span);
+  });
   wrap.appendChild(band);
   stage.appendChild(wrap);
+}
+
+/** Times of a narration line from the recorded voice: { at, end, k(t) } (k: 0..1 while it is spoken). */
+function voiceLine(id) {
+  const l = (NARRATION[lang] ?? []).find((x) => x.id === id);
+  if (!l) return { at: 0, end: 0, k: () => 0 };
+  const end = l.at + (timing[l.id] ?? 2);
+  return { at: l.at, end, k: (t) => Math.min(Math.max((t - l.at) / (end - l.at), 0), 1) };
 }
 
 window.seek = async (t) => {
@@ -63,8 +82,8 @@ window.seek = async (t) => {
   root.className = "layer";
   stage.appendChild(root);
   const m = modules[scene.id];
-  if (m) await m.render(root, p, { lang, dir: dir(lang), copy: COPY[lang], shots, asset, taps, manifest, t, scene });
+  if (m) await m.render(root, p, { lang, dir: dir(lang), copy: COPY[lang], shots, asset, photo, taps, manifest, t, scene, voice: voiceLine });
   else placeholder(root, scene.id);
-  subtitle(activeSub(NARRATION[lang] ?? [], timing, t));
+  subtitle(activeSub(NARRATION[lang] ?? [], timing, t), t);
   await waitImages(stage);
 };

@@ -10,7 +10,7 @@ const opened = [];
 after(async () => { for (const s of opened) await s.close(); });
 
 const ORDER = {
-  snap: ["new-empty", "new-filled", "new-photo"],
+  snap: ["new-empty", "new-filled", "new-photo", "wardrobe-all"],
   sorted: ["wardrobe-all", "wardrobe-laundry", "wardrobe-stored"],
   story: ["item", "item-worn"],
 };
@@ -21,13 +21,21 @@ for (const lang of LANGS) {
     opened.push(s);
     const { page } = s;
     const seek = (x) => page.evaluate((v) => window.seek(v), x);
-    const shot = () => page.$eval("#stage .phone", (e) => e.dataset.shot);
+    const shot = () => page.$eval("#stage .phone", (e) => e.dataset.shot).catch(() => null); // null: a shot without the phone
 
     await t.test("phones show the real screens in story order", async () => {
       for (const [id, names] of Object.entries(ORDER)) {
         const seen = [];
-        for (let p = 0.05; p < 1; p += 0.05) { await seek(at(id, p)); const n = await shot(); if (seen.at(-1) !== n) seen.push(n); }
+        for (let p = 0.02; p < 1; p += 0.02) { await seek(at(id, p)); const n = await shot(); if (n && seen.at(-1) !== n) seen.push(n); }
         assert.deepEqual(seen, names, id);
+      }
+    });
+
+    await t.test("the camera goes in close on the app (zoom over 1.5 in every app scene)", async () => {
+      for (const id of ["snap", "sorted", "story", "insight"]) {
+        let best = 0;
+        for (let p = 0.02; p < 1; p += 0.04) { await seek(at(id, p)); best = Math.max(best, Number(await page.$eval("#stage .phone", (e) => e.dataset.zoom).catch(() => 0))); }
+        assert.ok(best >= 1.5, `${id}: zoom ${best}`);
       }
     });
 
