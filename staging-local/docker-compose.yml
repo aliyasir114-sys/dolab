@@ -245,8 +245,8 @@ services:
     networks: [staging]
 
   # The orphan-file job, daily 02:43 UTC after a clean dry run (notice #133). It uses the API's
-  # own settings, database role and storage identity, so it runs here, with exactly the "api"
-  # container's environment, and not in "scheduler", which refuses the API's secrets.
+  # database role and photo-storage identity but has no API or ledger signing secrets. The
+  # orphans process role loads strict DB/S3 settings without unrelated API signing credentials.
   api-jobs:
     build: ../services/api
     image: dolab-api:staging-local
@@ -255,7 +255,19 @@ services:
       api: {condition: service_healthy}
     command: ["python", "/scheduler/scheduler.py", "--set", "api"]
     environment:
-      <<: *api-env
+      <<: *utc
+      DOLAB_ENV: staging
+      DOLAB_PROCESS_ROLE: orphans
+      DOLAB_DATABASE_URL: postgresql+psycopg://dolab_app:${PG_APP_PASSWORD:?}@postgres:5432/dolab
+      DOLAB_STORAGE: s3
+      DOLAB_S3_BUCKET: dolab-staging-photos
+      DOLAB_S3_REGION: us-east-1
+      DOLAB_S3_ENDPOINT_URL: https://minio:9000
+      DOLAB_S3_ENCRYPTION: AES256
+      DOLAB_RESTORE_GENERATION: ${DOLAB_RESTORE_GENERATION:?}
+      AWS_ACCESS_KEY_ID: dolab-api
+      AWS_SECRET_ACCESS_KEY: ${S3_API_SECRET:?}
+      AWS_CA_BUNDLE: /certs/ca.crt
       SCHEDULER_STATE_DIR: /data/scheduler
     volumes:
       - certs:/certs:ro

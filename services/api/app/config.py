@@ -17,6 +17,7 @@ ENVIRONMENTS = ("development", "test", "staging", "production")
 @dataclass(frozen=True)
 class Settings:
     environment: str
+    process_role: str
     database_url: str
     jwt_secret: str
     token_minutes: int
@@ -74,17 +75,28 @@ def load_settings() -> Settings:
     environment = os.getenv("DOLAB_ENV", "development")
     if environment not in ENVIRONMENTS:
         raise RuntimeError(f"DOLAB_ENV must be one of {', '.join(ENVIRONMENTS)}; got {environment!r}")
+    process_role = os.getenv("DOLAB_PROCESS_ROLE", "api")
+    if process_role not in ("api", "orphans"):
+        raise RuntimeError("DOLAB_PROCESS_ROLE must be 'api' or 'orphans'")
+    if process_role == "orphans" and environment not in ("staging", "production"):
+        raise RuntimeError(f"DOLAB_PROCESS_ROLE=orphans requires a strict environment, not {environment}")
     strict = environment in ("staging", "production")
-    secret = os.getenv("DOLAB_JWT_SECRET", "")
-    if not secret:
-        if strict:
-            raise RuntimeError(f"DOLAB_JWT_SECRET must be set in {environment}")
-        secret = _DEV_SECRET
+    if process_role == "orphans":
+        if os.getenv("DOLAB_JWT_SECRET") or os.getenv("DOLAB_LEDGER_SIGNING_KEY"):
+            raise RuntimeError("API signing secrets must not be set for DOLAB_PROCESS_ROLE=orphans")
+        secret = ""
+    else:
+        secret = os.getenv("DOLAB_JWT_SECRET", "")
+        if not secret:
+            if strict:
+                raise RuntimeError(f"DOLAB_JWT_SECRET must be set in {environment}")
+            secret = _DEV_SECRET
     database_url = os.getenv("DOLAB_DATABASE_URL", "sqlite:///./dolab.db")
     if strict and not database_url.startswith("postgresql"):
         raise RuntimeError(f"DOLAB_DATABASE_URL must be PostgreSQL in {environment}")
     return Settings(
         environment=environment,
+        process_role=process_role,
         database_url=database_url,
         jwt_secret=secret,
         token_minutes=int(os.getenv("DOLAB_TOKEN_MINUTES", "15")),
@@ -99,7 +111,7 @@ def load_settings() -> Settings:
         export_concurrency=_positive_int("DOLAB_EXPORT_CONCURRENCY", 2),
         export_build_seconds=float(_positive_int("DOLAB_EXPORT_BUILD_SECONDS", 120)),
         **_storage_settings(environment),
-        **_ledger_settings(environment),
+        **(_orphan_ledger_settings() if process_role == "orphans" else _ledger_settings(environment)),
         max_upload_bytes=int(os.getenv("DOLAB_MAX_UPLOAD_BYTES", str(8 * 1024 * 1024))),
         media_url_seconds=int(os.getenv("DOLAB_MEDIA_URL_SECONDS", "600")),
         cors_origins=_cors_origins(os.getenv("DOLAB_CORS_ORIGINS", "")),
@@ -108,6 +120,22 @@ def load_settings() -> Settings:
         web_url=_web_url(os.getenv("DOLAB_WEB_URL", ""), environment),
         **_smtp_settings(environment),
     )
+
+
+def _orphan_ledger_settings() -> dict:
+    """Orphan cleanup does not use ledger settings or hold the signing key."""
+    return {
+        "ledger_signing_key": "",
+        "ledger_key_id": "",
+        "ledger_storage": "local",
+        "ledger_bucket": "",
+        "ledger_dir": os.getenv("DOLAB_LEDGER_DIR", "./ledger"),
+    }
+
+
+def require_api_process(settings: Settings) -> None:
+    if settings.process_role != "api":
+        raise RuntimeError(f"DOLAB_PROCESS_ROLE={settings.process_role} cannot start the API")
 
 
 def _restore_generation(environment: str) -> int:
