@@ -1,0 +1,20 @@
+# The closed trial (notice #146; docs/ops/trial-server.md): HTTPS from Let's Encrypt for
+# TRIAL_DOMAIN, one shared password on the site's pages, the API open for the Android app.
+{$TRIAL_DOMAIN} {
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		Strict-Transport-Security "max-age=31536000"
+	}
+
+	@api path /v1/* /health
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		basic_auth {
+			{$TRIAL_USER} {$TRIAL_PASSWORD_HASH}
+		}
+		reverse_proxy web:3000
+	}
+}
