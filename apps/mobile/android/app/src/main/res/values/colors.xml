@@ -2,4 +2,6 @@
 <resources>
     <!-- DOLAB white (design system v1.0): the launch screen behind the first frame. -->
     <color name="dolab_white">#F5F5F5</color>
+    <!-- DOLAB black: the launcher icon background (adaptive icon, Android 8+). -->
+    <color name="dolab_black">#080808</color>
 </resources>

@@ -1,0 +1,334 @@
+# DOLAB staging on our own machine (notice #129; docs/ops/staging-local.md). Ali, 2026-12-08:
+# no server yet; staging runs here and moves to AWS before launch; times in UTC.
+#
+# Unlike the demo (demo/), this is DOLAB_ENV=staging with every strict check on: PostgreSQL with
+# the bootstrap roles, MinIO over HTTPS with encryption, versions and the 25-day rule, a ledger
+# bucket under compliance lock, the deploy gate's restore generation, and SMTP email (Mailpit).
+#
+#   python3 staging-local/setup.py      (once: makes staging-local/.env)
+#   docker compose -f staging-local/docker-compose.yml up -d --build --wait
+#
+# Site http://localhost:3000, API http://localhost:8000, email inbox http://localhost:8025,
+# MinIO console https://localhost:9001. Every port listens on 127.0.0.1 only.
+# The jobs run on a schedule in UTC (Ali, 2026-12-08; #131, #133): "scheduler" and "api-jobs".
+name: dolab-staging-local
+
+x-utc: &utc
+  TZ: UTC
+
+x-api-env: &api-env
+  TZ: UTC
+  DOLAB_ENV: staging
+  DOLAB_JWT_SECRET: ${DOLAB_JWT_SECRET:?run staging-local/setup.py first}
+  DOLAB_RESTORE_GENERATION: ${DOLAB_RESTORE_GENERATION:?run staging-local/setup.py first}
+  DOLAB_DATABASE_URL: postgresql+psycopg://dolab_app:${PG_APP_PASSWORD:?}@postgres:5432/dolab
+  DOLAB_STORAGE: s3
+  DOLAB_S3_BUCKET: dolab-staging-photos
+  DOLAB_S3_ENDPOINT_URL: https://minio:9000
+  DOLAB_S3_ENCRYPTION: AES256
+  DOLAB_LEDGER_STORAGE: s3
+  DOLAB_LEDGER_BUCKET: dolab-staging-ledger
+  DOLAB_LEDGER_SIGNING_KEY: ${DOLAB_LEDGER_SIGNING_KEY:?}
+  DOLAB_LEDGER_KEY_ID: ${DOLAB_LEDGER_KEY_ID:?}
+  AWS_ACCESS_KEY_ID: dolab-api
+  AWS_SECRET_ACCESS_KEY: ${S3_API_SECRET:?}
+  AWS_CA_BUNDLE: /certs/ca.crt
+  DOLAB_EXPORT_TMP_DIR: /data/exports
+  DOLAB_CORS_ORIGINS: http://localhost:3000
+  DOLAB_WEB_URL: http://localhost:3000
+  # Only the site's server, at a fixed address, may pass the visitor's address on.
+  DOLAB_TRUSTED_PROXIES: 172.31.0.10/32
+  DOLAB_SMTP_HOST: mailpit
+  DOLAB_SMTP_PORT: "1025"
+  # Inside this private network only; production refuses "none" (app/config.py).
+  DOLAB_SMTP_TLS: none
+  DOLAB_MAIL_FROM: "DOLAB <no-reply@dolab.local>"
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    command: ["postgres", "-c", "timezone=UTC", "-c", "log_timezone=UTC"]
+    environment:
+      <<: *utc
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run staging-local/setup.py first}
+      POSTGRES_DB: dolab
+      PG_DEPLOY_PASSWORD: ${PG_DEPLOY_PASSWORD:?}
+      PG_APP_PASSWORD: ${PG_APP_PASSWORD:?}
+      PG_RECONCILER_PASSWORD: ${PG_RECONCILER_PASSWORD:?}
+      PG_FILE_CLEANER_PASSWORD: ${PG_FILE_CLEANER_PASSWORD:?}
+      PG_RESTORER_PASSWORD: ${PG_RESTORER_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/10-bootstrap.sh:/docker-entrypoint-initdb.d/10-bootstrap.sh:ro
+      - ../services/api/dbtools/bootstrap.sql:/bootstrap/bootstrap.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "dolab"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    networks: [staging]
+
+  # Certificates for MinIO's HTTPS, and the file-cleaner policy rendered for this bucket.
+  certs:
+    build: ../services/api
+    image: dolab-api:staging-local
+    user: "0:0"
+    environment:
+      <<: *utc
+      # Only to write its PUBLIC half for the scheduler (storage/ledger_public_key.py).
+      DOLAB_LEDGER_SIGNING_KEY: ${DOLAB_LEDGER_SIGNING_KEY:?}
+      DOLAB_LEDGER_KEY_ID: ${DOLAB_LEDGER_KEY_ID:?}
+    command:
+      - sh
+      - -c
+      - >-
+        python /storage/certs.py &&
+        python /ops/render_policy.py --photo-bucket dolab-staging-photos --ledger-bucket dolab-staging-ledger
+        > /generated/file-cleaner-policy.json &&
+        PYTHONPATH=/app python /storage/ledger_public_key.py
+    volumes:
+      - certs:/certs
+      - generated:/generated
+      - ./storage:/storage:ro
+      - ../services/api/ops:/ops:ro
+    networks: [staging]
+
+  minio:
+    # MinIO no longer publishes images that pull without an account; Chainguard's free build is
+    # the one CI uses (.github/workflows/api.yml).
+    image: cgr.dev/chainguard/minio:latest
+    restart: unless-stopped
+    depends_on:
+      certs: {condition: service_completed_successfully}
+    command: ["server", "/data", "--certs-dir", "/certs", "--console-address", ":9001"]
+    environment:
+      <<: *utc
+      MINIO_ROOT_USER: dolab-admin
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?run staging-local/setup.py first}
+      # A static key: encryption at rest for local testing only (MinIO's own guidance); AWS uses
+      # its managed keys.
+      MINIO_KMS_SECRET_KEY: ${MINIO_KMS_SECRET_KEY:?}
+    volumes:
+      - miniodata:/data
+      - certs:/certs:ro
+    ports:
+      - "127.0.0.1:9001:9001"
+    # No health check: the image has no shell or curl. storage-init waits for it instead.
+    networks: [staging]
+
+  storage-init:
+    # Chainguard's MinIO client; the -dev build has the shell the set-up script needs.
+    image: cgr.dev/chainguard/minio-client:latest-dev
+    depends_on:
+      minio: {condition: service_started}
+    entrypoint: ["/bin/sh", "/storage/init.sh"]
+    environment:
+      <<: *utc
+      MINIO_ROOT_USER: dolab-admin
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?}
+      S3_API_SECRET: ${S3_API_SECRET:?}
+      S3_FILE_CLEANER_SECRET: ${S3_FILE_CLEANER_SECRET:?}
+      S3_LEDGER_READER_SECRET: ${S3_LEDGER_READER_SECRET:?}
+    volumes:
+      - certs:/certs:ro
+      - generated:/generated:ro
+      - ./storage:/storage:ro
+      - ../ops/storage:/ops-storage:ro
+    networks: [staging]
+
+  # Migrations once, as dolab_deploy, before the API starts (docs/ops/deploy.md, step 2).
+  migrate:
+    build: ../services/api
+    image: dolab-api:staging-local
+    depends_on:
+      certs: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
+    command: ["sh", "-c", "alembic upgrade head && alembic current"]
+    environment:
+      <<: *utc
+      DOLAB_MIGRATION_URL: postgresql+psycopg://dolab_deploy:${PG_DEPLOY_PASSWORD:?}@postgres:5432/dolab
+    networks: [staging]
+
+  api:
+    build: ../services/api
+    image: dolab-api:staging-local
+    restart: unless-stopped
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      storage-init: {condition: service_completed_successfully}
+      mailpit: {condition: service_started}
+    environment: *api-env
+    volumes:
+      - certs:/certs:ro
+      # /data belongs to the API's user in the image, so the volume does too.
+      - exports:/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    networks: [staging]
+
+  web:
+    build:
+      context: ../apps/web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000/v1
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+    environment:
+      <<: *utc
+      DOLAB_API_URL: http://api:8000/v1
+      DOLAB_WEB_ORIGIN: http://localhost:3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/ar/sign-in').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+    networks:
+      staging:
+        ipv4_address: 172.31.0.10
+
+  # A local inbox: every email the API sends lands here, nowhere else.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    environment:
+      <<: *utc
+      MP_MAX_MESSAGES: "500"
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks: [staging]
+
+  # The jobs on a schedule, in UTC (staging-local/scheduler.py; Ali, 2026-12-08; notice #131):
+  # the file queue every 10 minutes, reconciliation daily after a clean dry run, the restore
+  # generation check daily. It holds each job's own identity and never the API's secrets.
+  scheduler:
+    build: ../services/api
+    image: dolab-api:staging-local
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+    command: ["python", "/scheduler/scheduler.py"]
+    environment:
+      <<: *utc
+      DOLAB_ENV: staging
+      SCHEDULER_STATE_DIR: /data
+      DOLAB_S3_ENDPOINT_URL: https://minio:9000
+      AWS_CA_BUNDLE: /certs/ca.crt
+      DOLAB_STORAGE: s3
+      DOLAB_S3_BUCKET: dolab-staging-photos
+      DOLAB_S3_ENCRYPTION: AES256
+      FILE_CLEANER_DATABASE_URL: postgresql+psycopg://dolab_file_cleaner:${PG_FILE_CLEANER_PASSWORD:?}@postgres:5432/dolab
+      FILE_CLEANER_ACCESS_KEY_ID: dolab-file-cleaner
+      FILE_CLEANER_SECRET_ACCESS_KEY: ${S3_FILE_CLEANER_SECRET:?}
+      DOLAB_LEDGER_STORAGE: s3
+      DOLAB_LEDGER_BUCKET: dolab-staging-ledger
+      RECONCILER_DATABASE_URL: postgresql+psycopg://dolab_reconciler:${PG_RECONCILER_PASSWORD:?}@postgres:5432/dolab
+      LEDGER_READER_ACCESS_KEY_ID: dolab-ledger-reader
+      LEDGER_READER_SECRET_ACCESS_KEY: ${S3_LEDGER_READER_SECRET:?}
+    volumes:
+      - certs:/certs:ro
+      - generated:/generated:ro
+      # /data belongs to the jobs' user in the image, so the volume does too.
+      - schedulerstate:/data
+      - ./scheduler.py:/scheduler/scheduler.py:ro
+      # The register on this checkout: keep it current (git pull) like main on AWS.
+      - ../ops:/ops:ro
+    networks: [staging]
+
+  # The orphan-file job, daily 02:43 UTC after a clean dry run (notice #133). It uses the API's
+  # database role and photo-storage identity but has no API or ledger signing secrets. The
+  # orphans process role loads strict DB/S3 settings without unrelated API signing credentials.
+  api-jobs:
+    build: ../services/api
+    image: dolab-api:staging-local
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+    command: ["python", "/scheduler/scheduler.py", "--set", "api"]
+    environment:
+      <<: *utc
+      DOLAB_ENV: staging
+      DOLAB_PROCESS_ROLE: orphans
+      DOLAB_DATABASE_URL: postgresql+psycopg://dolab_app:${PG_APP_PASSWORD:?}@postgres:5432/dolab
+      DOLAB_STORAGE: s3
+      DOLAB_S3_BUCKET: dolab-staging-photos
+      DOLAB_S3_REGION: us-east-1
+      DOLAB_S3_ENDPOINT_URL: https://minio:9000
+      DOLAB_S3_ENCRYPTION: AES256
+      DOLAB_RESTORE_GENERATION: ${DOLAB_RESTORE_GENERATION:?}
+      AWS_ACCESS_KEY_ID: dolab-api
+      AWS_SECRET_ACCESS_KEY: ${S3_API_SECRET:?}
+      AWS_CA_BUNDLE: /certs/ca.crt
+      SCHEDULER_STATE_DIR: /data/scheduler
+    volumes:
+      - certs:/certs:ro
+      - apijobsstate:/data
+      - ./scheduler.py:/scheduler/scheduler.py:ro
+    networks: [staging]
+
+  # One job by hand, outside the schedule:
+  #   docker compose -f staging-local/docker-compose.yml exec scheduler python /scheduler/scheduler.py --run file-deletions
+  file-deletions:
+    build: ../services/api
+    image: dolab-api:staging-local
+    profiles: [jobs]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    command: ["python", "-m", "app.jobs.file_deletions"]
+    environment:
+      <<: *utc
+      DOLAB_ENV: staging
+      DOLAB_FILE_CLEANER_DATABASE_URL: postgresql+psycopg://dolab_file_cleaner:${PG_FILE_CLEANER_PASSWORD:?}@postgres:5432/dolab
+      DOLAB_STORAGE: s3
+      DOLAB_S3_BUCKET: dolab-staging-photos
+      DOLAB_S3_ENDPOINT_URL: https://minio:9000
+      DOLAB_S3_ENCRYPTION: AES256
+      AWS_ACCESS_KEY_ID: dolab-file-cleaner
+      AWS_SECRET_ACCESS_KEY: ${S3_FILE_CLEANER_SECRET:?}
+      AWS_CA_BUNDLE: /certs/ca.crt
+    volumes:
+      - certs:/certs:ro
+    networks: [staging]
+
+  # The end-to-end check (staging-local/smoke.py), by hand or in CI:
+  #   docker compose -f staging-local/docker-compose.yml --profile check run --rm smoke
+  smoke:
+    build: ../services/api
+    image: dolab-api:staging-local
+    profiles: [check]
+    command: ["python", "/smoke/smoke.py"]
+    environment:
+      <<: *utc
+      AWS_CA_BUNDLE: /certs/ca.crt
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?}
+      S3_API_SECRET: ${S3_API_SECRET:?}
+      DOLAB_RESTORE_GENERATION: ${DOLAB_RESTORE_GENERATION:?}
+    volumes:
+      - certs:/certs:ro
+      - ./smoke.py:/smoke/smoke.py:ro
+      - ../ops/storage:/ops-storage:ro
+    networks: [staging]
+
+volumes:
+  schedulerstate:
+  apijobsstate:
+  pgdata:
+  miniodata:
+  certs:
+  generated:
+  exports:
+
+networks:
+  staging:
+    ipam:
+      config:
+        - subnet: 172.31.0.0/24

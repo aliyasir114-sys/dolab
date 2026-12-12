@@ -1,0 +1,118 @@
+# The local staging (notice #129): starts the whole stack with the strict staging settings, the
+# way Ali runs it on our own machine, then runs staging-local/smoke.py inside it.
+name: Local staging
+
+on:
+  pull_request:
+    paths: ["staging-local/**", "ops/storage/**", "services/api/**", "apps/web/**", ".github/workflows/staging-local.yml"]
+  push:
+    branches: [main]
+    paths: ["staging-local/**", "ops/storage/**", "services/api/**", "apps/web/**", ".github/workflows/staging-local.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE: docker compose -f staging-local/docker-compose.yml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test scheduler environment isolation
+        run: python3 staging-local/test_scheduler.py
+      - name: Secrets (setup.py, as on our machine)
+        run: |
+          python3 staging-local/setup.py
+          # Twice refuses: an existing .env is never replaced by accident.
+          if python3 staging-local/setup.py; then echo "setup.py replaced .env" >&2; exit 1; fi
+      - name: Start
+        run: |
+          $COMPOSE up -d --build
+          for i in $(seq 1 120); do
+            web=$($COMPOSE ps web --format '{{.Health}}' 2>/dev/null || true)
+            [ "$web" = "healthy" ] && break
+            sleep 5
+          done
+          $COMPOSE ps -a
+          [ "$($COMPOSE ps web --format '{{.Health}}')" = "healthy" ]
+      - name: Set-up steps finished cleanly
+        run: |
+          for s in certs storage-init migrate; do
+            code=$(docker inspect "$($COMPOSE ps -a -q $s)" --format '{{.State.ExitCode}}')
+            echo "$s exit $code"; [ "$code" = 0 ]
+          done
+          $COMPOSE logs storage-init migrate | tail -n 30
+      - name: Smoke test
+        run: $COMPOSE --profile check run --rm smoke
+      - name: The schedule ran its start-up round, in order, cleanly (notice #131)
+        run: |
+          for i in $(seq 1 60); do
+            $COMPOSE logs --no-log-prefix scheduler | grep -q "verify exit" && break
+            sleep 2
+          done
+          log=$($COMPOSE logs --no-log-prefix scheduler)
+          echo "$log"
+          echo "$log" | grep -E "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z start file-deletions$"
+          ! echo "$log" | grep -q ALERT
+          # The order: file queue, reconciliation dry run, then the generation check.
+          echo "$log" | grep -oE "(file-deletions|reconcile --dry-run|verify) exit 0" | head -3 | tr '\n' ',' \
+            | grep -qx "file-deletions exit 0,reconcile --dry-run exit 0,verify exit 0,"
+          echo "$log" | grep -q "reconcile dry run clean"
+          echo "$log" | grep -q "tombstones --dry-run exit 0"
+          echo "$log" | grep -q "tombstones dry run clean"
+          # The orphan job, in its own container with the API's identity (notice #133).
+          for i in $(seq 1 60); do
+            $COMPOSE logs --no-log-prefix api-jobs | grep -q "orphans dry run clean" && break
+            sleep 2
+          done
+          apilog=$($COMPOSE logs --no-log-prefix api-jobs)
+          echo "$apilog"
+          ! echo "$apilog" | grep -q ALERT
+          echo "$apilog" | grep -q "orphans --dry-run exit 0"
+          echo "$apilog" | grep -q "orphans dry run clean"
+          # The scheduler holds no API secret.
+          ! $COMPOSE exec -T scheduler env | grep -E "^(DOLAB_JWT_SECRET|DOLAB_LEDGER_SIGNING_KEY)="
+          # Nor does the separate API-job scheduler.
+          ! $COMPOSE exec -T api-jobs env | grep -E "^(DOLAB_JWT_SECRET|DOLAB_LEDGER_SIGNING_KEY)="
+      - name: Each job by hand through the scheduler; reconciliation now applies
+        run: |
+          $COMPOSE exec -T scheduler python /scheduler/scheduler.py --run file-deletions
+          $COMPOSE exec -T scheduler python /scheduler/scheduler.py --run reconcile 2>&1 | tee /tmp/reconcile.log
+          grep -q "start reconcile$" /tmp/reconcile.log
+          grep -q "reconcile exit 0" /tmp/reconcile.log
+          $COMPOSE exec -T scheduler python /scheduler/scheduler.py --run verify
+          $COMPOSE exec -T scheduler python /scheduler/scheduler.py --run tombstones 2>&1 | tee /tmp/tomb.log
+          grep -q "tombstones exit 0" /tmp/tomb.log
+          $COMPOSE exec -T api-jobs python /scheduler/scheduler.py --set api --run orphans 2>&1 | tee /tmp/orph.log
+          grep -q "start orphans$" /tmp/orph.log && grep -q "orphans exit 0" /tmp/orph.log
+          # The scheduler refuses the API's set, and the orphan job is not in its set.
+          ! $COMPOSE exec -T scheduler python /scheduler/scheduler.py --run orphans
+          # A restart keeps the dry-run mark: the gate is not repeated.
+          $COMPOSE restart scheduler
+          sleep 20
+          $COMPOSE logs --no-log-prefix --since 30s scheduler | grep -q "'reconcile': True"
+      - name: The site, in UTC
+        run: |
+          curl -fsS -o /dev/null -w "sign-in %{http_code}\n" http://localhost:3000/ar/sign-in
+          curl -fsS http://localhost:8000/health
+          echo
+          $COMPOSE exec -T postgres psql -U postgres -d dolab -tAc "SHOW timezone" | grep -qx UTC
+          echo "PostgreSQL timezone UTC"
+      - name: A restart keeps the data and repeats the set-up safely
+        run: |
+          $COMPOSE restart api
+          $COMPOSE up -d storage-init certs migrate
+          sleep 15
+          for s in certs storage-init migrate; do
+            code=$(docker inspect "$($COMPOSE ps -a -q $s)" --format '{{.State.ExitCode}}')
+            echo "$s exit $code"; [ "$code" = 0 ]
+          done
+      - name: Logs
+        if: failure()
+        run: $COMPOSE logs --tail 80
+      - name: Stop
+        if: always()
+        run: $COMPOSE down -v

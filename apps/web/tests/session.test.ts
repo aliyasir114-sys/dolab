@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createSession } from "../lib/session/browser.ts";
+import { createSession, REFRESH_LOCK, type Locks } from "../lib/session/browser.ts";
 import { forwardedChain, handleSession, isSameOrigin, refreshCookieOptions, type SessionRequest } from "../lib/session/server.ts";
 import { ApiError } from "../lib/api/errors.ts";
 import { fakeFetch, json } from "./fake-fetch.ts";
@@ -187,4 +187,92 @@ test("browser password change retries once after refreshing an expired access to
   assert.equal(f.sent[1].headers.get("Authorization"), "Bearer A1");
   assert.equal(f.sent[3].headers.get("Authorization"), "Bearer A2");
   assert.equal(session.get(), "A3");
+});
+
+// --- Refresh between tabs (notice #142) -------------------------------------------------------
+
+/** A Web Locks stand-in: one holder per name at a time, the others wait in order. */
+function fakeLocks(): Locks & { names: string[] } {
+  let tail: Promise<unknown> = Promise.resolve();
+  const names: string[] = [];
+  return {
+    names,
+    request(name, callback) {
+      names.push(name);
+      const run = tail.then(() => callback());
+      tail = run.catch(() => undefined);
+      return run;
+    },
+  };
+}
+
+/**
+ * The site's server and the API as the tabs see them: one refresh cookie shared by every tab,
+ * rotated by each refresh. A request that arrives with a cookie that was rotated while it was on
+ * its way is a used token coming back, and the server refuses it (and ends the sign-in, #20).
+ */
+function sharedCookieServer() {
+  let cookie = 0;
+  let inFlight = 0;
+  let most = 0;
+  const fn = (async () => {
+    const sent = cookie; // the browser attaches the cookie as the request starts
+    inFlight += 1;
+    most = Math.max(most, inFlight);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    inFlight -= 1;
+    if (sent !== cookie) return json(401, { detail: "invalid refresh token" });
+    cookie += 1; // Set-Cookie: the next token
+    return json(200, { access_token: `A${cookie}`, expires_in: 900 });
+  }) as typeof fetch;
+  return { fn, most: () => most };
+}
+
+test("tabs refresh one at a time under the site-wide lock, so both keep the session", async () => {
+  const server = sharedCookieServer();
+  const locks = fakeLocks();
+  const tabs = [createSession({ fetch: server.fn, locks }), createSession({ fetch: server.fn, locks })];
+  const tokens = await Promise.all(tabs.map((tab) => tab.restore()));
+  assert.deepEqual(tokens, [true, true]);
+  assert.deepEqual(tabs.map((tab) => tab.get()), ["A1", "A2"]);
+  assert.equal(server.most(), 1, "never two refreshes in flight");
+  assert.deepEqual(locks.names, [REFRESH_LOCK, REFRESH_LOCK]);
+});
+
+test("without the lock, two tabs refreshing at once send the same token (what the lock prevents)", async () => {
+  const server = sharedCookieServer();
+  const tabs = [createSession({ fetch: server.fn, locks: null }), createSession({ fetch: server.fn, locks: null })];
+  const restored = await Promise.all(tabs.map((tab) => tab.restore()));
+  assert.deepEqual([...restored].sort(), [false, true]);
+  assert.equal(server.most(), 2);
+});
+
+test("one tab's parallel 401s still share one refresh, inside one lock", async () => {
+  const server = sharedCookieServer();
+  const locks = fakeLocks();
+  const tab = createSession({ fetch: server.fn, locks });
+  assert.deepEqual(await Promise.all([tab.refresh(), tab.refresh(), tab.refresh()]), ["A1", "A1", "A1"]);
+  assert.deepEqual(locks.names, [REFRESH_LOCK]);
+});
+
+test("a refused refresh inside the lock signs the tab out and lets the next tab go", async () => {
+  const f = fakeFetch([() => json(401, { detail: "invalid refresh token" }), () => json(200, { access_token: "B", expires_in: 900 })]);
+  const locks = fakeLocks();
+  const first = createSession({ fetch: f.fn, locks });
+  const second = createSession({ fetch: f.fn, locks });
+  assert.deepEqual(await Promise.all([first.refresh(), second.refresh()]), [null, "B"]);
+  assert.equal(first.isSignedIn(), false);
+});
+
+test("by default the session uses navigator.locks when the browser has it", async () => {
+  const locks = fakeLocks();
+  Object.defineProperty(globalThis.navigator, "locks", { value: locks, configurable: true });
+  try {
+    const f = fakeFetch([() => json(200, { access_token: "A", expires_in: 900 })]);
+    assert.equal(await createSession({ fetch: f.fn }).refresh(), "A");
+    assert.deepEqual(locks.names, [REFRESH_LOCK]);
+  } finally {
+    delete (globalThis.navigator as { locks?: unknown }).locks;
+  }
+  assert.equal("locks" in globalThis.navigator, false);
 });

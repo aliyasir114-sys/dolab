@@ -1,5 +1,8 @@
 """Delete photo files that no database record points at (plan 4.6; F4 in 4.10.3).
 
+Scheduled on the local staging only (staging-local/scheduler.py --set api: daily 02:43 UTC, with
+the API's own identity, applying only after a clean dry run; Ali, 2026-12-08, notice #133).
+
 Such files appear when a file delete fails after its record is gone (services.delete_photo_files
 logs and moves on), when an upload saved its files but its database commit failed, or when a
 server stopped half-way.
