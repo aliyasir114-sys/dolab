@@ -52,7 +52,7 @@ jobs:
           # Nothing is published beyond this machine; Caddy publishes no port at all.
           docker ps --format '{{.Names}} {{.Ports}}' | tee /tmp/ports
           ! grep -E '0\.0\.0\.0:' /tmp/ports
-          [ -z "$($TUNNEL port caddy 80 2>/dev/null || true)" ]
+          ! grep -E '^dolab-staging-local-caddy-1 .*->' /tmp/ports
       - name: Running it again keeps the address and the site
         run: |
           before=$(sed -n 's/^TRIAL_DOMAIN=//p' staging-local/.env)
