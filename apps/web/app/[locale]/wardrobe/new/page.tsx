@@ -156,9 +156,12 @@ export default function NewItemPage() {
             <div className="form-grid">
               <Field id="name" label={t.item.name} placeholder={t.item.namePlaceholder} maxLength={120}
                 dir={textDir(values.name)} value={values.name} onChange={set("name")} error={errors.name} required />
-              <Field id="category" label={t.item.category} placeholder={t.item.categoryPlaceholder} maxLength={60}
-                dir={textDir(values.category)} value={values.category} onChange={set("category")} error={errors.category} required />
-              <TypePicker value={values.category} onPick={(name) => set("category")({ target: { value: name } })} />
+              {/* The type field and its quick list share one cell, so the other fields keep their rows. */}
+              <div className="type-field">
+                <Field id="category" label={t.item.category} placeholder={t.item.categoryPlaceholder} maxLength={60}
+                  dir={textDir(values.category)} value={values.category} onChange={set("category")} error={errors.category} required />
+                <TypePicker value={values.category} onPick={(name) => set("category")({ target: { value: name } })} />
+              </div>
               <Field id="primaryColor" label={t.item.color} optional={t.item.optional} placeholder={t.item.colorPlaceholder}
                 maxLength={40} dir={textDir(values.primaryColor)} value={values.primaryColor} onChange={set("primaryColor")} error={errors.primaryColor} />
               <SelectField id="status" label={t.item.status} value={values.status} onChange={set("status")} error={errors.status}>
