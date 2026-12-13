@@ -287,4 +287,64 @@ void main() {
       expect(find.text('Navy thobe'), findsOneWidget);
     });
   });
+
+  group('the quick-pick type list (decision D2-Q1)', () {
+    ChoiceChip chip(WidgetTester tester, String key) => tester.widget<ChoiceChip>(find.byKey(Key('type-$key')));
+    String typed(WidgetTester tester) =>
+        tester.widget<TextField>(find.byKey(const Key('category'))).controller!.text;
+
+    testWidgets('one press fills the type when adding, and it is saved', (tester) async {
+      final (server, wardrobe, _) = await open(tester);
+      server.on('POST /v1/items', (request) {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        wardrobe.items[body['id'] as String] =
+            itemJson(body['id'] as String, body['name'] as String, category: body['category'] as String);
+        return jsonResponse(wardrobe.items[body['id']], 201);
+      });
+      await tester.tap(find.byKey(const Key('add-item')));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Pick the type'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('name')), 'White jalabiya');
+      await tester.tap(find.bySemanticsLabel('Set the type to Jalabiya'));
+      await tester.pumpAndSettle();
+      expect(typed(tester), 'Jalabiya');
+      expect(chip(tester, 'jalabiya').selected, isTrue);
+      expect(chip(tester, 'shirt').selected, isFalse);
+      await tester.ensureVisible(find.byKey(const Key('save')));
+      await tester.tap(find.byKey(const Key('save')));
+      await tester.pumpAndSettle();
+      final post = server.sent.firstWhere((r) => r.method == 'POST' && r.url.path == '/v1/items');
+      expect(jsonDecode(post.body)['category'], 'Jalabiya');
+    });
+
+    testWidgets('a typed type stays free, and the matching chip shows it', (tester) async {
+      await open(tester);
+      await tester.tap(find.byKey(const Key('add-item')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('category')), 'Shoes');
+      await tester.pump();
+      expect(chip(tester, 'shoes').selected, isTrue);
+      await tester.enterText(find.byKey(const Key('category')), 'Thobe');
+      await tester.pump();
+      expect(find.byWidgetPredicate((w) => w is ChoiceChip && w.selected), findsNothing);
+    });
+
+    testWidgets('the list is in the edit form too, and sends only the type', (tester) async {
+      final (server, wardrobe, _) = await open(tester);
+      server.on('PATCH /v1/items/item-1', (request) {
+        wardrobe.items['item-1'] = itemJson('item-1', 'Linen shirt', category: 'Jacket', version: 2);
+        return jsonResponse({...wardrobe.items['item-1']!, 'conflicts': <Object>[]});
+      });
+      await openItem(tester);
+      await tester.tap(find.byKey(const Key('edit')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('type-jacket')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('save')));
+      await tester.tap(find.byKey(const Key('save')));
+      await tester.pumpAndSettle();
+      final patch = server.sent.firstWhere((r) => r.method == 'PATCH');
+      expect(jsonDecode(patch.body), {'category': 'Jacket', 'base_version': '0.1'});
+    });
+  });
 }

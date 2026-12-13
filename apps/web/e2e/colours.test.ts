@@ -64,7 +64,11 @@ test("a photo fills the colour, the user can pick another, and the item keeps it
 
   await openForm("ar");
   await page.fill("#name", "قميص كحلي");
-  await page.fill("#category", "قميص");
+  // The type from the quick-pick list (decision D2-Q1): one press fills the field.
+  const shirt = page.getByRole("group", { name: ar.item.typeQuickPick }).getByRole("button", { name: "قميص", exact: true });
+  await shirt.click();
+  assert.equal(await page.inputValue("#category"), "قميص");
+  assert.equal(await shirt.getAttribute("aria-pressed"), "true");
   await page.setInputFiles("#photos", { name: "navy.jpg", mimeType: "image/jpeg", buffer: await photo("#1c264b", "#d7c3a0") });
 
   const panel = page.getByRole("region", { name: ar.item.suggestedColours });

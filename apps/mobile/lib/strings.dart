@@ -75,6 +75,8 @@ class Strings {
   String get name => get('name');
   String get namePlaceholder => get('namePlaceholder');
   String get categoryPlaceholder => get('categoryPlaceholder');
+  String get typeQuickPick => get('typeQuickPick');
+  String useType(String type) => get('useType').replaceAll('{type}', type);
   String get colorPlaceholder => get('colorPlaceholder');
   String get dateHint => get('dateHint');
   String get currency => get('currency');
@@ -277,6 +279,8 @@ const _ar = <String, String>{
   'name': 'اسم القطعة',
   'namePlaceholder': 'مثال: قميص كتان أسود',
   'categoryPlaceholder': 'مثال: قميص، جلابية، حذاء',
+  'typeQuickPick': 'اختر النوع بلمسة',
+  'useType': 'اجعل النوع {type}',
   'colorPlaceholder': 'مثال: أسود',
   'dateHint': 'YYYY-MM-DD',
   'currency': 'العملة',
@@ -459,6 +463,8 @@ const _en = <String, String>{
   'name': 'Item name',
   'namePlaceholder': 'e.g. Black linen shirt',
   'categoryPlaceholder': 'e.g. Shirt, jalabiya, shoes',
+  'typeQuickPick': 'Pick the type',
+  'useType': 'Set the type to {type}',
   'colorPlaceholder': 'e.g. Black',
   'dateHint': 'YYYY-MM-DD',
   'currency': 'Currency',

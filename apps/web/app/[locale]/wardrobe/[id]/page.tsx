@@ -7,6 +7,7 @@ import { useApp } from "../../../../components/app-context.tsx";
 import { ConfirmDialog } from "../../../../components/dialog.tsx";
 import { Shell } from "../../../../components/shell.tsx";
 import { Field, FormError, FormStatus, SelectField, generalError, showErrors } from "../../../../components/ui.tsx";
+import { TypePicker } from "../../../../components/type-picker.tsx";
 import { useRequireSession } from "../../../../components/use-require-session.ts";
 import { me } from "../../../../lib/api/auth.ts";
 import { ApiError } from "../../../../lib/api/errors.ts";
@@ -351,7 +352,11 @@ export default function ItemPage() {
             {editing && values ? (
               <form ref={editForm} className="form-stack" method="post" onSubmit={saveEdit} noValidate>
                 <Field id="name" label={t.item.name} maxLength={120} dir={textDir(values.name)} value={values.name} onChange={set("name")} error={fieldErrors.name} required />
-                <Field id="category" label={t.item.category} maxLength={60} dir={textDir(values.category)} value={values.category} onChange={set("category")} error={fieldErrors.category} required />
+                {/* The type field and its quick list share one cell, so the other fields keep their rows. */}
+                <div className="type-field">
+                  <Field id="category" label={t.item.category} maxLength={60} dir={textDir(values.category)} value={values.category} onChange={set("category")} error={fieldErrors.category} required />
+                  <TypePicker value={values.category} onPick={(name) => set("category")({ target: { value: name } })} />
+                </div>
                 <Field id="primaryColor" label={t.item.color} optional={t.item.optional} maxLength={40}
                   dir={textDir(values.primaryColor)} value={values.primaryColor} onChange={set("primaryColor")} error={fieldErrors.primaryColor} />
                 <Field id="purchaseDate" label={t.item.purchaseDate} optional={t.item.optional} type="date" max={today}

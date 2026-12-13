@@ -245,3 +245,7 @@ select.input-field {
 .colour-suggest h2 { margin: 0; }
 .colour-suggest .filter-btn { flex: 0 1 auto; }
 .quality-list { margin: 0; padding-inline-start: 1.2em; }
+
+/* Item types to pick from under the type field (phase 2, W2) */
+.type-field { display: flex; flex-direction: column; gap: var(--space-s); }
+.type-picker .filter-btn { flex: 0 1 auto; }
