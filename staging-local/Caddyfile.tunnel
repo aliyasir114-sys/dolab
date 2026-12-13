@@ -1,0 +1,26 @@
+# Caddy behind a Cloudflare Quick Tunnel (docker-compose.tunnel.yml; notice #146).
+# Cloudflare holds the HTTPS; inside, cloudflared (172.31.0.12) calls Caddy over plain HTTP.
+# Caddy keeps the X-Forwarded-For and X-Forwarded-Proto that cloudflared passes on, and only
+# from that address, so the API can read the visitor's address from the right of the chain.
+{
+	auto_https off
+	servers {
+		trusted_proxies static 172.31.0.12/32
+	}
+}
+
+:80 {
+	header {
+		X-Robots-Tag "noindex, nofollow"
+	}
+	@api path /v1/* /health
+	handle @api {
+		reverse_proxy api:8000
+	}
+	handle {
+		basic_auth {
+			{$TRIAL_USER} {$TRIAL_PASSWORD_HASH}
+		}
+		reverse_proxy web:3000
+	}
+}
