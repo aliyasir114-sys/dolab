@@ -1,6 +1,7 @@
 """Run the closed trial from this computer through a Cloudflare Quick Tunnel (notice #146).
 
     python staging-local/tunnel.py password   # once: the trial group's user name and password
+    python staging-local/tunnel.py password --show   # the same, with the password shown as typed
     python staging-local/tunnel.py            # start (or re-check) the tunnel and the whole stack
     python staging-local/tunnel.py --new      # drop the current address and take a new one
     python staging-local/tunnel.py stop       # stop everything (the data stays)
@@ -85,8 +86,11 @@ def set_env(values: dict[str, str]) -> None:
 
 def cmd_password(args: argparse.Namespace) -> None:
     read_env()
-    if sys.stdin.isatty():
-        first = getpass.getpass("Password for the trial group (12 characters or more): ")
+    if args.show:
+        # Shown as it is typed, for terminals where a hidden prompt looks frozen; clear the screen after.
+        first = input("Password for the trial group (12 characters or more, shown): ").strip()
+    elif sys.stdin.isatty():
+        first = getpass.getpass("Password for the trial group (12 characters or more, hidden as you type): ")
         if getpass.getpass("Again: ") != first:
             sys.exit("the two passwords differ; nothing was changed")
     else:
@@ -181,6 +185,7 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command")
     password = sub.add_parser("password", help="set the trial group's user name and password")
     password.add_argument("--user", default="dolab", help="user name (default: dolab)")
+    password.add_argument("--show", action="store_true", help="show the password as it is typed, and ask once")
     sub.add_parser("stop", help="stop everything; the data stays")
     args = parser.parse_args()
     {"password": cmd_password, "stop": cmd_stop}.get(args.command, cmd_start)(args)

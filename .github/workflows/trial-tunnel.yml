@@ -23,7 +23,7 @@ jobs:
       - name: Secrets and the site's password, as in the guide
         run: |
           python3 staging-local/setup.py
-          echo ci-trial-password | python3 staging-local/tunnel.py password --user trial
+          echo ci-trial-password | python3 staging-local/tunnel.py password --show --user trial
           grep -q '^TRIAL_USER=trial$' staging-local/.env
           grep -q "^TRIAL_PASSWORD_HASH='\$2" staging-local/.env
       - name: Start (tunnel.py)
