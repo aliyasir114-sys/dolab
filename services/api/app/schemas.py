@@ -140,6 +140,9 @@ class ItemIn(BaseModel):
     category: str = Field(min_length=1, max_length=60)
     primary_color: str | None = Field(default=None, max_length=40)
     secondary_colors: list[str] = Field(default_factory=list, max_length=8)
+    # How sure the photo reading was of primary_color (POST /photos/analyze, phase 2), 0 to 1.
+    # Leave it empty when the user typed or changed the colour themselves.
+    color_confidence: float | None = Field(default=None, ge=0, le=1)
     color_confirmed: bool = False
     status: CreatableStatus = "available"
     purchase_date: date | None = None
@@ -157,6 +160,7 @@ class ItemPatch(BaseModel):
     category: str | None = Field(default=None, min_length=1, max_length=60)
     primary_color: str | None = Field(default=None, max_length=40)
     secondary_colors: list[str] | None = Field(default=None, max_length=8)
+    color_confidence: float | None = Field(default=None, ge=0, le=1)
     color_confirmed: bool | None = None
     status: ItemStatus | None = None
     purchase_date: date | None = None
@@ -225,6 +229,34 @@ class PhotoOut(BaseModel):
     # Signed links that expire after a few minutes; ask again for fresh ones.
     url: str
     thumb_url: str
+
+
+class SuggestedColor(BaseModel):
+    """One colour the photo reading found on the item (phase 2, W4)."""
+
+    key: str  # stable: black, grey, white, beige, brown, red, burgundy, pink, orange, yellow, green,
+    #           olive, navy, blue, light_blue, purple
+    name_ar: str
+    name_en: str
+    share: float  # of the item's visible area, 0 to 1
+
+
+QualityFlag = Literal["low_resolution", "too_dark", "too_bright", "blurry", "color_cast", "black_and_white",
+                      "item_unclear"]
+
+
+class PhotoAnalysisOut(BaseModel):
+    """A suggestion only: the user confirms or corrects the colour before it is saved. Nothing about
+    the photo is kept."""
+
+    # The main colour first, then up to three others that cover a fair part of the item.
+    colors: list[SuggestedColor]
+    # How sure the reading is of the main colour, 0 to 1; lowered by every quality problem.
+    color_confidence: float | None
+    # Problems that make the colours less reliable (W3). A warning, never a refusal.
+    quality: list[QualityFlag]
+    # False when the item could not be told apart from its background and the whole frame was read.
+    item_separated: bool
 
 
 class WearIn(BaseModel):

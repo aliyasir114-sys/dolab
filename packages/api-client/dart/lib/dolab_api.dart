@@ -26,6 +26,23 @@ class AccountPatch {
       };
 }
 
+class Body_analyze_photo_v1_photos_analyze_post {
+  const Body_analyze_photo_v1_photos_analyze_post({
+    required this.file,
+  });
+
+  /// JSON `file`.
+  final String file;
+
+  factory Body_analyze_photo_v1_photos_analyze_post.fromJson(Map<String, dynamic> json) => Body_analyze_photo_v1_photos_analyze_post(
+        file: json["file"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "file": file,
+      };
+}
+
 class Body_upload_photo_v1_items__item_id__photos_post {
   const Body_upload_photo_v1_items__item_id__photos_post({
     required this.file,
@@ -237,6 +254,7 @@ class HTTPValidationError {
 class ItemIn {
   const ItemIn({
     required this.category,
+    this.colorConfidence,
     this.colorConfirmed,
     this.currency,
     this.id,
@@ -250,6 +268,8 @@ class ItemIn {
 
   /// JSON `category`.
   final String category;
+  /// JSON `color_confidence`.
+  final double? colorConfidence;
   /// JSON `color_confirmed`.
   final bool? colorConfirmed;
   /// JSON `currency`.
@@ -271,6 +291,7 @@ class ItemIn {
 
   factory ItemIn.fromJson(Map<String, dynamic> json) => ItemIn(
         category: json["category"] as String,
+        colorConfidence: json["color_confidence"] == null ? null : (json["color_confidence"] as num).toDouble(),
         colorConfirmed: json["color_confirmed"] == null ? null : json["color_confirmed"] as bool,
         currency: json["currency"] == null ? null : json["currency"] as String,
         id: json["id"] == null ? null : json["id"] as String,
@@ -284,6 +305,7 @@ class ItemIn {
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         "category": category,
+        if (colorConfidence != null) "color_confidence": colorConfidence!,
         if (colorConfirmed != null) "color_confirmed": colorConfirmed!,
         if (currency != null) "currency": currency!,
         if (id != null) "id": id!,
@@ -402,6 +424,7 @@ class ItemPatch {
   const ItemPatch({
     this.baseVersion,
     this.category,
+    this.colorConfidence,
     this.colorConfirmed,
     this.currency,
     this.name,
@@ -416,6 +439,8 @@ class ItemPatch {
   final String? baseVersion;
   /// JSON `category`.
   final String? category;
+  /// JSON `color_confidence`.
+  final double? colorConfidence;
   /// JSON `color_confirmed`.
   final bool? colorConfirmed;
   /// JSON `currency`.
@@ -436,6 +461,7 @@ class ItemPatch {
   factory ItemPatch.fromJson(Map<String, dynamic> json) => ItemPatch(
         baseVersion: json["base_version"] == null ? null : json["base_version"] as String,
         category: json["category"] == null ? null : json["category"] as String,
+        colorConfidence: json["color_confidence"] == null ? null : (json["color_confidence"] as num).toDouble(),
         colorConfirmed: json["color_confirmed"] == null ? null : json["color_confirmed"] as bool,
         currency: json["currency"] == null ? null : json["currency"] as String,
         name: json["name"] == null ? null : json["name"] as String,
@@ -449,6 +475,7 @@ class ItemPatch {
   Map<String, dynamic> toJson() => <String, dynamic>{
         if (baseVersion != null) "base_version": baseVersion!,
         if (category != null) "category": category!,
+        if (colorConfidence != null) "color_confidence": colorConfidence!,
         if (colorConfirmed != null) "color_confirmed": colorConfirmed!,
         if (currency != null) "currency": currency!,
         if (name != null) "name": name!,
@@ -587,6 +614,40 @@ class LoginIn {
   Map<String, dynamic> toJson() => <String, dynamic>{
         "email": email,
         "password": password,
+      };
+}
+
+/// A suggestion only: the user confirms or corrects the colour before it is saved
+/// Nothing about the photo is kept.
+class PhotoAnalysisOut {
+  const PhotoAnalysisOut({
+    required this.colorConfidence,
+    required this.colors,
+    required this.itemSeparated,
+    required this.quality,
+  });
+
+  /// JSON `color_confidence`.
+  final double? colorConfidence;
+  /// JSON `colors`.
+  final List<SuggestedColor> colors;
+  /// JSON `item_separated`.
+  final bool itemSeparated;
+  /// JSON `quality`.
+  final List<String> quality;
+
+  factory PhotoAnalysisOut.fromJson(Map<String, dynamic> json) => PhotoAnalysisOut(
+        colorConfidence: json["color_confidence"] == null ? null : (json["color_confidence"] as num).toDouble(),
+        colors: (json["colors"] as List<dynamic>).map((e) => SuggestedColor.fromJson(e as Map<String, dynamic>)).toList(),
+        itemSeparated: json["item_separated"] as bool,
+        quality: (json["quality"] as List<dynamic>).map((e) => e as String).toList(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (colorConfidence != null) "color_confidence": colorConfidence!,
+        "colors": colors.map((e) => e.toJson()).toList(),
+        "item_separated": itemSeparated,
+        "quality": quality.map((e) => e).toList(),
       };
 }
 
@@ -883,6 +944,39 @@ class SettingsPatchOut {
         "locale": locale,
         "timezone": timezone,
         "version": version,
+      };
+}
+
+/// One colour the photo reading found on the item (phase 2, W4).
+class SuggestedColor {
+  const SuggestedColor({
+    required this.key,
+    required this.nameAr,
+    required this.nameEn,
+    required this.share,
+  });
+
+  /// JSON `key`.
+  final String key;
+  /// JSON `name_ar`.
+  final String nameAr;
+  /// JSON `name_en`.
+  final String nameEn;
+  /// JSON `share`.
+  final double share;
+
+  factory SuggestedColor.fromJson(Map<String, dynamic> json) => SuggestedColor(
+        key: json["key"] as String,
+        nameAr: json["name_ar"] as String,
+        nameEn: json["name_en"] as String,
+        share: (json["share"] as num).toDouble(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "key": key,
+        "name_ar": nameAr,
+        "name_en": nameEn,
+        "share": share,
       };
 }
 

@@ -34,6 +34,21 @@
         "title": "AccountPatch",
         "type": "object"
       },
+      "Body_analyze_photo_v1_photos_analyze_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_analyze_photo_v1_photos_analyze_post",
+        "type": "object"
+      },
       "Body_upload_photo_v1_items__item_id__photos_post": {
         "properties": {
           "file": {
@@ -260,6 +275,19 @@
             "minLength": 1,
             "title": "Category",
             "type": "string"
+          },
+          "color_confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color Confidence"
           },
           "color_confirmed": {
             "default": false,
@@ -549,6 +577,19 @@
               }
             ],
             "title": "Category"
+          },
+          "color_confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color Confidence"
           },
           "color_confirmed": {
             "anyOf": [
@@ -851,6 +892,57 @@
           "password"
         ],
         "title": "LoginIn",
+        "type": "object"
+      },
+      "PhotoAnalysisOut": {
+        "description": "A suggestion only: the user confirms or corrects the colour before it is saved. Nothing about\nthe photo is kept.",
+        "properties": {
+          "color_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color Confidence"
+          },
+          "colors": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedColor"
+            },
+            "title": "Colors",
+            "type": "array"
+          },
+          "item_separated": {
+            "title": "Item Separated",
+            "type": "boolean"
+          },
+          "quality": {
+            "items": {
+              "enum": [
+                "low_resolution",
+                "too_dark",
+                "too_bright",
+                "blurry",
+                "color_cast",
+                "black_and_white",
+                "item_unclear"
+              ],
+              "type": "string"
+            },
+            "title": "Quality",
+            "type": "array"
+          }
+        },
+        "required": [
+          "colors",
+          "color_confidence",
+          "quality",
+          "item_separated"
+        ],
+        "title": "PhotoAnalysisOut",
         "type": "object"
       },
       "PhotoOut": {
@@ -1233,6 +1325,35 @@
           "version"
         ],
         "title": "SettingsPatchOut",
+        "type": "object"
+      },
+      "SuggestedColor": {
+        "description": "One colour the photo reading found on the item (phase 2, W4).",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name_ar": {
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "name_ar",
+          "name_en",
+          "share"
+        ],
+        "title": "SuggestedColor",
         "type": "object"
       },
       "SyncChange": {
@@ -2928,6 +3049,53 @@
           }
         },
         "summary": "Get Media",
+        "tags": [
+          "photos"
+        ]
+      }
+    },
+    "/v1/photos/analyze": {
+      "post": {
+        "description": "Read a clothing photo before the item is saved (phase 2, PRD W3 and W4): warn about problems\nthat make its colours unreliable, and suggest the item's colours with a confidence.\n\nThe photo is read in memory on this server and dropped; nothing is stored and nothing is sent\nanywhere else. To keep the photo, upload it to the item afterwards as usual.",
+        "operationId": "analyze_photo_v1_photos_analyze_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_photo_v1_photos_analyze_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoAnalysisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Analyze Photo",
         "tags": [
           "photos"
         ]

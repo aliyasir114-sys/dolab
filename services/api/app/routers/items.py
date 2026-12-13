@@ -15,7 +15,7 @@ from ..transitions import path_for, refusal
 router = APIRouter(prefix="/items", tags=["wardrobe"])
 
 # Fields that may be cleared by sending null; the rest ignore null.
-_NULLABLE = {"primary_color", "purchase_date", "purchase_price", "currency"}
+_NULLABLE = {"primary_color", "color_confidence", "purchase_date", "purchase_price", "currency"}
 
 
 def _own_item(db: Db, user_id: str, item_id: str, *, lock: bool = False) -> Item:
