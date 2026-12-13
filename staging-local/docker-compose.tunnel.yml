@@ -1,0 +1,40 @@
+# The closed trial from a computer, with no server and no account (notice #146;
+# docs/ops/trial-tunnel.md). Ali, 2026-12-13: Oracle refused the sign-up and the trial must be
+# free, so it runs on Ali's own computer and reaches the internet through a Cloudflare Quick
+# Tunnel. Used on top of docker-compose.yml and docker-compose.server.yml, with two changes:
+#
+#   1. Caddy publishes no port. A cloudflared container dials out to Cloudflare and brings the
+#      visitors in to Caddy on the private network, so nothing on this computer is opened to
+#      the internet. Cloudflare serves HTTPS on a random https://<words>.trycloudflare.com.
+#   2. Caddy speaks plain HTTP inside (Caddyfile.tunnel) and trusts cloudflared's fixed address,
+#      so the API still sees each visitor's own address for its limits.
+#
+#   python3 staging-local/tunnel.py     (starts the tunnel, writes TRIAL_DOMAIN, starts the rest)
+#
+# A Quick Tunnel is for testing: no uptime promise, 200 requests at a time, and a new address
+# each time the cloudflared container is made again. The site's password and the rest of the
+# server overlay stay as they are.
+
+services:
+  api:
+    environment:
+      # The site's server, Caddy and cloudflared, each at a fixed address.
+      DOLAB_TRUSTED_PROXIES: 172.31.0.10/32,172.31.0.11/32,172.31.0.12/32
+
+  caddy:
+    ports: !reset []
+    volumes:
+      - ./Caddyfile.tunnel:/etc/caddy/Caddyfile:ro
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    # No account, no domain: Cloudflare gives a random trycloudflare.com address (in the logs).
+    command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:80"]
+    # Not restarted by Docker: a new process means a new address, and tunnel.py must write it
+    # into .env and rebuild the site. Run tunnel.py again after a restart of the computer.
+    restart: "no"
+    environment:
+      TZ: UTC
+    networks:
+      staging:
+        ipv4_address: 172.31.0.12  # trusted by Caddy (Caddyfile.tunnel) and the API (above)
