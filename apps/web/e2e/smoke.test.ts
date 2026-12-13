@@ -247,6 +247,12 @@ test("screens for design review (screenshots only)", async () => {
   ] as Array<[string, string, string]>) {
     await page.goto(`${WEB}${path}`);
     await heading(title);
+    if (path.endsWith("/wardrobe")) {
+      // The wardrobe shows its title before the session is restored. Leaving while that refresh is
+      // in flight sends the old refresh token again from the next page, and the server ends the
+      // session as a reused token: wait for the summary, which comes after the refresh.
+      await page.waitForFunction(() => document.querySelector(".wardrobe-aside .muted")?.textContent?.trim());
+    }
     await shot(name);
   }
   // On the phone the two form buttons share the width evenly.
