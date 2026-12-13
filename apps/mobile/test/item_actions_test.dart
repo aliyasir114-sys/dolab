@@ -174,4 +174,117 @@ void main() {
     expect(find.text('This needs an internet connection. Try again when you are back online.'), findsOneWidget);
     expect(find.text('Available'), findsOneWidget);
   });
+
+  group('the photo in the add form (phase 2)', () {
+    Map<String, Object?> analysis(double confidence, {List<String> quality = const []}) => {
+          'colors': [
+            {'key': 'navy', 'name_ar': 'كحلي', 'name_en': 'Navy', 'share': 0.8},
+            {'key': 'beige', 'name_ar': 'بيج', 'name_en': 'Beige', 'share': 0.2},
+          ],
+          'color_confidence': confidence,
+          'quality': quality,
+          'item_separated': true,
+        };
+
+    // The photo upload answers for the id the device made, unless [photoFails].
+    Future<(FakeServer, Wardrobe, FakePhotos)> openForm(WidgetTester tester, {bool photoFails = false}) async {
+      final opened = await open(tester);
+      final (server, wardrobe, _) = opened;
+      server.on('POST /v1/items', (request) {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        final id = body['id'] as String;
+        wardrobe.items[id] = itemJson(id, body['name'] as String);
+        if (!photoFails) server.json('POST /v1/items/$id/photos', 201, {'id': 'p'});
+        return jsonResponse(wardrobe.items[id], 201);
+      });
+      await tester.tap(find.byKey(const Key('add-item')));
+      await tester.pumpAndSettle();
+      return opened;
+    }
+
+    TextField colourField(WidgetTester tester) => tester.widget<TextField>(find.byKey(const Key('color')));
+
+    testWidgets('a photo fills the colour, and is saved with the item', (tester) async {
+      final (server, _, photos) = await openForm(tester);
+      server.json('POST /v1/photos/analyze', 200, analysis(0.83));
+      await tester.tap(find.byKey(const Key('form-gallery')));
+      await tester.pumpAndSettle();
+      expect(photos.asked, [PhotoFrom.gallery]);
+      expect(colourField(tester).controller!.text, 'Navy');
+      expect(find.text('We suggested the main colour from the photo (high confidence). '
+          'If it is wrong, pick another colour or type it.'), findsOneWidget);
+      expect(find.bySemanticsLabel('Make Beige the main colour'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('name')), 'Navy thobe');
+      await tester.enterText(find.byKey(const Key('category')), 'thobe');
+      await tester.tap(find.byKey(const Key('save')));
+      await tester.pumpAndSettle();
+
+      final post = server.sent.firstWhere((r) => r.method == 'POST' && r.url.path == '/v1/items');
+      final body = jsonDecode(post.body) as Map<String, dynamic>;
+      expect(body['primary_color'], 'Navy');
+      expect(body['color_confirmed'], true);
+      expect(body['color_confidence'], 0.83);
+      expect(body['secondary_colors'], ['Beige']);
+      final upload = server.sent.where((r) => r.url.path == '/v1/items/${body['id']}/photos');
+      expect(upload.length, 1);
+      expect(find.text('Item saved.'), findsOneWidget);
+      expect(server.routes.indexOf('POST /v1/photos/analyze'), lessThan(server.routes.indexOf('POST /v1/items')));
+    });
+
+    testWidgets('a colour the person typed is kept; a chip changes it', (tester) async {
+      final (server, _, _) = await openForm(tester);
+      server.json('POST /v1/photos/analyze', 200, analysis(0.83));
+      await tester.enterText(find.byKey(const Key('color')), 'Dark blue');
+      await tester.tap(find.byKey(const Key('form-camera')));
+      await tester.pumpAndSettle();
+      expect(colourField(tester).controller!.text, 'Dark blue');
+      await tester.tap(find.byKey(const Key('colour-beige')));
+      await tester.pumpAndSettle();
+      expect(colourField(tester).controller!.text, 'Beige');
+      expect(tester.widget<ChoiceChip>(find.byKey(const Key('colour-beige'))).selected, isTrue);
+    });
+
+    testWidgets('an unsure reading says why and leaves the field empty', (tester) async {
+      final (server, _, _) = await openForm(tester);
+      server.json('POST /v1/photos/analyze', 200, analysis(0.33, quality: ['too_dark']));
+      await tester.tap(find.byKey(const Key('form-gallery')));
+      await tester.pumpAndSettle();
+      expect(colourField(tester).controller!.text, isEmpty);
+      expect(find.text('We are not sure of the colour. Pick one or type it.'), findsOneWidget);
+      expect(find.text('• The photo is dark, so the colour may look darker than it is.'), findsOneWidget);
+    });
+
+    testWidgets('a photo that cannot be read says so; removing it saves the item without it', (tester) async {
+      final (server, _, _) = await openForm(tester);
+      server.json('POST /v1/photos/analyze', 415, {'detail': {'code': 'unsupported_image'}});
+      await tester.tap(find.byKey(const Key('form-gallery')));
+      await tester.pumpAndSettle();
+      expect(find.text('Could not read the photo. Type the colour yourself.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('remove-photo')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('form-photo')), findsNothing);
+      await tester.enterText(find.byKey(const Key('name')), 'Scarf');
+      await tester.enterText(find.byKey(const Key('category')), 'scarf');
+      await tester.tap(find.byKey(const Key('save')));
+      await tester.pumpAndSettle();
+      expect(find.text('Item saved.'), findsOneWidget);
+      expect(server.sent.where((r) => r.url.path.endsWith('/photos')), isEmpty);
+      final post = server.sent.firstWhere((r) => r.method == 'POST' && r.url.path == '/v1/items');
+      expect((jsonDecode(post.body) as Map<String, dynamic>).containsKey('color_confirmed'), isFalse);
+    });
+
+    testWidgets('when the photo upload fails the item is still saved, and the person is told', (tester) async {
+      final (server, _, _) = await openForm(tester, photoFails: true);
+      server.json('POST /v1/photos/analyze', 200, analysis(0.83));
+      await tester.tap(find.byKey(const Key('form-gallery')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('name')), 'Navy thobe');
+      await tester.enterText(find.byKey(const Key('category')), 'thobe');
+      await tester.tap(find.byKey(const Key('save')));
+      await tester.pumpAndSettle();
+      expect(find.text("Item saved, but the photo could not be uploaded. Add it from the item's page."), findsOneWidget);
+      expect(find.text('Navy thobe'), findsOneWidget);
+    });
+  });
 }

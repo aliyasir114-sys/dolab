@@ -75,6 +75,13 @@ class ItemWriter {
     await syncer.pull();
   }
 
+  /// Read the colours and quality of a photo that is not saved yet (phase 2). The server keeps
+  /// nothing; the answer is a suggestion for the form.
+  Future<PhotoAnalysisOut> analyze(List<int> bytes, String filename, String contentType) async {
+    final answer = await api.upload('/v1/photos/analyze', bytes: bytes, filename: filename, contentType: contentType);
+    return PhotoAnalysisOut.fromJson(answer! as Map<String, dynamic>);
+  }
+
   Future<void> deletePhoto(String itemId, String photoId) async {
     try {
       await api.send('DELETE', '/v1/items/$itemId/photos/$photoId');
