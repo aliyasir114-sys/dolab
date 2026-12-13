@@ -168,6 +168,14 @@ class Strings {
   String get unsureHint => get('unsureHint');
   String get removePhoto => get('removePhoto');
   String get savedPhotoFailed => get('savedPhotoFailed');
+  String get savedOffline => get('savedOffline');
+  String get savedOfflinePhoto => get('savedOfflinePhoto');
+  String get editedOffline => get('editedOffline');
+  String pendingCount(int n) => get('pendingCount').replaceAll('{n}', '$n');
+  String get pendingTag => get('pendingTag');
+  String get pendingItemNote => get('pendingItemNote');
+  String get pendingEditNote => get('pendingEditNote');
+  String dropped(String reason, String name) => get('dropped.$reason').replaceAll('{name}', name);
   String suggestedHint(String level) => get('suggestedHint').replaceAll('{level}', get('confidence.$level'));
   String useColour(String colour) => get('useColour').replaceAll('{colour}', colour);
   String quality(String code) => get('quality.$code');
@@ -256,6 +264,16 @@ const _ar = <String, String>{
   'useColour': 'اجعل اللون الأساسي {colour}',
   'removePhoto': 'أزل الصورة',
   'savedPhotoFailed': 'حُفظت القطعة، لكن تعذّر رفع الصورة. أضفها من صفحة القطعة.',
+  'savedOffline': 'حُفظت القطعة على هذا الجهاز، وستُرسل حين يعود الاتصال.',
+  'savedOfflinePhoto': 'حُفظت القطعة على هذا الجهاز وستُرسل حين يعود الاتصال. الصورة تحتاج اتصالاً؛ أضفها من صفحة القطعة بعد ذلك.',
+  'editedOffline': 'حُفظ التعديل على هذا الجهاز، وسيُرسل حين يعود الاتصال.',
+  'pendingCount': 'قطع فيها تغييرات على هذا الجهاز لم تُرسل بعد: {n}',
+  'pendingTag': 'لم يُرسل بعد',
+  'pendingItemNote': 'هذه القطعة على هذا الجهاز فقط حتى يعود الاتصال. لبسها اليوم والصور تحتاج اتصالاً.',
+  'pendingEditNote': 'في هذه القطعة تعديل لم يُرسل بعد، وسيُرسل حين يعود الاتصال.',
+  'dropped.deleted': 'لم يُرسل تعديلك على «{name}»: حُذفت القطعة من جهاز آخر.',
+  'dropped.newerElsewhere': 'لم يُرسل تعديلك على «{name}»: عُدّلت القطعة بعده من جهاز آخر، فبقي التعديل الأحدث.',
+  'dropped.refused': 'لم يُقبل تعديلك على «{name}». راجع القطعة وأعده.',
   'confidence.high': 'ثقة عالية',
   'confidence.medium': 'ثقة متوسطة',
   'confidence.low': 'ثقة منخفضة',
@@ -440,6 +458,16 @@ const _en = <String, String>{
   'useColour': 'Make {colour} the main colour',
   'removePhoto': 'Remove the photo',
   'savedPhotoFailed': 'Item saved, but the photo could not be uploaded. Add it from the item\'s page.',
+  'savedOffline': 'Item saved on this device. It will be sent when you are back online.',
+  'savedOfflinePhoto': 'Item saved on this device and will be sent when you are back online. The photo needs a connection; add it from the item\'s page then.',
+  'editedOffline': 'Change saved on this device. It will be sent when you are back online.',
+  'pendingCount': 'Items with changes on this device not sent yet: {n}',
+  'pendingTag': 'Not sent yet',
+  'pendingItemNote': 'This item is only on this device until you are back online. Wearing it and photos need a connection.',
+  'pendingEditNote': 'This item has a change not sent yet. It will be sent when you are back online.',
+  'dropped.deleted': 'Your change to “{name}” was not sent: the item was deleted on another device.',
+  'dropped.newerElsewhere': 'Your change to “{name}” was not sent: the item was changed later on another device, and the latest change stays.',
+  'dropped.refused': 'Your change to “{name}” was not accepted. Check the item and try again.',
   'confidence.high': 'high confidence',
   'confidence.medium': 'medium confidence',
   'confidence.low': 'low confidence',

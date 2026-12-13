@@ -184,13 +184,16 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       final item = widget.item;
       if (item == null) {
         final colour = read.fields!['primary_color'] as String?;
-        final id = await writer.create(
+        final made = await writer.create(
             {...read.fields!, ...colourFields(colour, _analysis, arabic: s.isArabic), 'status': _status});
         var said = s.saved;
         final photo = _photo;
-        if (photo != null) {
+        if (made.queued) {
+          // Kept on the device (W11); a photo needs a connection, so it is added later.
+          said = photo == null ? s.savedOffline : s.savedOfflinePhoto;
+        } else if (photo != null) {
           try {
-            await writer.addPhoto(id, photo.bytes, photo.filename, photo.contentType);
+            await writer.addPhoto(made.id, photo.bytes, photo.filename, photo.contentType);
           } on ApiError {
             said = s.savedPhotoFailed; // the item is saved; the photo can be added from its page
           }
@@ -212,7 +215,11 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         if (outcome == WriteOutcome.reloaded) {
           setState(() => _message = s.reloaded);
         } else {
-          Navigator.of(context).pop(outcome == WriteOutcome.replaced ? s.replaced : s.edited);
+          Navigator.of(context).pop(switch (outcome) {
+            WriteOutcome.replaced => s.replaced,
+            WriteOutcome.queued => s.editedOffline,
+            _ => s.edited,
+          });
         }
       }
     } on ApiError catch (error) {

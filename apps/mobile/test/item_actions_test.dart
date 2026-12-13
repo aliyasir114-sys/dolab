@@ -76,6 +76,43 @@ void main() {
     expect(post.headers['Idempotency-Key'], isNotNull);
   });
 
+  testWidgets('W11: adding without a connection keeps the item on the device, then sends it', (tester) async {
+    final (server, wardrobe, _) = await open(tester);
+    var online = false;
+    server.on('POST /v1/items', (request) {
+      if (!online) throw http.ClientException('no network');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      wardrobe.items[body['id'] as String] = itemJson(body['id'] as String, body['name'] as String,
+          category: body['category'] as String, added: '2026-12-06T10:00:00Z');
+      return jsonResponse(wardrobe.items[body['id']], 201);
+    });
+    await tester.tap(find.byKey(const Key('add-item')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('name')), 'Black jalabiya');
+    await tester.enterText(find.byKey(const Key('category')), 'jalabiya');
+    await tester.tap(find.byKey(const Key('save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Item saved on this device. It will be sent when you are back online.'), findsOneWidget);
+    expect(find.text('Black jalabiya'), findsOneWidget);
+    expect(find.text('jalabiya · Not sent yet'), findsOneWidget);
+    expect(find.byKey(const Key('pending-note')), findsOneWidget);
+
+    await tester.tap(find.text('Black jalabiya'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('item-pending')), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(const Key('wear'))).onPressed, isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    online = true;
+    await tester.drag(find.byKey(const Key('summary')), const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pending-note')), findsNothing);
+    expect(find.text('Black jalabiya'), findsOneWidget);
+    final posts = server.sent.where((r) => r.method == 'POST' && r.url.path == '/v1/items').toList();
+    expect(posts.map((r) => r.headers['Idempotency-Key']).toSet(), hasLength(1));
+  });
+
   testWidgets('the form says what is wrong before sending anything', (tester) async {
     final (server, _, _) = await open(tester);
     await tester.tap(find.byKey(const Key('add-item')));
@@ -165,14 +202,21 @@ void main() {
     expect(find.byKey(const Key('summary')), findsOneWidget);
   });
 
-  testWidgets('without a connection a change says so and changes nothing', (tester) async {
+  testWidgets('without a connection wearing says so; a status change waits on the device (W11)', (tester) async {
     final (server, _, _) = await open(tester);
-    server.on('PATCH /v1/items/item-1', (_) => throw http.ClientException('no network'));
+    server
+      ..on('PATCH /v1/items/item-1', (_) => throw http.ClientException('no network'))
+      ..on('POST /v1/items/item-1/wear', (_) => throw http.ClientException('no network'));
     await openItem(tester);
-    await tester.tap(find.byKey(const Key('status-stored')));
+    await tester.tap(find.byKey(const Key('wear')));
     await tester.pumpAndSettle();
     expect(find.text('This needs an internet connection. Try again when you are back online.'), findsOneWidget);
     expect(find.text('Available'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('status-stored')));
+    await tester.pumpAndSettle();
+    expect(find.text('Change saved on this device. It will be sent when you are back online.'), findsOneWidget);
+    expect(find.text('Stored'), findsWidgets);
+    expect(find.byKey(const Key('item-pending')), findsOneWidget);
   });
 
   group('the photo in the add form (phase 2)', () {

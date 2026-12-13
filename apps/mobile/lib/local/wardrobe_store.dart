@@ -1,5 +1,7 @@
 import 'package:dolab_api/dolab_api.dart';
 
+import 'pending.dart';
+
 /// The wardrobe as this device last synced it (G2): what the screens read, online or not.
 ///
 /// Only what the sync carries: items, photo details, wear logs, the account settings and the
@@ -10,18 +12,41 @@ abstract class WardrobeStore {
   /// Apply one page of the sync and keep its cursor, all or nothing (plan 4.8.2).
   Future<void> apply(SyncPage page);
 
-  /// Forget everything: after a 410 (full sync needed) and when signing out.
-  Future<void> clear();
+  /// Forget everything: when signing out, with the changes not sent yet. After a 410 (full
+  /// sync needed) the synced copy goes but [keepPending] keeps the changes made offline: the
+  /// server decides what becomes of them when they are sent.
+  Future<void> clear({bool keepPending = false});
 
-  /// Items in the order they were added, optionally only one status and/or matching `query`
-  /// (name or type, any case).
-  Future<List<ItemOut>> items({String? status, String? query});
+  /// The items as the server last sent them, in the order they were added.
+  Future<List<ItemOut>> syncedItems();
 
-  Future<ItemOut?> item(String id);
+  Future<ItemOut?> syncedItem(String id);
+
+  /// Items in the order they were added, with the changes not sent yet on top (W11),
+  /// optionally only one status and/or matching `query` (name or type, any case).
+  Future<List<ItemOut>> items({String? status, String? query}) async {
+    final all = withPending(await syncedItems(), await pending());
+    return all.where((i) => itemMatches(i, status: status, query: query)).toList();
+  }
+
+  Future<ItemOut?> item(String id) async {
+    final synced = await syncedItem(id);
+    final mine = (await pending()).where((w) => w.itemId == id).toList();
+    final shown = withPending([if (synced != null) synced], mine);
+    return shown.isEmpty ? null : shown.single;
+  }
 
   Future<List<SyncPhoto>> photosOf(String itemId);
 
   Future<SettingsOut?> settings();
+
+  /// Changes made without a connection, oldest first (W11).
+  Future<List<PendingWrite>> pending();
+
+  /// Keep a change, or replace the one with the same key where it stands in the order.
+  Future<void> putPending(PendingWrite write);
+
+  Future<void> removePending(String key);
 }
 
 /// What a page does to the rows, the same for every store.
@@ -33,10 +58,11 @@ bool itemMatches(ItemOut item, {String? status, String? query}) {
 }
 
 /// For widget tests: the same behaviour in memory.
-class MemoryWardrobeStore implements WardrobeStore {
+class MemoryWardrobeStore extends WardrobeStore {
   final Map<String, ItemOut> _items = {};
   final Map<String, SyncPhoto> _photos = {};
   final Map<String, SyncWear> _wears = {};
+  final List<PendingWrite> _pending = [];
   SettingsOut? _settings;
   String? _cursor;
   int clears = 0;
@@ -71,8 +97,9 @@ class MemoryWardrobeStore implements WardrobeStore {
   }
 
   @override
-  Future<void> clear() async {
+  Future<void> clear({bool keepPending = false}) async {
     clears++;
+    if (!keepPending) _pending.clear();
     _items.clear();
     _photos.clear();
     _wears.clear();
@@ -81,17 +108,14 @@ class MemoryWardrobeStore implements WardrobeStore {
   }
 
   @override
-  Future<List<ItemOut>> items({String? status, String? query}) async {
-    final list = _items.values.where((i) => itemMatches(i, status: status, query: query)).toList()
-      ..sort((a, b) {
-        final byDate = a.addedAt.compareTo(b.addedAt);
-        return byDate != 0 ? byDate : a.id.compareTo(b.id);
-      });
-    return list;
-  }
+  Future<List<ItemOut>> syncedItems() async => _items.values.toList()
+    ..sort((a, b) {
+      final byDate = a.addedAt.compareTo(b.addedAt);
+      return byDate != 0 ? byDate : a.id.compareTo(b.id);
+    });
 
   @override
-  Future<ItemOut?> item(String id) async => _items[id];
+  Future<ItemOut?> syncedItem(String id) async => _items[id];
 
   @override
   Future<List<SyncPhoto>> photosOf(String itemId) async =>
@@ -99,4 +123,20 @@ class MemoryWardrobeStore implements WardrobeStore {
 
   @override
   Future<SettingsOut?> settings() async => _settings;
+
+  @override
+  Future<List<PendingWrite>> pending() async => List.of(_pending);
+
+  @override
+  Future<void> putPending(PendingWrite write) async {
+    final at = _pending.indexWhere((w) => w.key == write.key);
+    if (at < 0) {
+      _pending.add(write);
+    } else {
+      _pending[at] = write;
+    }
+  }
+
+  @override
+  Future<void> removePending(String key) async => _pending.removeWhere((w) => w.key == key);
 }

@@ -13,7 +13,9 @@ import 'item_screen.dart';
 const statuses = ['available', 'laundry', 'repair', 'stored', 'for_sale', 'donated', 'lost'];
 
 /// My wardrobe (design/Wardrobe.dc.html): the device's copy, shown at once, then brought up to
-/// date. Filters by status, search by name or type, pull down to sync again. Works offline.
+/// date. Filters by status, search by name or type, pull down to sync again. Works offline:
+/// items added or changed without a connection show here at once, marked as not sent yet,
+/// and are sent when the app syncs again, including when it comes back to the front (W11).
 class WardrobeScreen extends StatefulWidget {
   const WardrobeScreen({
     super.key,
@@ -30,7 +32,7 @@ class WardrobeScreen extends StatefulWidget {
   State<WardrobeScreen> createState() => _WardrobeScreenState();
 }
 
-class _WardrobeScreenState extends State<WardrobeScreen> {
+class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObserver {
   final _search = TextEditingController();
   String? _status;
   List<ItemOut> _all = const [];
@@ -38,34 +40,51 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   SyncOutcome? _outcome;
   bool _loaded = false;
   String? _message;
+  Set<String> _waiting = const {};
+  List<String> _dropped = const [];
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load().then((_) => _sync());
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _search.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Back in front: send what waits on the device and read what changed elsewhere.
+    if (state == AppLifecycleState.resumed) _sync();
   }
 
   Future<void> _load() async {
     final all = await widget.services.store.items();
     final shown = await widget.services.store.items(status: _status, query: _search.text);
+    final waiting = {for (final write in await widget.services.store.pending()) write.itemId};
     if (!mounted) return;
     setState(() {
       _all = all;
       _shown = shown;
+      _waiting = waiting;
       _loaded = true;
     });
   }
 
   Future<void> _sync() async {
     final outcome = await widget.services.syncer.pull();
+    final dropped = widget.services.syncer.takeDropped();
     if (!mounted) return;
-    setState(() => _outcome = outcome);
+    final s = Strings.of(context);
+    setState(() {
+      _outcome = outcome;
+      if (dropped.isNotEmpty) _dropped = [for (final d in dropped) s.dropped(d.reason.name, d.itemName)];
+    });
     await _load();
   }
 
@@ -115,6 +134,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
             if (_outcome == SyncOutcome.offline) _Note(s.offlineCopy, key: const Key('offline-note')),
             if (_outcome == SyncOutcome.failed) _Note(s.syncFailed, key: const Key('failed-note')),
             if (_message != null) _Note(_message!, key: const Key('wardrobe-message')),
+            for (final (i, note) in _dropped.indexed) _Note(note, key: Key('dropped-$i')),
+            if (_waiting.isNotEmpty) _Note(s.pendingCount(_waiting.length), key: const Key('pending-note')),
             Text(s.summary(_all.length, available), key: const Key('summary'),
                 style: const TextStyle(color: DolabColors.textSecondary)),
             const SizedBox(height: DolabSpace.m),
@@ -144,7 +165,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                   textAlign: TextAlign.center,
                 ),
               ),
-            for (final item in _shown) _ItemTile(item: item, onOpen: () => _open(item)),
+            for (final item in _shown)
+              _ItemTile(item: item, waiting: _waiting.contains(item.id), onOpen: () => _open(item)),
           ],
         ),
       ),
@@ -174,7 +196,10 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => ItemScreen(itemId: item.id, services: widget.services),
     ));
-    setState(() => _message = null);
+    setState(() {
+      _message = null;
+      _dropped = const [];
+    });
     await _load();
   }
 
@@ -189,9 +214,10 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 }
 
 class _ItemTile extends StatelessWidget {
-  const _ItemTile({required this.item, required this.onOpen});
+  const _ItemTile({required this.item, required this.waiting, required this.onOpen});
 
   final ItemOut item;
+  final bool waiting;
   final VoidCallback onOpen;
 
   @override
@@ -206,7 +232,11 @@ class _ItemTile extends StatelessWidget {
       child: ListTile(
         onTap: onOpen,
         title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text([item.category, if (item.primaryColor != null) item.primaryColor!].join(' · ')),
+        subtitle: Text([
+          item.category,
+          if (item.primaryColor != null) item.primaryColor!,
+          if (waiting) s.pendingTag,
+        ].join(' · ')),
         trailing: Text(s.status(item.status)),
       ),
     );
