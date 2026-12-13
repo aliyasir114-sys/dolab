@@ -158,6 +158,17 @@ class Strings {
   String get deleteUnavailable => get('deleteUnavailable');
 
   String status(String code) => get('status.$code');
+  String get itemPhoto => get('itemPhoto');
+  String get itemPhotoHint => get('itemPhotoHint');
+  String get photoReading => get('photoReading');
+  String get photoReadFailed => get('photoReadFailed');
+  String get suggestedColours => get('suggestedColours');
+  String get unsureHint => get('unsureHint');
+  String get removePhoto => get('removePhoto');
+  String get savedPhotoFailed => get('savedPhotoFailed');
+  String suggestedHint(String level) => get('suggestedHint').replaceAll('{level}', get('confidence.$level'));
+  String useColour(String colour) => get('useColour').replaceAll('{colour}', colour);
+  String quality(String code) => get('quality.$code');
   String bodyShapeName(String code) => get('body.$code');
   String faceShapeName(String code) => get('face.$code');
 
@@ -233,6 +244,26 @@ const _ar = <String, String>{
   'neverWorn': 'لم تُرتدَ بعد',
   'costPerWear': 'تكلفة الارتداء',
   'itemGone': 'لم تعد هذه القطعة في دولابك.',
+  'itemPhoto': 'صورة القطعة',
+  'itemPhotoHint': 'نقرأ منها ألوان القطعة، وتُحفظ معها.',
+  'photoReading': 'نقرأ ألوان القطعة من الصورة…',
+  'photoReadFailed': 'تعذّرت قراءة الصورة. اكتب اللون بنفسك.',
+  'suggestedColours': 'ألوان من صورتك',
+  'suggestedHint': 'اقترحنا اللون الأساسي من الصورة ({level}). إن لم يكن صحيحاً فاختر لوناً آخر أو اكتبه بنفسك.',
+  'unsureHint': 'لم نتأكد من اللون. اختر لوناً أو اكتبه بنفسك.',
+  'useColour': 'اجعل اللون الأساسي {colour}',
+  'removePhoto': 'أزل الصورة',
+  'savedPhotoFailed': 'حُفظت القطعة، لكن تعذّر رفع الصورة. أضفها من صفحة القطعة.',
+  'confidence.high': 'ثقة عالية',
+  'confidence.medium': 'ثقة متوسطة',
+  'confidence.low': 'ثقة منخفضة',
+  'quality.low_resolution': 'الصورة صغيرة، فالألوان أقل دقة.',
+  'quality.too_dark': 'الصورة مظلمة، فقد يبدو اللون أغمق من حقيقته.',
+  'quality.too_bright': 'الصورة شديدة الإضاءة، فقد يبدو اللون أفتح من حقيقته.',
+  'quality.blurry': 'الصورة غير واضحة.',
+  'quality.color_cast': 'يبدو أن على الصورة فلتراً أو إضاءة ملوّنة، فقد يختلف اللون عن حقيقته.',
+  'quality.black_and_white': 'الصورة بالأبيض والأسود، فلا يُعرف اللون منها.',
+  'quality.item_unclear': 'لم نميّز القطعة عن الخلفية. صوّرها على خلفية سادة بلون مختلف.',
   'status.available': 'متاح',
   'status.laundry': 'في الغسيل',
   'status.repair': 'في الصيانة',
@@ -395,6 +426,26 @@ const _en = <String, String>{
   'neverWorn': 'Not worn yet',
   'costPerWear': 'Cost per wear',
   'itemGone': 'This item is no longer in your wardrobe.',
+  'itemPhoto': 'Photo of the item',
+  'itemPhotoHint': 'We read the item\'s colours from it, and save it with the item.',
+  'photoReading': 'Reading the item\'s colours from the photo…',
+  'photoReadFailed': 'Could not read the photo. Type the colour yourself.',
+  'suggestedColours': 'Colours from your photo',
+  'suggestedHint': 'We suggested the main colour from the photo ({level}). If it is wrong, pick another colour or type it.',
+  'unsureHint': 'We are not sure of the colour. Pick one or type it.',
+  'useColour': 'Make {colour} the main colour',
+  'removePhoto': 'Remove the photo',
+  'savedPhotoFailed': 'Item saved, but the photo could not be uploaded. Add it from the item\'s page.',
+  'confidence.high': 'high confidence',
+  'confidence.medium': 'medium confidence',
+  'confidence.low': 'low confidence',
+  'quality.low_resolution': 'The photo is small, so the colours are less accurate.',
+  'quality.too_dark': 'The photo is dark, so the colour may look darker than it is.',
+  'quality.too_bright': 'The photo is very bright, so the colour may look lighter than it is.',
+  'quality.blurry': 'The photo is blurred.',
+  'quality.color_cast': 'The photo seems to have a filter or coloured light, so the colour may differ from the real one.',
+  'quality.black_and_white': 'The photo is black and white, so its colour cannot be read.',
+  'quality.item_unclear': 'We could not tell the item from its background. Photograph it on a plain background of another colour.',
   'status.available': 'Available',
   'status.laundry': 'In the laundry',
   'status.repair': 'Being repaired',
