@@ -3,9 +3,40 @@
 دولاب إلكتروني ذكي: يسجّل ملابسك، يقترح إطلالات يومية مما تملك، ويتيح تجربتها افتراضياً، مع سوق داخلي للملابس وقسم لتراث أزياء العالم.
 A smart digital wardrobe: catalogue your clothes, get daily outfit suggestions from what you own, try them on virtually, plus an in-app fashion market and a world-heritage dress section.
 
-**الحالة / Status:** موقع إلكتروني للتجربة الأولى ([`apps/web`](apps/web/README.md)، Next.js، عربي وإنجليزي) + الإصدار 0.1 من الـ Backend ([`services/api`](services/api/README.md)) + النموذج التفاعلي للشاشات في `design/`. تطبيق Android لم يبدأ بعد — pilot web app, backend v0.1 and the design prototype; the Android app has not started.
+**الحالة / Status:** موقع إلكتروني ([`apps/web`](apps/web/README.md)، Next.js، عربي وإنجليزي) + تطبيق Android ([`apps/mobile`](apps/mobile)، Flutter) + الـ Backend ([`services/api`](services/api/README.md)، FastAPI) + النموذج التفاعلي للشاشات في `design/`. **تجربة مغلقة جارية منذ 2026-12-13** (القسم التالي). Web app, Android app, backend and design prototype; a closed trial has been running since 2026-12-13.
 
 **ابدأ من هنا / Start here:** [`docs/PRD.md`](docs/PRD.md) المتطلبات · [`AGENTS.md`](AGENTS.md) قواعد العمل المشترك · [`docs/WORKLOG.md`](docs/WORKLOG.md) من يعمل على ماذا
+
+## التجربة المغلقة / Closed trial
+
+**منذ 2026-12-13** تعمل النسخة الحالية من دولاب لمجموعة تجربة صغيرة يدعوها Ali (الإخطار #146، طلب الدمج #147).
+Since 2026-12-13 the current version runs for a small invited trial group.
+
+**كيف تنضم / How to join:** يرسل Ali لكل مشارك بشكل خاص: رابط الموقع، واسم المستخدم وكلمة المرور المشتركة للموقع، وملف تطبيق Android (APK). الرابط لا يُنشر هنا لأن التجربة مغلقة، ولأنه يتغير (انظر الحدود أدناه).
+Ali sends each participant the site link, the shared site password and the Android APK privately. The link is not published here: the trial is closed and the address changes.
+
+**كيف تجرّب / How to try it:**
+1. افتح الرابط. يطلب المتصفح اسم المستخدم وكلمة المرور المشتركة (حماية للموقع كله)، ثم تظهر صفحة دولاب.
+2. أنشئ حسابك الخاص بالبريد وكلمة مرور تختارها، ثم ابدأ: أضف قطعك بصورها في «دولابي»، وغيّر حالاتها، وسجّل ارتداءها، وتابع «إحصائيات الدولاب»، وعدّل «ملفي الشخصي».
+3. **على Android:** ثبّت ملف APK (يطلب الهاتف السماح بالتثبيت من مصدر غير معروف، وAndroid 7 أو أحدث)، وادخل بالحساب نفسه. بياناتك واحدة في الموقع والتطبيق. لتثبيت نسخة أحدث: احذف التطبيق أولاً ثم ثبّت الجديد، فبياناتك محفوظة على الخادم.
+
+**ما في هذه النسخة / What is in it:** الحسابات (تسجيل، دخول، استعادة كلمة المرور)، ودولابي بالفلاتر وإضافة القطع بالصور، وبطاقة القطعة (الحالة وسجلها، ارتداء اليوم، التعديل، الحذف)، وإحصائيات الدولاب، والملف الشخصي (القياسات، الإعدادات، تصدير البيانات، حذف القياسات والحساب). بالعربية والإنجليزية. المؤجَّل: مستشار الأزياء، والتراث، والتبرع، والتجربة الافتراضية، والسوق.
+
+**الحدود / Known limits:**
+- **تجربة لا إطلاق.** لا نسخة احتياطية خارج الجهاز الذي يشغّلها، فقد تضيع البيانات. لا تضع فيها ما لا تقبل فقده.
+- **العنوان يتغير** كلما أُعيد تشغيل الجهاز أو النفق: يرسل Ali الرابط الجديد، ويحتاج تطبيق Android نسخة جديدة مبنية للعنوان الجديد.
+- **تعمل ما دام جهاز التشغيل مشغلاً ومتصلاً،** عبر نفق Cloudflare السريع المجاني (للتجربة، دون وعد بالعمل الدائم، و200 طلب في وقت واحد على الأكثر).
+- **بريد الاستعادة لا يصل** ما لم تُضبط خدمة بريد حقيقية: إن نسيت كلمة مرورك فراسل Ali.
+- سياسة الخصوصية مسودة لم تُراجع قانونياً بعد، ولا صفحة لها في الموقع.
+
+**لمن يشغّل التجربة / Running it:**
+| الطريقة | الدليل |
+|---|---|
+| من جهاز Windows أو Mac أو Linux، مجاناً، عبر نفق Cloudflare (المستعملة الآن) | [`docs/ops/trial-tunnel.md`](docs/ops/trial-tunnel.md) |
+| على خادم بعنوان ثابت وHTTPS (Caddy) | [`docs/ops/trial-server.md`](docs/ops/trial-server.md) |
+| ملف APK لعنوان التجربة | GitHub ← Actions ← **Mobile** ← Run workflow، و`api_url` = رابط التجربة |
+
+البيئة هي staging الصارمة نفسها ([`docs/ops/staging-local.md`](docs/ops/staging-local.md)): PostgreSQL، وتخزين صور مشفّر بإصدارات، وسجل حذف مقفل، ومهام مجدولة. وتُفحص في CI بمهمتي `trial-tunnel` (عبر النفق من الإنترنت) و`arm64` (طبقة الخادم على arm64).
 
 ## القرارات المثبتة / Decisions
 
