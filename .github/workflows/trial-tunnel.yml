@@ -1,0 +1,67 @@
+# The closed trial from a computer through a Cloudflare Quick Tunnel (notice #146;
+# docs/ops/trial-tunnel.md). On an x86 runner, like a Windows PC with Docker Desktop, this runs
+# staging-local/tunnel.py as the guide does, then calls the public trycloudflare.com address it
+# got. It needs Cloudflare's free Quick Tunnel to be up, so it is not a required check.
+name: trial-tunnel
+
+on:
+  pull_request:
+    paths: ["staging-local/**", "services/api/**", "apps/web/**", ".github/workflows/trial-tunnel.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tunnel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TUNNEL: docker compose -f staging-local/docker-compose.yml -f staging-local/docker-compose.server.yml -f staging-local/docker-compose.tunnel.yml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets and the site's password, as in the guide
+        run: |
+          python3 staging-local/setup.py
+          echo ci-trial-password | python3 staging-local/tunnel.py password --user trial
+          grep -q '^TRIAL_USER=trial$' staging-local/.env
+          grep -q "^TRIAL_PASSWORD_HASH='\$2" staging-local/.env
+      - name: Start (tunnel.py)
+        run: python3 staging-local/tunnel.py
+      - name: Through the tunnel, from the internet
+        run: |
+          set -eu
+          host=$(sed -n 's/^TRIAL_DOMAIN=//p' staging-local/.env)
+          echo "$host" | grep -Eq '^[a-z0-9-]+\.trycloudflare\.com$'
+          c() { curl -s --retry 5 --retry-all-errors --retry-delay 3 "$@"; }
+          c -f "https://$host/health" | grep -q '"restore_generation"'
+          [ "$(c -o /dev/null -w '%{http_code}' "https://$host/ar/sign-in")" = 401 ]
+          [ "$(c -o /dev/null -w '%{http_code}' -u trial:wrong "https://$host/ar/sign-in")" = 401 ]
+          [ "$(c -o /dev/null -w '%{http_code}' -u trial:ci-trial-password "https://$host/ar/sign-in")" = 200 ]
+          c -I -u trial:ci-trial-password "https://$host/ar/sign-in" | grep -qi '^x-robots-tag: noindex'
+          email="tunnel-$(date +%s)@example.com"
+          [ "$(c -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
+              -d "{\"email\":\"$email\",\"password\":\"first-password-1\",\"locale\":\"ar\"}" "https://$host/v1/auth/register")" = 201 ]
+          [ "$(c -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
+              -d "{\"email\":\"$email\"}" "https://$host/v1/auth/password/forgot")" = 202 ]
+          for i in $(seq 1 30); do
+            id=$(curl -fs "http://127.0.0.1:8025/api/v1/search?query=to:$email" | python3 -c 'import json,sys; m=json.load(sys.stdin)["messages"]; print(m[0]["ID"] if m else "")')
+            [ -n "$id" ] && break; sleep 1
+          done
+          curl -fs "http://127.0.0.1:8025/api/v1/message/$id" | HOST="$host" python3 -c 'import json,os,sys; h=json.load(sys.stdin)["HTML"]; assert "https://%s/ar/reset-password" % os.environ["HOST"] in h, "reset link"; print("reset link ok")'
+          # Nothing is published beyond this machine; Caddy publishes no port at all.
+          docker ps --format '{{.Names}} {{.Ports}}' | tee /tmp/ports
+          ! grep -E '0\.0\.0\.0:' /tmp/ports
+          [ -z "$($TUNNEL port caddy 80 2>/dev/null || true)" ]
+      - name: Running it again keeps the address and the site
+        run: |
+          before=$(sed -n 's/^TRIAL_DOMAIN=//p' staging-local/.env)
+          python3 staging-local/tunnel.py | tee /tmp/again
+          grep -q 'same address as before' /tmp/again
+          [ "$(sed -n 's/^TRIAL_DOMAIN=//p' staging-local/.env)" = "$before" ]
+      - name: Logs
+        if: failure()
+        run: $TUNNEL logs --tail 80
+      - name: Stop
+        if: always()
+        run: $TUNNEL down -v
