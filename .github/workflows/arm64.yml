@@ -1,0 +1,130 @@
+# ARM servers (notice #146; docs/ops/trial-server.md): the closed trial may run on an arm64 server
+# such as Oracle Cloud's Ampere. On a native arm64 runner this builds every image from source and
+# runs (1) the local staging with its smoke test, (2) the server overlay behind Caddy, and (3) the
+# internal demo kit with its browser scenario. Not a required check.
+name: arm64
+
+on:
+  pull_request:
+    paths: ["staging-local/**", "demo/**", "ops/storage/**", "services/api/**", "apps/web/**", ".github/workflows/arm64.yml"]
+  push:
+    branches: [main]
+    paths: ["staging-local/**", "demo/**", "ops/storage/**", "services/api/**", "apps/web/**", ".github/workflows/arm64.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trial-server:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    env:
+      COMPOSE: docker compose -f staging-local/docker-compose.yml
+      SERVER: docker compose -f staging-local/docker-compose.yml -f staging-local/docker-compose.server.yml
+      HOST: dolab.localhost
+    steps:
+      - uses: actions/checkout@v4
+      - run: uname -m | grep -qx aarch64
+      - name: Secrets (setup.py, as on the server)
+        run: python3 staging-local/setup.py
+      - name: Start the local staging
+        run: |
+          $COMPOSE up -d --build
+          for i in $(seq 1 180); do
+            [ "$($COMPOSE ps web --format '{{.Health}}' 2>/dev/null || true)" = healthy ] && break
+            sleep 5
+          done
+          $COMPOSE ps -a
+          [ "$($COMPOSE ps web --format '{{.Health}}')" = healthy ]
+      - name: The images are arm64
+        run: |
+          docker image inspect dolab-api:staging-local --format '{{.Architecture}}' | grep -qx arm64
+          for s in postgres minio web mailpit; do
+            arch=$(docker image inspect "$(docker inspect "$($COMPOSE ps -q $s)" --format '{{.Image}}')" --format '{{.Architecture}}')
+            echo "$s $arch"; [ "$arch" = arm64 ]
+          done
+      - name: Smoke test (staging-local/smoke.py)
+        run: $COMPOSE --profile check run --rm smoke
+      - name: The server overlay (Caddy, HTTPS, the site's password)
+        run: |
+          # Caddy uses its own local certificate for *.localhost; on a server, Let's Encrypt.
+          hash=$(docker run --rm caddy:2 caddy hash-password --plaintext ci-trial-password)
+          {
+            echo "TRIAL_DOMAIN=$HOST"
+            echo "TRIAL_USER=trial"
+            echo "TRIAL_PASSWORD_HASH='$hash'"
+          } >> staging-local/.env
+          $SERVER up -d --build
+          for i in $(seq 1 180); do
+            [ "$($SERVER ps web --format '{{.Health}}' 2>/dev/null || true)" = healthy ] && break
+            sleep 5
+          done
+          $SERVER ps -a
+          [ "$($SERVER ps web --format '{{.Health}}')" = healthy ]
+          [ "$($SERVER ps caddy --format '{{.State}}')" = running ]
+      - name: Through Caddy
+        run: |
+          set -eu
+          c() { curl -sk --resolve "$HOST:443:127.0.0.1" --resolve "$HOST:80:127.0.0.1" "$@"; }
+          for i in $(seq 1 60); do c -fs "https://$HOST/health" && break; sleep 2; done
+          echo
+          # The API is open (the Android app calls it), the pages ask for the password.
+          c -fs "https://$HOST/health" | grep -q '"restore_generation"'
+          [ "$(c -o /dev/null -w '%{http_code}' "https://$HOST/ar/sign-in")" = 401 ]
+          [ "$(c -o /dev/null -w '%{http_code}' -u trial:wrong "https://$HOST/ar/sign-in")" = 401 ]
+          [ "$(c -o /dev/null -w '%{http_code}' -u trial:ci-trial-password "https://$HOST/ar/sign-in")" = 200 ]
+          c -sI -u trial:ci-trial-password "https://$HOST/ar/sign-in" | grep -qi '^x-robots-tag: noindex'
+          # Plain HTTP goes to HTTPS.
+          c -o /dev/null -w '%{http_code} %{redirect_url}\n' "http://$HOST/ar" | grep -q "^30[18] https://$HOST/"
+          # Sign-up and the reset email through Caddy; the link carries the trial's address.
+          email="arm-$(date +%s)@example.com"
+          [ "$(c -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
+              -d "{\"email\":\"$email\",\"password\":\"first-password-1\",\"locale\":\"ar\"}" "https://$HOST/v1/auth/register")" = 201 ]
+          [ "$(c -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
+              -d "{\"email\":\"$email\"}" "https://$HOST/v1/auth/password/forgot")" = 202 ]
+          for i in $(seq 1 30); do
+            id=$(curl -fs "http://127.0.0.1:8025/api/v1/search?query=to:$email" | python3 -c 'import json,sys; m=json.load(sys.stdin)["messages"]; print(m[0]["ID"] if m else "")')
+            [ -n "$id" ] && break; sleep 1
+          done
+          curl -fs "http://127.0.0.1:8025/api/v1/message/$id" | python3 -c 'import json,sys; h=json.load(sys.stdin)["HTML"]; assert "https://dolab.localhost/ar/reset-password" in h, "reset link"; print("reset link ok")'
+          # Only Caddy is published beyond this machine.
+          docker ps --format '{{.Names}} {{.Ports}}' | tee /tmp/ports
+          ! grep -E '0\.0\.0\.0:(3000|8000|8025|9000|9001|5432)' /tmp/ports
+      - name: Logs
+        if: failure()
+        run: $SERVER logs --tail 80 || $COMPOSE logs --tail 80
+      - name: Stop
+        if: always()
+        run: $SERVER down -v || $COMPOSE down -v
+
+  demo:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the demo as on a computer (demo/, unchanged)
+        working-directory: demo
+        run: |
+          set -eu
+          printf 'DEMO_JWT_SECRET=%s\n' "$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')" > .env
+          docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:8000/health && break; sleep 2; done
+          for i in $(seq 1 90); do curl -fs -o /dev/null http://127.0.0.1:3000/ar && break; sleep 2; done
+          curl -fs http://127.0.0.1:8000/health | grep -q '"restore_generation":0'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The main scenario in a browser
+        working-directory: apps/web
+        env:
+          WEB_URL: http://localhost:3000
+          SHOTS_DIR: /tmp/shots
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node --test --test-concurrency=1 e2e/smoke.test.ts
+      - name: Logs
+        if: always()
+        working-directory: demo
+        run: docker compose -f docker-compose.yml -f docker-compose.local.yml logs --tail 80 || true
