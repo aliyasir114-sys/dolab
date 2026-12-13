@@ -8,6 +8,7 @@ import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'colour_suggestion.dart';
+import 'item_types.dart';
 import 'item_writer.dart';
 import 'photo_source.dart';
 
@@ -102,6 +103,12 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     super.initState();
     // The colour chips show which colour the field holds, typed or picked.
     _color.addListener(_colourChanged);
+    // The type chips show which type the field holds, typed or picked.
+    _category.addListener(_typeChanged);
+  }
+
+  void _typeChanged() {
+    if (mounted) setState(() {});
   }
 
   void _colourChanged() {
@@ -238,6 +245,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         children: [
           field('name', _name, s.name, hint: s.namePlaceholder),
           field('category', _category, s.category, hint: s.categoryPlaceholder),
+          _typePicker(s),
           if (adding) ..._photoPart(s),
           field('color', _color, s.color, hint: s.colorPlaceholder, optional: true),
           if (adding) ..._suggestions(s),
@@ -396,6 +404,47 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         labelStyle: TextStyle(color: chosen ? DolabColors.background : DolabColors.textMain),
         shape: const RoundedRectangleBorder(side: BorderSide(color: DolabColors.primary)),
         onSelected: _busy ? null : (_) => setState(() => _color.text = name),
+      ),
+    );
+  }
+
+  /// The quick-pick list of types (decision D2-Q1): one press fills the type field, which the
+  /// person can still edit or type freely.
+  Widget _typePicker(Strings s) {
+    final typed = _category.text.trim();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DolabSpace.m),
+      child: Semantics(
+        key: const Key('type-picker'),
+        label: s.typeQuickPick,
+        container: true,
+        child: Wrap(
+          spacing: DolabSpace.xs,
+          runSpacing: DolabSpace.xs,
+          children: [
+            for (final type in itemTypes) _typeChip(s, typeName(type, arabic: s.isArabic), type.key, typed),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _typeChip(Strings s, String name, String key, String typed) {
+    final chosen = typed == name;
+    return Semantics(
+      label: s.useType(name),
+      button: true,
+      selected: chosen,
+      excludeSemantics: true,
+      child: ChoiceChip(
+        key: Key('type-$key'),
+        label: Text(name),
+        selected: chosen,
+        showCheckmark: false,
+        selectedColor: DolabColors.primary,
+        labelStyle: TextStyle(color: chosen ? DolabColors.background : DolabColors.textMain),
+        shape: const RoundedRectangleBorder(side: BorderSide(color: DolabColors.primary)),
+        onSelected: _busy ? null : (_) => _category.text = name,
       ),
     );
   }

@@ -6,6 +6,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useApp } from "../../../../components/app-context.tsx";
 import { Shell } from "../../../../components/shell.tsx";
 import { Field, FileField, FormError, SelectField, generalError, showErrors } from "../../../../components/ui.tsx";
+import { TypePicker } from "../../../../components/type-picker.tsx";
 import { useRequireSession } from "../../../../components/use-require-session.ts";
 import { ApiError } from "../../../../lib/api/errors.ts";
 import { createItem } from "../../../../lib/api/items.ts";
@@ -157,6 +158,7 @@ export default function NewItemPage() {
                 dir={textDir(values.name)} value={values.name} onChange={set("name")} error={errors.name} required />
               <Field id="category" label={t.item.category} placeholder={t.item.categoryPlaceholder} maxLength={60}
                 dir={textDir(values.category)} value={values.category} onChange={set("category")} error={errors.category} required />
+              <TypePicker value={values.category} onPick={(name) => set("category")({ target: { value: name } })} />
               <Field id="primaryColor" label={t.item.color} optional={t.item.optional} placeholder={t.item.colorPlaceholder}
                 maxLength={40} dir={textDir(values.primaryColor)} value={values.primaryColor} onChange={set("primaryColor")} error={errors.primaryColor} />
               <SelectField id="status" label={t.item.status} value={values.status} onChange={set("status")} error={errors.status}>
