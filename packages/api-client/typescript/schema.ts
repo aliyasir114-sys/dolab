@@ -6,6 +6,10 @@ export type AccountPatch = {
   timezone?: string | null;
 };
 
+export type Body_analyze_photo_v1_photos_analyze_post = {
+  file: string;
+};
+
 export type Body_upload_photo_v1_items__item_id__photos_post = {
   file: string;
 };
@@ -55,6 +59,7 @@ export type HTTPValidationError = {
 
 export type ItemIn = {
   category: string;
+  color_confidence?: number | null;
   color_confirmed?: boolean;
   currency?: string | null;
   id?: string | null;
@@ -90,6 +95,7 @@ export type ItemOut = {
 export type ItemPatch = {
   base_version?: string | null;
   category?: string | null;
+  color_confidence?: number | null;
   color_confirmed?: boolean | null;
   currency?: string | null;
   name?: string | null;
@@ -126,6 +132,14 @@ export type ItemPatchOut = {
 export type LoginIn = {
   email: string;
   password: string;
+};
+
+/** A suggestion only: the user confirms or corrects the colour before it is saved. Nothing about the photo is kept. */
+export type PhotoAnalysisOut = {
+  color_confidence: number | null;
+  colors: SuggestedColor[];
+  item_separated: boolean;
+  quality: ("low_resolution" | "too_dark" | "too_bright" | "blurry" | "color_cast" | "black_and_white" | "item_unclear")[];
 };
 
 export type PhotoOut = {
@@ -193,6 +207,14 @@ export type SettingsPatchOut = {
   locale: "ar" | "en";
   timezone: string;
   version: string;
+};
+
+/** One colour the photo reading found on the item (phase 2, W4). */
+export type SuggestedColor = {
+  key: string;
+  name_ar: string;
+  name_en: string;
+  share: number;
 };
 
 /** One changed row in its current state, at the change number it last took. Exactly one of item, photo, wear, deleted and settings is set, as `type` says. A full sync (no cursor) always carries the settings, even if they never changed (seq 0). */
@@ -339,6 +361,9 @@ export type Paths = {
   };
   "/v1/media/{photo_id}/{variant}": {
     get: { query: { exp: number; sig: string }; answer: void };
+  };
+  "/v1/photos/analyze": {
+    post: { body: Body_analyze_photo_v1_photos_analyze_post; answer: PhotoAnalysisOut };
   };
   "/v1/sync": {
     get: { query: { cursor?: string | null; limit?: number }; answer: SyncPage };
