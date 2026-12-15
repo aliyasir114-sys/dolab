@@ -18,6 +18,20 @@ def market_open(monkeypatch):
                         dataclasses.replace(config.settings, market_open=True, market_reviewers=(REVIEWER,)))
 
 
+@pytest.fixture
+def signup(signup, client):
+    """In the market's tests every account is in South Sudan, unless a test names another country
+    or none (phase 4e: the market works in each person's own country)."""
+
+    def _signup(email: str = "user@example.com", password: str = "correct-horse", country: str | None = "SS"):
+        headers = signup(email, password)
+        if country:
+            assert client.patch("/me", json={"country": country}, headers=headers).status_code == 200
+        return headers
+
+    return _signup
+
+
 def add_item(client, headers, name="White jalabiya", category="جلابية", colour="أبيض"):
     answer = client.post("/items", json={"name": name, "category": category, "primary_color": colour},
                          headers=headers)
@@ -55,13 +69,13 @@ def test_the_market_is_closed_unless_the_server_opens_it(client, signup):
     assert client.get("/admin/reviews", headers=headers).status_code == 404
     assert item_status(client, headers, item_id) == "available"
     # The one market path that answers while closed, so the apps can ask without a failed request.
-    assert client.get("/market", headers=headers).json() == {"open": False, "reviewer": False}
+    assert client.get("/market", headers=headers).json() == {"open": False, "reviewer": False, "country": "SS"}
 
 
 def test_the_market_status_says_who_reviews(client, signup, market_open):
     seller, reviewer = signup("seller@example.com"), signup(REVIEWER)
-    assert client.get("/market", headers=seller).json() == {"open": True, "reviewer": False}
-    assert client.get("/market", headers=reviewer).json() == {"open": True, "reviewer": True}
+    assert client.get("/market", headers=seller).json() == {"open": True, "reviewer": False, "country": "SS"}
+    assert client.get("/market", headers=reviewer).json() == {"open": True, "reviewer": True, "country": "SS"}
     assert client.get("/market").status_code == 401
 
 

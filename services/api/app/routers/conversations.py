@@ -131,13 +131,14 @@ def _add_message(db: Session, conversation: Conversation, user: User, body: str)
 def start_conversation(body: ConversationStartIn, user: CurrentUser, db: Db) -> ConversationOut:
     """The buyer writes to the seller of a published listing. Starts the conversation, or adds the
     message to the one the buyer already has about it. 404 if the listing is not published, 409
-    on the person's own listing."""
+    on the person's own listing, or one in another country (other_country; phase 4e)."""
     _lock_user(db, user)
     listing = db.get(Listing, body.listing_id)
     if listing is None or (listing.seller_id != user.id and listing.review_status not in WRITABLE):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "listing not found")
     if listing.seller_id == user.id:
         raise HTTPException(status.HTTP_409_CONFLICT, "a seller answers buyers but cannot write about their own listing")
+    market.require_same_country(user, listing)
     conversation = db.scalar(select(Conversation).where(Conversation.listing_id == listing.id,
                                                         Conversation.buyer_id == user.id).with_for_update())
     _check_message_limit(db, user)

@@ -22,6 +22,16 @@ def _clean_email(value: str) -> str:
     return value
 
 
+def _clean_country(value: str | None) -> str | None:
+    """An ISO 3166-1 alpha-2 country code, in capitals (phase 4e)."""
+    if value is None:
+        return None
+    value = value.strip().upper()
+    if not re.fullmatch(r"[A-Z]{2}", value):
+        raise ValueError("country must be a 2-letter ISO 3166-1 code, such as SS or SD")
+    return value
+
+
 def _check_timezone(value: str | None) -> str | None:
     if value is not None and not clock.valid_timezone(value):
         raise ValueError("unknown time zone; use an IANA name such as Africa/Khartoum")
@@ -43,8 +53,12 @@ class AccountPatch(BaseModel):
     timezone: str | None = Field(default=None, max_length=64)
     # Days without wearing before an available item shows as unworn (PRD W10); 0 turns it off.
     unworn_days: int | None = Field(default=None, ge=0, le=unworn.MAX_DAYS)
+    # The country the person is in (phase 4e): the market shows them listings from it, and their
+    # own listings are in it. Set once and changed later; it cannot be emptied.
+    country: str | None = None
 
     _tz = field_validator("timezone")(_check_timezone)
+    _country = field_validator("country")(_clean_country)
 
 
 class LoginIn(BaseModel):
@@ -90,6 +104,7 @@ class UserOut(BaseModel):
     locale: str
     timezone: str
     unworn_days: int
+    country: str | None = None
     account_type: str
 
 
@@ -352,6 +367,7 @@ class SettingsOut(BaseModel):
     locale: Locale
     timezone: str
     unworn_days: int = unworn.DEFAULT_DAYS
+    country: str | None = None
     version: str
 
 
@@ -451,9 +467,12 @@ class ListingPhotoOut(BaseModel):
 
 
 class MarketStatusOut(BaseModel):
-    """Whether the market is open, and whether this account may review its listings."""
+    """Whether the market is open, whether this account may review its listings, and its country."""
     open: bool
     reviewer: bool
+    # The account's country (phase 4e), or empty until they choose one: the market's listings
+    # and new listings need it (409 country_needed).
+    country: str | None = None
 
 
 class ListingOut(BaseModel):
@@ -466,6 +485,8 @@ class ListingOut(BaseModel):
     description: str | None
     price: Decimal
     currency: str
+    # The seller's country when it was listed (phase 4e), an ISO 3166-1 alpha-2 code.
+    country: str | None = None
     size: str | None
     kind: ListingKind
     type: str

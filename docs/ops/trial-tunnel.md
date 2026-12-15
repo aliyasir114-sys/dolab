@@ -99,6 +99,8 @@ python staging-local/tunnel.py stop
 
 دون إعداد يبقى كل بريد (رموز استعادة كلمة المرور مثلاً) في صندوق Mailpit على جهازك: `http://localhost:8025`. لا يصل إلى أحد. لإرساله فعلاً، أضف أسطر `TRIAL_SMTP_*` إلى `.env` كما في القسم 5 من `docs/ops/trial-server.md`، ثم شغّل `python staging-local/tunnel.py`.
 
+**السوق** مغلق حتى تضيف `TRIAL_MARKET_OPEN=1` و`TRIAL_MARKET_REVIEWERS` إلى `.env` كما في القسم 9 من `docs/ops/trial-server.md`، ثم تشغّل `python staging-local/tunnel.py`.
+
 ## تطبيق Android
 
 كما في القسم 7 من `docs/ops/trial-server.md`، مع `api_url` = العنوان الذي طبعه `tunnel.py` (دون `/v1` ودون `/` في آخره).

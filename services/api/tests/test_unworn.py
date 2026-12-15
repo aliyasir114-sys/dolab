@@ -49,7 +49,7 @@ def test_the_rule():
 def test_the_setting_starts_at_60_and_comes_with_the_others(client, signup):
     headers = signup()
     assert client.get("/me/settings", headers=headers).json() == {
-        "locale": "ar", "timezone": "UTC", "unworn_days": 60, "version": "0.1"}
+        "locale": "ar", "timezone": "UTC", "unworn_days": 60, "country": None, "version": "0.1"}
     assert client.get("/me", headers=headers).json()["unworn_days"] == 60
 
 
@@ -57,7 +57,7 @@ def test_the_setting_changes_with_its_version_and_is_checked(client, signup):
     headers = signup()
     changed = client.patch("/me/settings", json={"unworn_days": 30, "base_version": "0.1"}, headers=headers)
     assert changed.status_code == 200
-    assert changed.json() == {"locale": "ar", "timezone": "UTC", "unworn_days": 30, "version": "0.2",
+    assert changed.json() == {"locale": "ar", "timezone": "UTC", "unworn_days": 30, "country": None, "version": "0.2",
                               "conflicts": []}
     again = client.patch("/me/settings", json={"unworn_days": 90, "base_version": "0.1"}, headers=headers)
     assert again.json()["conflicts"] == [{"field": "unworn_days", "server_value_replaced": 30, "your_value": 90}]

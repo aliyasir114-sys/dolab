@@ -3,6 +3,17 @@
     "schemas": {
       "AccountPatch": {
         "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "locale": {
             "anyOf": [
               {
@@ -1163,6 +1174,17 @@
             ],
             "title": "Colour"
           },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "created_at": {
             "anyOf": [
               {
@@ -1377,8 +1399,19 @@
         "type": "object"
       },
       "MarketStatusOut": {
-        "description": "Whether the market is open, and whether this account may review its listings.",
+        "description": "Whether the market is open, whether this account may review its listings, and its country.",
         "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "open": {
             "title": "Open",
             "type": "boolean"
@@ -2379,6 +2412,17 @@
       "SettingsOut": {
         "description": "The account's settings and their version (\"<generation>.<counter>\"; decision D-Q4).",
         "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "locale": {
             "enum": [
               "ar",
@@ -2422,6 +2466,17 @@
               }
             ],
             "title": "Base Version"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
           },
           "locale": {
             "anyOf": [
@@ -2476,6 +2531,17 @@
             },
             "title": "Conflicts",
             "type": "array"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
           },
           "locale": {
             "enum": [
@@ -2777,6 +2843,17 @@
           "account_type": {
             "title": "Account Type",
             "type": "string"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
           },
           "email": {
             "title": "Email",
@@ -3414,7 +3491,7 @@
         ]
       },
       "post": {
-        "description": "The buyer writes to the seller of a published listing. Starts the conversation, or adds the\nmessage to the one the buyer already has about it. 404 if the listing is not published, 409\non the person's own listing.",
+        "description": "The buyer writes to the seller of a published listing. Starts the conversation, or adds the\nmessage to the one the buyer already has about it. 404 if the listing is not published, 409\non the person's own listing, or one in another country (other_country; phase 4e).",
         "operationId": "start_conversation_v1_conversations_post",
         "requestBody": {
           "content": {
@@ -4350,7 +4427,7 @@
     },
     "/v1/listings": {
       "get": {
-        "description": "Published listings, newest first (M4). A price range needs its currency, since prices are\nin each seller's own currency (M8). X-Total-Count gives the number found.",
+        "description": "Published listings, newest first (M4). A price range needs its currency, since prices are\nin each seller's own currency (M8). Only listings in the person's own country (phase 4e; 409\ncountry_needed until they choose one). X-Total-Count gives the number found.",
         "operationId": "search_listings_v1_listings_get",
         "parameters": [
           {
@@ -4560,7 +4637,7 @@
         ]
       },
       "post": {
-        "description": "List a wardrobe item for sale (M5). The automatic check runs at once (M2): a listing that\npasses moves its item to for_sale and waits for a reviewer; one that fails is kept as\nrejected, with the reason, and the item stays as it was.",
+        "description": "List a wardrobe item for sale (M5). The automatic check runs at once (M2): a listing that\npasses moves its item to for_sale and waits for a reviewer; one that fails is kept as\nrejected, with the reason, and the item stays as it was. The listing is in the seller's\ncountry (phase 4e): 409 country_needed until they have chosen one.",
         "operationId": "create_listing_v1_listings_post",
         "requestBody": {
           "content": {
@@ -5407,7 +5484,7 @@
         ]
       },
       "post": {
-        "description": "The buyer asks to buy a published listing. 404 if it is not to be seen, 409 on the person's\nown listing, on a reserved one, or when this buyer already has an open order on it.",
+        "description": "The buyer asks to buy a published listing. 404 if it is not to be seen, 409 on the person's\nown listing, on a reserved one, on one in another country (other_country; phase 4e), or when\nthis buyer already has an open order on it.",
         "operationId": "request_order_v1_orders_post",
         "requestBody": {
           "content": {

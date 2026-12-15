@@ -2,6 +2,7 @@
 // API DOLAB API 0.1.0
 
 export type AccountPatch = {
+  country?: string | null;
   locale?: "ar" | "en" | null;
   timezone?: string | null;
   unworn_days?: number | null;
@@ -184,6 +185,7 @@ export type ListingIn = {
 /** A listing. Others see only published (or reserved) listings, without anything about the seller but mine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason are filled; a reviewer sees them too. */
 export type ListingOut = {
   colour: string | null;
+  country?: string | null;
   created_at?: string | null;
   currency: string;
   description: string | null;
@@ -215,8 +217,9 @@ export type LoginIn = {
   password: string;
 };
 
-/** Whether the market is open, and whether this account may review its listings. */
+/** Whether the market is open, whether this account may review its listings, and its country. */
 export type MarketStatusOut = {
+  country?: string | null;
   open: boolean;
   reviewer: boolean;
 };
@@ -400,6 +403,7 @@ export type ReviewIn = {
 
 /** The account's settings and their version ("<generation>.<counter>"; decision D-Q4). */
 export type SettingsOut = {
+  country?: string | null;
   locale: "ar" | "en";
   timezone: string;
   unworn_days?: number;
@@ -408,6 +412,7 @@ export type SettingsOut = {
 
 export type SettingsPatch = {
   base_version?: string | null;
+  country?: string | null;
   locale?: "ar" | "en" | null;
   timezone?: string | null;
   unworn_days?: number | null;
@@ -415,6 +420,7 @@ export type SettingsPatch = {
 
 export type SettingsPatchOut = {
   conflicts?: FieldConflict[];
+  country?: string | null;
   locale: "ar" | "en";
   timezone: string;
   unworn_days?: number;
@@ -483,6 +489,7 @@ export type UnreadOut = {
 
 export type UserOut = {
   account_type: string;
+  country?: string | null;
   email: string;
   id: string;
   locale: string;

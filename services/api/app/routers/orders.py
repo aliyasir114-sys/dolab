@@ -99,13 +99,15 @@ def _done(db: Session, order: Order, user: User) -> OrderOut:
 @router.post("", response_model=OrderOut, status_code=status.HTTP_201_CREATED)
 def request_order(body: OrderIn, user: CurrentUser, db: Db) -> OrderOut:
     """The buyer asks to buy a published listing. 404 if it is not to be seen, 409 on the person's
-    own listing, on a reserved one, or when this buyer already has an open order on it."""
+    own listing, on a reserved one, on one in another country (other_country; phase 4e), or when
+    this buyer already has an open order on it."""
     _lock_user(db, user)
     listing = db.get(Listing, body.listing_id, with_for_update=True)
     if listing is None or (listing.seller_id != user.id and listing.review_status not in market.VISIBLE):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "listing not found")
     if listing.seller_id == user.id:
         raise HTTPException(status.HTTP_409_CONFLICT, "a seller cannot order their own listing")
+    market.require_same_country(user, listing)
     if listing.review_status != "published":
         raise HTTPException(status.HTTP_409_CONFLICT, "the listing is reserved for another buyer")
     if db.scalar(select(Order.id).where(Order.listing_id == listing.id, Order.buyer_id == user.id,

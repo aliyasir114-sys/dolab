@@ -22,7 +22,7 @@ def patch_settings(client, headers, base, **fields):
 def test_settings_start_at_version_1(client, signup):
     headers = signup()
     assert client.get("/me/settings", headers=headers).json() == {
-        "locale": "ar", "timezone": "UTC", "unworn_days": 60, "version": "0.1"}
+        "locale": "ar", "timezone": "UTC", "unworn_days": 60, "country": None, "version": "0.1"}
 
 
 def test_a_settings_change_needs_its_version(client, signup):
@@ -40,7 +40,7 @@ def test_two_devices_change_different_settings(client, signup):
     patch_settings(client, headers, "0.1", timezone="Africa/Juba")
     b = patch_settings(client, headers, "0.1", locale="en")
     assert b.status_code == 200
-    assert b.json() == {"locale": "en", "timezone": "Africa/Juba", "unworn_days": 60, "version": "0.3", "conflicts": []}
+    assert b.json() == {"locale": "en", "timezone": "Africa/Juba", "unworn_days": 60, "country": None, "version": "0.3", "conflicts": []}
 
 
 def test_the_same_setting_from_two_devices_the_last_wins_and_is_told(client, signup):
@@ -84,7 +84,7 @@ def test_a_full_sync_carries_the_settings_even_unchanged(client, signup):
     new_item(client, headers)
     changes, cursor, _ = pull_all(client, headers, keep_settings=True)
     assert [(c["type"], c["seq"]) for c in changes] == [("settings", 0), ("item", 1)]
-    assert changes[0]["settings"] == {"locale": "ar", "timezone": "UTC", "unworn_days": 60, "version": "0.1"}
+    assert changes[0]["settings"] == {"locale": "ar", "timezone": "UTC", "unworn_days": 60, "country": None, "version": "0.1"}
     assert pull(client, headers, cursor).json()["changes"] == []
 
 
@@ -94,7 +94,7 @@ def test_p5_a_settings_change_reaches_the_other_device(client, signup):
     patch_settings(client, headers, "0.1", timezone="Africa/Juba")
     changes, _, _ = pull_all(client, headers, cursor, keep_settings=True)
     assert [(c["type"], c["settings"]) for c in changes] == [
-        ("settings", {"locale": "ar", "timezone": "Africa/Juba", "unworn_days": 60, "version": "0.2"})]
+        ("settings", {"locale": "ar", "timezone": "Africa/Juba", "unworn_days": 60, "country": None, "version": "0.2"})]
 
 
 def test_deleting_the_account_removes_the_settings_records(client, signup):

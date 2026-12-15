@@ -1,5 +1,6 @@
 """The account's settings: the language of its emails, its time zone (decision D-Q4, step D2b;
-plan 4.8.2أ), and after how many days an item not worn shows as unworn (PRD W10, app.unworn).
+plan 4.8.2أ), after how many days an item not worn shows as unworn (PRD W10, app.unworn), and
+the country the person is in, for the market (phase 4e).
 
 They change like an item's fields (app.item_version): a write raises users.settings_version
 once, records the names of the fields it changed in settings_field_changes, and takes the user's
@@ -16,7 +17,7 @@ from sqlalchemy.orm import Session
 from . import item_version, sync
 from .models import SettingsFieldChange, User
 
-FIELDS = ("locale", "timezone", "unworn_days")
+FIELDS = ("locale", "timezone", "unworn_days", "country")
 
 
 def token(user: User) -> str:

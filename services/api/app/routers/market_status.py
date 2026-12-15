@@ -14,4 +14,4 @@ router = APIRouter(prefix="/market", tags=["market"])
 def market_status(user: CurrentUser) -> MarketStatusOut:
     """Open or not; reviewer only when it is open and this account is in DOLAB_MARKET_REVIEWERS."""
     open_now = market.is_open()
-    return MarketStatusOut(open=open_now, reviewer=open_now and market.is_reviewer(user))
+    return MarketStatusOut(open=open_now, reviewer=open_now and market.is_reviewer(user), country=user.country)
