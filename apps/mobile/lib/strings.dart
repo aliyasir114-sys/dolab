@@ -464,7 +464,7 @@ const _en = <String, String>{
   'unwornNote': '{items} available and not worn for {days} or more.',
   'emptyUnworn': 'No available item has gone {days} without being worn. Well done.',
   'unwornSetting': 'Unworn item alert',
-  'unwornHint': 'An available item shows under “Not worn lately” when you have not worn it for this long.',
+  'unwornHint': 'Available items not worn for this long show under “Not worn lately”.',
   'unwornOff': 'Turn the alert off',
   'noMatch': 'No items match your search.',
   'search': 'Search by name or type',

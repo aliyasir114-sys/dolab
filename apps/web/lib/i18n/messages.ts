@@ -388,7 +388,7 @@ export const en: Messages = {
     timezone: "Time zone",
     timezoneHint: "Sets what “today” means in your wear log and dashboard.",
     unworn: "Unworn item alert",
-    unwornHint: "An available item shows under “Not worn lately” when you have not worn it for this long.",
+    unwornHint: "Available items not worn for this long show under “Not worn lately”.",
     unwornOff: "Turn the alert off",
     unwornDays: { zero: "Turn the alert off", one: "{n} day", two: "{n} days", few: "{n} days", many: "{n} days", other: "{n} days" },
     saveSettings: "Save settings",
