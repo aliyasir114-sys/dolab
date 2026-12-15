@@ -9,7 +9,7 @@ import { Shell, useMarket } from "../../../components/shell.tsx";
 import { Field, FormError, SelectField, generalError } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
-import { KINDS, PAGE_SIZE, reviewQueue, searchListings, type Listing, type ListingKind, type ListingSearch } from "../../../lib/api/market.ts";
+import { KINDS, PAGE_SIZE, reportQueue, reviewQueue, searchListings, unreadMessages, type Listing, type ListingKind, type ListingSearch } from "../../../lib/api/market.ts";
 import { textDir } from "../../../lib/i18n/direction.ts";
 import { fill } from "../../../lib/i18n/messages.ts";
 import { ITEM_TYPES, typeName } from "../../../lib/item-types.ts";
@@ -17,7 +17,8 @@ import { PALETTE_NAMES } from "../../../lib/stylist.ts";
 
 const EMPTY = { q: "", type: "", colour: "", size: "", kind: "", currency: "", price_min: "", price_max: "" };
 
-// The market (phase 4, part 4b): published listings, newest first, with search (PRD M4).
+// The market (phase 4, parts 4b and 4d): published listings, newest first, with search (PRD M4),
+// and links to the person's listings, messages and orders (and, for reviewers, the queues).
 export default function MarketPage() {
   const { t, locale, api } = useApp();
   const router = useRouter();
@@ -32,6 +33,8 @@ export default function MarketPage() {
   const [busy, setBusy] = useState(false);
   // How many listings wait for review, for market reviewers only.
   const [waiting, setWaiting] = useState<number | null>(null);
+  const [reports, setReports] = useState<number | null>(null);
+  const [unread, setUnread] = useState(0);
 
   const load = useCallback(async (which: ListingSearch, offset: number) => {
     setError("");
@@ -58,7 +61,14 @@ export default function MarketPage() {
   useEffect(() => {
     if (!ready || !reviewer) return;
     reviewQueue(api).then((queue) => setWaiting(queue.length), () => setWaiting(null));
+    reportQueue(api).then((queue) => setReports(queue.length), () => setReports(null));
   }, [ready, reviewer, api]);
+
+  // Unread messages, for the link to the conversations. A failure leaves the plain link.
+  useEffect(() => {
+    if (!ready || closed) return;
+    unreadMessages(api).then(setUnread, () => setUnread(0));
+  }, [ready, closed, api]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -88,8 +98,15 @@ export default function MarketPage() {
           <>
             <p className="market-links">
               <Link href={`/${locale}/market/mine`}>{t.market.mine}</Link>
+              <Link href={`/${locale}/market/messages`}>
+                {unread ? fill(t.market.messagesLink, { count: unread }) : t.market.messages}
+              </Link>
+              <Link href={`/${locale}/market/orders`}>{t.market.orders}</Link>
               {waiting !== null ? (
                 <Link href={`/${locale}/market/review`}>{fill(t.market.reviewLink, { count: waiting })}</Link>
+              ) : null}
+              {reports !== null ? (
+                <Link href={`/${locale}/market/reports`}>{fill(t.market.reportsLink, { count: reports })}</Link>
               ) : null}
             </p>
             <form className="card market-search" onSubmit={submit} aria-label={t.market.search} noValidate>
