@@ -264,6 +264,51 @@ class ListingReview(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class Conversation(Base):
+    """A conversation between a buyer and the seller about one listing (M6; phase 4d,
+    docs/proposals/phase-4-market.md). Started by the buyer from a published listing; one per
+    listing and buyer. Neither side sees anything about the other: they are only the buyer and
+    the seller. title is the listing's title when it started, so the conversation still reads
+    after the listing goes (listing_id is then empty, ON DELETE SET NULL). Removed with either
+    account (ON DELETE CASCADE), with its messages.
+
+    message_count numbers the messages; buyer_read and seller_read are the last number each side
+    has read, so the unread count is a comparison, never a scan of times."""
+
+    __tablename__ = "conversations"
+    __table_args__ = (UniqueConstraint("listing_id", "buyer_id", name="uq_conversations_listing_buyer"),)
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    listing_id: Mapped[str | None] = mapped_column(_ID, ForeignKey("listings.id", ondelete="SET NULL"), index=True,
+                                                   nullable=True)
+    buyer_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    seller_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(80))
+    message_count: Mapped[int] = mapped_column(Integer, default=0)
+    buyer_read: Mapped[int] = mapped_column(Integer, default=0)
+    seller_read: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_message_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ConversationMessage(Base):
+    """One message of a conversation: text only, up to 1000 characters, never changed. n is its
+    number in the conversation, from 1. Removed with the conversation."""
+
+    __tablename__ = "conversation_messages"
+    __table_args__ = (
+        UniqueConstraint("conversation_id", "n", name="uq_conversation_messages_n"),
+        Index("ix_conversation_messages_sender_created", "sender_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    conversation_id: Mapped[str] = mapped_column(_ID, ForeignKey("conversations.id", ondelete="CASCADE"))
+    sender_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"))
+    n: Mapped[int] = mapped_column(Integer)
+    body: Mapped[str] = mapped_column(String(1000))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class ItemPhoto(Base):
     """A private photo of an item. Files are reached only through short-lived signed URLs."""
 

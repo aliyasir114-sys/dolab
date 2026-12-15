@@ -45,7 +45,7 @@ from collections.abc import Callable, Iterator
 from datetime import timedelta
 from pathlib import Path, PurePosixPath
 
-from sqlalchemy import event, func, select, text
+from sqlalchemy import event, func, or_, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 from starlette.responses import FileResponse
@@ -53,8 +53,8 @@ from starlette.responses import FileResponse
 from . import clock
 from .config import settings
 from .db import SessionLocal, is_sqlite
-from .models import (Donation, DonationItem, Item, ItemPhoto, ItemStatusChange, Listing, OutfitDismissal, Profile,
-                     User, WearLog)
+from .models import (Conversation, ConversationMessage, Donation, DonationItem, Item, ItemPhoto, ItemStatusChange,
+                     Listing, OutfitDismissal, Profile, User, WearLog)
 from .schemas import ItemOut, ProfileBody, UserOut
 from .storage import Storage, storage as default_storage
 
@@ -131,6 +131,18 @@ def write_export_json(db: Session, user: User, write: Callable[[str], None]) -> 
                      "review_status": l.review_status, "reject_reason": l.reject_reason,
                      "created_at": l.created_at.isoformat(),
                      "published_at": l.published_at.isoformat() if l.published_at else None})
+    # The person's market conversations as buyer or seller (phase 4d), and their messages, the
+    # other side's included, since they were written to this person. mine marks the person's own.
+    mine = or_(Conversation.buyer_id == user.id, Conversation.seller_id == user.id)
+    array("conversations", select(Conversation).where(mine).order_by(Conversation.created_at, Conversation.id),
+          lambda c: {"id": c.id, "listing_id": c.listing_id, "title": c.title,
+                     "role": "buyer" if c.buyer_id == user.id else "seller",
+                     "created_at": c.created_at.isoformat(), "last_message_at": c.last_message_at.isoformat()})
+    array("conversation_messages",
+          select(ConversationMessage).join(Conversation, ConversationMessage.conversation_id == Conversation.id)
+          .where(mine).order_by(Conversation.created_at, Conversation.id, ConversationMessage.n),
+          lambda m: {"conversation_id": m.conversation_id, "n": m.n, "mine": m.sender_id == user.id,
+                     "body": m.body, "created_at": m.created_at.isoformat()})
     # In the JSON export, photo files are downloaded through the signed links on each item's
     # photo list; the ZIP export carries the files themselves.
     array("photos", select(ItemPhoto).where(ItemPhoto.user_id == user.id).order_by(ItemPhoto.created_at, ItemPhoto.id),

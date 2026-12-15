@@ -492,3 +492,67 @@ class ReviewIn(BaseModel):
         if self.result == "reject" and not self.reason:
             raise ValueError("a rejection needs a reason")
         return self
+
+
+def _strip_message(value: object) -> object:
+    # Surrounding spaces and blank lines go; a message of nothing but spaces is then refused.
+    return value.strip() if isinstance(value, str) else value
+
+
+class ConversationStartIn(BaseModel):
+    """The buyer's first message about a published listing (M6). Starts the conversation, or adds
+    to the one the buyer already has about that listing."""
+
+    listing_id: str
+    body: str = Field(min_length=1, max_length=1000)
+
+    _strip = field_validator("body", mode="before")(_strip_message)
+
+
+class MessageIn(BaseModel):
+    body: str = Field(min_length=1, max_length=1000)
+
+    _strip = field_validator("body", mode="before")(_strip_message)
+
+
+class ReadIn(BaseModel):
+    """Everything up to this message number has been read."""
+
+    up_to: int = Field(ge=0)
+
+
+class MessageOut(BaseModel):
+    """A message. mine says whether this person wrote it; nothing else about the sender is shown."""
+
+    n: int
+    mine: bool
+    body: str
+    created_at: datetime
+
+
+class ConversationOut(BaseModel):
+    """A conversation as one side sees it. role is this person's side (buyer or seller); the
+    other side is only «the seller» or «the buyer» (D4-Q5). listing_id is empty once the listing
+    is gone. open says whether messages can still be sent: while the listing is published."""
+
+    id: str
+    listing_id: str | None
+    title: str
+    role: Literal["buyer", "seller"]
+    open: bool
+    message_count: int
+    unread: int
+    created_at: datetime
+    last_message_at: datetime
+
+
+class ConversationDetailOut(ConversationOut):
+    """A conversation with its messages, oldest first: the latest ones, or those after `after`."""
+
+    messages: list[MessageOut]
+
+
+class UnreadOut(BaseModel):
+    """Unread messages across every conversation, for a badge."""
+
+    unread: int
