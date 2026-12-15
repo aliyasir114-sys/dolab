@@ -6,6 +6,7 @@ import 'package:dolab_mobile/app.dart';
 import 'package:dolab_mobile/auth/session.dart';
 import 'package:dolab_mobile/auth/token_store.dart';
 import 'package:dolab_mobile/local/wardrobe_store.dart';
+import 'package:dolab_mobile/market/countries.dart';
 import 'package:dolab_mobile/market/market.dart';
 import 'package:dolab_mobile/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,7 +43,11 @@ Map<String, Object?> messageJson(int n, String body, {bool mine = false}) =>
 
 /// The app signed in, with the market open or closed for this account.
 Future<FakeServer> openApp(WidgetTester tester,
-    {bool open = true, bool reviewer = false, List<Object?> items = const [], Locale locale = const Locale('en')}) async {
+    {bool open = true,
+    bool reviewer = false,
+    String? country = 'SS',
+    List<Object?> items = const [],
+    Locale locale = const Locale('en')}) async {
   // A tall phone, so every part of a screen is built and in view.
   tester.view.physicalSize = const Size(1080, 4400);
   tester.view.devicePixelRatio = 2.5;
@@ -50,7 +55,7 @@ Future<FakeServer> openApp(WidgetTester tester,
   final server = FakeServer()
     ..json('POST /v1/auth/refresh', 200, tokens('a', 'r2'))
     ..json('GET /v1/sync', 200, page([for (final (i, item) in items.indexed) change(i + 1, 'item', item)], 'c1'))
-    ..json('GET /v1/market', 200, {'open': open, 'reviewer': reviewer});
+    ..json('GET /v1/market', 200, {'open': open, 'reviewer': reviewer, 'country': country});
   final api = ApiClient(baseUrl: Uri.parse('https://api.test'), tokens: MemoryTokenStore()..token = 'r1',
       client: server.client);
   final store = MemoryWardrobeStore();
@@ -126,6 +131,94 @@ void main() {
     });
   });
 
+  group('countries (phase 4e)', () {
+    test('names in both languages, sorted by the name, with a guess and a currency', () {
+      expect(countryName('SS', arabic: false), 'South Sudan');
+      expect(countryName('SS', arabic: true), 'جنوب السودان');
+      expect(isCountry('SS'), isTrue);
+      expect(isCountry('ss'), isFalse);
+      final english = countryChoices(arabic: false);
+      expect(english.length, greaterThan(240));
+      expect(english.indexOf('SD'), lessThan(english.indexOf('SE'))); // Sudan before Sweden
+      expect(guessCountry('Africa/Juba', 'US'), 'SS');
+      expect(guessCountry('UTC', 'sd'), 'SD');
+      expect(guessCountry(null, 'XX'), isNull);
+      expect(currencyOf('SS'), 'SSP');
+      expect(currencyOf('FR'), 'EUR');
+      expect(currencyOf('AQ'), '');
+    });
+
+    test('the country refusals are worded', () {
+      expect(marketErrorText(ApiError(409, code: 'country_needed'), en), en.market('countryFirst'));
+      expect(marketErrorText(ApiError(409, code: 'other_country'), ar), ar.market('otherCountry'));
+    });
+  });
+
+  testWidgets('without a country the market asks for it first, then searches', (tester) async {
+    // The phone's region fills the choice in ahead.
+    tester.platformDispatcher.localeTestValue = const Locale('en', 'SD');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    final server = await openApp(tester, country: null);
+    server.json('PATCH /v1/me', 200, {'country': 'SD'});
+    server.json('GET /v1/listings', 200, [listingJson('l1', 'Linen shirt')]);
+    await tapKey(tester, 'market');
+    expect(find.byKey(const Key('country-chooser')), findsOneWidget);
+    expect(server.routes, isNot(contains('GET /v1/listings')));
+
+    expect(find.text('Sudan'), findsOneWidget);
+    await tapKey(tester, 'country-save');
+    expect(bodyOf(server, 'PATCH /v1/me'), {'country': 'SD'});
+    expect(find.byKey(const Key('country-chooser')), findsNothing);
+    expect(find.text('Linen shirt'), findsOneWidget);
+  });
+
+  testWidgets('a refused search for want of a country shows the chooser', (tester) async {
+    final server = await openApp(tester);
+    server.json('GET /v1/listings', 409, {'detail': {'code': 'country_needed', 'message': 'choose your country'}});
+    await tapKey(tester, 'market');
+    expect(find.byKey(const Key('country-chooser')), findsOneWidget);
+    expect(find.byKey(const Key('market-error')), findsNothing);
+  });
+
+  testWidgets('selling without a country asks for it, then fills the currency in', (tester) async {
+    tester.platformDispatcher.localeTestValue = const Locale('en'); // no region: no guess
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    final server = await openApp(tester, country: null, items: [itemJson('a', 'White shirt')]);
+    server.json('PATCH /v1/me', 200, {'country': 'SS'});
+    await tester.tap(find.text('White shirt'));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'sell');
+    expect(find.byKey(const Key('country-chooser')), findsOneWidget);
+    expect(find.byKey(const Key('sell-send')), findsNothing);
+
+    // Saving without a choice says what is missing.
+    await tapKey(tester, 'country-save');
+    expect(find.text(en.market('countryPick')), findsOneWidget);
+    expect(server.routes, isNot(contains('PATCH /v1/me')));
+    // Chosen as a person would, from the list: South Sudan is near the end of the open menu.
+    await tapKey(tester, 'country');
+    await tester.scrollUntilVisible(find.byKey(const Key('country-SS')), 400,
+        scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.byKey(const Key('country-SS')).last);
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'country-save');
+    expect(bodyOf(server, 'PATCH /v1/me'), {'country': 'SS'});
+    expect(find.byKey(const Key('sell-send')), findsOneWidget);
+    expect(tester.widget<TextField>(find.byKey(const Key('sell-currency'))).controller!.text, 'SSP');
+  });
+
+  testWidgets('a listing in another country cannot be ordered, and says why', (tester) async {
+    final server = await openApp(tester);
+    server.json('GET /v1/listings', 200, [listingJson('l1', 'Linen shirt')]);
+    server.json('GET /v1/listings/l1', 200, listingJson('l1', 'Linen shirt'));
+    server.json('POST /v1/orders', 409, {'detail': {'code': 'other_country', 'message': 'another country'}});
+    await tapKey(tester, 'market');
+    await tester.tap(find.text('Linen shirt'));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'buyer-buy');
+    expect(find.text(en.market('otherCountry')), findsOneWidget);
+  });
+
   testWidgets('with the market closed nothing about it shows', (tester) async {
     await openApp(tester, open: false, items: [itemJson('a', 'White shirt')]);
     expect(find.byKey(const Key('market')), findsNothing);
@@ -165,7 +258,10 @@ void main() {
     await tester.pumpAndSettle();
     await tapKey(tester, 'sell');
     expect(find.text(en.marketItem('White shirt')), findsOneWidget);
+    // South Sudan's currency is filled in ahead (phase 4e).
+    expect(tester.widget<TextField>(find.byKey(const Key('sell-currency'))).controller!.text, 'SSP');
 
+    await tester.enterText(find.byKey(const Key('sell-currency')), '');
     await tapKey(tester, 'sell-send');
     expect(find.text(en.market('priceError')), findsNothing);
     expect(find.text(en.required), findsNWidgets(2)); // price and currency

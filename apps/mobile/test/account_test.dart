@@ -15,14 +15,17 @@ const profile = {
   'height_cm': 181.5, 'weight_kg': 77, 'usual_size': 'XL', 'body_shape': 'oval', 'face_shape': null, 'version': '0.3',
 };
 
-Future<(FakeServer, MemoryWardrobeStore, MemoryTokenStore, FakeFiles)> openAccount(WidgetTester tester) async {
+Future<(FakeServer, MemoryWardrobeStore, MemoryTokenStore, FakeFiles)> openAccount(WidgetTester tester,
+    {bool market = false}) async {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   final server = FakeServer()
     ..json('POST /v1/auth/refresh', 200, tokens('a', 'r2'))
     ..json('GET /v1/sync', 200, page([change(1, 'item', itemJson('item-1', 'White shirt'))], 'c1'))
-    ..json('GET /v1/me/settings', 200, {'locale': 'ar', 'timezone': 'UTC', 'version': '0.1'});
+    ..json('GET /v1/me/settings', 200,
+        {'locale': 'ar', 'timezone': 'UTC', 'version': '0.1', if (market) 'country': 'SS'});
+  if (market) server.json('GET /v1/market', 200, {'open': true, 'reviewer': false, 'country': 'SS'});
   final tokenStore = MemoryTokenStore()..token = 'r1';
   final api = ApiClient(baseUrl: Uri.parse('https://api.test'), tokens: tokenStore, client: server.client);
   final store = MemoryWardrobeStore();
@@ -49,6 +52,24 @@ void main() {
     expect(jsonDecode(patch.body), {'locale': 'ar', 'timezone': 'Africa/Juba', 'unworn_days': 60, 'base_version': '0.1'});
     expect(patch.headers['Idempotency-Key'], isNotNull);
     expect(find.text('Settings saved.'), findsOneWidget);
+  });
+
+  testWidgets('with the market closed the account has no country', (tester) async {
+    await openAccount(tester);
+    expect(find.byKey(const Key('account-country')), findsNothing);
+  });
+
+  testWidgets('the country shows while the market is open, and is saved with the settings', (tester) async {
+    final (server, _, _, _) = await openAccount(tester, market: true);
+    expect(find.text('South Sudan'), findsOneWidget);
+    server.json('PATCH /v1/me/settings', 200,
+        {'locale': 'ar', 'timezone': 'UTC', 'country': 'SS', 'version': '0.2', 'conflicts': <Object>[]});
+    await tester.ensureVisible(find.byKey(const Key('save-settings')));
+    await tester.tap(find.byKey(const Key('save-settings')));
+    await tester.pumpAndSettle();
+    final patch = server.sent.firstWhere((r) => r.method == 'PATCH');
+    expect(jsonDecode(patch.body),
+        {'locale': 'ar', 'timezone': 'UTC', 'unworn_days': 60, 'country': 'SS', 'base_version': '0.1'});
   });
 
   testWidgets('a time zone the server does not know is explained', (tester) async {

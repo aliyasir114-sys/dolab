@@ -10,6 +10,7 @@ import 'market.dart';
 import 'market_widgets.dart';
 import 'my_listings_screen.dart';
 import 'conversation_screen.dart';
+import 'country_chooser.dart';
 import 'orders_screen.dart';
 import 'reports_screen.dart';
 import 'review_screen.dart';
@@ -17,9 +18,12 @@ import 'review_screen.dart';
 /// The market (phase 4, part 4c): published listings, newest first, searched by a word in the
 /// title and the condition. It needs a connection and says so without one.
 class MarketScreen extends StatefulWidget {
-  const MarketScreen({super.key, required this.services, this.reviewer = false});
+  const MarketScreen({super.key, required this.services, this.reviewer = false, this.country});
 
   final Services services;
+
+  /// The country this account chose (phase 4e); without one the screen asks for it first.
+  final String? country;
 
   /// This account reviews listings: the screen links to the review list and to the reports.
   final bool reviewer;
@@ -39,14 +43,24 @@ class _MarketScreenState extends State<MarketScreen> {
   bool _more = false;
   String? _error;
   int _unread = 0;
+  late bool _needCountry = widget.country == null;
 
   ApiClient get _api => widget.services.api;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    if (_needCountry) {
+      _loading = false;
+    } else {
+      _load();
+    }
     _countUnread();
+  }
+
+  void _chosen(String country) {
+    setState(() => _needCountry = false);
+    _load();
   }
 
   @override
@@ -79,7 +93,11 @@ class _MarketScreenState extends State<MarketScreen> {
     } on ApiError catch (error) {
       if (!mounted) return;
       final s = Strings.of(context);
-      setState(() => _error = error.offline ? s.needsConnection : error.status == 404 ? s.market('closed') : s.unexpected);
+      if (error.code == countryNeeded) {
+        setState(() => _needCountry = true);
+      } else {
+        setState(() => _error = error.offline ? s.needsConnection : error.status == 404 ? s.market('closed') : s.unexpected);
+      }
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -141,6 +159,14 @@ class _MarketScreenState extends State<MarketScreen> {
             const SizedBox(height: DolabSpace.xs),
             Text(s.market('intro')),
             const SizedBox(height: DolabSpace.m),
+            if (_needCountry) CountryChooser(api: _api, onChosen: _chosen) else ..._market(s),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _market(Strings s) => [
             Wrap(
               spacing: DolabSpace.s,
               runSpacing: DolabSpace.s,
@@ -207,11 +233,7 @@ class _MarketScreenState extends State<MarketScreen> {
                 onPressed: _loading ? null : () => _load(next: true),
                 child: Text(s.market('more')),
               ),
-          ],
-        ),
-      ),
-    );
-  }
+          ];
 
   Widget _chip(String? kind, String label) {
     final selected = kind == _kind;

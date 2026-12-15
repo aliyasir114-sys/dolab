@@ -7,6 +7,8 @@ import '../auth/session.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../items/unworn.dart';
+import '../market/country_chooser.dart';
+import '../market/market.dart';
 import '../theme.dart';
 import 'profile_screen.dart';
 
@@ -28,6 +30,9 @@ class _AccountScreenState extends State<AccountScreen> {
   final _next = TextEditingController();
   String _locale = 'ar';
   int _unwornDays = unwornDefaultDays;
+  // The country, for the market (phase 4e): shown only while the market is open.
+  String? _country;
+  bool _marketOpen = false;
   String? _version;
   String? _message;
   bool _busy = false;
@@ -38,6 +43,9 @@ class _AccountScreenState extends State<AccountScreen> {
   void initState() {
     super.initState();
     _loadSettings();
+    marketStatus(_api).then((status) {
+      if (mounted) setState(() => _marketOpen = status.open);
+    });
   }
 
   @override
@@ -56,6 +64,7 @@ class _AccountScreenState extends State<AccountScreen> {
         _locale = answer['locale'] as String;
         _timezone.text = answer['timezone'] as String;
         _unwornDays = (answer['unworn_days'] as num?)?.toInt() ?? unwornDefaultDays;
+        _country = answer['country'] as String?;
         _version = answer['version'] as String;
       });
     } on ApiError catch (error) {
@@ -91,6 +100,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 'locale': _locale,
                 'timezone': _timezone.text.trim(),
                 'unworn_days': _unwornDays,
+                if (_country != null) 'country': _country,
                 'base_version': version,
               },
               headers: {'Idempotency-Key': _key()}) as Map<String, dynamic>;
@@ -243,6 +253,19 @@ class _AccountScreenState extends State<AccountScreen> {
               onChanged: (value) => setState(() => _unwornDays = value ?? _unwornDays),
             ),
           ),
+          if (_marketOpen) ...[
+            const SizedBox(height: DolabSpace.m),
+            KeyedSubtree(
+              key: ValueKey('country-$_version'),
+              child: CountryField(
+                key: const Key('account-country'),
+                value: _country,
+                label: s.accountCountry,
+                helperText: s.accountCountryHint,
+                onChanged: (value) => setState(() => _country = value ?? _country),
+              ),
+            ),
+          ],
           const SizedBox(height: DolabSpace.m),
           FilledButton(key: const Key('save-settings'), onPressed: _busy ? null : _saveSettings, child: Text(s.saveSettings)),
           const SizedBox(height: DolabSpace.xl),

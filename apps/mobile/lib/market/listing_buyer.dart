@@ -85,7 +85,7 @@ class _ListingBuyerPanelState extends State<ListingBuyerPanel> {
       _note.clear();
       _orderMessage = s.market('ordered');
     } on ApiError catch (error) {
-      if (error.status == 409) {
+      if (error.status == 409 && error.code != countryNeeded && error.code != otherCountry) {
         _orderMessage = widget.listing.reserved == true ? s.market('reservedNow') : s.market('alreadyOrdered');
         await widget.onChanged();
       } else {
