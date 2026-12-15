@@ -14,8 +14,8 @@ def create_app() -> FastAPI:
 
     from .db import engine, is_sqlite
     from .export import Cleaner
-    from .routers import (auth, conversations, dashboard, donations, items, listings, market_status, outfits, photos,
-                          reviews, sync)
+    from .routers import (auth, conversations, dashboard, donations, items, listings, market_status, orders, outfits,
+                          photos, reviews, sync)
     from .sqlite_schema import ensure_sqlite_schema
 
     @asynccontextmanager
@@ -51,8 +51,8 @@ def create_app() -> FastAPI:
             max_age=600,
         )
     # All endpoints live under /v1 so the contract can change later without breaking old clients.
-    for module in (auth, items, photos, donations, dashboard, outfits, market_status, listings, conversations, reviews,
-                   sync):
+    for module in (auth, items, photos, donations, dashboard, outfits, market_status, listings, conversations, orders,
+                   reviews, sync):
         app.include_router(module.router, prefix="/v1")
 
     @app.get("/health", tags=["meta"])

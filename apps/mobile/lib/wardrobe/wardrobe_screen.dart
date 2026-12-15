@@ -14,7 +14,7 @@ import '../sync/syncer.dart';
 import '../theme.dart';
 import 'item_screen.dart';
 
-const statuses = ['available', 'laundry', 'repair', 'stored', 'for_sale', 'donated', 'lost'];
+const statuses = ['available', 'laundry', 'repair', 'stored', 'for_sale', 'donated', 'lost', 'sold'];
 
 /// My wardrobe (design/Wardrobe.dc.html): the device's copy, shown at once, then brought up to
 /// date. Filters by status, search by name or type, pull down to sync again. Works offline:

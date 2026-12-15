@@ -5,10 +5,12 @@
  */
 export type Locale = "ar" | "en";
 
-export const ITEM_STATUSES = ["available", "laundry", "repair", "stored", "for_sale", "donated", "lost"] as const;
+export const ITEM_STATUSES = [
+  "available", "laundry", "repair", "stored", "for_sale", "donated", "lost", "sold",
+] as const;
 export type ItemStatus = (typeof ITEM_STATUSES)[number];
 
-/** Statuses an item may be created with (for_sale and donated come from the market and donations). */
+/** Statuses an item may be created with (for_sale, sold and donated come from the market and donations). */
 export const CREATABLE_STATUSES = ["available", "laundry", "repair", "stored", "lost"] as const;
 export type CreatableStatus = (typeof CREATABLE_STATUSES)[number];
 
@@ -139,7 +141,7 @@ export type Profile = ProfileFields & { version: string };
 
 export type Dashboard = {
   total_items: number;
-  /** Items not donated or lost. */
+  /** Items not donated, lost or sold. */
   active_items: number;
   by_status: Partial<Record<ItemStatus, number>>;
   colors: Record<string, number>;

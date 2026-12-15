@@ -54,7 +54,7 @@ from . import clock
 from .config import settings
 from .db import SessionLocal, is_sqlite
 from .models import (Conversation, ConversationMessage, Donation, DonationItem, Item, ItemPhoto, ItemStatusChange,
-                     Listing, OutfitDismissal, Profile, User, WearLog)
+                     Listing, Order, OutfitDismissal, Profile, User, WearLog)
 from .schemas import ItemOut, ProfileBody, UserOut
 from .storage import Storage, storage as default_storage
 
@@ -143,6 +143,13 @@ def write_export_json(db: Session, user: User, write: Callable[[str], None]) -> 
           .where(mine).order_by(Conversation.created_at, Conversation.id, ConversationMessage.n),
           lambda m: {"conversation_id": m.conversation_id, "n": m.n, "mine": m.sender_id == user.id,
                      "body": m.body, "created_at": m.created_at.isoformat()})
+    # The person's orders as buyer or seller (phase 4d), with the listing's title and price then.
+    array("orders", select(Order).where(or_(Order.buyer_id == user.id, Order.seller_id == user.id))
+          .order_by(Order.created_at, Order.id),
+          lambda o: {"id": o.id, "listing_id": o.listing_id, "title": o.title, "price": str(o.price),
+                     "currency": o.currency, "note": o.note, "status": o.status,
+                     "role": "buyer" if o.buyer_id == user.id else "seller", "cancelled_by": o.cancelled_by,
+                     "created_at": o.created_at.isoformat(), "updated_at": o.updated_at.isoformat()})
     # In the JSON export, photo files are downloaded through the signed links on each item's
     # photo list; the ZIP export carries the files themselves.
     array("photos", select(ItemPhoto).where(ItemPhoto.user_id == user.id).order_by(ItemPhoto.created_at, ItemPhoto.id),

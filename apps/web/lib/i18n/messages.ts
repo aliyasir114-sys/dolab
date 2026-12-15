@@ -306,6 +306,7 @@ export const ar = {
     for_sale: "للبيع",
     donated: "متبرَّع به",
     lost: "مفقود",
+    sold: "بيعت",
   },
   item: {
     addTitle: "إضافة قطعة",
@@ -655,6 +656,7 @@ export const en: Messages = {
     for_sale: "For sale",
     donated: "Donated",
     lost: "Lost",
+    sold: "Sold",
   },
   item: {
     addTitle: "Add an item",

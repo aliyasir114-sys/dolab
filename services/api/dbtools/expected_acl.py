@@ -89,6 +89,9 @@ TABLES = {
     # their messages are only added. Both go with either account, never deleted by the API.
     "conversations": {APP: {"SELECT", "INSERT", "UPDATE"}},
     "conversation_messages": {APP: {"SELECT", "INSERT"}},
+    # Migration 0020 (phase 4d): orders move through their steps and are never deleted by the API;
+    # they go with either account.
+    "orders": {APP: {"SELECT", "INSERT", "UPDATE"}},
     # Migration bookkeeping: owner only.
     "alembic_version": {},
 }

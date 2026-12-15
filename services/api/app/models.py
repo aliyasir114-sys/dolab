@@ -17,15 +17,17 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
 from . import clock, unworn
 from .base import Base
 
-ITEM_STATUSES = ("available", "laundry", "repair", "stored", "for_sale", "donated", "lost")
-# Items in these states have left the wardrobe and are never suggested or counted as usable.
-GONE_STATUSES = ("donated", "lost")
+ITEM_STATUSES = ("available", "laundry", "repair", "stored", "for_sale", "donated", "lost", "sold")
+# Items in these states have left the wardrobe and are never suggested or counted as usable. A sold
+# item stays in the wardrobe's history until its owner deletes it (phase 4d, Ali's D4-Q4).
+GONE_STATUSES = ("donated", "lost", "sold")
 
 _ID = String(36)
 
@@ -307,6 +309,41 @@ class ConversationMessage(Base):
     n: Mapped[int] = mapped_column(Integer)
     body: Mapped[str] = mapped_column(String(1000))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Order(Base):
+    """A buyer's request to buy a listed item, with no payment in the app (M6; phase 4d,
+    docs/proposals/phase-4-market.md). The buyer and the seller agree on payment and handover
+    between them.
+
+    status: requested -> accepted (the listing is reserved) -> completed (the listing and its item
+    are sold); or declined by the seller, or cancelled by either side before it completes. One
+    open (requested or accepted) order per listing and buyer. title, price and currency are the
+    listing's when the order was made, so the order still reads once the listing is gone
+    (listing_id is then empty, ON DELETE SET NULL). Removed with either account."""
+
+    __tablename__ = "orders"
+    __table_args__ = (
+        Index("uq_orders_open_listing_buyer", "listing_id", "buyer_id", unique=True,
+              postgresql_where=text("status IN ('requested', 'accepted')"),
+              sqlite_where=text("status IN ('requested', 'accepted')")),
+    )
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    listing_id: Mapped[str | None] = mapped_column(_ID, ForeignKey("listings.id", ondelete="SET NULL"), index=True,
+                                                   nullable=True)
+    buyer_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    seller_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(80))
+    price: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str] = mapped_column(String(3))
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    # requested, accepted, declined, cancelled or completed.
+    status: Mapped[str] = mapped_column(String(10))
+    # Who cancelled it: buyer or seller; empty otherwise.
+    cancelled_by: Mapped[str | None] = mapped_column(String(6), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
 class ItemPhoto(Base):

@@ -15,15 +15,18 @@ from sqlalchemy.orm import Session
 from . import clock, config, item_version, sync
 from .item_types import type_of
 from .media import signed_path
-from .models import Item, ItemPhoto, Listing, ListingReview, User
+from .models import Item, ItemPhoto, Listing, ListingReview, Order, User
 from .schemas import ListingOut, ListingPhotoOut
 from .services import set_status
 from .stylist import colour_key
 from .transitions import path_for
 
-# Steps that are still going: the item is for sale while its listing is in one of them.
-OPEN = ("uploaded", "auto_checked", "content_reviewed", "seller_confirmed", "published")
-ENDED = ("rejected", "withdrawn")
+# Steps that are still going: the item is for sale while its listing is in one of them. A
+# reserved listing has an accepted order (phase 4d) and is hidden from search.
+OPEN = ("uploaded", "auto_checked", "content_reviewed", "seller_confirmed", "published", "reserved")
+ENDED = ("rejected", "withdrawn", "sold")
+# Steps in which others can see a listing, and buyers and the seller can write about it.
+VISIBLE = ("published", "reserved")
 
 NOT_CLOTHING = "the item's type is not on the quick-pick list, so it cannot be checked as clothing; pick a type"
 
@@ -70,6 +73,21 @@ def release_item(db: Session, listing: Listing) -> None:
     item.seq = sync.next_seq(db, item.user_id)
 
 
+OPEN_ORDERS = ("requested", "accepted")
+
+
+def end_orders(db: Session, listing: Listing, new_status: str, *, cancelled_by: str | None = None,
+               only: tuple[str, ...] = OPEN_ORDERS, keep: str | None = None) -> None:
+    """End the listing's orders that are in `only` (but `keep`): declined or cancelled. The caller
+    holds the listing's row lock, taken before any order's."""
+    query = select(Order).where(Order.listing_id == listing.id, Order.status.in_(only))
+    if keep is not None:
+        query = query.where(Order.id != keep)
+    for order in db.scalars(query.with_for_update()):
+        order.status = new_status
+        order.cancelled_by = cancelled_by
+
+
 def publish(db: Session, listing: Listing) -> None:
     listing.review_status = "published"
     listing.published_at = clock.now()
@@ -93,7 +111,7 @@ def listings_out(db: Session, listings: list[Listing], viewer: User, *, full: bo
             id=listing.id, title=listing.title, description=listing.description, price=listing.price,
             currency=listing.currency, size=listing.size, kind=listing.kind, type=listing.type_key,
             colour=listing.colour_key, photos=photos.get(listing.item_id or "", []),
-            published_at=listing.published_at, mine=mine,
+            published_at=listing.published_at, mine=mine, reserved=listing.review_status == "reserved",
         )
         if mine or full:
             out.item_id = listing.item_id

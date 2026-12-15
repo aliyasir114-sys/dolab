@@ -106,15 +106,15 @@ def my_listings(user: CurrentUser, db: Db) -> list[ListingOut]:
 
 
 def _listing(db: Db, listing_id: str, user, *, own: bool = False, lock: bool = False) -> Listing:
-    """A published listing, or one of the person's own in any step; with own=True only their own.
-    404 otherwise, so nobody learns of a listing they may not see."""
+    """A published or reserved listing, or one of the person's own in any step; with own=True only
+    their own. 404 otherwise, so nobody learns of a listing they may not see."""
     if lock and not sync.lock_user(db, user.id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "listing not found")
     listing = db.get(Listing, listing_id, with_for_update=lock or None)
     if listing is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "listing not found")
     mine = listing.seller_id == user.id
-    if not mine and (own or listing.review_status != "published"):
+    if not mine and (own or listing.review_status not in market.VISIBLE):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "listing not found")
     return listing
 
@@ -140,10 +140,12 @@ def confirm_listing(listing_id: str, user: CurrentUser, db: Db) -> ListingOut:
 
 @router.post("/{listing_id}/withdraw", response_model=ListingOut)
 def withdraw_listing(listing_id: str, user: CurrentUser, db: Db) -> ListingOut:
-    """The seller takes the listing down at any step before it ended. Its item is available again."""
+    """The seller takes the listing down at any step before it ended, reserved included. Its item is
+    available again, and its open orders are cancelled by the seller."""
     listing = _listing(db, listing_id, user, own=True, lock=True)
     if listing.review_status not in market.OPEN:
         raise HTTPException(status.HTTP_409_CONFLICT, f"the listing has already ended: {listing.review_status}")
+    market.end_orders(db, listing, "cancelled", cancelled_by="seller")
     market.record(db, listing, "withdraw", "withdrawn")
     listing.review_status = "withdrawn"
     market.release_item(db, listing)

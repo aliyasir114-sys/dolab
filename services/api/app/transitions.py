@@ -4,7 +4,7 @@ One table for every path: PATCH, donation, donation cancellation and (later) the
 """
 from typing import Literal
 
-Path = Literal["patch", "donation", "cancel", "listing"]
+Path = Literal["patch", "donation", "cancel", "listing", "sale"]
 
 _EDITABLE = ("available", "laundry", "repair", "stored")
 
@@ -18,13 +18,15 @@ for _from in _EDITABLE:
 for _from in ("available", "stored"):
     ALLOWED[(_from, "for_sale")] = "listing"
 ALLOWED[("for_sale", "available")] = "listing"
+# A completed order (phase 4d): the item stays in the history as sold and never comes back.
+ALLOWED[("for_sale", "sold")] = "sale"
 ALLOWED[("lost", "available")] = "patch"
 ALLOWED[("donated", "available")] = "cancel"
 # Cancellation returns an item to the status it had before the donation, whichever editable one it was.
 for _to in _EDITABLE:
     ALLOWED[("donated", _to)] = "cancel"
 
-# Statuses an item may be created with. donated and for_sale only come from their own paths.
+# Statuses an item may be created with. donated, for_sale and sold only come from their own paths.
 CREATABLE = _EDITABLE + ("lost",)
 
 
@@ -41,4 +43,8 @@ def refusal(from_status: str, to_status: str) -> str:
         return "items become donated only through a donation"
     if path == "listing":
         return "sale status is set only through a market listing"
+    if from_status == "sold":
+        return "a sold item stays sold; it can only be deleted"
+    if path == "sale":
+        return "items become sold only by completing a market order"
     return f"cannot change status from {from_status} to {to_status}"
