@@ -98,6 +98,11 @@ class Strings {
   String get reloaded => get('reloaded');
   String get conflict => get('conflict');
   String get needsConnection => get('needsConnection');
+  String get passwordTitle => get('passwordTitle');
+  String get currentPassword => get('currentPassword');
+  String get changePassword => get('changePassword');
+  String get passwordChanged => get('passwordChanged');
+  String get wrongCurrent => get('wrongCurrent');
   String get wearToday => get('wearToday');
   String get wornToday => get('wornToday');
   String get cannotWear => get('cannotWear');
@@ -382,6 +387,11 @@ const _ar = <String, String>{
   'reloaded': 'تغيّرت القطعة في مكان آخر، فعرضنا آخر نسخة منها. لم يُحفظ تعديلك؛ راجعها ثم أعده.',
   'conflict': 'تغيّرت القطعة أو لم يعد هذا الإجراء متاحاً.',
   'needsConnection': 'هذا يحتاج اتصالاً بالإنترنت. حاول حين يعود الاتصال.',
+  'passwordTitle': 'تغيير كلمة المرور',
+  'currentPassword': 'كلمة المرور الحالية',
+  'changePassword': 'غيّر كلمة المرور',
+  'passwordChanged': 'تغيّرت كلمة المرور، وخرجت أجهزتك الأخرى من الحساب.',
+  'wrongCurrent': 'كلمة المرور الحالية غير صحيحة.',
   'wearToday': 'ارتديتها اليوم',
   'wornToday': 'سُجّل الارتداء لليوم.',
   'cannotWear': 'تُرتدى القطع المتاحة فقط.',
@@ -614,6 +624,11 @@ const _en = <String, String>{
   'reloaded': 'The item changed elsewhere, so its latest version is shown. Your change was not saved; check it and try again.',
   'conflict': 'The item has changed or this action is no longer allowed.',
   'needsConnection': 'This needs an internet connection. Try again when you are back online.',
+  'passwordTitle': 'Change password',
+  'currentPassword': 'Current password',
+  'changePassword': 'Change password',
+  'passwordChanged': 'Your password has changed, and your other devices have been signed out.',
+  'wrongCurrent': 'The current password is wrong.',
   'wearToday': 'I wore it today',
   'wornToday': 'Today\'s wear is recorded.',
   'cannotWear': 'Only available items can be worn.',

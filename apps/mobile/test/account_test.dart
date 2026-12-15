@@ -145,4 +145,40 @@ void main() {
     expect((await store.items()).length, 1);
     expect(tokenStore.token, 'r2');
   });
+
+  testWidgets('A7: the password changes, the new pair is kept, and the fields are cleared', (tester) async {
+    final (server, _, tokenStore, _) = await openAccount(tester);
+    server.json('POST /v1/me/password', 200, tokens('a2', 'r3'));
+    await tester.enterText(find.byKey(const Key('current-password')), 'old-secret-1');
+    await tester.enterText(find.byKey(const Key('new-password')), 'new-secret-2');
+    await tester.tap(find.byKey(const Key('change-password')));
+    await tester.pumpAndSettle();
+    final post = server.sent.firstWhere((r) => r.url.path == '/v1/me/password');
+    expect(jsonDecode(post.body), {'current_password': 'old-secret-1', 'new_password': 'new-secret-2'});
+    expect(tokenStore.token, 'r3');
+    expect(find.text('Your password has changed, and your other devices have been signed out.'), findsOneWidget);
+    expect(find.text('old-secret-1'), findsNothing);
+    expect(find.text('new-secret-2'), findsNothing);
+  });
+
+  testWidgets('a wrong current password is explained and nothing is kept', (tester) async {
+    final (server, _, tokenStore, _) = await openAccount(tester);
+    server.json('POST /v1/me/password', 403, {'detail': 'wrong password'});
+    await tester.enterText(find.byKey(const Key('current-password')), 'not-it-at-all');
+    await tester.enterText(find.byKey(const Key('new-password')), 'new-secret-2');
+    await tester.tap(find.byKey(const Key('change-password')));
+    await tester.pumpAndSettle();
+    expect(find.text('The current password is wrong.'), findsOneWidget);
+    expect(tokenStore.token, 'r2');
+  });
+
+  testWidgets('a short new password is refused here, before anything is sent', (tester) async {
+    final (server, _, _, _) = await openAccount(tester);
+    await tester.enterText(find.byKey(const Key('current-password')), 'old-secret-1');
+    await tester.enterText(find.byKey(const Key('new-password')), 'short');
+    await tester.tap(find.byKey(const Key('change-password')));
+    await tester.pumpAndSettle();
+    expect(find.text('The password needs at least 8 characters.'), findsOneWidget);
+    expect(server.sent.where((r) => r.url.path == '/v1/me/password'), isEmpty);
+  });
 }
