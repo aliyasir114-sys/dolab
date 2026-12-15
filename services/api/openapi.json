@@ -1252,6 +1252,11 @@
             ],
             "title": "Reject Reason"
           },
+          "reported": {
+            "default": false,
+            "title": "Reported",
+            "type": "boolean"
+          },
           "reserved": {
             "default": false,
             "title": "Reserved",
@@ -1269,7 +1274,8 @@
                   "reserved",
                   "sold",
                   "rejected",
-                  "withdrawn"
+                  "withdrawn",
+                  "removed"
                 ],
                 "type": "string"
               },
@@ -1278,6 +1284,22 @@
               }
             ],
             "title": "Review Status"
+          },
+          "seller_rating": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seller Rating"
+          },
+          "seller_ratings": {
+            "default": 0,
+            "title": "Seller Ratings",
+            "type": "integer"
           },
           "size": {
             "anyOf": [
@@ -1452,7 +1474,8 @@
               {
                 "enum": [
                   "buyer",
-                  "seller"
+                  "seller",
+                  "market"
                 ],
                 "type": "string"
               },
@@ -1500,6 +1523,16 @@
           "price": {
             "title": "Price",
             "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RatingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "role": {
             "enum": [
@@ -1976,6 +2009,71 @@
         "title": "ProfileWrite",
         "type": "object"
       },
+      "RatingIn": {
+        "description": "The buyer rates the seller after a completed order (M7): 1 to 5 stars, optional comment.",
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "stars": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Stars",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stars"
+        ],
+        "title": "RatingIn",
+        "type": "object"
+      },
+      "RatingOut": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "stars": {
+            "title": "Stars",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stars",
+          "comment",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RatingOut",
+        "type": "object"
+      },
       "ReadIn": {
         "description": "Everything up to this message number has been read.",
         "properties": {
@@ -2039,6 +2137,191 @@
           "password"
         ],
         "title": "RegisterIn",
+        "type": "object"
+      },
+      "ReportDecisionIn": {
+        "description": "A reviewer's decision on a report: dismiss it, or remove the listing with a reason the\nseller sees.",
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "result": {
+            "enum": [
+              "dismiss",
+              "remove"
+            ],
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "ReportDecisionIn",
+        "type": "object"
+      },
+      "ReportIn": {
+        "description": "A report on a listing (M7, X1): a reason from the list, and optional details.",
+        "properties": {
+          "details": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "reason": {
+            "enum": [
+              "not_clothing",
+              "offensive",
+              "fraud",
+              "duplicate",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReportIn",
+        "type": "object"
+      },
+      "ReportOut": {
+        "description": "A report as its reporter sees it.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "not_clothing",
+              "offensive",
+              "fraud",
+              "duplicate",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "dismissed",
+              "upheld"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "listing_id",
+          "reason",
+          "details",
+          "status",
+          "created_at"
+        ],
+        "title": "ReportOut",
+        "type": "object"
+      },
+      "ReportReviewOut": {
+        "description": "An open report for a reviewer, with the listing in full. Nothing about the reporter.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "listing": {
+            "$ref": "#/components/schemas/ListingOut"
+          },
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "not_clothing",
+              "offensive",
+              "fraud",
+              "duplicate",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "dismissed",
+              "upheld"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "listing_id",
+          "reason",
+          "details",
+          "status",
+          "created_at",
+          "listing"
+        ],
+        "title": "ReportReviewOut",
         "type": "object"
       },
       "ResetPasswordIn": {
@@ -2628,6 +2911,95 @@
         "summary": "Health",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/v1/admin/reports": {
+      "get": {
+        "description": "Open reports, oldest first, each with its listing in full.",
+        "operationId": "open_reports_v1_admin_reports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReportReviewOut"
+                  },
+                  "title": "Response Open Reports V1 Admin Reports Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Reports",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/admin/reports/{report_id}": {
+      "post": {
+        "description": "Dismiss the report, or remove its listing with a reason the seller sees. 409 if the report\nwas already decided, or (to remove) the listing has already ended.",
+        "operationId": "decide_report_v1_admin_reports__report_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Report",
+        "tags": [
+          "market"
         ]
       }
     },
@@ -4359,6 +4731,64 @@
         ]
       }
     },
+    "/v1/listings/{listing_id}/report": {
+      "post": {
+        "description": "Report a published or reserved listing. 404 if it can't be seen, 409 on the person's own\nlisting or when they have already reported it.",
+        "operationId": "report_listing_v1_listings__listing_id__report_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Listing",
+        "tags": [
+          "market"
+        ]
+      }
+    },
     "/v1/listings/{listing_id}/withdraw": {
       "post": {
         "description": "The seller takes the listing down at any step before it ended, reserved included. Its item is\navailable again, and its open orders are cancelled by the seller.",
@@ -5256,6 +5686,103 @@
           }
         ],
         "summary": "Decline Order",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/orders/{order_id}/rating": {
+      "delete": {
+        "description": "The buyer takes their rating back. 404 if there is none.",
+        "operationId": "delete_rating_v1_orders__order_id__rating_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Rating",
+        "tags": [
+          "market"
+        ]
+      },
+      "put": {
+        "description": "The buyer rates the seller of a completed order, or changes the rating.",
+        "operationId": "rate_seller_v1_orders__order_id__rating_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rate Seller",
         "tags": [
           "market"
         ]

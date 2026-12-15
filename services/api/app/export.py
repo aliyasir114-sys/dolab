@@ -54,7 +54,7 @@ from . import clock
 from .config import settings
 from .db import SessionLocal, is_sqlite
 from .models import (Conversation, ConversationMessage, Donation, DonationItem, Item, ItemPhoto, ItemStatusChange,
-                     Listing, Order, OutfitDismissal, Profile, User, WearLog)
+                     Listing, ListingReport, Order, OutfitDismissal, Profile, SellerRating, User, WearLog)
 from .schemas import ItemOut, ProfileBody, UserOut
 from .storage import Storage, storage as default_storage
 
@@ -150,6 +150,21 @@ def write_export_json(db: Session, user: User, write: Callable[[str], None]) -> 
                      "currency": o.currency, "note": o.note, "status": o.status,
                      "role": "buyer" if o.buyer_id == user.id else "seller", "cancelled_by": o.cancelled_by,
                      "created_at": o.created_at.isoformat(), "updated_at": o.updated_at.isoformat()})
+    # Ratings the person gave as a buyer and received as a seller (phase 4d), without the other side.
+    array("ratings_given", select(SellerRating).where(SellerRating.buyer_id == user.id)
+          .order_by(SellerRating.created_at, SellerRating.id),
+          lambda r: {"order_id": r.order_id, "stars": r.stars, "comment": r.comment,
+                     "created_at": r.created_at.isoformat(), "updated_at": r.updated_at.isoformat()})
+    array("ratings_received", select(SellerRating).where(SellerRating.seller_id == user.id)
+          .order_by(SellerRating.created_at, SellerRating.id),
+          lambda r: {"order_id": r.order_id, "stars": r.stars, "comment": r.comment,
+                     "created_at": r.created_at.isoformat()})
+    # Reports the person made on listings, and what became of them.
+    array("listing_reports", select(ListingReport).where(ListingReport.reporter_id == user.id)
+          .order_by(ListingReport.created_at, ListingReport.id),
+          lambda r: {"listing_id": r.listing_id, "reason": r.reason, "details": r.details, "status": r.status,
+                     "created_at": r.created_at.isoformat(),
+                     "decided_at": r.decided_at.isoformat() if r.decided_at else None})
     # In the JSON export, photo files are downloaded through the signed links on each item's
     # photo list; the ZIP export carries the files themselves.
     array("photos", select(ItemPhoto).where(ItemPhoto.user_id == user.id).order_by(ItemPhoto.created_at, ItemPhoto.id),
