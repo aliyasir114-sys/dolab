@@ -7,6 +7,7 @@ import '../items/item_form.dart';
 import '../items/unworn.dart';
 import '../services.dart';
 import '../strings.dart';
+import '../stylist/stylist_screen.dart';
 import '../sync/syncer.dart';
 import '../theme.dart';
 import 'item_screen.dart';
@@ -112,6 +113,17 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
         title: Text(s.wardrobeTitle),
         actions: [
           TextButton(onPressed: widget.onSwitchLanguage, child: Text(s.switchLanguage)),
+          IconButton(
+            key: const Key('stylist'),
+            tooltip: s.stylist,
+            onPressed: () async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => StylistScreen(services: widget.services),
+              ));
+              await _load();
+            },
+            icon: const Icon(Icons.checkroom_outlined),
+          ),
           IconButton(
             key: const Key('account'),
             tooltip: s.account,

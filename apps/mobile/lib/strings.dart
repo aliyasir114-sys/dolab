@@ -215,6 +215,41 @@ class Strings {
     if (rest >= 3 && rest <= 10) return '$n قطع';
     return '$n قطعة';
   }
+  // The stylist (phase 3, part 3c), the same words as the website's `stylist` messages.
+  String get stylist => get('stylist');
+  String get stylistCaption => get('stylistCaption');
+  String get stylistIntro => get('stylistIntro');
+  String get occasion => get('occasion');
+  String occasionName(String code) => get('occasion.$code');
+  String outfitTitle(int n) => get('outfitTitle').replaceAll('{n}', '$n');
+  String get outfitComplete => get('outfitComplete');
+  String outfitMissing(List<String> pieces) =>
+      get('outfitMissing').replaceAll('{pieces}', pieces.map((p) => get('piece.$p')).join(get('listJoin')));
+  String get outfitWhy => get('outfitWhy');
+  String reasonOccasion(String code) => get('reasonOccasion').replaceAll('{occasion}', get('occasionFor.$code'));
+  String reasonOneColour(String colour) => get('reasonOneColour').replaceAll('{colour}', colour);
+  String reasonSameColour(String colour) => get('reasonSameColour').replaceAll('{colour}', colour);
+  String get reasonNeutrals => get('reasonNeutrals');
+  String reasonNotWorn(String name, int days) =>
+      get('reasonNotWorn').replaceAll('{name}', name).replaceAll('{days}', daysAgo(days));
+  String get wearOutfit => get('wearOutfit');
+  String get dismissOutfit => get('dismissOutfit');
+  String get outfitWorn => get('outfitWorn');
+  String get outfitDismissed => get('outfitDismissed');
+  String get noOutfits => get('noOutfits');
+  String leftOut(int n) => get('leftOut').replaceAll('{count}', '$n');
+
+  /// A number of days after «منذ» / "for" (the website's `stylist.days`).
+  String daysAgo(int n) {
+    if (!isArabic) return n == 0 ? 'today' : (n == 1 ? '1 day' : '$n days');
+    if (n == 0) return 'اليوم';
+    if (n == 1) return 'يوم واحد';
+    if (n == 2) return 'يومين';
+    final rest = n % 100;
+    if (rest >= 3 && rest <= 10) return '$n أيام';
+    if (rest >= 11 && rest <= 99) return '$n يوماً';
+    return '$n يوم';
+  }
   String get tagline => get('tagline');
   String get oneAccount => get('oneAccount');
 }
@@ -418,6 +453,37 @@ const _ar = <String, String>{
   'deleteUnavailable': 'تعذّر الحذف الآن. لم يُحذف شيء؛ حاول بعد قليل.',
   'tagline': 'دولابك في جيبك… وأناقتك تبدأ مما تملك.',
   'oneAccount': 'حساب واحد للموقع والتطبيق — دولابك محفوظ ومتزامن دائماً.',
+  'stylist': 'المستشار',
+  'stylistCaption': 'ماذا ألبس اليوم؟',
+  'stylistIntro': 'حتى ثلاث إطلالات من قطعك المتاحة، تتغير كل يوم.',
+  'occasion': 'المناسبة',
+  'occasion.daily': 'يومي',
+  'occasion.work': 'عمل',
+  'occasion.event': 'مناسبة',
+  'occasion.travel': 'سفر',
+  'occasionFor.daily': 'اليوم العادي',
+  'occasionFor.work': 'العمل',
+  'occasionFor.event': 'المناسبات',
+  'occasionFor.travel': 'السفر',
+  'outfitTitle': 'الإطلالة {n}',
+  'outfitComplete': 'كاملة من دولابك',
+  'outfitMissing': 'تنقصها: {pieces}',
+  'piece.feet': 'حذاء',
+  'piece.top': 'قطعة علوية',
+  'piece.bottom': 'قطعة سفلية',
+  'listJoin': '، ',
+  'outfitWhy': 'لماذا اخترتها',
+  'reasonOccasion': 'تناسب {occasion}.',
+  'reasonOneColour': 'لون بارز واحد ({colour}) مع ألوان هادئة.',
+  'reasonSameColour': 'لون {colour} يجمع القطع.',
+  'reasonNeutrals': 'ألوان هادئة تتناسق معاً.',
+  'reasonNotWorn': '«{name}» لم تُلبس منذ {days}.',
+  'wearOutfit': 'سأرتديها اليوم',
+  'dismissOutfit': 'ليست لي',
+  'outfitWorn': 'سجّلتُ لبسها اليوم.',
+  'outfitDismissed': 'لن تظهر لك هذه الإطلالة 30 يوماً.',
+  'noOutfits': 'لا إطلالة لهذه المناسبة الآن. أضف قطعاً متاحة، أو جرّب مناسبة أخرى.',
+  'leftOut': 'قطع بلا نوع من القائمة السريعة: {count}. اختر نوعها من صفحة القطعة ليستعملها المستشار.',
 };
 
 const _en = <String, String>{
@@ -619,4 +685,35 @@ const _en = <String, String>{
   'deleteUnavailable': 'Deleting is not possible right now. Nothing was deleted; try again shortly.',
   'tagline': 'Your wardrobe in your pocket, and your style starts with what you own.',
   'oneAccount': 'One account for the website and the app: your wardrobe is saved and in sync.',
+  'stylist': 'Stylist',
+  'stylistCaption': 'What to wear today?',
+  'stylistIntro': 'Up to three outfits from your available items, new each day.',
+  'occasion': 'Occasion',
+  'occasion.daily': 'Daily',
+  'occasion.work': 'Work',
+  'occasion.event': 'Event',
+  'occasion.travel': 'Travel',
+  'occasionFor.daily': 'an ordinary day',
+  'occasionFor.work': 'work',
+  'occasionFor.event': 'events',
+  'occasionFor.travel': 'travel',
+  'outfitTitle': 'Outfit {n}',
+  'outfitComplete': 'Complete from your wardrobe',
+  'outfitMissing': 'Needs: {pieces}',
+  'piece.feet': 'shoes',
+  'piece.top': 'a top',
+  'piece.bottom': 'a bottom',
+  'listJoin': ', ',
+  'outfitWhy': 'Why this outfit',
+  'reasonOccasion': 'Suits {occasion}.',
+  'reasonOneColour': 'One strong colour ({colour}) with calm colours.',
+  'reasonSameColour': '{colour} ties the pieces together.',
+  'reasonNeutrals': 'Calm colours that go together.',
+  'reasonNotWorn': '“{name}” has not been worn for {days}.',
+  'wearOutfit': "I'll wear it today",
+  'dismissOutfit': 'Not for me',
+  'outfitWorn': 'Recorded as worn today.',
+  'outfitDismissed': "You won't see this outfit for 30 days.",
+  'noOutfits': 'No outfit for this occasion right now. Add available items, or try another occasion.',
+  'leftOut': "Items without a type from the quick list: {count}. Pick one on the item's page so the stylist can use them.",
 };
