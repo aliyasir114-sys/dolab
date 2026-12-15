@@ -24,6 +24,8 @@ class AccountScreen extends StatefulWidget {
 
 class _AccountScreenState extends State<AccountScreen> {
   final _timezone = TextEditingController();
+  final _current = TextEditingController();
+  final _next = TextEditingController();
   String _locale = 'ar';
   int _unwornDays = unwornDefaultDays;
   String? _version;
@@ -41,6 +43,8 @@ class _AccountScreenState extends State<AccountScreen> {
   @override
   void dispose() {
     _timezone.dispose();
+    _current.dispose();
+    _next.dispose();
     super.dispose();
   }
 
@@ -100,6 +104,23 @@ class _AccountScreenState extends State<AccountScreen> {
             await _loadSettings();
             return s.changedElsewhere;
           }
+          rethrow;
+        }
+      });
+
+  /// Change the password (A7). Other devices are signed out; this one stays signed in.
+  Future<void> _changePassword() => _run((s) async {
+        if (_current.text.isEmpty) return s.required;
+        if (_next.text.length < 8) return s.shortPassword;
+        try {
+          await _api.changePassword(_current.text, _next.text);
+          _current.clear();
+          _next.clear();
+          return s.passwordChanged;
+        } on ApiError catch (error) {
+          if (error.status == 403) return s.wrongCurrent;
+          if (error.status == 422) return s.shortPassword;
+          if (error.status == 429) return s.tooManyAttempts;
           rethrow;
         }
       });
@@ -224,6 +245,30 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
           const SizedBox(height: DolabSpace.m),
           FilledButton(key: const Key('save-settings'), onPressed: _busy ? null : _saveSettings, child: Text(s.saveSettings)),
+          const SizedBox(height: DolabSpace.xl),
+          Text(s.passwordTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const SizedBox(height: DolabSpace.m),
+          TextField(
+            key: const Key('current-password'),
+            controller: _current,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            autofillHints: const [AutofillHints.password],
+            decoration: InputDecoration(labelText: s.currentPassword),
+          ),
+          const SizedBox(height: DolabSpace.m),
+          TextField(
+            key: const Key('new-password'),
+            controller: _next,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            autofillHints: const [AutofillHints.newPassword],
+            decoration: InputDecoration(labelText: s.newPassword, helperText: s.passwordHint),
+          ),
+          const SizedBox(height: DolabSpace.m),
+          FilledButton(key: const Key('change-password'), onPressed: _busy ? null : _changePassword, child: Text(s.changePassword)),
           const SizedBox(height: DolabSpace.xl),
           Text(s.privacy, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: DolabSpace.s),
