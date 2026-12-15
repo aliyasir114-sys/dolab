@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useApp } from "../../../../../components/app-context.tsx";
-import { Shell } from "../../../../../components/shell.tsx";
+import { CountryForm } from "../../../../../components/country-form.tsx";
+import { Shell, useMarketAnswer } from "../../../../../components/shell.tsx";
 import { ChoiceChips, Field, FormError, TextAreaField, generalError } from "../../../../../components/ui.tsx";
 import { useRequireSession } from "../../../../../components/use-require-session.ts";
 import { ApiError } from "../../../../../lib/api/errors.ts";
 import { getItem } from "../../../../../lib/api/items.ts";
-import { KINDS, createListing, type ListingKind } from "../../../../../lib/api/market.ts";
+import { COUNTRY_NEEDED, KINDS, createListing, type ListingKind } from "../../../../../lib/api/market.ts";
+import { currencyOf } from "../../../../../lib/countries.ts";
 import type { Item } from "../../../../../lib/api/types.ts";
 import { textDir } from "../../../../../lib/i18n/direction.ts";
 import { fill, type Messages } from "../../../../../lib/i18n/messages.ts";
@@ -35,10 +37,19 @@ export default function SellPage() {
   const [error, setError] = useState("");
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
+  // The seller has not chosen their country yet (phase 4e): asked for, then the listing is sent.
+  const [needCountry, setNeedCountry] = useState(false);
+  const answer = useMarketAnswer(ready);
+  const country = answer?.country;
+  // Asked before the form is filled in, not after a refused send.
+  useEffect(() => {
+    if (answer?.open && !answer.country) setNeedCountry(true);
+  }, [answer]);
 
   const fail = useCallback((e: unknown) => {
     if (e instanceof ApiError && e.status === 401) router.replace(`/${locale}/sign-in`);
     else if (e instanceof ApiError && e.status === 404) setMissing(true);
+    else if (e instanceof ApiError && e.status === 409 && e.code === COUNTRY_NEEDED) setNeedCountry(true);
     else if (e instanceof ApiError && e.status === 409) setError(t.market.cannotSell);
     else setError(generalError(t, e));
   }, [locale, router, t]);
@@ -48,10 +59,16 @@ export default function SellPage() {
     getItem(api, itemId)
       .then((found) => {
         setItem(found);
-        setForm((f) => ({ ...f, title: found.name.slice(0, LIMITS.title), currency: found.currency ?? "" }));
+        setForm((f) => ({ ...f, title: found.name.slice(0, LIMITS.title), currency: found.currency ?? f.currency }));
       })
       .catch(fail);
   }, [ready, api, itemId, fail]);
+
+  // The usual currency of the seller's country fills an empty price currency in ahead (phase 4e).
+  useEffect(() => {
+    const usual = currencyOf(country);
+    if (usual) setForm((f) => (f.currency ? f : { ...f, currency: usual }));
+  }, [country]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -102,6 +119,11 @@ export default function SellPage() {
           error ? <FormError message={error} /> : <p className="muted">{t.common.loading}</p>
         ) : !canSell(item.status) ? (
           <p>{item.status === "for_sale" ? <Link href={`/${locale}/market/mine`}>{t.market.onSale}</Link> : t.market.cannotSell}</p>
+        ) : needCountry ? (
+          <CountryForm onChosen={(chosen) => {
+            setNeedCountry(false);
+            setForm((f) => (f.currency ? f : { ...f, currency: currencyOf(chosen) }));
+          }} />
         ) : (
           <form className="card sell-form" onSubmit={(e) => void submit(e)} noValidate>
             <p>{fill(t.market.item, { name: item.name })}</p>

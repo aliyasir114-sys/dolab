@@ -3,7 +3,7 @@ import type { Dashboard, Locale, Profile, ProfileFields, User } from "./types.ts
 
 export async function updateAccount(
   api: ApiClient,
-  patch: { locale?: Locale; timezone?: string; unworn_days?: number },
+  patch: { locale?: Locale; timezone?: string; unworn_days?: number; country?: string },
 ): Promise<User> {
   return (await api.request<User>("PATCH", "/me", { json: patch })).data;
 }

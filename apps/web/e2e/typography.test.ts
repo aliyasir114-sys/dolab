@@ -461,7 +461,16 @@ test("signed-in screens, both languages", async () => {
     await check("stylist", locale);
     // The market (phase 4, part 4b): the search page, and the form that offers the item for sale.
     await open(`/${locale}/market`, t.market.title);
-    await page.locator(".listing-grid").or(page.getByText(t.market.none)).first().waitFor();
+    // Part 4e: a new account chooses its country first.
+    const countryForm = page.getByRole("heading", { level: 2, name: t.market.countryTitle });
+    const results = page.locator(".listing-grid").or(page.getByText(t.market.none));
+    await countryForm.or(results).first().waitFor();
+    if (await countryForm.isVisible()) {
+      await check("market, country", locale);
+      await page.selectOption("#country", "SS");
+      await page.getByRole("button", { name: t.market.countrySave }).click();
+    }
+    await results.first().waitFor();
     await check("market", locale);
     await open(`/${locale}/market/sell/${itemPath.split("/").pop()}`, t.market.sellTitle);
     await check("market, sell form", locale);

@@ -20,15 +20,24 @@ const CLOSED: MarketStatus = { open: false, reviewer: false };
 let marketKnown: MarketStatus | null = null;
 let marketAsking: Promise<MarketStatus> | null = null;
 
+/** The person chose their country (phase 4e): the market answer now carries it. */
+export function rememberCountry(country: string) {
+  if (marketKnown) marketKnown = { ...marketKnown, country };
+}
+
 /** Forget the market answer: the next account to sign in may get another one. */
 export function forgetMarket() {
   marketKnown = null;
   marketAsking = null;
 }
 
-export function useMarket(enabled = true): MarketStatus {
+/**
+ * The market answer once the server gave it, or null until then (phase 4e: a page that needs the
+ * person's country waits for it). A failed request reads as a closed market.
+ */
+export function useMarketAnswer(enabled = true): MarketStatus | null {
   const { api, session } = useApp();
-  const [known, setKnown] = useState<MarketStatus>(marketKnown ?? CLOSED);
+  const [known, setKnown] = useState<MarketStatus | null>(marketKnown);
   useEffect(() => {
     if (!enabled) return;
     if (marketKnown !== null) {
@@ -51,12 +60,16 @@ export function useMarket(enabled = true): MarketStatus {
       marketAsking = null; // asked again on the next page
       throw error;
     });
-    marketAsking.then((answer) => live && setKnown(answer), () => undefined);
+    marketAsking.then((answer) => live && setKnown(answer), () => live && setKnown(CLOSED));
     return () => {
       live = false;
     };
   }, [api, session, enabled]);
   return known;
+}
+
+export function useMarket(enabled = true): MarketStatus {
+  return useMarketAnswer(enabled) ?? CLOSED;
 }
 
 export function useMarketOpen(enabled = true): boolean {
