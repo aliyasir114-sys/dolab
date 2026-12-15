@@ -108,3 +108,17 @@ final marketOutlined = OutlinedButton.styleFrom(
   shape: const RoundedRectangleBorder(),
   minimumSize: const Size(44, 44),
 );
+
+/// A choice in a row of choices (a condition, a report reason, stars): black when chosen.
+Widget marketChip({Key? key, required String label, required bool selected, required VoidCallback onSelected}) {
+  return ChoiceChip(
+    key: key,
+    label: Text(label),
+    selected: selected,
+    showCheckmark: false,
+    selectedColor: DolabColors.primary,
+    labelStyle: TextStyle(color: selected ? DolabColors.background : DolabColors.textMain),
+    shape: const RoundedRectangleBorder(side: BorderSide(color: DolabColors.primary)),
+    onSelected: (_) => onSelected(),
+  );
+}

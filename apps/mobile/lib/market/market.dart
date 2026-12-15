@@ -24,7 +24,64 @@ const sizeMax = 20;
 const reasonMax = 200;
 
 /// A listing's steps before it ends (services/api/app/market.py OPEN): it can still be withdrawn.
-const openSteps = ['uploaded', 'auto_checked', 'content_reviewed', 'seller_confirmed', 'published'];
+const openSteps = ['uploaded', 'auto_checked', 'content_reviewed', 'seller_confirmed', 'published', 'reserved'];
+
+/// The steps in which others see the listing (market.py VISIBLE): buyers write about it or order it.
+const visibleSteps = ['published', 'reserved'];
+
+/// The same limits as the server (schemas.py MessageIn, OrderIn, RatingIn, ReportIn).
+const messageMax = 1000;
+const noteMax = 300;
+const commentMax = 300;
+const detailsMax = 300;
+
+/// The reasons a listing can be reported for (schemas.py ReportReason), in the order shown.
+const reportReasons = ['not_clothing', 'offensive', 'fraud', 'duplicate', 'other'];
+
+/// What this side can do with an order now, in the order the buttons show (the server checks
+/// again): the seller accepts or declines a request, then completes the sale once it is handed
+/// over; either side cancels while the order is open.
+List<String> orderActions(OrderOut order) {
+  final seller = order.role == 'seller';
+  if (order.status == 'requested') return seller ? const ['accept', 'decline'] : const ['cancel'];
+  if (order.status == 'accepted') return seller ? const ['complete', 'cancel'] : const ['cancel'];
+  return const [];
+}
+
+/// The buyer rates the seller once the sale is done.
+bool canRate(OrderOut order) => order.status == 'completed' && order.role == 'buyer';
+
+/// How an order's state reads to this side, with who cancelled it.
+String orderStateText(OrderOut order, Strings s) {
+  if (order.status != 'cancelled') return s.market('orderState.${order.status}');
+  if (order.cancelledBy == 'market') return s.market('cancelledByMarket');
+  return order.cancelledBy == order.role ? s.market('cancelledByYou') : s.market('cancelledByOther.${order.role}');
+}
+
+/// The seller's rating as text, in Western digits; null before the first rating.
+String? ratingText(ListingOut listing, Strings s) {
+  final average = listing.sellerRating;
+  final count = listing.sellerRatings ?? 0;
+  if (average == null || count == 0) return null;
+  final value = double.tryParse(average);
+  if (value == null) return null;
+  final shown = value == value.roundToDouble() ? value.toStringAsFixed(0) : value.toStringAsFixed(1);
+  return s.marketSellerRating(shown, count);
+}
+
+/// A message, trimmed: null when it can be sent, or why not.
+String? messageError(String body, Strings s) {
+  final trimmed = body.trim();
+  if (trimmed.isEmpty) return s.market('messageRequired');
+  if (trimmed.length > messageMax) return s.tooLongMax(messageMax);
+  return null;
+}
+
+/// The words for a refused market request: offline, too many (429), or unexpected.
+String marketErrorText(ApiError error, Strings s) =>
+    error.offline ? s.needsConnection : error.status == 429 ? s.market('tooMany') : s.unexpected;
+
+String orderPriceText(OrderOut order) => '${order.price} ${order.currency}';
 
 bool canWithdraw(ListingOut listing) => listing.mine && openSteps.contains(listing.reviewStatus);
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dolab_api/dolab_api.dart';
 import 'package:dolab_mobile/api/api_client.dart';
 import 'package:dolab_mobile/app.dart';
 import 'package:dolab_mobile/auth/session.dart';
@@ -13,12 +14,31 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_server.dart';
 
 Map<String, Object?> listingJson(String id, String title,
-        {String kind = 'used', String type = 'shirt', String? step, String? reason, bool mine = false, String? itemId}) =>
+        {String kind = 'used', String type = 'shirt', String? step, String? reason, bool mine = false, String? itemId,
+        bool? reserved, String? sellerRating, int? sellerRatings, bool? reported}) =>
     {
       'id': id, 'title': title, 'description': null, 'price': '25.00', 'currency': 'SSP', 'size': 'M',
       'kind': kind, 'type': type, 'colour': 'white', 'photos': <Object?>[], 'published_at': null, 'mine': mine,
       'item_id': itemId, 'review_status': step, 'reject_reason': reason, 'created_at': '2026-12-15T09:00:00Z',
+      if (reserved != null) 'reserved': reserved, if (sellerRating != null) 'seller_rating': sellerRating, if (sellerRatings != null) 'seller_ratings': sellerRatings, if (reported != null) 'reported': reported,
     };
+
+Map<String, Object?> orderJson(String id,
+        {String status = 'requested', String role = 'buyer', String? cancelledBy, Map<String, Object?>? rating}) =>
+    {
+      'id': id, 'listing_id': 'l1', 'title': 'Linen shirt', 'price': '25.00', 'currency': 'SSP', 'note': null,
+      'status': status, 'role': role, 'cancelled_by': cancelledBy, 'rating': rating,
+      'created_at': '2026-12-15T09:00:00Z', 'updated_at': '2026-12-15T09:00:00Z',
+    };
+
+Map<String, Object?> conversationJson(String id, {int unread = 0, bool open = true, List<Object?>? messages}) => {
+      'id': id, 'listing_id': 'l1', 'title': 'Linen shirt', 'role': 'buyer', 'open': open, 'unread': unread,
+      'message_count': messages?.length ?? 1, 'created_at': '2026-12-15T09:00:00Z',
+      'last_message_at': '2026-12-15T09:30:00Z', if (messages != null) 'messages': messages,
+    };
+
+Map<String, Object?> messageJson(int n, String body, {bool mine = false}) =>
+    {'n': n, 'body': body, 'mine': mine, 'created_at': '2026-12-15T09:30:00Z'};
 
 /// The app signed in, with the market open or closed for this account.
 Future<FakeServer> openApp(WidgetTester tester,
@@ -132,7 +152,8 @@ void main() {
     await tester.tap(find.text('Linen shirt'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('listing-title')), findsOneWidget);
-    expect(find.text(en.market('contactSoon')), findsOneWidget);
+    expect(find.text(en.market('noRatings')), findsOneWidget);
+    expect(find.byKey(const Key('buyer-buy')), findsOneWidget);
     expect(find.byKey(const Key('listing-withdraw')), findsNothing);
   });
 
@@ -237,5 +258,217 @@ void main() {
     await tapKey(tester, 'review-l1-approve');
     expect(find.text(en.market('alreadyReviewed')), findsOneWidget);
     expect(server.routes.where((r) => r == 'GET /v1/admin/reviews').length, 2);
+  });
+
+  group('orders, ratings and messages (phase 4d)', () {
+    test('each side sees only the actions open to it', () {
+      OrderOut o(String status, String role) => OrderOut.fromJson(orderJson('o1', status: status, role: role));
+      expect(orderActions(o('requested', 'seller')), ['accept', 'decline']);
+      expect(orderActions(o('requested', 'buyer')), ['cancel']);
+      expect(orderActions(o('accepted', 'seller')), ['complete', 'cancel']);
+      expect(orderActions(o('accepted', 'buyer')), ['cancel']);
+      expect(orderActions(o('completed', 'seller')), isEmpty);
+      expect(canRate(o('completed', 'buyer')), isTrue);
+      expect(canRate(o('completed', 'seller')), isFalse);
+      expect(canRate(o('accepted', 'buyer')), isFalse);
+    });
+
+    test('a cancelled order says who cancelled it', () {
+      OrderOut o(String role, String by) =>
+          OrderOut.fromJson(orderJson('o1', status: 'cancelled', role: role, cancelledBy: by));
+      expect(orderStateText(o('buyer', 'buyer'), en), en.market('cancelledByYou'));
+      expect(orderStateText(o('buyer', 'seller'), en), en.market('cancelledByOther.buyer'));
+      expect(orderStateText(o('seller', 'market'), en), en.market('cancelledByMarket'));
+    });
+
+    test("the seller's rating shows in Western digits, and only once rated", () {
+      ListingOut l({String? avg, int? count}) =>
+          ListingOut.fromJson(listingJson('l1', 'Shirt', sellerRating: avg, sellerRatings: count));
+      expect(ratingText(l(), en), isNull);
+      expect(ratingText(l(avg: '4.50', count: 2), en), en.marketSellerRating('4.5', 2));
+      expect(ratingText(l(avg: '5.00', count: 1), ar), ar.marketSellerRating('5', 1));
+    });
+
+    test('a message is needed, and not too long', () {
+      expect(messageError('   ', en), en.market('messageRequired'));
+      expect(messageError('x' * 1001, en), en.tooLongMax(1000));
+      expect(messageError(' Is it still for sale? ', en), isNull);
+    });
+
+    test('every new market word is in both languages', () {
+      for (final key in ['messages', 'orders', 'reports', 'buy', 'report', 'noRatings', 'reservedNow', 'tooMany']) {
+        expect(ar.market(key), isNot('market.$key'));
+        expect(en.market(key), isNot('market.$key'));
+      }
+      for (final r in reportReasons) {
+        expect(ar.market('reasonOption.$r'), isNot('market.reasonOption.$r'));
+      }
+      for (final a in ['accept', 'decline', 'cancel', 'complete']) {
+        expect(en.market('action.$a'), isNot('market.action.$a'));
+        expect(ar.market('actionDone.$a'), isNot('market.actionDone.$a'));
+      }
+    });
+  });
+
+  testWidgets("a buyer writes to the seller, asks to buy, and reports someone else's listing", (tester) async {
+    final server = await openApp(tester);
+    final listing = listingJson('l1', 'Linen shirt', step: null, sellerRating: '4.50', sellerRatings: 2);
+    server.json('GET /v1/listings', 200, [listing]);
+    server.json('GET /v1/listings/l1', 200, listing);
+    server.json('POST /v1/conversations', 201, conversationJson('c1'));
+    server.json('POST /v1/orders', 201, orderJson('o1'));
+    server.json('POST /v1/listings/l1/report', 201,
+        {'id': 'r1', 'listing_id': 'l1', 'reason': 'fraud', 'details': null, 'status': 'open', 'created_at': '2026-12-15T09:00:00Z'});
+    await tapKey(tester, 'market');
+    await tester.tap(find.text('Linen shirt'));
+    await tester.pumpAndSettle();
+    expect(find.text(en.marketSellerRating('4.5', 2)), findsOneWidget);
+
+    await tapKey(tester, 'buyer-send');
+    expect(find.text(en.market('messageRequired')), findsOneWidget);
+    expect(server.routes, isNot(contains('POST /v1/conversations')));
+    await tester.enterText(find.byKey(const Key('buyer-message')), ' Is it still for sale? ');
+    await tapKey(tester, 'buyer-send');
+    expect(bodyOf(server, 'POST /v1/conversations'), {'listing_id': 'l1', 'body': 'Is it still for sale?'});
+    expect(find.text(en.market('messageSent')), findsOneWidget);
+    expect(find.byKey(const Key('buyer-open-conversation')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('buyer-note')), ' Saturday morning ');
+    await tapKey(tester, 'buyer-buy');
+    expect(bodyOf(server, 'POST /v1/orders'), {'listing_id': 'l1', 'note': 'Saturday morning'});
+    expect(find.text(en.market('ordered')), findsOneWidget);
+    expect(find.byKey(const Key('buyer-buy')), findsNothing);
+    expect(find.byKey(const Key('buyer-orders')), findsOneWidget);
+
+    await tapKey(tester, 'buyer-report');
+    await tapKey(tester, 'buyer-report-send');
+    expect(find.text(en.market('reasonNeeded')), findsOneWidget);
+    await tapKey(tester, 'buyer-reason-fraud');
+    await tapKey(tester, 'buyer-report-send');
+    expect(bodyOf(server, 'POST /v1/listings/l1/report'), {'reason': 'fraud'});
+    expect(find.text(en.market('reported')), findsOneWidget);
+    expect(find.byKey(const Key('buyer-report-send')), findsNothing);
+  });
+
+  testWidgets('a reserved listing cannot be ordered, and one already reported says so', (tester) async {
+    final server = await openApp(tester);
+    final listing = listingJson('l1', 'Linen shirt', reserved: true, reported: true);
+    server.json('GET /v1/listings', 200, [listing]);
+    server.json('GET /v1/listings/l1', 200, listing);
+    await tapKey(tester, 'market');
+    await tester.tap(find.text('Linen shirt'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('buyer-reserved')), findsOneWidget);
+    expect(find.byKey(const Key('buyer-buy')), findsNothing);
+    await tapKey(tester, 'buyer-report');
+    expect(find.byKey(const Key('buyer-reported')), findsOneWidget);
+  });
+
+  testWidgets('the market links to messages with the unread count; a conversation is read and answered', (tester) async {
+    final server = await openApp(tester);
+    server.json('GET /v1/listings', 200, <Object?>[]);
+    server.json('GET /v1/conversations/unread', 200, {'unread': 2});
+    server.json('GET /v1/conversations', 200, [conversationJson('c1', unread: 2)]);
+    server.json('GET /v1/conversations/c1', 200,
+        conversationJson('c1', unread: 2, messages: [messageJson(1, 'Is it still for sale?', mine: true), messageJson(2, 'Yes it is')]));
+    server.json('GET /v1/conversations/c1', 200, conversationJson('c1', messages: [messageJson(3, 'See you Saturday', mine: true)]));
+    server.json('POST /v1/conversations/c1/read', 204, null);
+    server.json('POST /v1/conversations/c1/messages', 201, messageJson(3, 'See you Saturday', mine: true));
+    await tapKey(tester, 'market');
+    expect(find.text(en.marketMessagesCount(2)), findsOneWidget);
+
+    await tapKey(tester, 'market-messages');
+    expect(find.byKey(const Key('conversation-c1-unread')), findsOneWidget);
+    await tapKey(tester, 'conversation-c1');
+    expect(find.text('Yes it is'), findsOneWidget);
+    expect(bodyOf(server, 'POST /v1/conversations/c1/read'), {'up_to': 2});
+
+    await tester.enterText(find.byKey(const Key('conversation-body')), ' See you Saturday ');
+    await tapKey(tester, 'conversation-send');
+    expect(bodyOf(server, 'POST /v1/conversations/c1/messages'), {'body': 'See you Saturday'});
+    expect(server.sent.last.url.queryParameters, {'after': '2'});
+    expect(find.byKey(const Key('message-3')), findsOneWidget);
+    expect(find.byKey(const Key('message-1')), findsOneWidget);
+  });
+
+  testWidgets('a seller accepts an order, then completes it after asking', (tester) async {
+    final server = await openApp(tester);
+    server.json('GET /v1/listings', 200, <Object?>[]);
+    server.json('GET /v1/orders', 200, <Object?>[]);
+    server.json('GET /v1/orders', 200, [orderJson('o1', role: 'seller')]);
+    server.json('GET /v1/orders', 200, [orderJson('o1', role: 'seller', status: 'accepted')]);
+    server.json('GET /v1/orders', 200, [orderJson('o1', role: 'seller', status: 'completed')]);
+    server.json('POST /v1/orders/o1/accept', 200, orderJson('o1', role: 'seller', status: 'accepted'));
+    server.json('POST /v1/orders/o1/complete', 200, orderJson('o1', role: 'seller', status: 'completed'));
+    await tapKey(tester, 'market');
+    await tapKey(tester, 'market-orders');
+    expect(find.byKey(const Key('orders-none')), findsOneWidget);
+    await tapKey(tester, 'orders-seller');
+    expect(server.sent.lastWhere((r) => r.url.path == '/v1/orders').url.queryParameters['role'], 'seller');
+    expect(find.text(en.market('orderState.requested')), findsOneWidget);
+
+    await tapKey(tester, 'order-o1-accept');
+    expect(server.routes, contains('POST /v1/orders/o1/accept'));
+    expect(find.text(en.market('actionDone.accept')), findsOneWidget);
+    expect(find.byKey(const Key('order-o1-complete')), findsOneWidget);
+
+    await tapKey(tester, 'order-o1-complete');
+    expect(server.routes, isNot(contains('POST /v1/orders/o1/complete')));
+    await tapKey(tester, 'complete-sure');
+    expect(server.routes, contains('POST /v1/orders/o1/complete'));
+    expect(find.text(en.market('orderState.completed')), findsOneWidget);
+    expect(find.byKey(const Key('order-o1-cancel')), findsNothing);
+  });
+
+  testWidgets('a buyer rates a completed order, with stars needed', (tester) async {
+    final server = await openApp(tester);
+    server.json('GET /v1/listings', 200, <Object?>[]);
+    server.json('GET /v1/orders', 200, [orderJson('o1', status: 'completed')]);
+    server.json('PUT /v1/orders/o1/rating', 200, orderJson('o1', status: 'completed', rating: {
+      'stars': 4, 'comment': 'Quick and friendly', 'created_at': '2026-12-15T10:00:00Z', 'updated_at': '2026-12-15T10:00:00Z',
+    }));
+    await tapKey(tester, 'market');
+    await tapKey(tester, 'market-orders');
+    await tapKey(tester, 'order-o1-rate');
+    expect(find.text(en.market('starsNeeded')), findsOneWidget);
+    expect(server.routes, isNot(contains('PUT /v1/orders/o1/rating')));
+
+    await tapKey(tester, 'order-o1-stars-4');
+    await tester.enterText(find.byKey(const Key('order-o1-comment')), ' Quick and friendly ');
+    await tapKey(tester, 'order-o1-rate');
+    expect(bodyOf(server, 'PUT /v1/orders/o1/rating'), {'stars': 4, 'comment': 'Quick and friendly'});
+    expect(find.text(en.market('ratingSaved')), findsOneWidget);
+    expect(find.text(en.marketYourRating(4)), findsOneWidget);
+  });
+
+  testWidgets('a reviewer removes a reported listing only with a reason, and keeps another', (tester) async {
+    final server = await openApp(tester, reviewer: true);
+    Map<String, Object?> report(String id, String reason) => {
+          'id': id, 'listing_id': 'l$id', 'reason': reason, 'details': id == '1' ? 'Not what the photo shows' : null,
+          'status': 'open', 'created_at': '2026-12-15T09:00:00Z', 'listing': listingJson('l$id', 'Shirt $id', step: 'published'),
+        };
+    server.json('GET /v1/listings', 200, <Object?>[]);
+    server.json('GET /v1/admin/reports', 200, [report('1', 'fraud'), report('2', 'duplicate')]);
+    server.json('GET /v1/admin/reports', 200, [report('2', 'duplicate')]);
+    server.json('GET /v1/admin/reports', 200, <Object?>[]);
+    server.json('POST /v1/admin/reports/1', 200, {'id': '1'});
+    server.json('POST /v1/admin/reports/2', 200, {'id': '2'});
+    await tapKey(tester, 'market');
+    await tapKey(tester, 'market-reports');
+    expect(find.text('Not what the photo shows'), findsOneWidget);
+    expect(find.text(en.marketReportOf(en.market('reasonOption.fraud'))), findsOneWidget);
+
+    await tapKey(tester, 'report-1-remove');
+    expect(find.text(en.market('removeReasonNeeded')), findsOneWidget);
+    expect(server.routes, isNot(contains('POST /v1/admin/reports/1')));
+    await tester.enterText(find.byKey(const Key('report-1-reason')), ' Fake listing ');
+    await tapKey(tester, 'report-1-remove');
+    expect(bodyOf(server, 'POST /v1/admin/reports/1'), {'result': 'remove', 'reason': 'Fake listing'});
+    expect(find.text(en.market('removed')), findsOneWidget);
+    expect(find.byKey(const Key('report-1')), findsNothing);
+
+    await tapKey(tester, 'report-2-dismiss');
+    expect(bodyOf(server, 'POST /v1/admin/reports/2'), {'result': 'dismiss'});
+    expect(find.byKey(const Key('reports-none')), findsOneWidget);
   });
 }
