@@ -6,6 +6,7 @@ import '../api/api_client.dart';
 import '../auth/session.dart';
 import '../services.dart';
 import '../strings.dart';
+import '../items/unworn.dart';
 import '../theme.dart';
 import 'profile_screen.dart';
 
@@ -24,6 +25,7 @@ class AccountScreen extends StatefulWidget {
 class _AccountScreenState extends State<AccountScreen> {
   final _timezone = TextEditingController();
   String _locale = 'ar';
+  int _unwornDays = unwornDefaultDays;
   String? _version;
   String? _message;
   bool _busy = false;
@@ -49,6 +51,7 @@ class _AccountScreenState extends State<AccountScreen> {
       setState(() {
         _locale = answer['locale'] as String;
         _timezone.text = answer['timezone'] as String;
+        _unwornDays = (answer['unworn_days'] as num?)?.toInt() ?? unwornDefaultDays;
         _version = answer['version'] as String;
       });
     } on ApiError catch (error) {
@@ -80,7 +83,12 @@ class _AccountScreenState extends State<AccountScreen> {
         if (version == null) return s.needsConnection;
         try {
           final answer = await _api.send('PATCH', '/v1/me/settings',
-              json: {'locale': _locale, 'timezone': _timezone.text.trim(), 'base_version': version},
+              json: {
+                'locale': _locale,
+                'timezone': _timezone.text.trim(),
+                'unworn_days': _unwornDays,
+                'base_version': version,
+              },
               headers: {'Idempotency-Key': _key()}) as Map<String, dynamic>;
           _version = answer['version'] as String;
           await widget.services.syncer.pull();
@@ -197,6 +205,22 @@ class _AccountScreenState extends State<AccountScreen> {
             controller: _timezone,
             textDirection: TextDirection.ltr,
             decoration: InputDecoration(labelText: s.timezone, helperText: s.timezoneHint),
+          ),
+          const SizedBox(height: DolabSpace.m),
+          // Keyed by the loaded version, so the field shows the saved period once it arrives.
+          KeyedSubtree(
+            key: ValueKey('unworn-$_version'),
+            child: DropdownButtonFormField<int>(
+              key: const Key('unworn-days'),
+              initialValue: _unwornDays,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: s.unwornSetting, helperText: s.unwornHint, helperMaxLines: 3),
+              items: [
+                for (final days in unwornChoicesWith(_unwornDays))
+                  DropdownMenuItem(value: days, child: Text(s.daysCount(days))),
+              ],
+              onChanged: (value) => setState(() => _unwornDays = value ?? _unwornDays),
+            ),
           ),
           const SizedBox(height: DolabSpace.m),
           FilledButton(key: const Key('save-settings'), onPressed: _busy ? null : _saveSettings, child: Text(s.saveSettings)),

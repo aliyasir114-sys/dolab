@@ -46,7 +46,7 @@ void main() {
     await tester.tap(find.byKey(const Key('save-settings')));
     await tester.pumpAndSettle();
     final patch = server.sent.firstWhere((r) => r.method == 'PATCH');
-    expect(jsonDecode(patch.body), {'locale': 'ar', 'timezone': 'Africa/Juba', 'base_version': '0.1'});
+    expect(jsonDecode(patch.body), {'locale': 'ar', 'timezone': 'Africa/Juba', 'unworn_days': 60, 'base_version': '0.1'});
     expect(patch.headers['Idempotency-Key'], isNotNull);
     expect(find.text('Settings saved.'), findsOneWidget);
   });

@@ -5,7 +5,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
-from . import clock
+from . import clock, unworn
 
 ItemStatus = Literal["available", "laundry", "repair", "stored", "for_sale", "donated", "lost"]
 # Statuses an item may be created with (see transitions.CREATABLE).
@@ -41,6 +41,8 @@ class RegisterIn(BaseModel):
 class AccountPatch(BaseModel):
     locale: Locale | None = None
     timezone: str | None = Field(default=None, max_length=64)
+    # Days without wearing before an available item shows as unworn (PRD W10); 0 turns it off.
+    unworn_days: int | None = Field(default=None, ge=0, le=unworn.MAX_DAYS)
 
     _tz = field_validator("timezone")(_check_timezone)
 
@@ -87,6 +89,7 @@ class UserOut(BaseModel):
     email: str
     locale: str
     timezone: str
+    unworn_days: int
     account_type: str
 
 
@@ -284,6 +287,9 @@ class DashboardOut(BaseModel):
     colors: dict[str, int]
     worn_this_month: int
     usage_ratio: float | None
+    # Available items not worn for the account's unworn_days or more (PRD W10); 0 when it is off.
+    unworn_items: int = 0
+    unworn_days: int = unworn.DEFAULT_DAYS
 
 
 class ItemPatchOut(ItemOut):
@@ -297,6 +303,7 @@ class SettingsOut(BaseModel):
 
     locale: Locale
     timezone: str
+    unworn_days: int = unworn.DEFAULT_DAYS
     version: str
 
 

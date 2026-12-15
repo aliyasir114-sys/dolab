@@ -182,6 +182,26 @@ class Strings {
   String bodyShapeName(String code) => get('body.$code');
   String faceShapeName(String code) => get('face.$code');
 
+  String get unwornFilter => get('unwornFilter');
+  String get unwornShow => get('unwornShow');
+  String get unwornSetting => get('unwornSetting');
+  String get unwornHint => get('unwornHint');
+  String unwornNote(int items, int days) =>
+      get('unwornNote').replaceAll('{items}', count(items)).replaceAll('{days}', daysCount(days));
+  String emptyUnworn(int days) => get('emptyUnworn').replaceAll('{days}', daysCount(days));
+
+  /// A period in days, with the Arabic number forms of the website; 0 turns the alert off.
+  String daysCount(int n) {
+    if (n == 0) return get('unwornOff');
+    if (!isArabic) return n == 1 ? '1 day' : '$n days';
+    if (n == 1) return 'يوم واحد';
+    if (n == 2) return 'يومان';
+    final rest = n % 100;
+    if (rest >= 3 && rest <= 10) return '$n أيام';
+    if (rest >= 11 && rest <= 99) return '$n يوماً';
+    return '$n يوم';
+  }
+
   /// "N items · M ready to wear", with the Arabic number forms of the website.
   String summary(int items, int available) =>
       get('summary').replaceAll('{items}', count(items)).replaceAll('{available}', '$available');
@@ -238,6 +258,13 @@ const _ar = <String, String>{
   'summary': '{items} في الدولاب · {available} متاحة للارتداء',
   'empty': 'دولابك فارغ. أضف القطع من الموقع الآن، ومن التطبيق في التحديث القادم.',
   'emptyFilter': 'لا قطع بهذه الحالة.',
+  'unwornFilter': 'لم تُلبس منذ مدة',
+  'unwornShow': 'اعرضها',
+  'unwornNote': '{items} متاحة لم تُلبس منذ {days} أو أكثر.',
+  'emptyUnworn': 'لا قطع متاحة لم تُلبس منذ {days}. أحسنت.',
+  'unwornSetting': 'تنبيه القطع غير المرتداة',
+  'unwornHint': 'تظهر القطعة المتاحة في قائمة «لم تُلبس منذ مدة» إذا لم تلبسها طوال هذه المدة.',
+  'unwornOff': 'أوقف التنبيه',
   'noMatch': 'لا قطع تطابق البحث.',
   'search': 'ابحث بالاسم أو النوع',
   'offlineCopy': 'لا اتصال: تعرض آخر نسخة محفوظة على جهازك.',
@@ -432,6 +459,13 @@ const _en = <String, String>{
   'summary': '{items} in the wardrobe · {available} ready to wear',
   'empty': 'Your wardrobe is empty. Add items on the website now, and in the app with the next update.',
   'emptyFilter': 'No items with this status.',
+  'unwornFilter': 'Not worn lately',
+  'unwornShow': 'Show them',
+  'unwornNote': '{items} available and not worn for {days} or more.',
+  'emptyUnworn': 'No available item has gone {days} without being worn. Well done.',
+  'unwornSetting': 'Unworn item alert',
+  'unwornHint': 'Available items not worn for this long show under “Not worn lately”.',
+  'unwornOff': 'Turn the alert off',
   'noMatch': 'No items match your search.',
   'search': 'Search by name or type',
   'offlineCopy': 'Offline: showing the copy saved on your device.',

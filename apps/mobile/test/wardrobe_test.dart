@@ -97,4 +97,38 @@ void main() {
     expect(await store.cursor(), isNull);
     expect(find.byKey(const Key('submit')), findsOneWidget);
   });
+  testWidgets('items not worn lately get a note and their own filter', (tester) async {
+    await open(tester, FakeServer()..json('GET /v1/sync', 200, page([
+      change(1, 'settings', {'locale': 'en', 'timezone': 'UTC', 'version': '0.1', 'unworn_days': 30}),
+      change(2, 'item', itemJson('a', 'White shirt', added: '2026-09-01T10:00:00Z', worn: '2026-11-01')),
+      change(3, 'item', itemJson('b', 'Black jalabiya', added: '2026-09-01T10:00:00Z', status: 'laundry')),
+      change(4, 'item', itemJson('c', 'Shoes', added: '2026-12-10T10:00:00Z')),
+    ], 'c4')));
+    expect(find.text('1 item available and not worn for 30 days or more.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('unworn-show')));
+    await tester.pumpAndSettle();
+    expect(find.text('White shirt'), findsOneWidget);
+    expect(find.text('Shoes'), findsNothing);
+    expect(find.text('Black jalabiya'), findsNothing);
+    expect(find.byKey(const Key('unworn-note')), findsNothing);
+    await tester.tap(find.byKey(const Key('filter-all')));
+    await tester.pumpAndSettle();
+    expect(find.text('Shoes'), findsOneWidget);
+  });
+
+  testWidgets('with the alert off there is no note and no filter', (tester) async {
+    await open(tester, FakeServer()..json('GET /v1/sync', 200, page([
+      change(1, 'settings', {'locale': 'en', 'timezone': 'UTC', 'version': '0.1', 'unworn_days': 0}),
+      change(2, 'item', itemJson('a', 'White shirt', added: '2026-01-01T10:00:00Z')),
+    ], 'c2')));
+    expect(find.byKey(const Key('unworn-note')), findsNothing);
+    expect(find.byKey(const Key('filter-unworn')), findsNothing);
+  });
+
+  testWidgets('the filter says so when every available item was worn lately', (tester) async {
+    await open(tester, FakeServer()..json('GET /v1/sync', 200, wardrobe));
+    await tester.tap(find.byKey(const Key('filter-unworn')));
+    await tester.pumpAndSettle();
+    expect(find.text('No available item has gone 60 days without being worn. Well done.'), findsOneWidget);
+  });
 }

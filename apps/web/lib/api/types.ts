@@ -17,6 +17,8 @@ export type User = {
   email: string;
   locale: Locale;
   timezone: string;
+  /** Days without wearing before an available item shows as unworn (PRD W10); 0: never. */
+  unworn_days: number;
   account_type: string;
 };
 
@@ -144,4 +146,7 @@ export type Dashboard = {
   /** Active items worn at least once this month (in the user's time zone). */
   worn_this_month: number;
   usage_ratio: number | null;
+  /** Available items not worn for `unworn_days` or more (PRD W10); 0 when that setting is 0. */
+  unworn_items: number;
+  unworn_days: number;
 };

@@ -5,10 +5,16 @@ export type ItemPage = { items: Item[]; total: number };
 
 export async function listItems(
   api: ApiClient,
-  filter: { status?: ItemStatus; limit?: number; offset?: number } = {},
+  filter: { status?: ItemStatus; unworn?: boolean; limit?: number; offset?: number } = {},
 ): Promise<ItemPage> {
   const { data, headers } = await api.request<Item[]>("GET", "/items", {
-    query: { status: filter.status, limit: filter.limit ?? 50, offset: filter.offset ?? 0 },
+    query: {
+      status: filter.status,
+      // Available items not worn for the account's unworn_days or more (PRD W10).
+      unworn: filter.unworn ? "true" : undefined,
+      limit: filter.limit ?? 50,
+      offset: filter.offset ?? 0,
+    },
   });
   // Readable cross-origin only because the API exposes it (CORS expose_headers). If it is ever
   // missing, do not read it as 0.

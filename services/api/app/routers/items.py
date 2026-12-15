@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
-from .. import clock, idempotency, item_version, sync
+from .. import clock, idempotency, item_version, sync, unworn
 from ..deps import CurrentUser, Db
 from ..models import DonationItem, Item, ItemPhoto, ItemStatusChange, Tombstone, WearLog, new_id
 from ..schemas import FieldConflict, ItemIn, ItemOut, ItemPatch, ItemPatchOut, ItemStatus, WearIn
@@ -46,10 +46,13 @@ def list_items(
     status_filter: Annotated[ItemStatus | None, Query(alias="status")] = None,
     category: str | None = None,
     color: str | None = None,
+    unworn_only: Annotated[bool, Query(alias="unworn")] = False,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[ItemOut]:
-    """List the user's items, oldest first. The total is returned in the X-Total-Count header."""
+    """List the user's items, oldest first. The total is returned in the X-Total-Count header.
+    With `unworn=true`, only the unworn ones among them (PRD W10; app.unworn): available items not
+    worn for the account's unworn_days or more, none when that setting is 0."""
     conditions = [Item.user_id == user.id]
     if status_filter is not None:
         conditions.append(Item.status == status_filter)
@@ -57,6 +60,14 @@ def list_items(
         conditions.append(Item.category == category)
     if color is not None:
         conditions.append(Item.primary_color == color)
+    if unworn_only:
+        today = clock.today_in(user.timezone)
+        candidates = db.scalars(select(Item).where(*conditions)
+                                .order_by(Item.added_at, Item.id))
+        found = [item for item in candidates if unworn.is_unworn(
+            item.status, item.last_worn_at, item.added_at, user.timezone, user.unworn_days, today)]
+        response.headers["X-Total-Count"] = str(len(found))
+        return items_out(db, found[offset:offset + limit])
     total = db.scalar(select(func.count()).select_from(Item).where(*conditions))
     response.headers["X-Total-Count"] = str(total)
     query = select(Item).where(*conditions).order_by(Item.added_at, Item.id).limit(limit).offset(offset)
