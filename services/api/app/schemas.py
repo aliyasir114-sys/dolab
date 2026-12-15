@@ -450,6 +450,12 @@ class ListingPhotoOut(BaseModel):
     thumb_url: str
 
 
+class MarketStatusOut(BaseModel):
+    """Whether the market is open, and whether this account may review its listings."""
+    open: bool
+    reviewer: bool
+
+
 class ListingOut(BaseModel):
     """A listing. Others see only published listings, without anything about the seller but
     mine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason

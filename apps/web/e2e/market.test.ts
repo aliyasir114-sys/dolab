@@ -22,7 +22,7 @@ async function newPage(): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   page.on("console", (m) => {
-    if (m.type() === "error" && !m.text().includes("403")) problems.push(`console: ${m.text()}`);
+    if (m.type() === "error") problems.push(`console: ${m.text()}`);
   });
   page.on("pageerror", (e) => problems.push(`script: ${e.message}`));
   return { context, page };

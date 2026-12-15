@@ -64,14 +64,11 @@ export type ListingSearch = {
 export const PAGE_SIZE = 24;
 
 /** True when the market answers; false when the server keeps it closed (404). */
-export async function marketOpen(api: ApiClient): Promise<boolean> {
-  try {
-    await api.request<unknown>("GET", "/listings/mine");
-    return true;
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 404) return false;
-    throw e;
-  }
+export type MarketStatus = { open: boolean; reviewer: boolean };
+
+/** Whether the market is open and this account reviews it. Answers even while the market is closed. */
+export async function marketStatus(api: ApiClient): Promise<MarketStatus> {
+  return (await api.request<MarketStatus>("GET", "/market")).data;
 }
 
 export async function searchListings(api: ApiClient, search: ListingSearch): Promise<{ listings: Listing[]; total: number }> {

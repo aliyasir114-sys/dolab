@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useApp } from "../../../components/app-context.tsx";
 import { ListingCard } from "../../../components/listing-card.tsx";
-import { Shell } from "../../../components/shell.tsx";
+import { Shell, useMarket } from "../../../components/shell.tsx";
 import { Field, FormError, SelectField, generalError } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
@@ -29,7 +29,7 @@ export default function MarketPage() {
   const [error, setError] = useState("");
   const [priceError, setPriceError] = useState("");
   const [busy, setBusy] = useState(false);
-  // How many listings wait for review, for market reviewers only (everyone else gets a 403).
+  // How many listings wait for review, for market reviewers only.
   const [waiting, setWaiting] = useState<number | null>(null);
 
   const load = useCallback(async (which: ListingSearch, offset: number) => {
@@ -52,10 +52,12 @@ export default function MarketPage() {
     if (ready) void load(search, 0);
   }, [ready, load, search]);
 
+  // Only reviewers ask for the queue, so nobody else gets a refused request.
+  const { reviewer } = useMarket(ready);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !reviewer) return;
     reviewQueue(api).then((queue) => setWaiting(queue.length), () => setWaiting(null));
-  }, [ready, api]);
+  }, [ready, reviewer, api]);
 
   function submit(event: FormEvent) {
     event.preventDefault();

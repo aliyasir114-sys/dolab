@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { marketOpen } from "../lib/api/market.ts";
+import { marketStatus, type MarketStatus } from "../lib/api/market.ts";
 import { useApp } from "./app-context.tsx";
 import { Logo } from "./logo.tsx";
 
@@ -16,20 +16,21 @@ function otherLanguageHref(pathname: string, locale: string): string {
 
 // Whether the server has opened the market (phase 4): asked once per page load, and the market
 // shows only when it has. Until then the market is not mentioned anywhere.
-let marketKnown: boolean | null = null;
-let marketAsking: Promise<boolean> | null = null;
+const CLOSED: MarketStatus = { open: false, reviewer: false };
+let marketKnown: MarketStatus | null = null;
+let marketAsking: Promise<MarketStatus> | null = null;
 
-export function useMarketOpen(enabled = true): boolean {
+export function useMarket(enabled = true): MarketStatus {
   const { api } = useApp();
-  const [open, setOpen] = useState(marketKnown === true);
+  const [known, setKnown] = useState<MarketStatus>(marketKnown ?? CLOSED);
   useEffect(() => {
     if (!enabled) return;
     if (marketKnown !== null) {
-      setOpen(marketKnown);
+      setKnown(marketKnown);
       return;
     }
     let live = true;
-    marketAsking ??= marketOpen(api).then(
+    marketAsking ??= marketStatus(api).then(
       (answer) => {
         marketKnown = answer;
         return answer;
@@ -39,12 +40,16 @@ export function useMarketOpen(enabled = true): boolean {
         throw error;
       },
     );
-    marketAsking.then((answer) => live && setOpen(answer), () => undefined);
+    marketAsking.then((answer) => live && setKnown(answer), () => undefined);
     return () => {
       live = false;
     };
   }, [api, enabled]);
-  return open;
+  return known;
+}
+
+export function useMarketOpen(enabled = true): boolean {
+  return useMarket(enabled).open;
 }
 
 export function Shell({ children, signedIn = false }: { children: ReactNode; signedIn?: boolean }) {
