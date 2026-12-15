@@ -81,6 +81,10 @@ TABLES = {
     "idempotency_keys": {APP: _APPEND},
     # Migration 0017 (phase 3): outfits turned down in the stylist; go with the account.
     "outfit_dismissals": {APP: _APPEND},
+    # Migration 0018 (phase 4): market listings move through their steps and are never deleted by
+    # the API; their steps are only added. Both go with the item or the account.
+    "listings": {APP: {"SELECT", "INSERT", "UPDATE"}},
+    "listing_reviews": {APP: {"SELECT", "INSERT"}},
     # Migration bookkeeping: owner only.
     "alembic_version": {},
 }

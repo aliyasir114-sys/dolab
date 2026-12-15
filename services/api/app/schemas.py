@@ -3,7 +3,7 @@ from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
 from . import clock, unworn
 
@@ -414,3 +414,81 @@ class SyncPage(BaseModel):
     # Keep it with the changes applied (in the same local transaction), and send it next time.
     next_cursor: str
     has_more: bool
+
+
+# The market (phase 4, docs/proposals/phase-4-market.md).
+ListingKind = Literal["new", "used", "heritage"]
+ReviewStatus = Literal["uploaded", "auto_checked", "content_reviewed", "seller_confirmed", "published",
+                       "rejected", "withdrawn"]
+
+
+class ListingIn(BaseModel):
+    """A listing made from one of the person's wardrobe items (M5). The price is in the seller's
+    currency (M8)."""
+
+    item_id: str
+    title: str = Field(min_length=1, max_length=80)
+    description: str | None = Field(default=None, max_length=500)
+    price: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+    currency: str
+    size: str | None = Field(default=None, max_length=20)
+    kind: ListingKind
+
+    _currency = field_validator("currency")(_clean_currency)
+
+    @field_validator("title", "description", "size", mode="before")
+    @classmethod
+    def _strip(cls, value: object) -> object:
+        # Surrounding spaces go; a blank title is then refused, a blank description or size is none.
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
+
+
+class ListingPhotoOut(BaseModel):
+    url: str
+    thumb_url: str
+
+
+class MarketStatusOut(BaseModel):
+    """Whether the market is open, and whether this account may review its listings."""
+    open: bool
+    reviewer: bool
+
+
+class ListingOut(BaseModel):
+    """A listing. Others see only published listings, without anything about the seller but
+    mine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason
+    are filled; a reviewer sees them too."""
+
+    id: str
+    title: str
+    description: str | None
+    price: Decimal
+    currency: str
+    size: str | None
+    kind: ListingKind
+    type: str
+    colour: str | None
+    photos: list[ListingPhotoOut]
+    published_at: datetime | None
+    mine: bool
+    item_id: str | None = None
+    review_status: ReviewStatus | None = None
+    reject_reason: str | None = None
+    created_at: datetime | None = None
+
+
+class ReviewIn(BaseModel):
+    """A reviewer's content review (M3, step 3). A rejection says why; the seller sees it."""
+
+    result: Literal["approve", "reject"]
+    reason: str | None = Field(default=None, max_length=200)
+
+    @model_validator(mode="after")
+    def _reason_on_reject(self) -> "ReviewIn":
+        if self.reason is not None:
+            self.reason = self.reason.strip() or None
+        if self.result == "reject" and not self.reason:
+            raise ValueError("a rejection needs a reason")
+        return self

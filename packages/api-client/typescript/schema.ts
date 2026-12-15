@@ -137,9 +137,51 @@ export type ItemPatchOut = {
   wear_count: number;
 };
 
+/** A listing made from one of the person's wardrobe items (M5). The price is in the seller's currency (M8). */
+export type ListingIn = {
+  currency: string;
+  description?: string | null;
+  item_id: string;
+  kind: "new" | "used" | "heritage";
+  price: number | string;
+  size?: string | null;
+  title: string;
+};
+
+/** A listing. Others see only published listings, without anything about the seller but mine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason are filled; a reviewer sees them too. */
+export type ListingOut = {
+  colour: string | null;
+  created_at?: string | null;
+  currency: string;
+  description: string | null;
+  id: string;
+  item_id?: string | null;
+  kind: "new" | "used" | "heritage";
+  mine: boolean;
+  photos: ListingPhotoOut[];
+  price: string;
+  published_at: string | null;
+  reject_reason?: string | null;
+  review_status?: "uploaded" | "auto_checked" | "content_reviewed" | "seller_confirmed" | "published" | "rejected" | "withdrawn" | null;
+  size: string | null;
+  title: string;
+  type: string;
+};
+
+export type ListingPhotoOut = {
+  thumb_url: string;
+  url: string;
+};
+
 export type LoginIn = {
   email: string;
   password: string;
+};
+
+/** Whether the market is open, and whether this account may review its listings. */
+export type MarketStatusOut = {
+  open: boolean;
+  reviewer: boolean;
 };
 
 /** An outfit's items, as the stylist suggested them, worn today (S4). */
@@ -226,6 +268,12 @@ export type RegisterIn = {
 export type ResetPasswordIn = {
   new_password: string;
   token: string;
+};
+
+/** A reviewer's content review (M3, step 3). A rejection says why; the seller sees it. */
+export type ReviewIn = {
+  reason?: string | null;
+  result: "approve" | "reject";
 };
 
 /** The account's settings and their version ("<generation>.<counter>"; decision D-Q4). */
@@ -332,6 +380,12 @@ export type Paths = {
   "/health": {
     get: { answer: Record<string, string | number> };
   };
+  "/v1/admin/reviews": {
+    get: { answer: ListingOut[] };
+  };
+  "/v1/admin/reviews/{listing_id}": {
+    post: { body: ReviewIn; answer: ListingOut };
+  };
   "/v1/auth/login": {
     post: { body: LoginIn; answer: TokenOut };
   };
@@ -375,6 +429,25 @@ export type Paths = {
   };
   "/v1/items/{item_id}/wear": {
     post: { body: WearIn | null; answer: ItemOut };
+  };
+  "/v1/listings": {
+    get: { query: { q?: string | null; type?: string | null; colour?: string | null; size?: string | null; kind?: "new" | "used" | "heritage" | null; currency?: string | null; price_min?: number | string | null; price_max?: number | string | null; offset?: number; limit?: number }; answer: ListingOut[] };
+    post: { body: ListingIn; answer: ListingOut };
+  };
+  "/v1/listings/mine": {
+    get: { answer: ListingOut[] };
+  };
+  "/v1/listings/{listing_id}": {
+    get: { answer: ListingOut };
+  };
+  "/v1/listings/{listing_id}/confirm": {
+    post: { answer: ListingOut };
+  };
+  "/v1/listings/{listing_id}/withdraw": {
+    post: { answer: ListingOut };
+  };
+  "/v1/market": {
+    get: { answer: MarketStatusOut };
   };
   "/v1/me": {
     get: { answer: UserOut };
