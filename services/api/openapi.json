@@ -175,7 +175,7 @@
         "type": "object"
       },
       "ConversationOut": {
-        "description": "A conversation as one side sees it. role is this person's side (buyer or seller); the\nother side is only «the seller» or «the buyer» (D4-Q5). listing_id is empty once the listing\nis gone. open says whether messages can still be sent: while the listing is published.",
+        "description": "A conversation as one side sees it. role is this person's side (buyer or seller); the\nother side is only «the seller» or «the buyer» (D4-Q5). listing_id is empty once the listing\nis gone. open says whether messages can still be sent: while the listing is published or\nreserved.",
         "properties": {
           "created_at": {
             "format": "date-time",
@@ -891,7 +891,8 @@
                   "stored",
                   "for_sale",
                   "donated",
-                  "lost"
+                  "lost",
+                  "sold"
                 ],
                 "type": "string"
               },
@@ -1149,7 +1150,7 @@
         "type": "object"
       },
       "ListingOut": {
-        "description": "A listing. Others see only published listings, without anything about the seller but\nmine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason\nare filled; a reviewer sees them too.",
+        "description": "A listing. Others see only published (or reserved) listings, without anything about the seller but\nmine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason\nare filled; a reviewer sees them too.",
         "properties": {
           "colour": {
             "anyOf": [
@@ -1251,6 +1252,11 @@
             ],
             "title": "Reject Reason"
           },
+          "reserved": {
+            "default": false,
+            "title": "Reserved",
+            "type": "boolean"
+          },
           "review_status": {
             "anyOf": [
               {
@@ -1260,6 +1266,8 @@
                   "content_reviewed",
                   "seller_confirmed",
                   "published",
+                  "reserved",
+                  "sold",
                   "rejected",
                   "withdrawn"
                 ],
@@ -1408,6 +1416,134 @@
           "created_at"
         ],
         "title": "MessageOut",
+        "type": "object"
+      },
+      "OrderIn": {
+        "description": "The buyer asks to buy a published listing (M6), with an optional note for the seller.\nPayment and handover are agreed between them, outside the app.",
+        "properties": {
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "listing_id"
+        ],
+        "title": "OrderIn",
+        "type": "object"
+      },
+      "OrderOut": {
+        "description": "An order as one side sees it. role is this person's side; nothing about the other is shown.\ntitle, price and currency are the listing's when the order was made. listing_id is empty once\nthe listing is gone. cancelled_by says which side cancelled a cancelled order.",
+        "properties": {
+          "cancelled_by": {
+            "anyOf": [
+              {
+                "enum": [
+                  "buyer",
+                  "seller"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled By"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "listing_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "price": {
+            "title": "Price",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "accepted",
+              "declined",
+              "cancelled",
+              "completed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "listing_id",
+          "title",
+          "price",
+          "currency",
+          "note",
+          "status",
+          "role",
+          "cancelled_by",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "OrderOut",
         "type": "object"
       },
       "OutfitIn": {
@@ -3265,7 +3401,8 @@
                     "stored",
                     "for_sale",
                     "donated",
-                    "lost"
+                    "lost",
+                    "sold"
                   ],
                   "type": "string"
                 },
@@ -4224,7 +4361,7 @@
     },
     "/v1/listings/{listing_id}/withdraw": {
       "post": {
-        "description": "The seller takes the listing down at any step before it ended. Its item is available again.",
+        "description": "The seller takes the listing down at any step before it ended, reserved included. Its item is\navailable again, and its open orders are cancelled by the seller.",
         "operationId": "withdraw_listing_v1_listings__listing_id__withdraw_post",
         "parameters": [
           {
@@ -4735,6 +4872,392 @@
         "summary": "Get Media",
         "tags": [
           "photos"
+        ]
+      }
+    },
+    "/v1/orders": {
+      "get": {
+        "description": "The person's orders as buyer, seller or both, latest change first; with listing_id, only\nthose on that listing. X-Total-Count gives the number found.",
+        "operationId": "my_orders_v1_orders_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "buyer",
+                    "seller"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "in": "query",
+            "name": "listing_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Listing Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrderOut"
+                  },
+                  "title": "Response My Orders V1 Orders Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Orders",
+        "tags": [
+          "market"
+        ]
+      },
+      "post": {
+        "description": "The buyer asks to buy a published listing. 404 if it is not to be seen, 409 on the person's\nown listing, on a reserved one, or when this buyer already has an open order on it.",
+        "operationId": "request_order_v1_orders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Order",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/orders/{order_id}": {
+      "get": {
+        "operationId": "get_order_v1_orders__order_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Order",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/orders/{order_id}/accept": {
+      "post": {
+        "description": "The seller accepts one request. The listing is reserved: it leaves search, and the other\nrequests wait. 409 if the listing is not published (already reserved, or ended).",
+        "operationId": "accept_order_v1_orders__order_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Order",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/orders/{order_id}/cancel": {
+      "post": {
+        "description": "Either side calls off an order before it completes. An accepted order's listing is\npublished again.",
+        "operationId": "cancel_order_v1_orders__order_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Order",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/orders/{order_id}/complete": {
+      "post": {
+        "description": "The seller says the item was handed over. The listing and its item are sold (the item stays\nin the wardrobe's history until its owner deletes it), and every other waiting request is\ndeclined.",
+        "operationId": "complete_order_v1_orders__order_id__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Complete Order",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/orders/{order_id}/decline": {
+      "post": {
+        "description": "The seller turns a request down.",
+        "operationId": "decline_order_v1_orders__order_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline Order",
+        "tags": [
+          "market"
         ]
       }
     },

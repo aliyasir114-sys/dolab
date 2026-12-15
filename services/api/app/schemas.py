@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validat
 
 from . import clock, unworn
 
-ItemStatus = Literal["available", "laundry", "repair", "stored", "for_sale", "donated", "lost"]
+ItemStatus = Literal["available", "laundry", "repair", "stored", "for_sale", "donated", "lost", "sold"]
 # Statuses an item may be created with (see transitions.CREATABLE).
 CreatableStatus = Literal["available", "laundry", "repair", "stored", "lost"]
 Locale = Literal["ar", "en"]
@@ -419,7 +419,7 @@ class SyncPage(BaseModel):
 # The market (phase 4, docs/proposals/phase-4-market.md).
 ListingKind = Literal["new", "used", "heritage"]
 ReviewStatus = Literal["uploaded", "auto_checked", "content_reviewed", "seller_confirmed", "published",
-                       "rejected", "withdrawn"]
+                       "reserved", "sold", "rejected", "withdrawn"]
 
 
 class ListingIn(BaseModel):
@@ -457,7 +457,7 @@ class MarketStatusOut(BaseModel):
 
 
 class ListingOut(BaseModel):
-    """A listing. Others see only published listings, without anything about the seller but
+    """A listing. Others see only published (or reserved) listings, without anything about the seller but
     mine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason
     are filled; a reviewer sees them too."""
 
@@ -473,6 +473,8 @@ class ListingOut(BaseModel):
     photos: list[ListingPhotoOut]
     published_at: datetime | None
     mine: bool
+    # An order has been accepted (phase 4d): hidden from search, waiting for the sale to complete.
+    reserved: bool = False
     item_id: str | None = None
     review_status: ReviewStatus | None = None
     reject_reason: str | None = None
@@ -533,7 +535,8 @@ class MessageOut(BaseModel):
 class ConversationOut(BaseModel):
     """A conversation as one side sees it. role is this person's side (buyer or seller); the
     other side is only «the seller» or «the buyer» (D4-Q5). listing_id is empty once the listing
-    is gone. open says whether messages can still be sent: while the listing is published."""
+    is gone. open says whether messages can still be sent: while the listing is published or
+    reserved."""
 
     id: str
     listing_id: str | None
@@ -556,3 +559,39 @@ class UnreadOut(BaseModel):
     """Unread messages across every conversation, for a badge."""
 
     unread: int
+
+
+OrderStatus = Literal["requested", "accepted", "declined", "cancelled", "completed"]
+
+
+class OrderIn(BaseModel):
+    """The buyer asks to buy a published listing (M6), with an optional note for the seller.
+    Payment and handover are agreed between them, outside the app."""
+
+    listing_id: str
+    note: str | None = Field(default=None, max_length=300)
+
+    @field_validator("note", mode="before")
+    @classmethod
+    def _strip(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
+
+
+class OrderOut(BaseModel):
+    """An order as one side sees it. role is this person's side; nothing about the other is shown.
+    title, price and currency are the listing's when the order was made. listing_id is empty once
+    the listing is gone. cancelled_by says which side cancelled a cancelled order."""
+
+    id: str
+    listing_id: str | None
+    title: str
+    price: Decimal
+    currency: str
+    note: str | None
+    status: OrderStatus
+    role: Literal["buyer", "seller"]
+    cancelled_by: Literal["buyer", "seller"] | None
+    created_at: datetime
+    updated_at: datetime

@@ -34,7 +34,7 @@ export type ConversationDetailOut = {
   unread: number;
 };
 
-/** A conversation as one side sees it. role is this person's side (buyer or seller); the other side is only «the seller» or «the buyer» (D4-Q5). listing_id is empty once the listing is gone. open says whether messages can still be sent: while the listing is published. */
+/** A conversation as one side sees it. role is this person's side (buyer or seller); the other side is only «the seller» or «the buyer» (D4-Q5). listing_id is empty once the listing is gone. open says whether messages can still be sent: while the listing is published or reserved. */
 export type ConversationOut = {
   created_at: string;
   id: string;
@@ -144,7 +144,7 @@ export type ItemPatch = {
   purchase_date?: string | null;
   purchase_price?: number | string | null;
   secondary_colors?: string[] | null;
-  status?: "available" | "laundry" | "repair" | "stored" | "for_sale" | "donated" | "lost" | null;
+  status?: "available" | "laundry" | "repair" | "stored" | "for_sale" | "donated" | "lost" | "sold" | null;
 };
 
 /** The item after a PATCH, and the fields where it replaced another write's value. */
@@ -181,7 +181,7 @@ export type ListingIn = {
   title: string;
 };
 
-/** A listing. Others see only published listings, without anything about the seller but mine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason are filled; a reviewer sees them too. */
+/** A listing. Others see only published (or reserved) listings, without anything about the seller but mine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason are filled; a reviewer sees them too. */
 export type ListingOut = {
   colour: string | null;
   created_at?: string | null;
@@ -195,7 +195,8 @@ export type ListingOut = {
   price: string;
   published_at: string | null;
   reject_reason?: string | null;
-  review_status?: "uploaded" | "auto_checked" | "content_reviewed" | "seller_confirmed" | "published" | "rejected" | "withdrawn" | null;
+  reserved?: boolean;
+  review_status?: "uploaded" | "auto_checked" | "content_reviewed" | "seller_confirmed" | "published" | "reserved" | "sold" | "rejected" | "withdrawn" | null;
   size: string | null;
   title: string;
   type: string;
@@ -227,6 +228,27 @@ export type MessageOut = {
   created_at: string;
   mine: boolean;
   n: number;
+};
+
+/** The buyer asks to buy a published listing (M6), with an optional note for the seller. Payment and handover are agreed between them, outside the app. */
+export type OrderIn = {
+  listing_id: string;
+  note?: string | null;
+};
+
+/** An order as one side sees it. role is this person's side; nothing about the other is shown. title, price and currency are the listing's when the order was made. listing_id is empty once the listing is gone. cancelled_by says which side cancelled a cancelled order. */
+export type OrderOut = {
+  cancelled_by: "buyer" | "seller" | null;
+  created_at: string;
+  currency: string;
+  id: string;
+  listing_id: string | null;
+  note: string | null;
+  price: string;
+  role: "buyer" | "seller";
+  status: "requested" | "accepted" | "declined" | "cancelled" | "completed";
+  title: string;
+  updated_at: string;
 };
 
 /** An outfit's items, as the stylist suggested them, worn today (S4). */
@@ -480,7 +502,7 @@ export type Paths = {
     post: { body: DonationIn; answer: DonationOut };
   };
   "/v1/items": {
-    get: { query: { status?: "available" | "laundry" | "repair" | "stored" | "for_sale" | "donated" | "lost" | null; category?: string | null; color?: string | null; unworn?: boolean; limit?: number; offset?: number }; answer: ItemOut[] };
+    get: { query: { status?: "available" | "laundry" | "repair" | "stored" | "for_sale" | "donated" | "lost" | "sold" | null; category?: string | null; color?: string | null; unworn?: boolean; limit?: number; offset?: number }; answer: ItemOut[] };
     post: { body: ItemIn; answer: ItemOut };
   };
   "/v1/items/{item_id}": {
@@ -548,6 +570,25 @@ export type Paths = {
   };
   "/v1/media/{photo_id}/{variant}": {
     get: { query: { exp: number; sig: string }; answer: void };
+  };
+  "/v1/orders": {
+    get: { query: { role?: "buyer" | "seller" | null; listing_id?: string | null; offset?: number; limit?: number }; answer: OrderOut[] };
+    post: { body: OrderIn; answer: OrderOut };
+  };
+  "/v1/orders/{order_id}": {
+    get: { answer: OrderOut };
+  };
+  "/v1/orders/{order_id}/accept": {
+    post: { answer: OrderOut };
+  };
+  "/v1/orders/{order_id}/cancel": {
+    post: { answer: OrderOut };
+  };
+  "/v1/orders/{order_id}/complete": {
+    post: { answer: OrderOut };
+  };
+  "/v1/orders/{order_id}/decline": {
+    post: { answer: OrderOut };
   };
   "/v1/outfits/dismiss": {
     post: { body: DismissIn; answer: void };

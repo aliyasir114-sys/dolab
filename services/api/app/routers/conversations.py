@@ -4,7 +4,8 @@ docs/proposals/phase-4-market.md). Closed, every path 404, unless the server ope
 - The buyer starts one from a published listing, with a first message; one per listing and
   buyer. The seller answers but never starts one.
 - Text only, up to 1000 characters. Neither side sees anything about the other (D4-Q5).
-- Messages can be sent while the listing is published; afterwards the conversation stays to read.
+- Messages can be sent while the listing is published or reserved (an accepted order not yet
+  completed); afterwards the conversation stays to read.
 - Limits per account: 30 messages an hour and 10 new conversations a day (429 with Retry-After).
   They are counted from the messages and conversations themselves, under the account's row lock,
   so requests sent together cannot pass them together. (The shared rate-limit table keeps its
@@ -30,8 +31,9 @@ PAGE = 50
 MESSAGES_PAGE = 200
 MESSAGES_PER_HOUR = 30
 CONVERSATIONS_PER_DAY = 10
-# A listing in one of these steps can still be written about.
-WRITABLE = ("published",)
+# A listing in one of these steps can still be written about: published, or reserved by an
+# accepted order that has not completed.
+WRITABLE = market.VISIBLE
 
 
 def _side(conversation: Conversation, user: User) -> str:

@@ -6,7 +6,8 @@ import type { ItemStatus } from "./api/types.ts";
  * still shown if they ever differ.
  *   available, laundry, repair, stored -> any other of these, or lost
  *   lost -> available
- *   donated, for_sale -> none here (a donation is cancelled, a listing ended, elsewhere)
+ *   donated, for_sale, sold -> none here (a donation is cancelled, a listing ended, elsewhere; a
+ *   sold item stays sold)
  */
 const EDITABLE: ItemStatus[] = ["available", "laundry", "repair", "stored"];
 

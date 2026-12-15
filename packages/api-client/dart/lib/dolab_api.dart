@@ -153,7 +153,7 @@ class ConversationDetailOut {
 /// A conversation as one side sees it
 /// role is this person's side (buyer or seller); the other side is only «the seller» or «the buyer» (D4-Q5)
 /// listing_id is empty once the listing is gone
-/// open says whether messages can still be sent: while the listing is published.
+/// open says whether messages can still be sent: while the listing is published or reserved.
 class ConversationOut {
   const ConversationOut({
     required this.createdAt,
@@ -826,7 +826,7 @@ class ListingIn {
 }
 
 /// A listing
-/// Others see only published listings, without anything about the seller but mine=false
+/// Others see only published (or reserved) listings, without anything about the seller but mine=false
 /// On the seller's own listings (mine=true) item_id, review_status and reject_reason are filled; a reviewer sees them too.
 class ListingOut {
   const ListingOut({
@@ -842,6 +842,7 @@ class ListingOut {
     required this.price,
     required this.publishedAt,
     this.rejectReason,
+    this.reserved,
     this.reviewStatus,
     required this.size,
     required this.title,
@@ -872,6 +873,8 @@ class ListingOut {
   final DateTime? publishedAt;
   /// JSON `reject_reason`.
   final String? rejectReason;
+  /// JSON `reserved`.
+  final bool? reserved;
   /// JSON `review_status`.
   final String? reviewStatus;
   /// JSON `size`.
@@ -894,6 +897,7 @@ class ListingOut {
         price: json["price"] as String,
         publishedAt: json["published_at"] == null ? null : DateTime.parse(json["published_at"] as String),
         rejectReason: json["reject_reason"] == null ? null : json["reject_reason"] as String,
+        reserved: json["reserved"] == null ? null : json["reserved"] as bool,
         reviewStatus: json["review_status"] == null ? null : json["review_status"] as String,
         size: json["size"] == null ? null : json["size"] as String,
         title: json["title"] as String,
@@ -913,6 +917,7 @@ class ListingOut {
         "price": price,
         if (publishedAt != null) "published_at": publishedAt!.toIso8601String(),
         if (rejectReason != null) "reject_reason": rejectReason!,
+        if (reserved != null) "reserved": reserved!,
         if (reviewStatus != null) "review_status": reviewStatus!,
         if (size != null) "size": size!,
         "title": title,
@@ -1035,6 +1040,102 @@ class MessageOut {
         "created_at": createdAt.toIso8601String(),
         "mine": mine,
         "n": n,
+      };
+}
+
+/// The buyer asks to buy a published listing (M6), with an optional note for the seller
+/// Payment and handover are agreed between them, outside the app.
+class OrderIn {
+  const OrderIn({
+    required this.listingId,
+    this.note,
+  });
+
+  /// JSON `listing_id`.
+  final String listingId;
+  /// JSON `note`.
+  final String? note;
+
+  factory OrderIn.fromJson(Map<String, dynamic> json) => OrderIn(
+        listingId: json["listing_id"] as String,
+        note: json["note"] == null ? null : json["note"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "listing_id": listingId,
+        if (note != null) "note": note!,
+      };
+}
+
+/// An order as one side sees it
+/// role is this person's side; nothing about the other is shown
+/// title, price and currency are the listing's when the order was made
+/// listing_id is empty once the listing is gone
+/// cancelled_by says which side cancelled a cancelled order.
+class OrderOut {
+  const OrderOut({
+    required this.cancelledBy,
+    required this.createdAt,
+    required this.currency,
+    required this.id,
+    required this.listingId,
+    required this.note,
+    required this.price,
+    required this.role,
+    required this.status,
+    required this.title,
+    required this.updatedAt,
+  });
+
+  /// JSON `cancelled_by`.
+  final String? cancelledBy;
+  /// JSON `created_at`.
+  final DateTime createdAt;
+  /// JSON `currency`.
+  final String currency;
+  /// JSON `id`.
+  final String id;
+  /// JSON `listing_id`.
+  final String? listingId;
+  /// JSON `note`.
+  final String? note;
+  /// JSON `price`.
+  final String price;
+  /// JSON `role`.
+  final String role;
+  /// JSON `status`.
+  final String status;
+  /// JSON `title`.
+  final String title;
+  /// JSON `updated_at`.
+  final DateTime updatedAt;
+
+  factory OrderOut.fromJson(Map<String, dynamic> json) => OrderOut(
+        cancelledBy: json["cancelled_by"] == null ? null : json["cancelled_by"] as String,
+        createdAt: DateTime.parse(json["created_at"] as String),
+        currency: json["currency"] as String,
+        id: json["id"] as String,
+        listingId: json["listing_id"] == null ? null : json["listing_id"] as String,
+        note: json["note"] == null ? null : json["note"] as String,
+        price: json["price"] as String,
+        role: json["role"] as String,
+        status: json["status"] as String,
+        title: json["title"] as String,
+        updatedAt: DateTime.parse(json["updated_at"] as String),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (cancelledBy != null) "cancelled_by": cancelledBy!,
+        "created_at": createdAt.toIso8601String(),
+        "currency": currency,
+        "id": id,
+        if (listingId != null) "listing_id": listingId!,
+        if (note != null) "note": note!,
+        "price": price,
+        "role": role,
+        "status": status,
+        "title": title,
+        "updated_at": updatedAt.toIso8601String(),
       };
 }
 
