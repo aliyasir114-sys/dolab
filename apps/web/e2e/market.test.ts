@@ -1,12 +1,14 @@
 // Phase 4, part 4b: an item goes from the wardrobe to the market through the full cycle (send,
 // automatic check, a reviewer's approval, the seller's confirmation), is found by search, and is
-// withdrawn (docs/proposals/phase-4-market.md). Runs against the real API with the market open
+// withdrawn. Part 4d: a buyer writes to the seller, reports the listing and orders it; the seller
+// answers, accepts and completes the sale; the buyer rates the seller
+// (docs/proposals/phase-4-market.md). Runs against the real API with the market open
 // and REVIEWER as its one reviewer (.github/workflows/web.yml).
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
-import { ar, en } from "../lib/i18n/messages.ts";
+import { ar, en, fill } from "../lib/i18n/messages.ts";
 
 const WEB = process.env.WEB_URL ?? "http://localhost:3000";
 const SHOTS = process.env.SHOTS_DIR ?? "e2e/shots";
@@ -25,6 +27,10 @@ async function newPage(): Promise<{ context: BrowserContext; page: Page }> {
     if (m.type() === "error") problems.push(`console: ${m.text()}`);
   });
   page.on("pageerror", (e) => problems.push(`script: ${e.message}`));
+  // Which request failed: the browser's console line does not say.
+  page.on("response", (r) => {
+    if (r.status() >= 400) problems.push(`http: ${r.request().method()} ${new URL(r.url()).pathname} ${r.status()}`);
+  });
   return { context, page };
 }
 
@@ -33,12 +39,18 @@ async function signUpOrIn(page: Page, email: string) {
   await page.getByRole("heading", { level: 1, name: ar.auth.signUpTitle }).waitFor();
   await page.fill("#email", email);
   await page.fill("#password", PASSWORD);
+  const before = problems.length;
   await page.click("button[type=submit]");
   const taken = page.getByText(ar.auth.emailTaken);
   const wardrobe = page.getByRole("heading", { level: 1, name: ar.wardrobe.title });
   await taken.or(wardrobe).first().waitFor();
   if (await taken.isVisible()) {
-    // The reviewer's account is shared by reruns against the same database.
+    // The reviewer's account is shared by the scenarios and by reruns against the same database, so
+    // the sign-up's 409 is expected here and is not a problem.
+    const expected = new Set(["http: POST /v1/auth/register 409",
+      "console: Failed to load resource: the server responded with a status of 409 (Conflict)"]);
+    const later = problems.splice(before);
+    problems.push(...later.filter((p) => !expected.has(p)));
     await page.goto(`${WEB}/ar/sign-in`);
     await page.fill("#email", email);
     await page.fill("#password", PASSWORD);
@@ -128,7 +140,7 @@ test("sell, review, confirm, find and withdraw a listing", async () => {
   await reviewer.screenshot({ path: `${SHOTS}/market-search-en.png`, fullPage: true });
   await card.click();
   await reviewer.getByRole("heading", { level: 1, name: TITLE }).waitFor();
-  await reviewer.getByText(en.market.contactSoon).waitFor();
+  await reviewer.getByRole("button", { name: en.market.buy, exact: true }).waitFor();
   assert.equal(await reviewer.getByRole("button", { name: en.market.withdraw }).count(), 0);
 
   // The seller withdraws it, and the item is available again.
@@ -138,6 +150,114 @@ test("sell, review, confirm, find and withdraw a listing", async () => {
   await seller.getByRole("status").getByText(ar.market.withdrawn).waitFor();
   await seller.goto(`${WEB}/ar/market/mine`);
   await seller.locator(".listing-card", { hasText: TITLE }).getByText(ar.market.steps.withdrawn).waitFor();
+
+  assert.deepEqual(problems, []);
+});
+
+/** Lists a new item, has the reviewer approve it and the seller confirm it; answers the listing's address. */
+async function publish(seller: Page, reviewer: Page, title: string): Promise<string> {
+  await seller.goto(`${WEB}/ar/wardrobe/new`);
+  await seller.getByRole("heading", { level: 1, name: ar.item.addTitle }).waitFor();
+  await seller.fill("#name", title);
+  await seller.fill("#category", "قميص");
+  await seller.click("button[type=submit]");
+  await seller.waitForURL(/\/ar\/wardrobe$/);
+  await seller.locator("a.item-link", { hasText: title }).click();
+  await seller.getByRole("heading", { level: 1, name: title }).waitFor();
+  await seller.getByRole("link", { name: ar.market.sell }).click();
+  await seller.getByRole("heading", { level: 1, name: ar.market.sellTitle }).waitFor();
+  await seller.fill("#title", title);
+  await seller.fill("#price", "900");
+  await seller.fill("#currency", "SSP");
+  await seller.getByRole("button", { name: ar.market.send }).click();
+  await seller.getByRole("heading", { level: 1, name: title }).waitFor();
+
+  await reviewer.goto(`${WEB}/ar/market/review`);
+  const row = reviewer.locator(".review-row", { hasText: title });
+  await row.getByRole("button", { name: ar.market.approve }).click();
+  await reviewer.getByRole("status").getByText(ar.market.approved).waitFor();
+
+  await seller.reload();
+  await seller.getByRole("button", { name: ar.market.confirm }).click();
+  await seller.getByText(ar.market.steps.published).waitFor();
+  return seller.url();
+}
+
+test("write to the seller, report, order, complete and rate", async () => {
+  const stamp = Date.now();
+  const title = `فستان ${stamp}`;
+  const { page: seller } = await newPage();
+  await signUpOrIn(seller, `e2e-seller-${stamp}@example.com`);
+  const { page: reviewer } = await newPage();
+  await signUpOrIn(reviewer, REVIEWER);
+  const listing = await publish(seller, reviewer, title);
+
+  // A buyer writes to the seller, reports the listing, and asks to buy it.
+  const { page: buyer } = await newPage();
+  await signUpOrIn(buyer, `e2e-buyer-${stamp}@example.com`);
+  await buyer.goto(listing);
+  await buyer.getByRole("heading", { level: 1, name: title }).waitFor();
+  await buyer.getByText(ar.market.noRatings).waitFor();
+  await buyer.getByRole("button", { name: ar.market.sendMessage, exact: true }).click();
+  await buyer.getByText(ar.market.messageRequired).waitFor();
+  await buyer.fill("#message", "هل المقاس مناسب لطول 170؟");
+  await buyer.getByRole("button", { name: ar.market.sendMessage, exact: true }).click();
+  await buyer.getByText(ar.market.messageSent).waitFor();
+
+  await buyer.locator(".listing-report summary").click();
+  await buyer.selectOption("#report-reason", "duplicate");
+  await buyer.getByRole("button", { name: ar.market.reportSend }).click();
+  await buyer.getByText(ar.market.reported).waitFor();
+
+  await buyer.fill("#note", "أستلمها يوم السبت");
+  await buyer.getByRole("button", { name: ar.market.buy, exact: true }).click();
+  await buyer.getByText(ar.market.ordered).waitFor();
+  await buyer.screenshot({ path: `${SHOTS}/market-buyer-ar.png`, fullPage: true });
+
+  // The reviewer keeps the listing.
+  await reviewer.goto(`${WEB}/ar/market/reports`);
+  await reviewer.getByRole("heading", { level: 1, name: ar.market.reports }).waitFor();
+  const report = reviewer.locator(".review-row", { hasText: title });
+  await report.getByText(fill(ar.market.reportOf, { reason: ar.market.reasons.duplicate })).waitFor();
+  await report.getByRole("button", { name: ar.market.dismiss }).click();
+  await reviewer.getByRole("status").getByText(ar.market.dismissed).waitFor();
+
+  // The seller reads the message and answers, in English.
+  await seller.goto(`${WEB}/en/market`);
+  await seller.getByRole("link", { name: fill(en.market.messagesLink, { count: 1 }) }).click();
+  await seller.locator(".conversation-row", { hasText: title }).click();
+  await seller.getByText("هل المقاس مناسب لطول 170؟").waitFor();
+  await seller.fill("#message", "Yes, it fits.");
+  await seller.getByRole("button", { name: en.market.sendMessage, exact: true }).click();
+  await seller.locator(".message[data-mine=true]", { hasText: "Yes, it fits." }).waitFor();
+  await seller.screenshot({ path: `${SHOTS}/market-conversation-en.png`, fullPage: true });
+
+  // The seller accepts the order, then completes the sale.
+  await seller.goto(`${WEB}/ar/market/orders`);
+  await seller.getByRole("button", { name: ar.market.selling }).click();
+  const order = seller.locator(".order-row", { hasText: title });
+  await order.getByText(fill(ar.market.orderNote, { note: "أستلمها يوم السبت" })).waitFor();
+  await order.getByRole("button", { name: ar.market.actions.accept }).click();
+  await seller.getByRole("status").getByText(ar.market.actionDone.accept).waitFor();
+  await order.getByRole("button", { name: ar.market.actions.complete }).click();
+  const dialog = seller.getByRole("dialog", { name: ar.market.completeTitle });
+  await dialog.getByRole("button", { name: ar.market.actions.complete }).click();
+  await seller.getByRole("status").getByText(ar.market.actionDone.complete).waitFor();
+  await order.getByText(ar.market.orderStates.completed).waitFor();
+  await seller.goto(`${WEB}/ar/market/mine`);
+  await seller.locator(".listing-card", { hasText: title }).getByText(ar.market.steps.sold).waitFor();
+
+  // The buyer rates the seller.
+  await buyer.goto(`${WEB}/ar/market/orders`);
+  const bought = buyer.locator(".order-row", { hasText: title });
+  await bought.getByText(ar.market.orderStates.completed).waitFor();
+  await bought.getByRole("button", { name: ar.market.saveRating }).click();
+  await bought.getByText(ar.market.starsNeeded).waitFor();
+  await bought.locator(".chip", { hasText: fill(ar.market.starsOf, { stars: 5 }) }).click();
+  await bought.getByRole("button", { name: ar.market.saveRating }).click();
+  await bought.getByText(ar.market.ratingSaved).waitFor();
+  await bought.getByText(fill(ar.market.yourRating, { stars: 5 })).waitFor();
+  await buyer.screenshot({ path: `${SHOTS}/market-orders-ar.png`, fullPage: true });
 
   assert.deepEqual(problems, []);
 });

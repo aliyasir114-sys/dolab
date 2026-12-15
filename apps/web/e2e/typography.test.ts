@@ -472,6 +472,13 @@ test("signed-in screens, both languages", async () => {
     await open(`/${locale}/market/mine`, t.market.mine);
     await page.getByText(t.market.mineNone).waitFor();
     await check("market, my listings", locale);
+    // Part 4d: conversations and orders, still empty for this account.
+    await open(`/${locale}/market/messages`, t.market.messages);
+    await page.getByText(t.market.messagesNone).waitFor();
+    await check("market, messages", locale);
+    await open(`/${locale}/market/orders`, t.market.orders);
+    await page.getByText(t.market.ordersNone).waitFor();
+    await check("market, orders", locale);
     await open(`/${locale}/profile`, t.profile.title);
     // Language and time zone each take a full row (Ali, 2026-11-29).
     const fullRows = async () => {

@@ -2,9 +2,9 @@
  * How the website words the market (phase 4, part 4b) and checks a listing before sending it.
  * The rules and the publishing cycle are on the server (lib/api/market.ts).
  */
-import type { ListingInput, ListingKind, ReviewStatus } from "./api/market.ts";
+import type { ListingInput, ListingKind, Order, OrderAction, ReviewStatus } from "./api/market.ts";
 import { ITEM_TYPES, typeName } from "./item-types.ts";
-import type { AppLocale, Messages } from "./i18n/messages.ts";
+import { fill, type AppLocale, type Messages } from "./i18n/messages.ts";
 import { paletteName } from "./stylist.ts";
 
 /** An item can be listed only from these statuses (services/api/app/transitions.py). */
@@ -75,4 +75,41 @@ export function listingInput(itemId: string, form: ListingForm): ListingInput {
   return input;
 }
 
-export const LIMITS = { title: 80, description: 500, size: 20, reason: 200 } as const;
+export const LIMITS = { title: 80, description: 500, size: 20, reason: 200, message: 1000, note: 300, comment: 300, details: 300 } as const;
+
+/**
+ * What this side can do with an order now, in the order the buttons show (the server checks again):
+ * the seller accepts or declines a request, then completes the sale once it is handed over; either
+ * side can cancel while the order is open, the buyer a request, both an accepted order.
+ */
+export function orderActions(order: Pick<Order, "status" | "role">): OrderAction[] {
+  if (order.status === "requested") return order.role === "seller" ? ["accept", "decline"] : ["cancel"];
+  if (order.status === "accepted") return order.role === "seller" ? ["complete", "cancel"] : ["cancel"];
+  return [];
+}
+
+/** The buyer can rate the seller once the sale is done. */
+export function canRate(order: Pick<Order, "status" | "role">): boolean {
+  return order.status === "completed" && order.role === "buyer";
+}
+
+/** How an order's state reads to this side. */
+export function orderStateText(t: Messages, order: Pick<Order, "status" | "cancelled_by" | "role">): string {
+  if (order.status !== "cancelled") return t.market.orderStates[order.status];
+  if (order.cancelled_by === "market") return t.market.cancelledByMarket;
+  return order.cancelled_by === order.role ? t.market.cancelledByYou : t.market.cancelledByOther[order.role];
+}
+
+/** A star rating as text, like «4.5 من 5 (12)», in Western digits as everywhere in DOLAB. Null when
+ * nobody has rated the seller yet. */
+export function ratingText(t: Messages, average: string | null | undefined, count: number | undefined): string | null {
+  if (!average || !count) return null;
+  return fill(t.market.sellerRating, { stars: String(Number(average)), count });
+}
+
+/** A message body is sent trimmed, 1 to 1000 characters, as on the server. */
+export function messageError(body: string): "required" | "tooLong" | null {
+  const trimmed = body.trim();
+  if (!trimmed) return "required";
+  return trimmed.length > 1000 ? "tooLong" : null;
+}

@@ -6,15 +6,17 @@ import { useCallback, useEffect, useState } from "react";
 import { useApp } from "../../../../components/app-context.tsx";
 import { ConfirmDialog } from "../../../../components/dialog.tsx";
 import { Shell } from "../../../../components/shell.tsx";
+import { ListingBuyer } from "../../../../components/listing-buyer.tsx";
 import { FormError, FormStatus, generalError } from "../../../../components/ui.tsx";
 import { useRequireSession } from "../../../../components/use-require-session.ts";
 import { ApiError } from "../../../../lib/api/errors.ts";
-import { OPEN_STEPS, confirmListing, getListing, withdrawListing, type Listing } from "../../../../lib/api/market.ts";
+import { OPEN_STEPS, VISIBLE_STEPS, confirmListing, getListing, withdrawListing, type Listing } from "../../../../lib/api/market.ts";
 import { formatPrice } from "../../../../lib/format.ts";
 import { fill } from "../../../../lib/i18n/messages.ts";
-import { colourLabel, kindLabel, stepText, typeLabel } from "../../../../lib/market.ts";
+import { colourLabel, kindLabel, ratingText, stepText, typeLabel } from "../../../../lib/market.ts";
 
-// One listing (phase 4, part 4b). Its seller also sees its step, and confirms or withdraws it.
+// One listing (phase 4, parts 4b and 4d). Its seller also sees its step, and confirms or withdraws
+// it; anyone else writes to the seller, asks to buy it, or reports it.
 export default function ListingPage() {
   const { t, locale, api } = useApp();
   const router = useRouter();
@@ -71,6 +73,10 @@ export default function ListingPage() {
     }
   }
 
+  const reload = useCallback(() => {
+    getListing(api, id).then(setListing).catch(fail);
+  }, [api, id, fail]);
+
   const back = <Link className="back-link" href={`/${locale}/market`}>{t.market.back}</Link>;
 
   if (missing) {
@@ -126,6 +132,9 @@ export default function ListingPage() {
             <div className="listing-info">
               <h1 className="page-title">{listing.title}</h1>
               <p className="listing-price listing-price-large">{formatPrice(listing.price, listing.currency, locale)}</p>
+              {listing.mine ? null : (
+                <p className="muted">{ratingText(t, listing.seller_rating, listing.seller_ratings) ?? t.market.noRatings}</p>
+              )}
               <dl className="listing-facts-list">
                 {facts.map(([label, value]) => (
                   <div key={label}>
@@ -157,6 +166,9 @@ export default function ListingPage() {
                         {t.market.confirm}
                       </button>
                     ) : null}
+                    {VISIBLE_STEPS.includes(listing.review_status) ? (
+                      <Link className="btn btn-secondary" href={`/${locale}/market/orders`}>{t.market.orders}</Link>
+                    ) : null}
                     {OPEN_STEPS.includes(listing.review_status) ? (
                       <button type="button" className="btn btn-secondary" disabled={busy}
                         onClick={() => { setDialogError(""); setAsking(true); }}>
@@ -165,8 +177,10 @@ export default function ListingPage() {
                     ) : null}
                   </div>
                 </div>
+              ) : listing.mine ? (
+                <p className="muted">{t.market.ownListing}</p>
               ) : (
-                <p className="muted">{t.market.contactSoon}</p>
+                <ListingBuyer listing={listing} refresh={reload} />
               )}
             </div>
           </>
