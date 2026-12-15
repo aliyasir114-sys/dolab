@@ -33,7 +33,7 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
         </Link>
         <nav className="app-nav" aria-label={t.nav.main}>
           {signedIn
-            ? ([["wardrobe", t.nav.wardrobe], ["dashboard", t.nav.dashboard], ["profile", t.nav.profile]] as const).map(([page, label]) => {
+            ? ([["wardrobe", t.nav.wardrobe], ["stylist", t.nav.stylist], ["dashboard", t.nav.dashboard], ["profile", t.nav.profile]] as const).map(([page, label]) => {
                 const href = `/${locale}/${page}`;
                 // The item pages belong to the wardrobe: marked as its section, not as the page.
                 const current = pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined;
