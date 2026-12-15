@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { marketStatus, type MarketStatus } from "../lib/api/market.ts";
 import { useApp } from "./app-context.tsx";
 import { Logo } from "./logo.tsx";
 
@@ -13,13 +14,64 @@ function otherLanguageHref(pathname: string, locale: string): string {
   return `/${other}${rest ? `/${rest}` : ""}`;
 }
 
+// Whether the server has opened the market (phase 4): asked once per page load, and the market
+// shows only when it has. Until then the market is not mentioned anywhere.
+const CLOSED: MarketStatus = { open: false, reviewer: false };
+let marketKnown: MarketStatus | null = null;
+let marketAsking: Promise<MarketStatus> | null = null;
+
+/** Forget the market answer: the next account to sign in may get another one. */
+export function forgetMarket() {
+  marketKnown = null;
+  marketAsking = null;
+}
+
+export function useMarket(enabled = true): MarketStatus {
+  const { api, session } = useApp();
+  const [known, setKnown] = useState<MarketStatus>(marketKnown ?? CLOSED);
+  useEffect(() => {
+    if (!enabled) return;
+    if (marketKnown !== null) {
+      setKnown(marketKnown);
+      return;
+    }
+    let live = true;
+    // Ask only once signed in, so the first request never meets a 401 while the page restores the
+    // session (both share the one refresh).
+    marketAsking ??= (session.isSignedIn() ? Promise.resolve(true) : session.restore()).then(
+      async (signedIn) => {
+        if (!signedIn) {
+          marketAsking = null; // not known until someone signs in
+          return CLOSED;
+        }
+        marketKnown = await marketStatus(api);
+        return marketKnown;
+      },
+    ).catch((error: unknown) => {
+      marketAsking = null; // asked again on the next page
+      throw error;
+    });
+    marketAsking.then((answer) => live && setKnown(answer), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [api, session, enabled]);
+  return known;
+}
+
+export function useMarketOpen(enabled = true): boolean {
+  return useMarket(enabled).open;
+}
+
 export function Shell({ children, signedIn = false }: { children: ReactNode; signedIn?: boolean }) {
   const { t, locale, session } = useApp();
+  const market = useMarketOpen(signedIn);
   const pathname = usePathname() ?? `/${locale}`;
   const router = useRouter();
   const wardrobe = `/${locale}/wardrobe`;
 
   async function signOut() {
+    forgetMarket();
     await session.signOut();
     router.replace(`/${locale}/sign-in`);
   }
@@ -33,7 +85,8 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
         </Link>
         <nav className="app-nav" aria-label={t.nav.main}>
           {signedIn
-            ? ([["wardrobe", t.nav.wardrobe], ["stylist", t.nav.stylist], ["dashboard", t.nav.dashboard], ["profile", t.nav.profile]] as const).map(([page, label]) => {
+            ? ([["wardrobe", t.nav.wardrobe], ["stylist", t.nav.stylist], ...(market ? [["market", t.nav.market] as const] : []),
+                ["dashboard", t.nav.dashboard], ["profile", t.nav.profile]] as const).map(([page, label]) => {
                 const href = `/${locale}/${page}`;
                 // The item pages belong to the wardrobe: marked as its section, not as the page.
                 const current = pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined;

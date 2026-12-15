@@ -1,6 +1,6 @@
 "use client";
 
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { flushSync } from "react-dom";
 import { ApiError } from "../lib/api/errors.ts";
 import { fill, type Messages } from "../lib/i18n/messages.ts";
@@ -57,6 +57,19 @@ export function Field({ id, label, hint: givenHint, error, optional, ...input }:
     <div className="form-group">
       <Label id={id} label={label} optional={optional} />
       <input id={id} name={id} className="input-field" aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, hint)} {...input} />
+      {hint ? <p id={`${id}-hint`} className="form-hint">{hint}</p> : null}
+      <ErrorRegion id={`${id}-error`} error={error} />
+    </div>
+  );
+}
+
+/** A longer text, with the same label, hint and error as Field. */
+export function TextAreaField({ id, label, hint: givenHint, error, optional, ...area }: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const hint = shownHint(givenHint, error);
+  return (
+    <div className="form-group">
+      <Label id={id} label={label} optional={optional} />
+      <textarea id={id} name={id} className="input-field" aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, hint)} {...area} />
       {hint ? <p id={`${id}-hint`} className="form-hint">{hint}</p> : null}
       <ErrorRegion id={`${id}-error`} error={error} />
     </div>

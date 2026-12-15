@@ -60,6 +60,9 @@ jobs:
           DOLAB_MEDIA_DIR: ./e2e-media
           # The site's server is the only trusted proxy (step C-1; e2e/address.test.ts).
           DOLAB_TRUSTED_PROXIES: 127.0.0.1/32,::1/128
+          # The market is open here, with one reviewer (phase 4; e2e/market.test.ts).
+          DOLAB_MARKET_OPEN: "1"
+          DOLAB_MARKET_REVIEWERS: e2e-market-reviewer@example.com
         run: |
           pip install -r requirements.txt -c constraints.txt
           nohup uvicorn app.main:app --port 8000 > /tmp/api.log 2>&1 &
