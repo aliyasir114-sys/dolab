@@ -139,6 +139,24 @@ class DashboardOut {
       };
 }
 
+/// A suggested outfit turned down (S5), by its id from GET /outfits/today.
+class DismissIn {
+  const DismissIn({
+    required this.outfitId,
+  });
+
+  /// JSON `outfit_id`.
+  final String outfitId;
+
+  factory DismissIn.fromJson(Map<String, dynamic> json) => DismissIn(
+        outfitId: json["outfit_id"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "outfit_id": outfitId,
+      };
+}
+
 class DonationIn {
   const DonationIn({
     required this.itemIds,
@@ -629,6 +647,138 @@ class LoginIn {
   Map<String, dynamic> toJson() => <String, dynamic>{
         "email": email,
         "password": password,
+      };
+}
+
+/// An outfit's items, as the stylist suggested them, worn today (S4).
+class OutfitIn {
+  const OutfitIn({
+    required this.itemIds,
+  });
+
+  /// JSON `item_ids`.
+  final List<String> itemIds;
+
+  factory OutfitIn.fromJson(Map<String, dynamic> json) => OutfitIn(
+        itemIds: (json["item_ids"] as List<dynamic>).map((e) => e as String).toList(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "item_ids": itemIds.map((e) => e).toList(),
+      };
+}
+
+/// One suggested outfit
+/// id names the outfit by its base pieces
+/// missing lists what it lacks (feet, top, bottom); empty when it is complete from the person's wardrobe (S3).
+class OutfitOut {
+  const OutfitOut({
+    required this.complete,
+    required this.id,
+    required this.items,
+    required this.missing,
+    required this.reasons,
+  });
+
+  /// JSON `complete`.
+  final bool complete;
+  /// JSON `id`.
+  final String id;
+  /// JSON `items`.
+  final List<ItemOut> items;
+  /// JSON `missing`.
+  final List<String> missing;
+  /// JSON `reasons`.
+  final List<OutfitReason> reasons;
+
+  factory OutfitOut.fromJson(Map<String, dynamic> json) => OutfitOut(
+        complete: json["complete"] as bool,
+        id: json["id"] as String,
+        items: (json["items"] as List<dynamic>).map((e) => ItemOut.fromJson(e as Map<String, dynamic>)).toList(),
+        missing: (json["missing"] as List<dynamic>).map((e) => e as String).toList(),
+        reasons: (json["reasons"] as List<dynamic>).map((e) => OutfitReason.fromJson(e as Map<String, dynamic>)).toList(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "complete": complete,
+        "id": id,
+        "items": items.map((e) => e.toJson()).toList(),
+        "missing": missing.map((e) => e).toList(),
+        "reasons": reasons.map((e) => e.toJson()).toList(),
+      };
+}
+
+/// Why the stylist chose an outfit (PRD S9)
+/// code: occasion (with occasion), one_colour or same_colour (with colour, a palette key), neutrals, not_worn_lately (with item_id and days)
+/// The screens word them; none is the weather, which the stylist does not know.
+class OutfitReason {
+  const OutfitReason({
+    required this.code,
+    this.colour,
+    this.days,
+    this.itemId,
+    this.occasion,
+  });
+
+  /// JSON `code`.
+  final String code;
+  /// JSON `colour`.
+  final String? colour;
+  /// JSON `days`.
+  final int? days;
+  /// JSON `item_id`.
+  final String? itemId;
+  /// JSON `occasion`.
+  final String? occasion;
+
+  factory OutfitReason.fromJson(Map<String, dynamic> json) => OutfitReason(
+        code: json["code"] as String,
+        colour: json["colour"] == null ? null : json["colour"] as String,
+        days: json["days"] == null ? null : (json["days"] as num).toInt(),
+        itemId: json["item_id"] == null ? null : json["item_id"] as String,
+        occasion: json["occasion"] == null ? null : json["occasion"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "code": code,
+        if (colour != null) "colour": colour!,
+        if (days != null) "days": days!,
+        if (itemId != null) "item_id": itemId!,
+        if (occasion != null) "occasion": occasion!,
+      };
+}
+
+/// Today's outfits for an occasion (PRD S1, S2)
+/// left_out counts available items whose type is not on the quick-pick list, which the stylist cannot place.
+class OutfitsOut {
+  const OutfitsOut({
+    required this.day,
+    required this.leftOut,
+    required this.occasion,
+    required this.outfits,
+  });
+
+  /// JSON `day`.
+  final String day;
+  /// JSON `left_out`.
+  final int leftOut;
+  /// JSON `occasion`.
+  final String occasion;
+  /// JSON `outfits`.
+  final List<OutfitOut> outfits;
+
+  factory OutfitsOut.fromJson(Map<String, dynamic> json) => OutfitsOut(
+        day: json["day"] as String,
+        leftOut: (json["left_out"] as num).toInt(),
+        occasion: json["occasion"] as String,
+        outfits: (json["outfits"] as List<dynamic>).map((e) => OutfitOut.fromJson(e as Map<String, dynamic>)).toList(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "day": day,
+        "left_out": leftOut,
+        "occasion": occasion,
+        "outfits": outfits.map((e) => e.toJson()).toList(),
       };
 }
 

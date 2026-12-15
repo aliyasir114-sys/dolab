@@ -188,13 +188,7 @@ def wear_item(item_id: str, user: CurrentUser, db: Db, body: WearIn | None = Non
     worn_on = (body.worn_on if body else None) or today
     if worn_on > today:
         raise HTTPException(422, "worn_on cannot be in the future")
-    if _already_worn(db, item.id, worn_on):
-        return item_out(db, item)
-    db.add(WearLog(user_id=user.id, item_id=item.id, worn_on=worn_on, seq=sync.next_seq(db, user.id)))
-    item.seq = sync.next_seq(db, user.id)
-    item.wear_count += 1
-    if item.last_worn_at is None or worn_on > item.last_worn_at:
-        item.last_worn_at = worn_on
+    record_wear(db, user.id, item, worn_on)
     try:
         db.commit()
     except IntegrityError:
@@ -202,6 +196,19 @@ def wear_item(item_id: str, user: CurrentUser, db: Db, body: WearIn | None = Non
         db.rollback()
         return item_out(db, _own_item(db, user.id, item_id))
     return item_out(db, item)
+
+
+def record_wear(db: Db, user_id: str, item: Item, worn_on) -> bool:
+    """Add the item's wear on that day unless it is there already; False if it was. The caller
+    holds the user's lock (sync.lock_user) and commits. Also used by the stylist (S4)."""
+    if _already_worn(db, item.id, worn_on):
+        return False
+    db.add(WearLog(user_id=user_id, item_id=item.id, worn_on=worn_on, seq=sync.next_seq(db, user_id)))
+    item.seq = sync.next_seq(db, user_id)
+    item.wear_count += 1
+    if item.last_worn_at is None or worn_on > item.last_worn_at:
+        item.last_worn_at = worn_on
+    return True
 
 
 def _already_worn(db: Db, item_id: str, day) -> bool:

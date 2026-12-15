@@ -266,6 +266,54 @@ class WearIn(BaseModel):
     worn_on: date | None = None
 
 
+Occasion = Literal["daily", "work", "event", "travel"]
+
+
+class OutfitReason(BaseModel):
+    """Why the stylist chose an outfit (PRD S9). code: occasion (with occasion), one_colour or
+    same_colour (with colour, a palette key), neutrals, not_worn_lately (with item_id and days).
+    The screens word them; none is the weather, which the stylist does not know."""
+
+    code: Literal["occasion", "one_colour", "same_colour", "neutrals", "not_worn_lately"]
+    occasion: Occasion | None = None
+    colour: str | None = None
+    item_id: str | None = None
+    days: int | None = None
+
+
+class OutfitOut(BaseModel):
+    """One suggested outfit. id names the outfit by its base pieces. missing lists what it lacks
+    (feet, top, bottom); empty when it is complete from the person's wardrobe (S3)."""
+
+    id: str
+    items: list[ItemOut]
+    complete: bool
+    missing: list[Literal["feet", "top", "bottom"]]
+    reasons: list[OutfitReason]
+
+
+class OutfitsOut(BaseModel):
+    """Today's outfits for an occasion (PRD S1, S2). left_out counts available items whose type
+    is not on the quick-pick list, which the stylist cannot place."""
+
+    day: date
+    occasion: Occasion
+    outfits: list[OutfitOut]
+    left_out: int
+
+
+class OutfitIn(BaseModel):
+    """An outfit's items, as the stylist suggested them, worn today (S4)."""
+
+    item_ids: list[str] = Field(min_length=1, max_length=8)
+
+
+class DismissIn(BaseModel):
+    """A suggested outfit turned down (S5), by its id from GET /outfits/today."""
+
+    outfit_id: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class DonationIn(BaseModel):
     item_ids: list[str] = Field(min_length=1, max_length=100)
     recipient_type: Literal["charity", "person"]

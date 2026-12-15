@@ -202,6 +202,19 @@ class IdempotencyKey(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class OutfitDismissal(Base):
+    """An outfit the person turned down in the stylist (PRD S5; phase 3): it is not suggested
+    again for 30 days. The outfit is named by a hash of its items' ids (app.stylist.signature),
+    never by the items themselves, so deleting an item needs nothing here. One row per outfit,
+    with the latest day; removed with the account by the foreign key's ON DELETE CASCADE."""
+
+    __tablename__ = "outfit_dismissals"
+
+    user_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    signature: Mapped[str] = mapped_column(String(64), primary_key=True)
+    dismissed_on: Mapped[date] = mapped_column(Date)
+
+
 class ItemPhoto(Base):
     """A private photo of an item. Files are reached only through short-lived signed URLs."""
 

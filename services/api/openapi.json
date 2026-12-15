@@ -160,6 +160,21 @@
         "title": "DashboardOut",
         "type": "object"
       },
+      "DismissIn": {
+        "description": "A suggested outfit turned down (S5), by its id from GET /outfits/today.",
+        "properties": {
+          "outfit_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Outfit Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outfit_id"
+        ],
+        "title": "DismissIn",
+        "type": "object"
+      },
       "DonationIn": {
         "properties": {
           "item_ids": {
@@ -915,6 +930,183 @@
           "password"
         ],
         "title": "LoginIn",
+        "type": "object"
+      },
+      "OutfitIn": {
+        "description": "An outfit's items, as the stylist suggested them, worn today (S4).",
+        "properties": {
+          "item_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Item Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item_ids"
+        ],
+        "title": "OutfitIn",
+        "type": "object"
+      },
+      "OutfitOut": {
+        "description": "One suggested outfit. id names the outfit by its base pieces. missing lists what it lacks\n(feet, top, bottom); empty when it is complete from the person's wardrobe (S3).",
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "missing": {
+            "items": {
+              "enum": [
+                "feet",
+                "top",
+                "bottom"
+              ],
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/OutfitReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "items",
+          "complete",
+          "missing",
+          "reasons"
+        ],
+        "title": "OutfitOut",
+        "type": "object"
+      },
+      "OutfitReason": {
+        "description": "Why the stylist chose an outfit (PRD S9). code: occasion (with occasion), one_colour or\nsame_colour (with colour, a palette key), neutrals, not_worn_lately (with item_id and days).\nThe screens word them; none is the weather, which the stylist does not know.",
+        "properties": {
+          "code": {
+            "enum": [
+              "occasion",
+              "one_colour",
+              "same_colour",
+              "neutrals",
+              "not_worn_lately"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "enum": [
+                  "daily",
+                  "work",
+                  "event",
+                  "travel"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occasion"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "OutfitReason",
+        "type": "object"
+      },
+      "OutfitsOut": {
+        "description": "Today's outfits for an occasion (PRD S1, S2). left_out counts available items whose type\nis not on the quick-pick list, which the stylist cannot place.",
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "left_out": {
+            "title": "Left Out",
+            "type": "integer"
+          },
+          "occasion": {
+            "enum": [
+              "daily",
+              "work",
+              "event",
+              "travel"
+            ],
+            "title": "Occasion",
+            "type": "string"
+          },
+          "outfits": {
+            "items": {
+              "$ref": "#/components/schemas/OutfitOut"
+            },
+            "title": "Outfits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "day",
+          "occasion",
+          "outfits",
+          "left_out"
+        ],
+        "title": "OutfitsOut",
         "type": "object"
       },
       "PhotoAnalysisOut": {
@@ -3112,6 +3304,152 @@
         "summary": "Get Media",
         "tags": [
           "photos"
+        ]
+      }
+    },
+    "/v1/outfits/dismiss": {
+      "post": {
+        "description": "Leave this outfit out of the suggestions for 30 days (S5). Turning it down again starts\nthe 30 days again. Days older than that are removed. The id names the outfit by a hash of its\nbase pieces, so nothing here reveals or needs the items.",
+        "operationId": "dismiss_outfit_v1_outfits_dismiss_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Outfit",
+        "tags": [
+          "stylist"
+        ]
+      }
+    },
+    "/v1/outfits/today": {
+      "get": {
+        "description": "Up to three outfits for the occasion from the person's available items, best first. Each\nsays why it was chosen and what it lacks, if anything. The same all day unless something\nchanges (an item worn, turned down, added or changed).",
+        "operationId": "today_outfits_v1_outfits_today_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "occasion",
+            "required": false,
+            "schema": {
+              "default": "daily",
+              "enum": [
+                "daily",
+                "work",
+                "event",
+                "travel"
+              ],
+              "title": "Occasion",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutfitsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Today Outfits",
+        "tags": [
+          "stylist"
+        ]
+      }
+    },
+    "/v1/outfits/wear": {
+      "post": {
+        "description": "Record today's wear on every item of the outfit (S4). Only available items can be worn;\nan item already recorded today counts once, so sending the outfit again changes nothing.",
+        "operationId": "wear_outfit_v1_outfits_wear_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutfitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ItemOut"
+                  },
+                  "title": "Response Wear Outfit V1 Outfits Wear Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Wear Outfit",
+        "tags": [
+          "stylist"
         ]
       }
     },
