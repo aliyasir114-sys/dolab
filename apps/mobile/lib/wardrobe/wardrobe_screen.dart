@@ -7,6 +7,8 @@ import '../items/item_form.dart';
 import '../items/unworn.dart';
 import '../services.dart';
 import '../strings.dart';
+import '../market/market.dart';
+import '../market/market_screen.dart';
 import '../stylist/stylist_screen.dart';
 import '../sync/syncer.dart';
 import '../theme.dart';
@@ -47,6 +49,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
   String? _message;
   Set<String> _waiting = const {};
   List<String> _dropped = const [];
+
+  /// Whether the market is open for this account (phase 4): its button shows only then.
+  MarketStatusOut _market = const MarketStatusOut(open: false, reviewer: false);
 
   @override
   void initState() {
@@ -90,6 +95,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
 
   Future<void> _sync() async {
     final outcome = await widget.services.syncer.pull();
+    final market = await marketStatus(widget.services.api);
+    if (mounted) setState(() => _market = market);
     final dropped = widget.services.syncer.takeDropped();
     if (!mounted) return;
     final s = Strings.of(context);
@@ -124,6 +131,18 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
             },
             icon: const Icon(Icons.checkroom_outlined),
           ),
+          if (_market.open)
+            IconButton(
+              key: const Key('market'),
+              tooltip: s.market('title'),
+              onPressed: () async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => MarketScreen(services: widget.services, reviewer: _market.reviewer),
+                ));
+                await _load();
+              },
+              icon: const Icon(Icons.storefront_outlined),
+            ),
           IconButton(
             key: const Key('account'),
             tooltip: s.account,
