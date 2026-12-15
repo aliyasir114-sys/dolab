@@ -455,6 +455,10 @@ test("signed-in screens, both languages", async () => {
     await page.keyboard.press("Escape");
     await open(`/${locale}/dashboard`, t.dashboard.title);
     await check("dashboard", locale);
+    // The one jalabiya makes an outfit that lacks shoes (phase 3, part 3b).
+    await open(`/${locale}/stylist`, t.stylist.title);
+    await page.locator(".outfit-card").first().waitFor();
+    await check("stylist", locale);
     await open(`/${locale}/profile`, t.profile.title);
     // Language and time zone each take a full row (Ali, 2026-11-29).
     const fullRows = async () => {
