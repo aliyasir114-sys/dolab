@@ -53,6 +53,14 @@ class ApiClient {
     await _keep(TokenOut.fromJson(answer! as Map<String, dynamic>));
   }
 
+  /// Change the password while signed in (A7): the server signs out every other session and
+  /// answers with a new pair for this one, which is kept.
+  Future<void> changePassword(String current, String next) async {
+    final answer = await send('POST', '/v1/me/password',
+        json: ChangePasswordIn(currentPassword: current, newPassword: next).toJson());
+    await _keep(TokenOut.fromJson(answer! as Map<String, dynamic>));
+  }
+
   /// A new pair from the stored refresh token. False if there is none or it was refused.
   Future<bool> renew() {
     return _renewing ??= _renew().whenComplete(() => _renewing = null);
