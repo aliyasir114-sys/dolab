@@ -215,6 +215,55 @@ class OutfitDismissal(Base):
     dismissed_on: Mapped[date] = mapped_column(Date)
 
 
+class Listing(Base):
+    """A market listing (PRD 4.7; phase 4, docs/proposals/phase-4-market.md). In part 4a every
+    listing is made from an item in its seller's wardrobe (M5); item_id may be empty later, for a
+    listing with no wardrobe item. Shown to other people only once published (M3). type_key and
+    colour_key are the item's quick-pick type and palette colour when it was listed, for search
+    (M4). Removed with the item or the account by the foreign keys' ON DELETE CASCADE."""
+
+    __tablename__ = "listings"
+    __table_args__ = (Index("ix_listings_status_published", "review_status", "published_at"),)
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    seller_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    item_id: Mapped[str | None] = mapped_column(_ID, ForeignKey("items.id", ondelete="CASCADE"), index=True,
+                                                nullable=True)
+    title: Mapped[str] = mapped_column(String(80))
+    description: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    price: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str] = mapped_column(String(3))
+    size: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    # new, used or heritage (M4).
+    kind: Mapped[str] = mapped_column(String(10))
+    type_key: Mapped[str] = mapped_column(String(20))
+    colour_key: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    # uploaded, auto_checked, content_reviewed, seller_confirmed, published, rejected, withdrawn.
+    review_status: Mapped[str] = mapped_column(String(20))
+    reject_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ListingReview(Base):
+    """One step of a listing's publishing cycle (M3): auto_check, content_review, seller_confirm
+    or withdraw, its result, the reason of a rejection, and who reviewed the content. Removed with
+    the listing; a reviewer's deleted account leaves the step with no reviewer."""
+
+    __tablename__ = "listing_reviews"
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    listing_id: Mapped[str] = mapped_column(_ID, ForeignKey("listings.id", ondelete="CASCADE"), index=True)
+    step: Mapped[str] = mapped_column(String(20))
+    # passed, rejected, confirmed or withdrawn.
+    result: Mapped[str] = mapped_column(String(10))
+    reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    reviewer_id: Mapped[str | None] = mapped_column(_ID, ForeignKey("users.id", ondelete="SET NULL"), index=True,
+                                                    nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class ItemPhoto(Base):
     """A private photo of an item. Files are reached only through short-lived signed URLs."""
 

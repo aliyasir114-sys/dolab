@@ -1,0 +1,100 @@
+"""The market (PRD 4.7; phase 4, docs/proposals/phase-4-market.md): the publishing cycle (M3),
+the automatic check (M2) and how a listing is shown.
+
+The cycle: uploaded -> auto_checked -> content_reviewed -> seller_confirmed -> published. The
+automatic check runs at once when a listing is made; a reviewer checks the content; the seller
+confirms the listing as reviewed, which publishes it. A listing may be rejected at the first two
+checks, and withdrawn by its seller at any step before it ends. Every step is one
+listing_reviews row. A rejected or withdrawn listing gives its item back to the wardrobe as
+available (PRD 6).
+"""
+from fastapi import HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from . import clock, config, item_version, sync
+from .item_types import type_of
+from .media import signed_path
+from .models import Item, ItemPhoto, Listing, ListingReview, User
+from .schemas import ListingOut, ListingPhotoOut
+from .services import set_status
+from .stylist import colour_key
+from .transitions import path_for
+
+# Steps that are still going: the item is for sale while its listing is in one of them.
+OPEN = ("uploaded", "auto_checked", "content_reviewed", "seller_confirmed", "published")
+ENDED = ("rejected", "withdrawn")
+
+NOT_CLOTHING = "the item's type is not on the quick-pick list, so it cannot be checked as clothing; pick a type"
+
+
+def require_open() -> None:
+    """Every market path answers 404 while the market is closed (DOLAB_MARKET_OPEN)."""
+    if not config.settings.market_open:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not Found")
+
+
+def is_reviewer(user: User) -> bool:
+    return user.email.strip().lower() in config.settings.market_reviewers
+
+
+def record(db: Session, listing: Listing, step: str, result: str, *, reason: str | None = None,
+           reviewer_id: str | None = None) -> None:
+    db.add(ListingReview(listing_id=listing.id, step=step, result=result, reason=reason, reviewer_id=reviewer_id))
+
+
+def auto_check(item: Item) -> tuple[str | None, str | None]:
+    """M2: clothing and fashion only. The item's type must be on the quick-pick list, which holds
+    only clothing; a type typed by hand cannot be told apart from anything else. Returns the
+    type key and colour key, or (None, the reason)."""
+    kind = type_of(item.category)
+    if kind is None:
+        return None, NOT_CLOTHING
+    return kind.key, colour_key(item.primary_color)
+
+
+def release_item(db: Session, listing: Listing) -> None:
+    """Give a rejected or withdrawn listing's item back to the wardrobe as available. The caller
+    holds the user's and the item's row locks (items.py's lock order)."""
+    if listing.item_id is None:
+        return
+    item = db.get(Item, listing.item_id, with_for_update=True)
+    if item is None or item.status != "for_sale" or path_for(item.status, "available") != "listing":
+        return
+    set_status(db, item, "available", reason="listing", ref_id=listing.id)
+    item_version.record(db, item, ["status"])
+    item.seq = sync.next_seq(db, item.user_id)
+
+
+def publish(db: Session, listing: Listing) -> None:
+    listing.review_status = "published"
+    listing.published_at = clock.now()
+
+
+def listings_out(db: Session, listings: list[Listing], viewer: User, *, full: bool = False) -> list[ListingOut]:
+    """Listings as API answers, with signed links to their item's photos. The seller's own
+    fields are filled for the seller, and for a reviewer when full=True."""
+    item_ids = [listing.item_id for listing in listings if listing.item_id]
+    photos: dict[str, list[ListingPhotoOut]] = {}
+    if item_ids:
+        rows = db.scalars(select(ItemPhoto).where(ItemPhoto.item_id.in_(item_ids))
+                          .order_by(ItemPhoto.created_at, ItemPhoto.id))
+        for photo in rows:
+            photos.setdefault(photo.item_id, []).append(
+                ListingPhotoOut(url=signed_path(photo.id, "original"), thumb_url=signed_path(photo.id, "thumb")))
+    result = []
+    for listing in listings:
+        mine = listing.seller_id == viewer.id
+        out = ListingOut(
+            id=listing.id, title=listing.title, description=listing.description, price=listing.price,
+            currency=listing.currency, size=listing.size, kind=listing.kind, type=listing.type_key,
+            colour=listing.colour_key, photos=photos.get(listing.item_id or "", []),
+            published_at=listing.published_at, mine=mine,
+        )
+        if mine or full:
+            out.item_id = listing.item_id
+            out.review_status = listing.review_status
+            out.reject_reason = listing.reject_reason
+            out.created_at = listing.created_at
+        result.append(out)
+    return result

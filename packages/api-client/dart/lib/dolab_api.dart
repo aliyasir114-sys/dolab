@@ -628,6 +628,172 @@ class ItemPatchOut {
       };
 }
 
+/// A listing made from one of the person's wardrobe items (M5)
+/// The price is in the seller's currency (M8).
+class ListingIn {
+  const ListingIn({
+    required this.currency,
+    this.description,
+    required this.itemId,
+    required this.kind,
+    required this.price,
+    this.size,
+    required this.title,
+  });
+
+  /// JSON `currency`.
+  final String currency;
+  /// JSON `description`.
+  final String? description;
+  /// JSON `item_id`.
+  final String itemId;
+  /// JSON `kind`.
+  final String kind;
+  /// JSON `price`.
+  final Object price;
+  /// JSON `size`.
+  final String? size;
+  /// JSON `title`.
+  final String title;
+
+  factory ListingIn.fromJson(Map<String, dynamic> json) => ListingIn(
+        currency: json["currency"] as String,
+        description: json["description"] == null ? null : json["description"] as String,
+        itemId: json["item_id"] as String,
+        kind: json["kind"] as String,
+        price: json["price"] as Object,
+        size: json["size"] == null ? null : json["size"] as String,
+        title: json["title"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "currency": currency,
+        if (description != null) "description": description!,
+        "item_id": itemId,
+        "kind": kind,
+        "price": price,
+        if (size != null) "size": size!,
+        "title": title,
+      };
+}
+
+/// A listing
+/// Others see only published listings, without anything about the seller but mine=false
+/// On the seller's own listings (mine=true) item_id, review_status and reject_reason are filled; a reviewer sees them too.
+class ListingOut {
+  const ListingOut({
+    required this.colour,
+    this.createdAt,
+    required this.currency,
+    required this.description,
+    required this.id,
+    this.itemId,
+    required this.kind,
+    required this.mine,
+    required this.photos,
+    required this.price,
+    required this.publishedAt,
+    this.rejectReason,
+    this.reviewStatus,
+    required this.size,
+    required this.title,
+    required this.type,
+  });
+
+  /// JSON `colour`.
+  final String? colour;
+  /// JSON `created_at`.
+  final DateTime? createdAt;
+  /// JSON `currency`.
+  final String currency;
+  /// JSON `description`.
+  final String? description;
+  /// JSON `id`.
+  final String id;
+  /// JSON `item_id`.
+  final String? itemId;
+  /// JSON `kind`.
+  final String kind;
+  /// JSON `mine`.
+  final bool mine;
+  /// JSON `photos`.
+  final List<ListingPhotoOut> photos;
+  /// JSON `price`.
+  final String price;
+  /// JSON `published_at`.
+  final DateTime? publishedAt;
+  /// JSON `reject_reason`.
+  final String? rejectReason;
+  /// JSON `review_status`.
+  final String? reviewStatus;
+  /// JSON `size`.
+  final String? size;
+  /// JSON `title`.
+  final String title;
+  /// JSON `type`.
+  final String type;
+
+  factory ListingOut.fromJson(Map<String, dynamic> json) => ListingOut(
+        colour: json["colour"] == null ? null : json["colour"] as String,
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"] as String),
+        currency: json["currency"] as String,
+        description: json["description"] == null ? null : json["description"] as String,
+        id: json["id"] as String,
+        itemId: json["item_id"] == null ? null : json["item_id"] as String,
+        kind: json["kind"] as String,
+        mine: json["mine"] as bool,
+        photos: (json["photos"] as List<dynamic>).map((e) => ListingPhotoOut.fromJson(e as Map<String, dynamic>)).toList(),
+        price: json["price"] as String,
+        publishedAt: json["published_at"] == null ? null : DateTime.parse(json["published_at"] as String),
+        rejectReason: json["reject_reason"] == null ? null : json["reject_reason"] as String,
+        reviewStatus: json["review_status"] == null ? null : json["review_status"] as String,
+        size: json["size"] == null ? null : json["size"] as String,
+        title: json["title"] as String,
+        type: json["type"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (colour != null) "colour": colour!,
+        if (createdAt != null) "created_at": createdAt!.toIso8601String(),
+        "currency": currency,
+        if (description != null) "description": description!,
+        "id": id,
+        if (itemId != null) "item_id": itemId!,
+        "kind": kind,
+        "mine": mine,
+        "photos": photos.map((e) => e.toJson()).toList(),
+        "price": price,
+        if (publishedAt != null) "published_at": publishedAt!.toIso8601String(),
+        if (rejectReason != null) "reject_reason": rejectReason!,
+        if (reviewStatus != null) "review_status": reviewStatus!,
+        if (size != null) "size": size!,
+        "title": title,
+        "type": type,
+      };
+}
+
+class ListingPhotoOut {
+  const ListingPhotoOut({
+    required this.thumbUrl,
+    required this.url,
+  });
+
+  /// JSON `thumb_url`.
+  final String thumbUrl;
+  /// JSON `url`.
+  final String url;
+
+  factory ListingPhotoOut.fromJson(Map<String, dynamic> json) => ListingPhotoOut(
+        thumbUrl: json["thumb_url"] as String,
+        url: json["url"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "thumb_url": thumbUrl,
+        "url": url,
+      };
+}
+
 class LoginIn {
   const LoginIn({
     required this.email,
@@ -1022,6 +1188,30 @@ class ResetPasswordIn {
   Map<String, dynamic> toJson() => <String, dynamic>{
         "new_password": newPassword,
         "token": token,
+      };
+}
+
+/// A reviewer's content review (M3, step 3)
+/// A rejection says why; the seller sees it.
+class ReviewIn {
+  const ReviewIn({
+    this.reason,
+    required this.result,
+  });
+
+  /// JSON `reason`.
+  final String? reason;
+  /// JSON `result`.
+  final String result;
+
+  factory ReviewIn.fromJson(Map<String, dynamic> json) => ReviewIn(
+        reason: json["reason"] == null ? null : json["reason"] as String,
+        result: json["result"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (reason != null) "reason": reason!,
+        "result": result,
       };
 }
 
