@@ -10,6 +10,7 @@ import { FormError, FormStatus, TextAreaField, generalError } from "../../../../
 import { useRequireSession } from "../../../../components/use-require-session.ts";
 import { ApiError } from "../../../../lib/api/errors.ts";
 import { reviewListing, reviewQueue, type Listing } from "../../../../lib/api/market.ts";
+import { textDir } from "../../../../lib/i18n/direction.ts";
 import { LIMITS } from "../../../../lib/market.ts";
 
 // The content review queue for market reviewers (phase 4, part 4b): oldest first, approve or
@@ -97,7 +98,7 @@ export default function ReviewPage() {
                 <div className="review-decision">
                   {listing.description ? <p className="listing-description">{listing.description}</p> : null}
                   <TextAreaField id={`reason-${listing.id}`} label={t.market.rejectReason} hint={t.market.rejectReasonHint}
-                    rows={2} maxLength={LIMITS.reason} value={reasons[listing.id] ?? ""} error={reasonErrors[listing.id] || null}
+                    rows={2} maxLength={LIMITS.reason} value={reasons[listing.id] ?? ""} dir={textDir(reasons[listing.id])} error={reasonErrors[listing.id] || null}
                     onChange={(e) => setReasons((all) => ({ ...all, [listing.id]: e.target.value }))} />
                   <div className="outfit-actions">
                     <button type="button" className="btn btn-primary" disabled={busy === listing.id}

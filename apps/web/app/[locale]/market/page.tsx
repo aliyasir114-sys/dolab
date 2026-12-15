@@ -10,6 +10,7 @@ import { Field, FormError, SelectField, generalError } from "../../../components
 import { useRequireSession } from "../../../components/use-require-session.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
 import { KINDS, PAGE_SIZE, reviewQueue, searchListings, type Listing, type ListingKind, type ListingSearch } from "../../../lib/api/market.ts";
+import { textDir } from "../../../lib/i18n/direction.ts";
 import { fill } from "../../../lib/i18n/messages.ts";
 import { ITEM_TYPES, typeName } from "../../../lib/item-types.ts";
 import { PALETTE_NAMES } from "../../../lib/stylist.ts";
@@ -92,7 +93,7 @@ export default function MarketPage() {
               ) : null}
             </p>
             <form className="card market-search" onSubmit={submit} aria-label={t.market.search} noValidate>
-              <Field id="q" label={t.market.q} value={form.q} maxLength={80} onChange={(e) => set("q")(e.target.value)} />
+              <Field id="q" label={t.market.q} value={form.q} maxLength={80} dir={textDir(form.q)} onChange={(e) => set("q")(e.target.value)} />
               <SelectField id="type" label={t.market.type} value={form.type} onChange={(e) => set("type")(e.target.value)}>
                 <option value="">{t.market.any}</option>
                 {ITEM_TYPES.map((type) => <option key={type.key} value={type.key}>{typeName(type, locale)}</option>)}

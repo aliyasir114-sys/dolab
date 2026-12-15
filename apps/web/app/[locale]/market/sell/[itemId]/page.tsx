@@ -11,6 +11,7 @@ import { ApiError } from "../../../../../lib/api/errors.ts";
 import { getItem } from "../../../../../lib/api/items.ts";
 import { KINDS, createListing, type ListingKind } from "../../../../../lib/api/market.ts";
 import type { Item } from "../../../../../lib/api/types.ts";
+import { textDir } from "../../../../../lib/i18n/direction.ts";
 import { fill, type Messages } from "../../../../../lib/i18n/messages.ts";
 import { LIMITS, canSell, listingInput, validateListing, type ListingFieldError, type ListingForm } from "../../../../../lib/market.ts";
 
@@ -104,19 +105,19 @@ export default function SellPage() {
         ) : (
           <form className="card sell-form" onSubmit={(e) => void submit(e)} noValidate>
             <p>{fill(t.market.item, { name: item.name })}</p>
-            <Field id="title" label={t.market.listingTitle} value={form.title} maxLength={LIMITS.title} required
+            <Field id="title" label={t.market.listingTitle} value={form.title} maxLength={LIMITS.title} required dir={textDir(form.title)}
               error={errors.title} onChange={(e) => set("title")(e.target.value)} />
             <Field id="price" label={t.market.price} value={form.price} inputMode="decimal" dir="ltr" required
               error={errors.price} onChange={(e) => set("price")(e.target.value)} />
             <Field id="currency" label={t.market.currency} hint={t.market.currencyHint} value={form.currency} maxLength={3}
               dir="ltr" required error={errors.currency} onChange={(e) => set("currency")(e.target.value)} />
-            <Field id="size" label={t.market.size} optional={t.market.optional} value={form.size} maxLength={LIMITS.size}
+            <Field id="size" label={t.market.size} optional={t.market.optional} value={form.size} maxLength={LIMITS.size} dir={textDir(form.size)}
               error={errors.size} onChange={(e) => set("size")(e.target.value)} />
             <ChoiceChips name="kind" legend={t.market.kind} value={form.kind}
               options={KINDS.map((k) => ({ value: k, label: t.market.kinds[k] }))}
               onChange={(v) => set("kind")(v as ListingKind)} />
             <TextAreaField id="description" label={t.market.description} optional={t.market.optional} rows={4}
-              maxLength={LIMITS.description} value={form.description} error={errors.description}
+              maxLength={LIMITS.description} value={form.description} dir={textDir(form.description)} error={errors.description}
               onChange={(e) => set("description")(e.target.value)} />
             <FormError message={error} />
             <div className="outfit-actions">
