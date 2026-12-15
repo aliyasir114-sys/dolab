@@ -12,6 +12,8 @@ import { me } from "../../../lib/api/auth.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
 import { serverLifecycle } from "../../../lib/api/lifecycle.ts";
 import type { Locale, Profile } from "../../../lib/api/types.ts";
+import { plural } from "../../../lib/i18n/messages.ts";
+import { UNWORN_DEFAULT, unwornChoices } from "../../../lib/unworn.ts";
 import { MAX_PASSWORD, MIN_PASSWORD } from "../../../lib/validation/item.ts";
 
 const SIZES = ["S", "M", "L", "XL", "XXL"];
@@ -61,7 +63,8 @@ export default function ProfilePage() {
   // The version the measures shown were read at: sent back with a save (409 if it changed since).
   const [version, setVersion] = useState<string | null>(null);
   const [measureErrors, setMeasureErrors] = useState<{ height?: string; weight?: string }>({});
-  const [account, setAccount] = useState<{ locale: Locale; timezone: string }>({ locale, timezone: "UTC" });
+  const [account, setAccount] = useState<{ locale: Locale; timezone: string; unworn_days: number }>(
+    { locale, timezone: "UTC", unworn_days: UNWORN_DEFAULT });
   const [passwords, setPasswords] = useState({ current: "", next: "" });
   const [passwordErrors, setPasswordErrors] = useState<{ current?: string; next?: string }>({});
   // Each section has its own messages, next to its own button.
@@ -81,7 +84,7 @@ export default function ProfilePage() {
       const [profile, user] = await Promise.all([getProfile(api), me(api)]);
       setMeasures(measuresOf(profile));
       setVersion(profile.version);
-      setAccount({ locale: user.locale, timezone: user.timezone });
+      setAccount({ locale: user.locale, timezone: user.timezone, unworn_days: user.unworn_days });
       setLoaded(true);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) router.replace(`/${locale}/sign-in`);
@@ -149,7 +152,7 @@ export default function ProfilePage() {
     event.preventDefault();
     void run("settings", async () => {
       const user = await updateAccount(api, account);
-      setAccount({ locale: user.locale, timezone: user.timezone });
+      setAccount({ locale: user.locale, timezone: user.timezone, unworn_days: user.unworn_days });
       return t.profile.saved;
     });
   }
@@ -284,6 +287,12 @@ export default function ProfilePage() {
               onChange={(e) => setAccount((a) => ({ ...a, timezone: e.target.value }))}>
               {zones.map((zone) => (
                 <option key={zone} value={zone}>{zone}</option>
+              ))}
+            </SelectField>
+            <SelectField id="unworn-days" label={t.profile.unworn} hint={t.profile.unwornHint} value={String(account.unworn_days)}
+              onChange={(e) => setAccount((a) => ({ ...a, unworn_days: Number(e.target.value) }))}>
+              {unwornChoices(account.unworn_days).map((days) => (
+                <option key={days} value={days}>{plural(t.profile.unwornDays, days, locale)}</option>
               ))}
             </SelectField>
             <FormError message={messages.settings?.error ?? ""} />

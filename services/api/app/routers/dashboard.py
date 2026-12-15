@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from sqlalchemy import func, select
 
-from .. import clock
+from .. import clock, unworn
 from ..deps import CurrentUser, Db
 from ..models import GONE_STATUSES, Item, WearLog
 from ..schemas import DashboardOut
@@ -11,7 +11,7 @@ router = APIRouter(tags=["dashboard"])
 
 @router.get("/me/dashboard", response_model=DashboardOut)
 def dashboard(user: CurrentUser, db: Db) -> DashboardOut:
-    """Wardrobe numbers for the fashion dashboard (PRD F1-F3)."""
+    """Wardrobe numbers for the fashion dashboard (PRD F1-F3), and how many items are unworn (W10)."""
     items = list(db.scalars(select(Item).where(Item.user_id == user.id)))
     by_status: dict[str, int] = {}
     colors: dict[str, int] = {}
@@ -24,7 +24,11 @@ def dashboard(user: CurrentUser, db: Db) -> DashboardOut:
         if item.primary_color:
             colors[item.primary_color] = colors.get(item.primary_color, 0) + 1
 
-    month_start = clock.today_in(user.timezone).replace(day=1)
+    today = clock.today_in(user.timezone)
+    unworn_items = sum(
+        unworn.is_unworn(item.status, item.last_worn_at, item.added_at, user.timezone, user.unworn_days, today)
+        for item in items)
+    month_start = today.replace(day=1)
     worn_ids = set(
         db.scalars(
             select(func.distinct(WearLog.item_id)).where(WearLog.user_id == user.id, WearLog.worn_on >= month_start)
@@ -38,4 +42,6 @@ def dashboard(user: CurrentUser, db: Db) -> DashboardOut:
         colors=colors,
         worn_this_month=worn,
         usage_ratio=round(worn / len(active_ids), 4) if active_ids else None,
+        unworn_items=unworn_items,
+        unworn_days=user.unworn_days,
     )

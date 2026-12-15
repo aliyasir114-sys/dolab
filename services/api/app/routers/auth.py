@@ -235,7 +235,8 @@ def me(user: CurrentUser) -> User:
 
 @router.patch("/me", response_model=UserOut)
 def update_me(body: AccountPatch, user: CurrentUser, db: Db) -> User:
-    """Change account settings: language for emails, and time zone (which decides the day a wear counts on).
+    """Change account settings: language for emails, time zone (which decides the day a wear counts on), and
+    after how many days an available item not worn shows as unworn (0: never).
     Without a version: the change applies and is recorded for the sync (app.account_settings)."""
     try:
         saved, _ = account_settings.write(db, user.id, body.model_dump(exclude_unset=True), None)
@@ -247,7 +248,7 @@ def update_me(body: AccountPatch, user: CurrentUser, db: Db) -> User:
 
 @router.get("/me/settings", response_model=SettingsOut)
 def get_settings(user: CurrentUser) -> SettingsOut:
-    return SettingsOut(locale=user.locale, timezone=user.timezone, version=account_settings.token(user))
+    return SettingsOut(**account_settings.values(user))
 
 
 @router.patch("/me/settings", response_model=SettingsPatchOut)
@@ -275,8 +276,7 @@ def patch_settings(body: SettingsPatch, request: Request, user: CurrentUser, db:
         saved, conflicts = account_settings.write(db, user_id, body.model_dump(exclude_unset=True), base)
     except LookupError:
         raise _account_gone() from None
-    answer = SettingsPatchOut(locale=saved.locale, timezone=saved.timezone, version=account_settings.token(saved),
-                              conflicts=conflicts)
+    answer = SettingsPatchOut(**account_settings.values(saved), conflicts=conflicts)
     idempotency.remember(db, user_id, key, request_hash, status.HTTP_200_OK, answer)
     db.commit()
     return answer

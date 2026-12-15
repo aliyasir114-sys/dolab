@@ -20,7 +20,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from . import clock
+from . import clock, unworn
 from .base import Base
 
 ITEM_STATUSES = ("available", "laundry", "repair", "stored", "for_sale", "donated", "lost")
@@ -54,6 +54,10 @@ class User(Base):
     # IANA name. Decides which calendar day a wear belongs to and where a month starts.
     timezone: Mapped[str] = mapped_column(String(64), default="UTC")
     account_type: Mapped[str] = mapped_column(String(20), default="individual")
+    # After how many days an available item that was not worn is shown as unworn (PRD W10);
+    # 0 turns that off. A setting like locale and timezone (app.account_settings).
+    unworn_days: Mapped[int] = mapped_column(Integer, default=unworn.DEFAULT_DAYS,
+                                             server_default=str(unworn.DEFAULT_DAYS))
     # Raised on password reset; access tokens carrying an older value stop working at once.
     token_version: Mapped[int] = mapped_column(Integer, default=0)
     # The profile's durable version (docs/proposals/profile-deletion-ledger-v2.md, section 3):
@@ -73,6 +77,10 @@ class User(Base):
     settings_seq: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+    __table_args__ = (
+        CheckConstraint(f"unworn_days BETWEEN 0 AND {unworn.MAX_DAYS}", name="unworn_days"),
+    )
 
 
 class RefreshToken(Base):

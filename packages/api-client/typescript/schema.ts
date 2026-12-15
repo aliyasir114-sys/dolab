@@ -4,6 +4,7 @@
 export type AccountPatch = {
   locale?: "ar" | "en" | null;
   timezone?: string | null;
+  unworn_days?: number | null;
 };
 
 export type Body_analyze_photo_v1_photos_analyze_post = {
@@ -24,6 +25,8 @@ export type DashboardOut = {
   by_status: Record<string, number>;
   colors: Record<string, number>;
   total_items: number;
+  unworn_days?: number;
+  unworn_items?: number;
   usage_ratio: number | null;
   worn_this_month: number;
 };
@@ -193,6 +196,7 @@ export type ResetPasswordIn = {
 export type SettingsOut = {
   locale: "ar" | "en";
   timezone: string;
+  unworn_days?: number;
   version: string;
 };
 
@@ -200,12 +204,14 @@ export type SettingsPatch = {
   base_version?: string | null;
   locale?: "ar" | "en" | null;
   timezone?: string | null;
+  unworn_days?: number | null;
 };
 
 export type SettingsPatchOut = {
   conflicts?: FieldConflict[];
   locale: "ar" | "en";
   timezone: string;
+  unworn_days?: number;
   version: string;
 };
 
@@ -270,6 +276,7 @@ export type UserOut = {
   id: string;
   locale: string;
   timezone: string;
+  unworn_days: number;
 };
 
 export type ValidationError = {
@@ -312,7 +319,7 @@ export type Paths = {
     post: { body: DonationIn; answer: DonationOut };
   };
   "/v1/items": {
-    get: { query: { status?: "available" | "laundry" | "repair" | "stored" | "for_sale" | "donated" | "lost" | null; category?: string | null; color?: string | null; limit?: number; offset?: number }; answer: ItemOut[] };
+    get: { query: { status?: "available" | "laundry" | "repair" | "stored" | "for_sale" | "donated" | "lost" | null; category?: string | null; color?: string | null; unworn?: boolean; limit?: number; offset?: number }; answer: ItemOut[] };
     post: { body: ItemIn; answer: ItemOut };
   };
   "/v1/items/{item_id}": {

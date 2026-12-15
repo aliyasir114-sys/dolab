@@ -29,6 +29,19 @@
               }
             ],
             "title": "Timezone"
+          },
+          "unworn_days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unworn Days"
           }
         },
         "title": "AccountPatch",
@@ -108,6 +121,16 @@
           },
           "total_items": {
             "title": "Total Items",
+            "type": "integer"
+          },
+          "unworn_days": {
+            "default": 60,
+            "title": "Unworn Days",
+            "type": "integer"
+          },
+          "unworn_items": {
+            "default": 0,
+            "title": "Unworn Items",
             "type": "integer"
           },
           "usage_ratio": {
@@ -1234,6 +1257,11 @@
             "title": "Timezone",
             "type": "string"
           },
+          "unworn_days": {
+            "default": 60,
+            "title": "Unworn Days",
+            "type": "integer"
+          },
           "version": {
             "title": "Version",
             "type": "string"
@@ -1287,6 +1315,19 @@
               }
             ],
             "title": "Timezone"
+          },
+          "unworn_days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unworn Days"
           }
         },
         "title": "SettingsPatch",
@@ -1313,6 +1354,11 @@
           "timezone": {
             "title": "Timezone",
             "type": "string"
+          },
+          "unworn_days": {
+            "default": 60,
+            "title": "Unworn Days",
+            "type": "integer"
           },
           "version": {
             "title": "Version",
@@ -1599,6 +1645,10 @@
           "timezone": {
             "title": "Timezone",
             "type": "string"
+          },
+          "unworn_days": {
+            "title": "Unworn Days",
+            "type": "integer"
           }
         },
         "required": [
@@ -1606,6 +1656,7 @@
           "email",
           "locale",
           "timezone",
+          "unworn_days",
           "account_type"
         ],
         "title": "UserOut",
@@ -2032,7 +2083,7 @@
     },
     "/v1/items": {
       "get": {
-        "description": "List the user's items, oldest first. The total is returned in the X-Total-Count header.",
+        "description": "List the user's items, oldest first. The total is returned in the X-Total-Count header.\nWith `unworn=true`, only the unworn ones among them (PRD W10; app.unworn): available items not\nworn for the account's unworn_days or more, none when that setting is 0.",
         "operationId": "list_items_v1_items_get",
         "parameters": [
           {
@@ -2090,6 +2141,16 @@
                 }
               ],
               "title": "Color"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unworn",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Unworn",
+              "type": "boolean"
             }
           },
           {
@@ -2657,7 +2718,7 @@
         ]
       },
       "patch": {
-        "description": "Change account settings: language for emails, and time zone (which decides the day a wear counts on).\nWithout a version: the change applies and is recorded for the sync (app.account_settings).",
+        "description": "Change account settings: language for emails, time zone (which decides the day a wear counts on), and\nafter how many days an available item not worn shows as unworn (0: never).\nWithout a version: the change applies and is recorded for the sync (app.account_settings).",
         "operationId": "update_me_v1_me_patch",
         "requestBody": {
           "content": {
@@ -2704,7 +2765,7 @@
     },
     "/v1/me/dashboard": {
       "get": {
-        "description": "Wardrobe numbers for the fashion dashboard (PRD F1-F3).",
+        "description": "Wardrobe numbers for the fashion dashboard (PRD F1-F3), and how many items are unworn (W10).",
         "operationId": "dashboard_v1_me_dashboard_get",
         "responses": {
           "200": {

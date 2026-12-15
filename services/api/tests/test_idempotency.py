@@ -119,7 +119,8 @@ def test_a_settings_change_sent_again_gets_its_first_answer(client, signup):
     body = {"timezone": "Africa/Juba", "base_version": "0.1"}
     first = client.patch("/me/settings", json=body, headers=retry)
     again = client.patch("/me/settings", json=body, headers=retry)
-    assert again.json() == first.json() == {"locale": "ar", "timezone": "Africa/Juba", "version": "0.2", "conflicts": []}
+    assert again.json() == first.json() == {
+        "locale": "ar", "timezone": "Africa/Juba", "unworn_days": 60, "version": "0.2", "conflicts": []}
 
 
 def test_deleting_the_account_removes_its_keys(client, signup):

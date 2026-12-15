@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../account/account_screen.dart';
 import '../auth/session.dart';
 import '../items/item_form.dart';
+import '../items/unworn.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../sync/syncer.dart';
@@ -35,6 +36,9 @@ class WardrobeScreen extends StatefulWidget {
 class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObserver {
   final _search = TextEditingController();
   String? _status;
+  bool _unwornOnly = false;
+  int _unwornDays = unwornDefaultDays;
+  int _unwornCount = 0;
   List<ItemOut> _all = const [];
   List<ItemOut> _shown = const [];
   SyncOutcome? _outcome;
@@ -65,12 +69,19 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
 
   Future<void> _load() async {
     final all = await widget.services.store.items();
-    final shown = await widget.services.store.items(status: _status, query: _search.text);
+    final days = unwornDays(await widget.services.store.settings());
+    final now = widget.services.now();
+    final unwornOnly = _unwornOnly && days > 0;
+    var shown = await widget.services.store.items(status: unwornOnly ? null : _status, query: _search.text);
+    if (unwornOnly) shown = [for (final item in shown) if (isUnworn(item, days, now)) item];
     final waiting = {for (final write in await widget.services.store.pending()) write.itemId};
     if (!mounted) return;
     setState(() {
       _all = all;
       _shown = shown;
+      _unwornOnly = unwornOnly;
+      _unwornDays = days;
+      _unwornCount = all.where((item) => isUnworn(item, days, now)).length;
       _waiting = waiting;
       _loaded = true;
     });
@@ -139,6 +150,23 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
             Text(s.summary(_all.length, available), key: const Key('summary'),
                 style: const TextStyle(color: DolabColors.textSecondary)),
             const SizedBox(height: DolabSpace.m),
+            if (_unwornCount > 0 && !_unwornOnly)
+              Container(
+                key: const Key('unworn-note'),
+                margin: const EdgeInsets.only(bottom: DolabSpace.m),
+                padding: const EdgeInsetsDirectional.fromSTEB(DolabSpace.m, DolabSpace.s, DolabSpace.s, DolabSpace.s),
+                decoration: BoxDecoration(border: Border.all(color: DolabColors.primary)),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(s.unwornNote(_unwornCount, _unwornDays))),
+                    TextButton(
+                      key: const Key('unworn-show'),
+                      onPressed: () => _choose(null, unworn: true),
+                      child: Text(s.unwornShow, style: const TextStyle(decoration: TextDecoration.underline)),
+                    ),
+                  ],
+                ),
+              ),
             TextField(
               key: const Key('search'),
               controller: _search,
@@ -151,6 +179,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
               child: Row(
                 children: [
                   _filter(s.all, null),
+                  if (_unwornDays > 0) _filter(s.unwornFilter, null, unworn: true),
                   for (final code in statuses) _filter(s.status(code), code),
                 ],
               ),
@@ -160,7 +189,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: DolabSpace.xl),
                 child: Text(
-                  _all.isEmpty ? s.empty : (_search.text.trim().isNotEmpty ? s.noMatch : s.emptyFilter),
+                  _all.isEmpty
+                      ? s.empty
+                      : (_search.text.trim().isNotEmpty
+                          ? s.noMatch
+                          : (_unwornOnly ? s.emptyUnworn(_unwornDays) : s.emptyFilter)),
                   key: const Key('empty'),
                   textAlign: TextAlign.center,
                 ),
@@ -173,23 +206,30 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
     );
   }
 
-  Widget _filter(String label, String? code) {
+  Widget _filter(String label, String? code, {bool unworn = false}) {
+    final selected = unworn ? _unwornOnly : (!_unwornOnly && _status == code);
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: DolabSpace.s),
       child: ChoiceChip(
-        key: Key('filter-${code ?? 'all'}'),
+        key: Key(unworn ? 'filter-unworn' : 'filter-${code ?? 'all'}'),
         label: Text(label),
-        selected: _status == code,
+        selected: selected,
         showCheckmark: false,
         selectedColor: DolabColors.primary,
-        labelStyle: TextStyle(color: _status == code ? DolabColors.background : DolabColors.textMain),
+        labelStyle: TextStyle(color: selected ? DolabColors.background : DolabColors.textMain),
         shape: const RoundedRectangleBorder(side: BorderSide(color: DolabColors.primary)),
-        onSelected: (_) {
-          setState(() => _status = code);
-          _load();
-        },
+        onSelected: (_) => _choose(code, unworn: unworn),
       ),
     );
+  }
+
+  /// One filter at a time: a status, all items, or the items not worn lately.
+  void _choose(String? code, {bool unworn = false}) {
+    setState(() {
+      _status = code;
+      _unwornOnly = unworn;
+    });
+    _load();
   }
 
   Future<void> _open(ItemOut item) async {

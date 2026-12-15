@@ -16,6 +16,7 @@ class Services {
     Syncer? syncer,
     ItemWriter? writer,
     this.newId = newUuid,
+    this.now = DateTime.now,
   })
       : syncer = syncer ?? Syncer(api, store) {
     this.writer = writer ?? ItemWriter(api, this.syncer);
@@ -30,4 +31,7 @@ class Services {
 
   /// A new UUID: an Idempotency-Key, or an id made on the device.
   final String Function() newId;
+
+  /// The time now; a test can fix it.
+  final DateTime Function() now;
 }
