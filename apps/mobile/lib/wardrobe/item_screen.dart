@@ -5,6 +5,9 @@ import '../api/api_client.dart';
 import '../items/item_form.dart';
 import '../items/item_writer.dart';
 import '../items/photo_source.dart';
+import '../market/market.dart';
+import '../market/my_listings_screen.dart';
+import '../market/sell_screen.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
@@ -53,12 +56,32 @@ class _ItemScreenState extends State<ItemScreen> {
   /// A change to it waits on this device to be sent.
   bool _waiting = false;
 
+  /// The market is open (phase 4): the card offers "Put it up for sale".
+  bool _marketOpen = false;
+
   Services get _services => widget.services;
 
   @override
   void initState() {
     super.initState();
     _load();
+    marketStatus(_services.api).then((status) {
+      if (mounted) setState(() => _marketOpen = status.open);
+    });
+  }
+
+  Future<void> _sell() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => SellScreen(services: _services, item: _item!),
+    ));
+    if (mounted) await _load();
+  }
+
+  Future<void> _myListings() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => MyListingsScreen(services: _services),
+    ));
+    if (mounted) await _load();
   }
 
   Future<void> _load() async {
@@ -266,6 +289,24 @@ class _ItemScreenState extends State<ItemScreen> {
             Padding(
               padding: const EdgeInsets.only(top: DolabSpace.xs),
               child: Text(s.cannotWear, style: const TextStyle(color: DolabColors.textSecondary)),
+            ),
+          if (_marketOpen && canSell(item.status)) ...[
+            const SizedBox(height: DolabSpace.s),
+            OutlinedButton(
+              key: const Key('sell'),
+              onPressed: _busy || _onlyHere ? null : _sell,
+              style: _outlined,
+              child: Text(s.market('sell')),
+            ),
+          ],
+          if (_marketOpen && item.status == 'for_sale')
+            Padding(
+              padding: const EdgeInsets.only(top: DolabSpace.s),
+              child: TextButton(
+                key: const Key('on-sale'),
+                onPressed: _myListings,
+                child: Text(s.market('onSale'), style: const TextStyle(decoration: TextDecoration.underline)),
+              ),
             ),
           const SizedBox(height: DolabSpace.l),
           Text(s.changeStatus, style: const TextStyle(fontWeight: FontWeight.w600)),
