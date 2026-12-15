@@ -842,8 +842,11 @@ class ListingOut {
     required this.price,
     required this.publishedAt,
     this.rejectReason,
+    this.reported,
     this.reserved,
     this.reviewStatus,
+    this.sellerRating,
+    this.sellerRatings,
     required this.size,
     required this.title,
     required this.type,
@@ -873,10 +876,16 @@ class ListingOut {
   final DateTime? publishedAt;
   /// JSON `reject_reason`.
   final String? rejectReason;
+  /// JSON `reported`.
+  final bool? reported;
   /// JSON `reserved`.
   final bool? reserved;
   /// JSON `review_status`.
   final String? reviewStatus;
+  /// JSON `seller_rating`.
+  final String? sellerRating;
+  /// JSON `seller_ratings`.
+  final int? sellerRatings;
   /// JSON `size`.
   final String? size;
   /// JSON `title`.
@@ -897,8 +906,11 @@ class ListingOut {
         price: json["price"] as String,
         publishedAt: json["published_at"] == null ? null : DateTime.parse(json["published_at"] as String),
         rejectReason: json["reject_reason"] == null ? null : json["reject_reason"] as String,
+        reported: json["reported"] == null ? null : json["reported"] as bool,
         reserved: json["reserved"] == null ? null : json["reserved"] as bool,
         reviewStatus: json["review_status"] == null ? null : json["review_status"] as String,
+        sellerRating: json["seller_rating"] == null ? null : json["seller_rating"] as String,
+        sellerRatings: json["seller_ratings"] == null ? null : (json["seller_ratings"] as num).toInt(),
         size: json["size"] == null ? null : json["size"] as String,
         title: json["title"] as String,
         type: json["type"] as String,
@@ -917,8 +929,11 @@ class ListingOut {
         "price": price,
         if (publishedAt != null) "published_at": publishedAt!.toIso8601String(),
         if (rejectReason != null) "reject_reason": rejectReason!,
+        if (reported != null) "reported": reported!,
         if (reserved != null) "reserved": reserved!,
         if (reviewStatus != null) "review_status": reviewStatus!,
+        if (sellerRating != null) "seller_rating": sellerRating!,
+        if (sellerRatings != null) "seller_ratings": sellerRatings!,
         if (size != null) "size": size!,
         "title": title,
         "type": type,
@@ -1081,6 +1096,7 @@ class OrderOut {
     required this.listingId,
     required this.note,
     required this.price,
+    this.rating,
     required this.role,
     required this.status,
     required this.title,
@@ -1101,6 +1117,8 @@ class OrderOut {
   final String? note;
   /// JSON `price`.
   final String price;
+  /// JSON `rating`.
+  final RatingOut? rating;
   /// JSON `role`.
   final String role;
   /// JSON `status`.
@@ -1118,6 +1136,7 @@ class OrderOut {
         listingId: json["listing_id"] == null ? null : json["listing_id"] as String,
         note: json["note"] == null ? null : json["note"] as String,
         price: json["price"] as String,
+        rating: json["rating"] == null ? null : RatingOut.fromJson(json["rating"] as Map<String, dynamic>),
         role: json["role"] as String,
         status: json["status"] as String,
         title: json["title"] as String,
@@ -1132,6 +1151,7 @@ class OrderOut {
         if (listingId != null) "listing_id": listingId!,
         if (note != null) "note": note!,
         "price": price,
+        if (rating != null) "rating": rating!.toJson(),
         "role": role,
         "status": status,
         "title": title,
@@ -1443,6 +1463,61 @@ class ProfileWrite {
       };
 }
 
+/// The buyer rates the seller after a completed order (M7): 1 to 5 stars, optional comment.
+class RatingIn {
+  const RatingIn({
+    this.comment,
+    required this.stars,
+  });
+
+  /// JSON `comment`.
+  final String? comment;
+  /// JSON `stars`.
+  final int stars;
+
+  factory RatingIn.fromJson(Map<String, dynamic> json) => RatingIn(
+        comment: json["comment"] == null ? null : json["comment"] as String,
+        stars: (json["stars"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (comment != null) "comment": comment!,
+        "stars": stars,
+      };
+}
+
+class RatingOut {
+  const RatingOut({
+    required this.comment,
+    required this.createdAt,
+    required this.stars,
+    required this.updatedAt,
+  });
+
+  /// JSON `comment`.
+  final String? comment;
+  /// JSON `created_at`.
+  final DateTime createdAt;
+  /// JSON `stars`.
+  final int stars;
+  /// JSON `updated_at`.
+  final DateTime updatedAt;
+
+  factory RatingOut.fromJson(Map<String, dynamic> json) => RatingOut(
+        comment: json["comment"] == null ? null : json["comment"] as String,
+        createdAt: DateTime.parse(json["created_at"] as String),
+        stars: (json["stars"] as num).toInt(),
+        updatedAt: DateTime.parse(json["updated_at"] as String),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (comment != null) "comment": comment!,
+        "created_at": createdAt.toIso8601String(),
+        "stars": stars,
+        "updated_at": updatedAt.toIso8601String(),
+      };
+}
+
 /// Everything up to this message number has been read.
 class ReadIn {
   const ReadIn({
@@ -1507,6 +1582,144 @@ class RegisterIn {
         if (locale != null) "locale": locale!,
         "password": password,
         if (timezone != null) "timezone": timezone!,
+      };
+}
+
+/// A reviewer's decision on a report: dismiss it, or remove the listing with a reason the seller sees.
+class ReportDecisionIn {
+  const ReportDecisionIn({
+    this.reason,
+    required this.result,
+  });
+
+  /// JSON `reason`.
+  final String? reason;
+  /// JSON `result`.
+  final String result;
+
+  factory ReportDecisionIn.fromJson(Map<String, dynamic> json) => ReportDecisionIn(
+        reason: json["reason"] == null ? null : json["reason"] as String,
+        result: json["result"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (reason != null) "reason": reason!,
+        "result": result,
+      };
+}
+
+/// A report on a listing (M7, X1): a reason from the list, and optional details.
+class ReportIn {
+  const ReportIn({
+    this.details,
+    required this.reason,
+  });
+
+  /// JSON `details`.
+  final String? details;
+  /// JSON `reason`.
+  final String reason;
+
+  factory ReportIn.fromJson(Map<String, dynamic> json) => ReportIn(
+        details: json["details"] == null ? null : json["details"] as String,
+        reason: json["reason"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (details != null) "details": details!,
+        "reason": reason,
+      };
+}
+
+/// A report as its reporter sees it.
+class ReportOut {
+  const ReportOut({
+    required this.createdAt,
+    required this.details,
+    required this.id,
+    required this.listingId,
+    required this.reason,
+    required this.status,
+  });
+
+  /// JSON `created_at`.
+  final DateTime createdAt;
+  /// JSON `details`.
+  final String? details;
+  /// JSON `id`.
+  final String id;
+  /// JSON `listing_id`.
+  final String listingId;
+  /// JSON `reason`.
+  final String reason;
+  /// JSON `status`.
+  final String status;
+
+  factory ReportOut.fromJson(Map<String, dynamic> json) => ReportOut(
+        createdAt: DateTime.parse(json["created_at"] as String),
+        details: json["details"] == null ? null : json["details"] as String,
+        id: json["id"] as String,
+        listingId: json["listing_id"] as String,
+        reason: json["reason"] as String,
+        status: json["status"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "created_at": createdAt.toIso8601String(),
+        if (details != null) "details": details!,
+        "id": id,
+        "listing_id": listingId,
+        "reason": reason,
+        "status": status,
+      };
+}
+
+/// An open report for a reviewer, with the listing in full
+/// Nothing about the reporter.
+class ReportReviewOut {
+  const ReportReviewOut({
+    required this.createdAt,
+    required this.details,
+    required this.id,
+    required this.listing,
+    required this.listingId,
+    required this.reason,
+    required this.status,
+  });
+
+  /// JSON `created_at`.
+  final DateTime createdAt;
+  /// JSON `details`.
+  final String? details;
+  /// JSON `id`.
+  final String id;
+  /// JSON `listing`.
+  final ListingOut listing;
+  /// JSON `listing_id`.
+  final String listingId;
+  /// JSON `reason`.
+  final String reason;
+  /// JSON `status`.
+  final String status;
+
+  factory ReportReviewOut.fromJson(Map<String, dynamic> json) => ReportReviewOut(
+        createdAt: DateTime.parse(json["created_at"] as String),
+        details: json["details"] == null ? null : json["details"] as String,
+        id: json["id"] as String,
+        listing: ListingOut.fromJson(json["listing"] as Map<String, dynamic>),
+        listingId: json["listing_id"] as String,
+        reason: json["reason"] as String,
+        status: json["status"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "created_at": createdAt.toIso8601String(),
+        if (details != null) "details": details!,
+        "id": id,
+        "listing": listing.toJson(),
+        "listing_id": listingId,
+        "reason": reason,
+        "status": status,
       };
 }
 

@@ -10,7 +10,10 @@ payment and handover between them. Closed, every path 404, unless the server ope
 - Cancelling an accepted order publishes the listing again.
 - Completing sells the listing and its item (the item stays in the history as sold, Ali's
   D4-Q4), and declines every other waiting request.
-- Withdrawing a listing cancels its open orders (listings.py).
+- Withdrawing a listing cancels its open orders (listings.py); a reviewer removing it after a
+  report cancels them too (cancelled_by market, reports.py).
+- After a completed order the buyer may rate the seller, 1 to 5 stars with an optional comment
+  (M7), change the rating or delete it. Others see only the seller's average and count.
 
 Locks are taken in one order everywhere: the person's account row, then the listing, then the
 item, then orders.
@@ -23,8 +26,8 @@ from sqlalchemy.orm import Session
 
 from .. import item_version, market, sync
 from ..deps import CurrentUser, Db
-from ..models import Item, Listing, Order, User
-from ..schemas import OrderIn, OrderOut
+from ..models import Item, Listing, Order, SellerRating, User
+from ..schemas import OrderIn, OrderOut, RatingIn, RatingOut
 from ..services import set_status
 from ..transitions import path_for
 
@@ -37,10 +40,27 @@ def _side(order: Order, user: User) -> str:
     return "buyer" if order.buyer_id == user.id else "seller"
 
 
-def _out(order: Order, user: User) -> OrderOut:
-    return OrderOut(id=order.id, listing_id=order.listing_id, title=order.title, price=order.price,
-                    currency=order.currency, note=order.note, status=order.status, role=_side(order, user),
-                    cancelled_by=order.cancelled_by, created_at=order.created_at, updated_at=order.updated_at)
+def _rating_out(rating: SellerRating | None) -> RatingOut | None:
+    if rating is None:
+        return None
+    return RatingOut(stars=rating.stars, comment=rating.comment, created_at=rating.created_at,
+                     updated_at=rating.updated_at)
+
+
+def _outs(db: Session, orders: list[Order], user: User) -> list[OrderOut]:
+    """Orders as answers; the buyer sees their own rating on each."""
+    bought = [order.id for order in orders if order.buyer_id == user.id]
+    ratings = {r.order_id: r for r in db.scalars(select(SellerRating).where(SellerRating.order_id.in_(bought)))} \
+        if bought else {}
+    return [OrderOut(id=order.id, listing_id=order.listing_id, title=order.title, price=order.price,
+                     currency=order.currency, note=order.note, status=order.status, role=_side(order, user),
+                     cancelled_by=order.cancelled_by, created_at=order.created_at, updated_at=order.updated_at,
+                     rating=_rating_out(ratings.get(order.id)))
+            for order in orders]
+
+
+def _out(db: Session, order: Order, user: User) -> OrderOut:
+    return _outs(db, [order], user)[0]
 
 
 def _lock_user(db: Session, user: User) -> None:
@@ -73,7 +93,7 @@ def _locked(db: Session, order_id: str, user: User, *, side: Literal["buyer", "s
 def _done(db: Session, order: Order, user: User) -> OrderOut:
     db.commit()
     db.refresh(order)
-    return _out(order, user)
+    return _out(db, order, user)
 
 
 @router.post("", response_model=OrderOut, status_code=status.HTTP_201_CREATED)
@@ -118,13 +138,13 @@ def my_orders(
     if listing_id:
         query = query.where(Order.listing_id == listing_id)
     response.headers["X-Total-Count"] = str(db.scalar(select(func.count()).select_from(query.subquery())))
-    rows = db.scalars(query.order_by(Order.updated_at.desc(), Order.id).offset(offset).limit(limit))
-    return [_out(order, user) for order in rows]
+    rows = list(db.scalars(query.order_by(Order.updated_at.desc(), Order.id).offset(offset).limit(limit)))
+    return _outs(db, rows, user)
 
 
 @router.get("/{order_id}", response_model=OrderOut)
 def get_order(order_id: str, user: CurrentUser, db: Db) -> OrderOut:
-    return _out(_find(db, order_id, user), user)
+    return _out(db, _find(db, order_id, user), user)
 
 
 @router.post("/{order_id}/accept", response_model=OrderOut)
@@ -177,3 +197,40 @@ def complete_order(order_id: str, user: CurrentUser, db: Db) -> OrderOut:
     market.end_orders(db, listing, "declined", only=("requested",), keep=order.id)
     order.status = "completed"
     return _done(db, order, user)
+
+
+def _rated_order(db: Session, order_id: str, user: User) -> Order:
+    _lock_user(db, user)
+    order = _find(db, order_id, user)
+    if _side(order, user) != "buyer":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "only the buyer rates the seller")
+    if order.status != "completed":
+        raise HTTPException(status.HTTP_409_CONFLICT, "only a completed order can be rated")
+    return order
+
+
+@router.put("/{order_id}/rating", response_model=OrderOut)
+def rate_seller(order_id: str, body: RatingIn, user: CurrentUser, db: Db) -> OrderOut:
+    """The buyer rates the seller of a completed order, or changes the rating."""
+    order = _rated_order(db, order_id, user)
+    rating = db.scalar(select(SellerRating).where(SellerRating.order_id == order.id).with_for_update())
+    if rating is None:
+        rating = SellerRating(order_id=order.id, seller_id=order.seller_id, buyer_id=order.buyer_id,
+                              stars=body.stars, comment=body.comment)
+        db.add(rating)
+    else:
+        rating.stars, rating.comment = body.stars, body.comment
+    db.commit()
+    return _out(db, order, user)
+
+
+@router.delete("/{order_id}/rating", status_code=status.HTTP_204_NO_CONTENT)
+def delete_rating(order_id: str, user: CurrentUser, db: Db) -> Response:
+    """The buyer takes their rating back. 404 if there is none."""
+    order = _rated_order(db, order_id, user)
+    rating = db.scalar(select(SellerRating).where(SellerRating.order_id == order.id).with_for_update())
+    if rating is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no rating on this order")
+    db.delete(rating)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

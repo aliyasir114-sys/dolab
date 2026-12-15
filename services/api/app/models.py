@@ -346,6 +346,50 @@ class Order(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
+class SellerRating(Base):
+    """The buyer's rating of the seller after a completed order (M7; phase 4d): 1 to 5 stars and
+    an optional comment. One per order; the buyer may change or delete it. Others see only the
+    seller's average and count. Removed with the order or either account."""
+
+    __tablename__ = "seller_ratings"
+    __table_args__ = (CheckConstraint("stars BETWEEN 1 AND 5", name="stars"),)
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    order_id: Mapped[str] = mapped_column(_ID, ForeignKey("orders.id", ondelete="CASCADE"), unique=True)
+    seller_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    buyer_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    stars: Mapped[int] = mapped_column(Integer)
+    comment: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class ListingReport(Base):
+    """A report on a listing by someone other than its seller (M7, X1; phase 4d): a reason from a
+    list and optional details. One per account and listing. A reviewer dismisses it, or upholds it
+    by removing the listing. Removed with the listing or the reporter's account; a deleted
+    reviewer's account leaves the decision with no reviewer."""
+
+    __tablename__ = "listing_reports"
+    __table_args__ = (
+        UniqueConstraint("listing_id", "reporter_id", name="uq_listing_reports_listing_reporter"),
+        Index("ix_listing_reports_status_created", "status", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    listing_id: Mapped[str] = mapped_column(_ID, ForeignKey("listings.id", ondelete="CASCADE"))
+    reporter_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # not_clothing, offensive, fraud, duplicate or other.
+    reason: Mapped[str] = mapped_column(String(20))
+    details: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    # open, dismissed or upheld.
+    status: Mapped[str] = mapped_column(String(10))
+    reviewer_id: Mapped[str | None] = mapped_column(_ID, ForeignKey("users.id", ondelete="SET NULL"), index=True,
+                                                    nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class ItemPhoto(Base):
     """A private photo of an item. Files are reached only through short-lived signed URLs."""
 

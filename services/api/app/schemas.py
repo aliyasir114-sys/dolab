@@ -419,7 +419,7 @@ class SyncPage(BaseModel):
 # The market (phase 4, docs/proposals/phase-4-market.md).
 ListingKind = Literal["new", "used", "heritage"]
 ReviewStatus = Literal["uploaded", "auto_checked", "content_reviewed", "seller_confirmed", "published",
-                       "reserved", "sold", "rejected", "withdrawn"]
+                       "reserved", "sold", "rejected", "withdrawn", "removed"]
 
 
 class ListingIn(BaseModel):
@@ -475,6 +475,12 @@ class ListingOut(BaseModel):
     mine: bool
     # An order has been accepted (phase 4d): hidden from search, waiting for the sale to complete.
     reserved: bool = False
+    # The seller's average rating from buyers of completed orders, to one decimal, and how many
+    # ratings there are (phase 4d, M7). Empty with no rating.
+    seller_rating: Decimal | None = None
+    seller_ratings: int = 0
+    # The viewer has already reported this listing (phase 4d, M7).
+    reported: bool = False
     item_id: str | None = None
     review_status: ReviewStatus | None = None
     reject_reason: str | None = None
@@ -592,6 +598,79 @@ class OrderOut(BaseModel):
     note: str | None
     status: OrderStatus
     role: Literal["buyer", "seller"]
-    cancelled_by: Literal["buyer", "seller"] | None
+    # market: a reviewer removed the listing after a report.
+    cancelled_by: Literal["buyer", "seller", "market"] | None
     created_at: datetime
     updated_at: datetime
+    # The buyer's rating of the seller, shown to the buyer only.
+    rating: "RatingOut | None" = None
+
+
+def _strip_optional(value: object) -> object:
+    if isinstance(value, str):
+        return value.strip() or None
+    return value
+
+
+class RatingIn(BaseModel):
+    """The buyer rates the seller after a completed order (M7): 1 to 5 stars, optional comment."""
+
+    stars: int = Field(ge=1, le=5)
+    comment: str | None = Field(default=None, max_length=300)
+
+    _strip = field_validator("comment", mode="before")(_strip_optional)
+
+
+class RatingOut(BaseModel):
+    stars: int
+    comment: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+ReportReason = Literal["not_clothing", "offensive", "fraud", "duplicate", "other"]
+
+
+class ReportIn(BaseModel):
+    """A report on a listing (M7, X1): a reason from the list, and optional details."""
+
+    reason: ReportReason
+    details: str | None = Field(default=None, max_length=300)
+
+    _strip = field_validator("details", mode="before")(_strip_optional)
+
+
+class ReportOut(BaseModel):
+    """A report as its reporter sees it."""
+
+    id: str
+    listing_id: str
+    reason: ReportReason
+    details: str | None
+    status: Literal["open", "dismissed", "upheld"]
+    created_at: datetime
+
+
+class ReportReviewOut(ReportOut):
+    """An open report for a reviewer, with the listing in full. Nothing about the reporter."""
+
+    listing: ListingOut
+
+
+class ReportDecisionIn(BaseModel):
+    """A reviewer's decision on a report: dismiss it, or remove the listing with a reason the
+    seller sees."""
+
+    result: Literal["dismiss", "remove"]
+    reason: str | None = Field(default=None, max_length=200)
+
+    @model_validator(mode="after")
+    def _reason_on_remove(self) -> "ReportDecisionIn":
+        if self.reason is not None:
+            self.reason = self.reason.strip() or None
+        if self.result == "remove" and not self.reason:
+            raise ValueError("removing a listing needs a reason")
+        return self
+
+
+OrderOut.model_rebuild()

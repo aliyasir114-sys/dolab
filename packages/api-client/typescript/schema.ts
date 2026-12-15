@@ -195,8 +195,11 @@ export type ListingOut = {
   price: string;
   published_at: string | null;
   reject_reason?: string | null;
+  reported?: boolean;
   reserved?: boolean;
-  review_status?: "uploaded" | "auto_checked" | "content_reviewed" | "seller_confirmed" | "published" | "reserved" | "sold" | "rejected" | "withdrawn" | null;
+  review_status?: "uploaded" | "auto_checked" | "content_reviewed" | "seller_confirmed" | "published" | "reserved" | "sold" | "rejected" | "withdrawn" | "removed" | null;
+  seller_rating?: string | null;
+  seller_ratings?: number;
   size: string | null;
   title: string;
   type: string;
@@ -238,13 +241,14 @@ export type OrderIn = {
 
 /** An order as one side sees it. role is this person's side; nothing about the other is shown. title, price and currency are the listing's when the order was made. listing_id is empty once the listing is gone. cancelled_by says which side cancelled a cancelled order. */
 export type OrderOut = {
-  cancelled_by: "buyer" | "seller" | null;
+  cancelled_by: "buyer" | "seller" | "market" | null;
   created_at: string;
   currency: string;
   id: string;
   listing_id: string | null;
   note: string | null;
   price: string;
+  rating?: RatingOut | null;
   role: "buyer" | "seller";
   status: "requested" | "accepted" | "declined" | "cancelled" | "completed";
   title: string;
@@ -321,6 +325,19 @@ export type ProfileWrite = {
   weight_kg?: number | null;
 };
 
+/** The buyer rates the seller after a completed order (M7): 1 to 5 stars, optional comment. */
+export type RatingIn = {
+  comment?: string | null;
+  stars: number;
+};
+
+export type RatingOut = {
+  comment: string | null;
+  created_at: string;
+  stars: number;
+  updated_at: string;
+};
+
 /** Everything up to this message number has been read. */
 export type ReadIn = {
   up_to: number;
@@ -335,6 +352,39 @@ export type RegisterIn = {
   locale?: "ar" | "en";
   password: string;
   timezone?: string;
+};
+
+/** A reviewer's decision on a report: dismiss it, or remove the listing with a reason the seller sees. */
+export type ReportDecisionIn = {
+  reason?: string | null;
+  result: "dismiss" | "remove";
+};
+
+/** A report on a listing (M7, X1): a reason from the list, and optional details. */
+export type ReportIn = {
+  details?: string | null;
+  reason: "not_clothing" | "offensive" | "fraud" | "duplicate" | "other";
+};
+
+/** A report as its reporter sees it. */
+export type ReportOut = {
+  created_at: string;
+  details: string | null;
+  id: string;
+  listing_id: string;
+  reason: "not_clothing" | "offensive" | "fraud" | "duplicate" | "other";
+  status: "open" | "dismissed" | "upheld";
+};
+
+/** An open report for a reviewer, with the listing in full. Nothing about the reporter. */
+export type ReportReviewOut = {
+  created_at: string;
+  details: string | null;
+  id: string;
+  listing: ListingOut;
+  listing_id: string;
+  reason: "not_clothing" | "offensive" | "fraud" | "duplicate" | "other";
+  status: "open" | "dismissed" | "upheld";
 };
 
 export type ResetPasswordIn = {
@@ -457,6 +507,12 @@ export type Paths = {
   "/health": {
     get: { answer: Record<string, string | number> };
   };
+  "/v1/admin/reports": {
+    get: { answer: ReportReviewOut[] };
+  };
+  "/v1/admin/reports/{report_id}": {
+    post: { body: ReportDecisionIn; answer: ReportOut };
+  };
   "/v1/admin/reviews": {
     get: { answer: ListingOut[] };
   };
@@ -536,6 +592,9 @@ export type Paths = {
   "/v1/listings/{listing_id}/confirm": {
     post: { answer: ListingOut };
   };
+  "/v1/listings/{listing_id}/report": {
+    post: { body: ReportIn; answer: ReportOut };
+  };
   "/v1/listings/{listing_id}/withdraw": {
     post: { answer: ListingOut };
   };
@@ -589,6 +648,10 @@ export type Paths = {
   };
   "/v1/orders/{order_id}/decline": {
     post: { answer: OrderOut };
+  };
+  "/v1/orders/{order_id}/rating": {
+    put: { body: RatingIn; answer: OrderOut };
+    delete: { answer: void };
   };
   "/v1/outfits/dismiss": {
     post: { body: DismissIn; answer: void };

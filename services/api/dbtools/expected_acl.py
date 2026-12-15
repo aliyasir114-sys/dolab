@@ -92,6 +92,10 @@ TABLES = {
     # Migration 0020 (phase 4d): orders move through their steps and are never deleted by the API;
     # they go with either account.
     "orders": {APP: {"SELECT", "INSERT", "UPDATE"}},
+    # Migration 0021 (phase 4d): a buyer changes or deletes their own rating; reports are only
+    # decided, never deleted by the API. Both go with the accounts (and reports with the listing).
+    "seller_ratings": {APP: {"SELECT", "INSERT", "UPDATE", "DELETE"}},
+    "listing_reports": {APP: {"SELECT", "INSERT", "UPDATE"}},
     # Migration bookkeeping: owner only.
     "alembic_version": {},
 }

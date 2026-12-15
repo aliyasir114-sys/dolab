@@ -8,14 +8,16 @@ checks, and withdrawn by its seller at any step before it ends. Every step is on
 listing_reviews row. A rejected or withdrawn listing gives its item back to the wardrobe as
 available (PRD 6).
 """
+from decimal import ROUND_HALF_UP, Decimal
+
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import clock, config, item_version, sync
 from .item_types import type_of
 from .media import signed_path
-from .models import Item, ItemPhoto, Listing, ListingReview, Order, User
+from .models import Item, ItemPhoto, Listing, ListingReport, ListingReview, Order, SellerRating, User
 from .schemas import ListingOut, ListingPhotoOut
 from .services import set_status
 from .stylist import colour_key
@@ -24,7 +26,7 @@ from .transitions import path_for
 # Steps that are still going: the item is for sale while its listing is in one of them. A
 # reserved listing has an accepted order (phase 4d) and is hidden from search.
 OPEN = ("uploaded", "auto_checked", "content_reviewed", "seller_confirmed", "published", "reserved")
-ENDED = ("rejected", "withdrawn", "sold")
+ENDED = ("rejected", "withdrawn", "sold", "removed")
 # Steps in which others can see a listing, and buyers and the seller can write about it.
 VISIBLE = ("published", "reserved")
 
@@ -93,6 +95,16 @@ def publish(db: Session, listing: Listing) -> None:
     listing.published_at = clock.now()
 
 
+def seller_ratings(db: Session, seller_ids: set[str]) -> dict[str, tuple[Decimal, int]]:
+    """Each seller's average rating, to one decimal, and the number of ratings (M7)."""
+    if not seller_ids:
+        return {}
+    rows = db.execute(select(SellerRating.seller_id, func.avg(SellerRating.stars), func.count())
+                      .where(SellerRating.seller_id.in_(seller_ids)).group_by(SellerRating.seller_id))
+    return {seller: (Decimal(str(float(average))).quantize(Decimal("0.1"), ROUND_HALF_UP), count)
+            for seller, average, count in rows}
+
+
 def listings_out(db: Session, listings: list[Listing], viewer: User, *, full: bool = False) -> list[ListingOut]:
     """Listings as API answers, with signed links to their item's photos. The seller's own
     fields are filled for the seller, and for a reviewer when full=True."""
@@ -104,14 +116,20 @@ def listings_out(db: Session, listings: list[Listing], viewer: User, *, full: bo
         for photo in rows:
             photos.setdefault(photo.item_id, []).append(
                 ListingPhotoOut(url=signed_path(photo.id, "original"), thumb_url=signed_path(photo.id, "thumb")))
+    ratings = seller_ratings(db, {listing.seller_id for listing in listings})
+    listing_ids = [listing.id for listing in listings]
+    reported = set(db.scalars(select(ListingReport.listing_id).where(
+        ListingReport.reporter_id == viewer.id, ListingReport.listing_id.in_(listing_ids)))) if listing_ids else set()
     result = []
     for listing in listings:
         mine = listing.seller_id == viewer.id
+        average, count = ratings.get(listing.seller_id, (None, 0))
         out = ListingOut(
             id=listing.id, title=listing.title, description=listing.description, price=listing.price,
             currency=listing.currency, size=listing.size, kind=listing.kind, type=listing.type_key,
             colour=listing.colour_key, photos=photos.get(listing.item_id or "", []),
             published_at=listing.published_at, mine=mine, reserved=listing.review_status == "reserved",
+            seller_rating=average, seller_ratings=count, reported=listing.id in reported,
         )
         if mine or full:
             out.item_id = listing.item_id
