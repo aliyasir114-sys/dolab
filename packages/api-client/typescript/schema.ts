@@ -20,6 +20,39 @@ export type ChangePasswordIn = {
   new_password: string;
 };
 
+/** A conversation with its messages, oldest first: the latest ones, or those after `after`. */
+export type ConversationDetailOut = {
+  created_at: string;
+  id: string;
+  last_message_at: string;
+  listing_id: string | null;
+  message_count: number;
+  messages: MessageOut[];
+  open: boolean;
+  role: "buyer" | "seller";
+  title: string;
+  unread: number;
+};
+
+/** A conversation as one side sees it. role is this person's side (buyer or seller); the other side is only «the seller» or «the buyer» (D4-Q5). listing_id is empty once the listing is gone. open says whether messages can still be sent: while the listing is published. */
+export type ConversationOut = {
+  created_at: string;
+  id: string;
+  last_message_at: string;
+  listing_id: string | null;
+  message_count: number;
+  open: boolean;
+  role: "buyer" | "seller";
+  title: string;
+  unread: number;
+};
+
+/** The buyer's first message about a published listing (M6). Starts the conversation, or adds to the one the buyer already has about that listing. */
+export type ConversationStartIn = {
+  body: string;
+  listing_id: string;
+};
+
 export type DashboardOut = {
   active_items: number;
   by_status: Record<string, number>;
@@ -184,6 +217,18 @@ export type MarketStatusOut = {
   reviewer: boolean;
 };
 
+export type MessageIn = {
+  body: string;
+};
+
+/** A message. mine says whether this person wrote it; nothing else about the sender is shown. */
+export type MessageOut = {
+  body: string;
+  created_at: string;
+  mine: boolean;
+  n: number;
+};
+
 /** An outfit's items, as the stylist suggested them, worn today (S4). */
 export type OutfitIn = {
   item_ids: string[];
@@ -252,6 +297,11 @@ export type ProfileWrite = {
   height_cm?: number | null;
   usual_size?: string | null;
   weight_kg?: number | null;
+};
+
+/** Everything up to this message number has been read. */
+export type ReadIn = {
+  up_to: number;
 };
 
 export type RefreshIn = {
@@ -354,6 +404,11 @@ export type TokenOut = {
   token_type?: string;
 };
 
+/** Unread messages across every conversation, for a badge. */
+export type UnreadOut = {
+  unread: number;
+};
+
 export type UserOut = {
   account_type: string;
   email: string;
@@ -403,6 +458,22 @@ export type Paths = {
   };
   "/v1/auth/register": {
     post: { body: RegisterIn; answer: UserOut };
+  };
+  "/v1/conversations": {
+    get: { query: { listing_id?: string | null; offset?: number; limit?: number }; answer: ConversationOut[] };
+    post: { body: ConversationStartIn; answer: ConversationOut };
+  };
+  "/v1/conversations/unread": {
+    get: { answer: UnreadOut };
+  };
+  "/v1/conversations/{conversation_id}": {
+    get: { query: { after?: number | null; limit?: number }; answer: ConversationDetailOut };
+  };
+  "/v1/conversations/{conversation_id}/messages": {
+    post: { body: MessageIn; answer: MessageOut };
+  };
+  "/v1/conversations/{conversation_id}/read": {
+    post: { body: ReadIn; answer: ConversationOut };
   };
   "/v1/donations": {
     get: { answer: DonationOut[] };

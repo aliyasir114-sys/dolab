@@ -87,6 +87,154 @@ class ChangePasswordIn {
       };
 }
 
+/// A conversation with its messages, oldest first: the latest ones, or those after `after`.
+class ConversationDetailOut {
+  const ConversationDetailOut({
+    required this.createdAt,
+    required this.id,
+    required this.lastMessageAt,
+    required this.listingId,
+    required this.messageCount,
+    required this.messages,
+    required this.open,
+    required this.role,
+    required this.title,
+    required this.unread,
+  });
+
+  /// JSON `created_at`.
+  final DateTime createdAt;
+  /// JSON `id`.
+  final String id;
+  /// JSON `last_message_at`.
+  final DateTime lastMessageAt;
+  /// JSON `listing_id`.
+  final String? listingId;
+  /// JSON `message_count`.
+  final int messageCount;
+  /// JSON `messages`.
+  final List<MessageOut> messages;
+  /// JSON `open`.
+  final bool open;
+  /// JSON `role`.
+  final String role;
+  /// JSON `title`.
+  final String title;
+  /// JSON `unread`.
+  final int unread;
+
+  factory ConversationDetailOut.fromJson(Map<String, dynamic> json) => ConversationDetailOut(
+        createdAt: DateTime.parse(json["created_at"] as String),
+        id: json["id"] as String,
+        lastMessageAt: DateTime.parse(json["last_message_at"] as String),
+        listingId: json["listing_id"] == null ? null : json["listing_id"] as String,
+        messageCount: (json["message_count"] as num).toInt(),
+        messages: (json["messages"] as List<dynamic>).map((e) => MessageOut.fromJson(e as Map<String, dynamic>)).toList(),
+        open: json["open"] as bool,
+        role: json["role"] as String,
+        title: json["title"] as String,
+        unread: (json["unread"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "created_at": createdAt.toIso8601String(),
+        "id": id,
+        "last_message_at": lastMessageAt.toIso8601String(),
+        if (listingId != null) "listing_id": listingId!,
+        "message_count": messageCount,
+        "messages": messages.map((e) => e.toJson()).toList(),
+        "open": open,
+        "role": role,
+        "title": title,
+        "unread": unread,
+      };
+}
+
+/// A conversation as one side sees it
+/// role is this person's side (buyer or seller); the other side is only «the seller» or «the buyer» (D4-Q5)
+/// listing_id is empty once the listing is gone
+/// open says whether messages can still be sent: while the listing is published.
+class ConversationOut {
+  const ConversationOut({
+    required this.createdAt,
+    required this.id,
+    required this.lastMessageAt,
+    required this.listingId,
+    required this.messageCount,
+    required this.open,
+    required this.role,
+    required this.title,
+    required this.unread,
+  });
+
+  /// JSON `created_at`.
+  final DateTime createdAt;
+  /// JSON `id`.
+  final String id;
+  /// JSON `last_message_at`.
+  final DateTime lastMessageAt;
+  /// JSON `listing_id`.
+  final String? listingId;
+  /// JSON `message_count`.
+  final int messageCount;
+  /// JSON `open`.
+  final bool open;
+  /// JSON `role`.
+  final String role;
+  /// JSON `title`.
+  final String title;
+  /// JSON `unread`.
+  final int unread;
+
+  factory ConversationOut.fromJson(Map<String, dynamic> json) => ConversationOut(
+        createdAt: DateTime.parse(json["created_at"] as String),
+        id: json["id"] as String,
+        lastMessageAt: DateTime.parse(json["last_message_at"] as String),
+        listingId: json["listing_id"] == null ? null : json["listing_id"] as String,
+        messageCount: (json["message_count"] as num).toInt(),
+        open: json["open"] as bool,
+        role: json["role"] as String,
+        title: json["title"] as String,
+        unread: (json["unread"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "created_at": createdAt.toIso8601String(),
+        "id": id,
+        "last_message_at": lastMessageAt.toIso8601String(),
+        if (listingId != null) "listing_id": listingId!,
+        "message_count": messageCount,
+        "open": open,
+        "role": role,
+        "title": title,
+        "unread": unread,
+      };
+}
+
+/// The buyer's first message about a published listing (M6)
+/// Starts the conversation, or adds to the one the buyer already has about that listing.
+class ConversationStartIn {
+  const ConversationStartIn({
+    required this.body,
+    required this.listingId,
+  });
+
+  /// JSON `body`.
+  final String body;
+  /// JSON `listing_id`.
+  final String listingId;
+
+  factory ConversationStartIn.fromJson(Map<String, dynamic> json) => ConversationStartIn(
+        body: json["body"] as String,
+        listingId: json["listing_id"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "body": body,
+        "listing_id": listingId,
+      };
+}
+
 class DashboardOut {
   const DashboardOut({
     required this.activeItems,
@@ -839,6 +987,57 @@ class MarketStatusOut {
       };
 }
 
+class MessageIn {
+  const MessageIn({
+    required this.body,
+  });
+
+  /// JSON `body`.
+  final String body;
+
+  factory MessageIn.fromJson(Map<String, dynamic> json) => MessageIn(
+        body: json["body"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "body": body,
+      };
+}
+
+/// A message
+/// mine says whether this person wrote it; nothing else about the sender is shown.
+class MessageOut {
+  const MessageOut({
+    required this.body,
+    required this.createdAt,
+    required this.mine,
+    required this.n,
+  });
+
+  /// JSON `body`.
+  final String body;
+  /// JSON `created_at`.
+  final DateTime createdAt;
+  /// JSON `mine`.
+  final bool mine;
+  /// JSON `n`.
+  final int n;
+
+  factory MessageOut.fromJson(Map<String, dynamic> json) => MessageOut(
+        body: json["body"] as String,
+        createdAt: DateTime.parse(json["created_at"] as String),
+        mine: json["mine"] as bool,
+        n: (json["n"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "body": body,
+        "created_at": createdAt.toIso8601String(),
+        "mine": mine,
+        "n": n,
+      };
+}
+
 /// An outfit's items, as the stylist suggested them, worn today (S4).
 class OutfitIn {
   const OutfitIn({
@@ -1140,6 +1339,24 @@ class ProfileWrite {
         if (heightCm != null) "height_cm": heightCm!,
         if (usualSize != null) "usual_size": usualSize!,
         if (weightKg != null) "weight_kg": weightKg!,
+      };
+}
+
+/// Everything up to this message number has been read.
+class ReadIn {
+  const ReadIn({
+    required this.upTo,
+  });
+
+  /// JSON `up_to`.
+  final int upTo;
+
+  factory ReadIn.fromJson(Map<String, dynamic> json) => ReadIn(
+        upTo: (json["up_to"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "up_to": upTo,
       };
 }
 
@@ -1577,6 +1794,24 @@ class TokenOut {
         "expires_in": expiresIn,
         "refresh_token": refreshToken,
         if (tokenType != null) "token_type": tokenType!,
+      };
+}
+
+/// Unread messages across every conversation, for a badge.
+class UnreadOut {
+  const UnreadOut({
+    required this.unread,
+  });
+
+  /// JSON `unread`.
+  final int unread;
+
+  factory UnreadOut.fromJson(Map<String, dynamic> json) => UnreadOut(
+        unread: (json["unread"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "unread": unread,
       };
 }
 

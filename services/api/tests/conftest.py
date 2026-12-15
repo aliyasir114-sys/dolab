@@ -44,8 +44,9 @@ def client():
                     # The API role deletes a profile only through its function (migration 0008).
                     conn.execute(text("SELECT dolab.apply_profile_deletion(user_id::uuid, version) "
                                       "FROM dolab.profiles"))
-                elif table.name in ("item_field_changes", "settings_field_changes", "listings", "listing_reviews"):
-                    # The API may not delete them: they go with their item or account (0012, 0014, 0018).
+                elif table.name in ("item_field_changes", "settings_field_changes", "listings", "listing_reviews",
+                                    "conversations", "conversation_messages"):
+                    # The API may not delete them: they go with their item or account (0012, 0014, 0018, 0019).
                     continue
                 elif table.name not in DELETER_ONLY_TABLES:
                     conn.execute(table.delete())

@@ -85,6 +85,10 @@ TABLES = {
     # the API; their steps are only added. Both go with the item or the account.
     "listings": {APP: {"SELECT", "INSERT", "UPDATE"}},
     "listing_reviews": {APP: {"SELECT", "INSERT"}},
+    # Migration 0019 (phase 4d): conversations about a listing; their counts and read marks change,
+    # their messages are only added. Both go with either account, never deleted by the API.
+    "conversations": {APP: {"SELECT", "INSERT", "UPDATE"}},
+    "conversation_messages": {APP: {"SELECT", "INSERT"}},
     # Migration bookkeeping: owner only.
     "alembic_version": {},
 }
