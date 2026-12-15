@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../../../../components/app-context.tsx";
 import { ConfirmDialog } from "../../../../components/dialog.tsx";
-import { Shell } from "../../../../components/shell.tsx";
+import { Shell, useMarketOpen } from "../../../../components/shell.tsx";
 import { Field, FormError, FormStatus, SelectField, generalError, showErrors } from "../../../../components/ui.tsx";
 import { TypePicker } from "../../../../components/type-picker.tsx";
 import { useRequireSession } from "../../../../components/use-require-session.ts";
@@ -18,6 +18,7 @@ import type { Item, ItemPatch, ItemStatus, Photo, StatusChange } from "../../../
 import { daysAgo, formatDay, formatMoment, formatPrice, itemRef, monthsBetween, todayIn } from "../../../../lib/format.ts";
 import { fill, plural, type Messages } from "../../../../lib/i18n/messages.ts";
 import { textDir } from "../../../../lib/i18n/direction.ts";
+import { canSell } from "../../../../lib/market.ts";
 import { canWear, statusTargets } from "../../../../lib/status.ts";
 import { checkPhotos, validateItem, type ItemFieldError, type ItemForm } from "../../../../lib/validation/item.ts";
 
@@ -45,6 +46,7 @@ export default function ItemPage() {
   const { t, locale, api, photos } = useApp();
   const router = useRouter();
   const ready = useRequireSession();
+  const market = useMarketOpen();
   const id = String(useParams<{ id: string }>().id ?? "");
   const lifecycle = useMemo(() => serverLifecycle(api), [api]);
 
@@ -340,6 +342,12 @@ export default function ItemPage() {
             ) : (
               <p className="muted">{t.itemPage.cannotWear}</p>
             )}
+            {market && canSell(item.status) ? (
+              <Link className="btn btn-secondary" href={`/${locale}/market/sell/${encodeURIComponent(item.id)}`}>{t.market.sell}</Link>
+            ) : null}
+            {market && item.status === "for_sale" ? (
+              <Link href={`/${locale}/market/mine`}>{t.market.onSale}</Link>
+            ) : null}
           </div>
 
           <section className="card item-section" aria-labelledby="details-title">

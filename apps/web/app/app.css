@@ -276,3 +276,46 @@ select.input-field {
 /* Item types to pick from under the type field (phase 2, W2) */
 .type-field { display: flex; flex-direction: column; gap: var(--space-s); }
 .type-picker .filter-btn { flex: 0 1 auto; }
+
+/* The market (phase 4, part 4b): a grid of listings like the wardrobe, a two-column listing page,
+   and the review queue. Text lines stay short (the typography check allows 80 characters). */
+.market { display: flex; flex-direction: column; gap: var(--space-l); max-width: 1100px; }
+.market p { max-inline-size: 60ch; }
+[dir="rtl"] .market p { max-inline-size: 48ch; }
+.market-links { display: flex; flex-wrap: wrap; gap: var(--space-l); margin: 0; font-weight: 600; }
+.market-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-primary); }
+.market-search { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-m); align-items: start; }
+.market-search-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-m); align-items: center; }
+.listing-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-m); }
+.listing-grid > li { display: flex; flex-direction: column; gap: var(--space-s); }
+.listing-card { padding: 0; gap: 0; height: 100%; color: inherit; text-decoration: none; }
+.listing-card:hover .listing-title { text-decoration: underline; }
+.listing-photo { height: 200px; background: var(--color-disabled); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--color-text-sec); overflow: hidden; }
+.listing-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.listing-photo-large { height: 420px; }
+.listing-body { padding: 12px; display: flex; flex-direction: column; gap: var(--space-xs); }
+.listing-title { font-weight: 600; overflow-wrap: anywhere; }
+.listing-price { font-weight: 700; }
+.listing-price-large { font-size: var(--text-h2); }
+.listing-facts { font-size: 14px; }
+.listing-step { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 2px 10px; border: 1px solid var(--color-primary); }
+.listing-step[data-step="published"] { background: var(--color-primary); color: var(--color-surface); }
+.listing-step[data-step="rejected"], .listing-step[data-step="withdrawn"] { border-style: dashed; }
+.listing-reason { margin: 0; font-size: 14px; }
+.listing-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xl); align-items: start; }
+.listing-gallery, .listing-info { display: flex; flex-direction: column; gap: var(--space-m); min-width: 0; }
+.listing-thumbs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-s); }
+
+.listing-facts-list { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-m) var(--space-l); }
+.listing-facts-list > div { display: flex; flex-direction: column; gap: var(--space-xs); border-block-end: 1px solid var(--color-border); padding-block-end: var(--space-s); }
+.listing-facts-list dd { margin: 0; }
+.listing-description { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.listing-owner { gap: var(--space-m); }
+.sell-form { gap: var(--space-m); max-width: 720px; }
+.review-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-l); }
+.review-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-l); align-items: start; }
+.review-decision { display: flex; flex-direction: column; gap: var(--space-m); }
+@media (max-width: 720px) {
+  .listing-page, .review-row { grid-template-columns: minmax(0, 1fr); }
+  .listing-photo-large { height: 320px; }
+}

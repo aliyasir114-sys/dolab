@@ -459,6 +459,19 @@ test("signed-in screens, both languages", async () => {
     await open(`/${locale}/stylist`, t.stylist.title);
     await page.locator(".outfit-card").first().waitFor();
     await check("stylist", locale);
+    // The market (phase 4, part 4b): the search page, and the form that offers the item for sale.
+    await open(`/${locale}/market`, t.market.title);
+    await page.locator(".listing-grid").or(page.getByText(t.market.none)).first().waitFor();
+    await check("market", locale);
+    await open(`/${locale}/market/sell/${itemPath.split("/").pop()}`, t.market.sellTitle);
+    await check("market, sell form", locale);
+    await page.fill("#price", "0");
+    await page.getByRole("button", { name: t.market.send }).click();
+    await page.locator("#price-error").getByText(t.market.priceError).waitFor();
+    await check("market, sell form with errors", locale);
+    await open(`/${locale}/market/mine`, t.market.mine);
+    await page.getByText(t.market.mineNone).waitFor();
+    await check("market, my listings", locale);
     await open(`/${locale}/profile`, t.profile.title);
     // Language and time zone each take a full row (Ali, 2026-11-29).
     const fullRows = async () => {
