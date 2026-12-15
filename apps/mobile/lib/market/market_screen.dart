@@ -9,6 +9,9 @@ import 'listing_screen.dart';
 import 'market.dart';
 import 'market_widgets.dart';
 import 'my_listings_screen.dart';
+import 'conversation_screen.dart';
+import 'orders_screen.dart';
+import 'reports_screen.dart';
 import 'review_screen.dart';
 
 /// The market (phase 4, part 4c): published listings, newest first, searched by a word in the
@@ -18,7 +21,7 @@ class MarketScreen extends StatefulWidget {
 
   final Services services;
 
-  /// This account reviews listings: the screen links to the review list.
+  /// This account reviews listings: the screen links to the review list and to the reports.
   final bool reviewer;
 
   @override
@@ -35,6 +38,7 @@ class _MarketScreenState extends State<MarketScreen> {
   bool _loading = true;
   bool _more = false;
   String? _error;
+  int _unread = 0;
 
   ApiClient get _api => widget.services.api;
 
@@ -42,6 +46,7 @@ class _MarketScreenState extends State<MarketScreen> {
   void initState() {
     super.initState();
     _load();
+    _countUnread();
   }
 
   @override
@@ -81,7 +86,20 @@ class _MarketScreenState extends State<MarketScreen> {
 
   Future<void> _push(Widget screen) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
-    if (mounted) await _load();
+    if (!mounted) return;
+    await _load();
+    await _countUnread();
+  }
+
+  /// Unread messages, for the link to the conversations. A failure leaves the plain link.
+  Future<void> _countUnread() async {
+    try {
+      final answer = await _api.send('GET', '/v1/conversations/unread');
+      final unread = (answer! as Map<String, dynamic>)['unread'];
+      if (mounted && unread is int) setState(() => _unread = unread);
+    } on ApiError {
+      // The link stays without a count.
+    }
   }
 
   @override
@@ -91,6 +109,13 @@ class _MarketScreenState extends State<MarketScreen> {
       appBar: AppBar(
         title: Text(s.market('title')),
         actions: [
+          if (widget.reviewer)
+            IconButton(
+              key: const Key('market-reports'),
+              tooltip: s.market('reports'),
+              onPressed: () => _push(ReportsScreen(services: widget.services)),
+              icon: const Icon(Icons.flag_outlined),
+            ),
           if (widget.reviewer)
             IconButton(
               key: const Key('market-review'),
@@ -115,6 +140,25 @@ class _MarketScreenState extends State<MarketScreen> {
             Text(s.market('caption'), style: const TextStyle(color: DolabColors.textSecondary)),
             const SizedBox(height: DolabSpace.xs),
             Text(s.market('intro')),
+            const SizedBox(height: DolabSpace.m),
+            Wrap(
+              spacing: DolabSpace.s,
+              runSpacing: DolabSpace.s,
+              children: [
+                OutlinedButton(
+                  key: const Key('market-messages'),
+                  style: marketOutlined,
+                  onPressed: () => _push(ConversationsScreen(services: widget.services)),
+                  child: Text(_unread > 0 ? s.marketMessagesCount(_unread) : s.market('messages')),
+                ),
+                OutlinedButton(
+                  key: const Key('market-orders'),
+                  style: marketOutlined,
+                  onPressed: () => _push(OrdersScreen(services: widget.services)),
+                  child: Text(s.market('orders')),
+                ),
+              ],
+            ),
             const SizedBox(height: DolabSpace.m),
             TextField(
               key: const Key('market-q'),

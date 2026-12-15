@@ -5,11 +5,14 @@ import '../api/api_client.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
+import 'listing_buyer.dart';
 import 'market.dart';
 import 'market_widgets.dart';
+import 'orders_screen.dart';
 
-/// One listing (phase 4, part 4c): its photos and details. On the seller's own listing, the step
-/// it is at, why it was rejected, and "Confirm and publish" / "Withdraw the listing".
+/// One listing (phase 4, parts 4c and 4d): its photos and details. On the seller's own listing, the
+/// step it is at, why it was rejected, "Confirm and publish" / "Withdraw the listing", and its
+/// orders once published. On someone else's, the seller's rating and what a buyer can do.
 class ListingScreen extends StatefulWidget {
   const ListingScreen({super.key, required this.services, required this.listingId, this.message});
 
@@ -177,8 +180,22 @@ class _ListingScreenState extends State<ListingScreen> {
             child: Text(s.market('withdraw')),
           ),
         ],
-      ] else
-        Text(s.market('contactSoon'), style: const TextStyle(color: DolabColors.textSecondary)),
+        if (visibleSteps.contains(step)) ...[
+          const SizedBox(height: DolabSpace.s),
+          OutlinedButton(
+            key: const Key('listing-orders'),
+            style: marketOutlined,
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => OrdersScreen(services: widget.services, role: 'seller'))),
+            child: Text(s.market('orders')),
+          ),
+        ],
+      ] else ...[
+        Text(ratingText(listing, s) ?? s.market('noRatings'), key: const Key('listing-rating'),
+            style: const TextStyle(color: DolabColors.textSecondary)),
+        const SizedBox(height: DolabSpace.m),
+        ListingBuyerPanel(services: widget.services, listing: listing, onChanged: _load),
+      ],
     ];
   }
 
