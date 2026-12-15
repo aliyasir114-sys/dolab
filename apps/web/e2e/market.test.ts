@@ -39,12 +39,18 @@ async function signUpOrIn(page: Page, email: string) {
   await page.getByRole("heading", { level: 1, name: ar.auth.signUpTitle }).waitFor();
   await page.fill("#email", email);
   await page.fill("#password", PASSWORD);
+  const before = problems.length;
   await page.click("button[type=submit]");
   const taken = page.getByText(ar.auth.emailTaken);
   const wardrobe = page.getByRole("heading", { level: 1, name: ar.wardrobe.title });
   await taken.or(wardrobe).first().waitFor();
   if (await taken.isVisible()) {
-    // The reviewer's account is shared by reruns against the same database.
+    // The reviewer's account is shared by the scenarios and by reruns against the same database, so
+    // the sign-up's 409 is expected here and is not a problem.
+    const expected = new Set(["http: POST /v1/auth/register 409",
+      "console: Failed to load resource: the server responded with a status of 409 (Conflict)"]);
+    const later = problems.splice(before);
+    problems.push(...later.filter((p) => !expected.has(p)));
     await page.goto(`${WEB}/ar/sign-in`);
     await page.fill("#email", email);
     await page.fill("#password", PASSWORD);
