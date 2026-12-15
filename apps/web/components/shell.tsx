@@ -20,8 +20,14 @@ const CLOSED: MarketStatus = { open: false, reviewer: false };
 let marketKnown: MarketStatus | null = null;
 let marketAsking: Promise<MarketStatus> | null = null;
 
+/** Forget the market answer: the next account to sign in may get another one. */
+export function forgetMarket() {
+  marketKnown = null;
+  marketAsking = null;
+}
+
 export function useMarket(enabled = true): MarketStatus {
-  const { api } = useApp();
+  const { api, session } = useApp();
   const [known, setKnown] = useState<MarketStatus>(marketKnown ?? CLOSED);
   useEffect(() => {
     if (!enabled) return;
@@ -30,21 +36,26 @@ export function useMarket(enabled = true): MarketStatus {
       return;
     }
     let live = true;
-    marketAsking ??= marketStatus(api).then(
-      (answer) => {
-        marketKnown = answer;
-        return answer;
+    // Ask only once signed in, so the first request never meets a 401 while the page restores the
+    // session (both share the one refresh).
+    marketAsking ??= (session.isSignedIn() ? Promise.resolve(true) : session.restore()).then(
+      async (signedIn) => {
+        if (!signedIn) {
+          marketAsking = null; // not known until someone signs in
+          return CLOSED;
+        }
+        marketKnown = await marketStatus(api);
+        return marketKnown;
       },
-      (error: unknown) => {
-        marketAsking = null; // asked again on the next page
-        throw error;
-      },
-    );
+    ).catch((error: unknown) => {
+      marketAsking = null; // asked again on the next page
+      throw error;
+    });
     marketAsking.then((answer) => live && setKnown(answer), () => undefined);
     return () => {
       live = false;
     };
-  }, [api, enabled]);
+  }, [api, session, enabled]);
   return known;
 }
 
@@ -60,6 +71,7 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
   const wardrobe = `/${locale}/wardrobe`;
 
   async function signOut() {
+    forgetMarket();
     await session.signOut();
     router.replace(`/${locale}/sign-in`);
   }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { useApp } from "../../../components/app-context.tsx";
-import { Shell } from "../../../components/shell.tsx";
+import { Shell, forgetMarket } from "../../../components/shell.tsx";
 import { Field, FormError, generalError, showErrors } from "../../../components/ui.tsx";
 import { ApiError } from "../../../lib/api/errors.ts";
 import { looksLikeEmail } from "../../../lib/validation/item.ts";
@@ -36,6 +36,7 @@ export default function SignInPage() {
     if (Object.keys(found).length) return;
     setBusy(true);
     try {
+      forgetMarket();
       await session.signIn(email.trim(), password);
       router.replace(safeNext(locale));
     } catch (error) {
