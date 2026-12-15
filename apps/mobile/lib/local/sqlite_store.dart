@@ -3,16 +3,17 @@ import 'dart:convert';
 import 'package:dolab_api/dolab_api.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'pending.dart';
 import 'wardrobe_store.dart';
 
 /// The wardrobe store on the device, in SQLite (sqflite). Each synced row is kept as the JSON
 /// the API sent, with the columns the screens filter and sort on beside it.
-class SqliteWardrobeStore implements WardrobeStore {
+class SqliteWardrobeStore extends WardrobeStore {
   SqliteWardrobeStore._(this._db);
 
   final Database _db;
 
-  static const version = 1;
+  static const version = 2;
 
   /// Every table of the store. The profile is not one of them (decision 16; test P6).
   static const schema = <String>[
@@ -26,6 +27,13 @@ class SqliteWardrobeStore implements WardrobeStore {
     'CREATE TABLE wears (id TEXT PRIMARY KEY, item_id TEXT NOT NULL, worn_on TEXT NOT NULL, '
         'seq INTEGER NOT NULL, json TEXT NOT NULL)',
     'CREATE INDEX ix_wears_item ON wears (item_id)',
+    ..._pendingSchema,
+  ];
+
+  /// Version 2 (W11): changes made without a connection, in the order they were made. A change
+  /// is the JSON of a [PendingWrite]: item fields only, never the profile.
+  static const _pendingSchema = <String>[
+    'CREATE TABLE pending (key TEXT PRIMARY KEY, seq INTEGER NOT NULL, json TEXT NOT NULL)',
   ];
 
   static Future<SqliteWardrobeStore> open(DatabaseFactory factory, String path) async {
@@ -35,6 +43,13 @@ class SqliteWardrobeStore implements WardrobeStore {
           onCreate: (db, _) async {
             for (final statement in schema) {
               await db.execute(statement);
+            }
+          },
+          onUpgrade: (db, from, _) async {
+            if (from < 2) {
+              for (final statement in _pendingSchema) {
+                await db.execute(statement);
+              }
             }
           },
         ));
@@ -112,31 +127,24 @@ class SqliteWardrobeStore implements WardrobeStore {
       db.insert('meta', {'key': key, 'value': value}, conflictAlgorithm: ConflictAlgorithm.replace);
 
   @override
-  Future<void> clear() async {
+  Future<void> clear({bool keepPending = false}) async {
     await _db.transaction((txn) async {
-      for (final table in const ['items', 'photos', 'wears', 'meta']) {
+      for (final table in ['items', 'photos', 'wears', 'meta', if (!keepPending) 'pending']) {
         await txn.delete(table);
       }
     });
   }
 
   @override
-  Future<List<ItemOut>> items({String? status, String? query}) async {
-    final rows = await _db.query('items',
-        columns: ['json'],
-        where: status == null ? null : 'status = ?',
-        whereArgs: status == null ? null : [status],
-        orderBy: 'added_at, id');
-    // The search runs in Dart: SQLite's lower() knows ASCII letters only, and a wardrobe is
-    // hundreds of rows, not millions.
-    return rows
-        .map((r) => ItemOut.fromJson(jsonDecode(r['json']! as String) as Map<String, dynamic>))
-        .where((i) => itemMatches(i, query: query))
-        .toList();
+  Future<List<ItemOut>> syncedItems() async {
+    final rows = await _db.query('items', columns: ['json'], orderBy: 'added_at, id');
+    // Filters and search run in Dart, on the items with the pending changes on top: SQLite's
+    // lower() knows ASCII letters only, and a wardrobe is hundreds of rows, not millions.
+    return rows.map((r) => ItemOut.fromJson(jsonDecode(r['json']! as String) as Map<String, dynamic>)).toList();
   }
 
   @override
-  Future<ItemOut?> item(String id) async {
+  Future<ItemOut?> syncedItem(String id) async {
     final rows = await _db.query('items', columns: ['json'], where: 'id = ?', whereArgs: [id]);
     return rows.isEmpty ? null : ItemOut.fromJson(jsonDecode(rows.first['json']! as String) as Map<String, dynamic>);
   }
@@ -154,5 +162,26 @@ class SqliteWardrobeStore implements WardrobeStore {
     return rows.isEmpty
         ? null
         : SettingsOut.fromJson(jsonDecode(rows.first['value']! as String) as Map<String, dynamic>);
+  }
+
+  @override
+  Future<List<PendingWrite>> pending() async {
+    final rows = await _db.query('pending', columns: ['json'], orderBy: 'seq');
+    return rows.map((r) => PendingWrite.decode(r['json']! as String)).toList();
+  }
+
+  @override
+  Future<void> putPending(PendingWrite write) async {
+    await _db.transaction((txn) async {
+      final updated = await txn.update('pending', {'json': write.encode()}, where: 'key = ?', whereArgs: [write.key]);
+      if (updated > 0) return;
+      final last = await txn.rawQuery('SELECT COALESCE(MAX(seq), 0) AS seq FROM pending');
+      await txn.insert('pending', {'key': write.key, 'seq': (last.first['seq']! as int) + 1, 'json': write.encode()});
+    });
+  }
+
+  @override
+  Future<void> removePending(String key) async {
+    await _db.delete('pending', where: 'key = ?', whereArgs: [key]);
   }
 }

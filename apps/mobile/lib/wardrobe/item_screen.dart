@@ -19,8 +19,9 @@ List<String> patchTargets(String from) {
   return const [];
 }
 
-/// An item's card (design/Item.dc.html), read from the device's copy; its actions need a
-/// connection. Photos come from the server when online (their links expire, so they are not kept).
+/// An item's card (design/Item.dc.html), read from the device's copy. Changing its details or
+/// status also works offline (W11); wearing it and its photos need a connection. Photos come
+/// from the server when online (their links expire, so they are not kept).
 class ItemScreen extends StatefulWidget {
   const ItemScreen({super.key, required this.itemId, required this.services});
 
@@ -45,6 +46,13 @@ class _ItemScreenState extends State<ItemScreen> {
   String? _message;
   bool _busy = false;
 
+  /// Added on this device and not sent yet: the server does not have it, so it cannot be worn
+  /// or given photos until it is.
+  bool _onlyHere = false;
+
+  /// A change to it waits on this device to be sent.
+  bool _waiting = false;
+
   Services get _services => widget.services;
 
   @override
@@ -56,11 +64,14 @@ class _ItemScreenState extends State<ItemScreen> {
   Future<void> _load() async {
     final item = await _services.store.item(widget.itemId);
     final count = item == null ? 0 : (await _services.store.photosOf(item.id)).length;
+    final pending = (await _services.store.pending()).where((w) => w.itemId == widget.itemId).toList();
     if (!mounted) return;
     setState(() {
       _item = item;
       _loaded = true;
       _photoCount = count;
+      _onlyHere = pending.any((w) => w.isCreate);
+      _waiting = pending.isNotEmpty;
       if (count == 0) _photos = const [];
     });
     if (item == null || count == 0) return;
@@ -113,6 +124,7 @@ class _ItemScreenState extends State<ItemScreen> {
           WriteOutcome.saved => s.statusChanged,
           WriteOutcome.replaced => s.replaced,
           WriteOutcome.reloaded => s.reloaded,
+          WriteOutcome.queued => s.editedOffline,
         };
       });
 
@@ -201,13 +213,19 @@ class _ItemScreenState extends State<ItemScreen> {
               decoration: BoxDecoration(border: Border.all(color: DolabColors.primary)),
               child: Semantics(liveRegion: true, child: Text(_message!, key: const Key('item-message'))),
             ),
+          if (_waiting)
+            Padding(
+              padding: const EdgeInsets.only(bottom: DolabSpace.m),
+              child: Text(_onlyHere ? s.pendingItemNote : s.pendingEditNote,
+                  key: const Key('item-pending'), style: const TextStyle(color: DolabColors.textSecondary)),
+            ),
           _photosRow(s),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
                   key: const Key('add-camera'),
-                  onPressed: _busy || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.camera),
+                  onPressed: _busy || _onlyHere || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.camera),
                   icon: const Icon(Icons.photo_camera_outlined),
                   label: Text(s.camera),
                   style: _outlined,
@@ -217,7 +235,7 @@ class _ItemScreenState extends State<ItemScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   key: const Key('add-gallery'),
-                  onPressed: _busy || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.gallery),
+                  onPressed: _busy || _onlyHere || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.gallery),
                   icon: const Icon(Icons.photo_library_outlined),
                   label: Text(s.gallery),
                   style: _outlined,
@@ -241,7 +259,7 @@ class _ItemScreenState extends State<ItemScreen> {
           const SizedBox(height: DolabSpace.l),
           FilledButton(
             key: const Key('wear'),
-            onPressed: _busy || item.status != 'available' ? null : _wear,
+            onPressed: _busy || _onlyHere || item.status != 'available' ? null : _wear,
             child: Text(s.wearToday),
           ),
           if (item.status != 'available')
