@@ -31,6 +31,11 @@ export type DashboardOut = {
   worn_this_month: number;
 };
 
+/** A suggested outfit turned down (S5), by its id from GET /outfits/today. */
+export type DismissIn = {
+  outfit_id: string;
+};
+
 export type DonationIn = {
   item_ids: string[];
   recipient_name?: string | null;
@@ -135,6 +140,37 @@ export type ItemPatchOut = {
 export type LoginIn = {
   email: string;
   password: string;
+};
+
+/** An outfit's items, as the stylist suggested them, worn today (S4). */
+export type OutfitIn = {
+  item_ids: string[];
+};
+
+/** One suggested outfit. id names the outfit by its base pieces. missing lists what it lacks (feet, top, bottom); empty when it is complete from the person's wardrobe (S3). */
+export type OutfitOut = {
+  complete: boolean;
+  id: string;
+  items: ItemOut[];
+  missing: ("feet" | "top" | "bottom")[];
+  reasons: OutfitReason[];
+};
+
+/** Why the stylist chose an outfit (PRD S9). code: occasion (with occasion), one_colour or same_colour (with colour, a palette key), neutrals, not_worn_lately (with item_id and days). The screens word them; none is the weather, which the stylist does not know. */
+export type OutfitReason = {
+  code: "occasion" | "one_colour" | "same_colour" | "neutrals" | "not_worn_lately";
+  colour?: string | null;
+  days?: number | null;
+  item_id?: string | null;
+  occasion?: "daily" | "work" | "event" | "travel" | null;
+};
+
+/** Today's outfits for an occasion (PRD S1, S2). left_out counts available items whose type is not on the quick-pick list, which the stylist cannot place. */
+export type OutfitsOut = {
+  day: string;
+  left_out: number;
+  occasion: "daily" | "work" | "event" | "travel";
+  outfits: OutfitOut[];
 };
 
 /** A suggestion only: the user confirms or corrects the colour before it is saved. Nothing about the photo is kept. */
@@ -368,6 +404,15 @@ export type Paths = {
   };
   "/v1/media/{photo_id}/{variant}": {
     get: { query: { exp: number; sig: string }; answer: void };
+  };
+  "/v1/outfits/dismiss": {
+    post: { body: DismissIn; answer: void };
+  };
+  "/v1/outfits/today": {
+    get: { query: { occasion?: "daily" | "work" | "event" | "travel" }; answer: OutfitsOut };
+  };
+  "/v1/outfits/wear": {
+    post: { body: OutfitIn; answer: ItemOut[] };
   };
   "/v1/photos/analyze": {
     post: { body: Body_analyze_photo_v1_photos_analyze_post; answer: PhotoAnalysisOut };

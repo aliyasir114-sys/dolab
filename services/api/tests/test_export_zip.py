@@ -100,7 +100,8 @@ def test_an_empty_wardrobe_exports_too(client, signup):
 def test_the_json_export_is_unchanged_and_both_need_a_sign_in(client, signup):
     headers = signup()
     assert set(client.get("/me/export", headers=headers).json()) == {
-        "user", "profile", "items", "wear_log", "status_history", "donations", "photos"}
+        "user", "profile", "items", "wear_log", "status_history", "donations", "outfit_dismissals",
+        "photos"}
     assert client.get("/me/export.zip").status_code == 401
     assert client.get("/me/export").status_code == 401
 

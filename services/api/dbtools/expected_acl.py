@@ -79,6 +79,8 @@ TABLES = {
     "settings_field_changes": {APP: {"SELECT", "INSERT"}},
     # Migration 0015 (step D3): saved with a keyed write, dropped when expired; go with the account.
     "idempotency_keys": {APP: _APPEND},
+    # Migration 0017 (phase 3): outfits turned down in the stylist; go with the account.
+    "outfit_dismissals": {APP: _APPEND},
     # Migration bookkeeping: owner only.
     "alembic_version": {},
 }

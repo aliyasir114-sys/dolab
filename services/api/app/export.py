@@ -53,7 +53,8 @@ from starlette.responses import FileResponse
 from . import clock
 from .config import settings
 from .db import SessionLocal, is_sqlite
-from .models import Donation, DonationItem, Item, ItemPhoto, ItemStatusChange, Profile, User, WearLog
+from .models import (Donation, DonationItem, Item, ItemPhoto, ItemStatusChange, OutfitDismissal, Profile, User,
+                     WearLog)
 from .schemas import ItemOut, ProfileBody, UserOut
 from .storage import Storage, storage as default_storage
 
@@ -118,6 +119,11 @@ def write_export_json(db: Session, user: User, write: Callable[[str], None]) -> 
           lambda d: {"id": d.id, "recipient_type": d.recipient_type, "recipient_name": d.recipient_name,
                      "confirmed_at": d.confirmed_at.isoformat(),
                      "item_ids": sorted(db.scalars(select(DonationItem.item_id).where(DonationItem.donation_id == d.id)))})
+    # Outfits the stylist was told not to suggest (for 30 days), by the hash of their item ids.
+    array("outfit_dismissals",
+          select(OutfitDismissal).where(OutfitDismissal.user_id == user.id)
+          .order_by(OutfitDismissal.dismissed_on, OutfitDismissal.signature),
+          lambda d: {"outfit_id": d.signature, "dismissed_on": d.dismissed_on.isoformat()})
     # In the JSON export, photo files are downloaded through the signed links on each item's
     # photo list; the ZIP export carries the files themselves.
     array("photos", select(ItemPhoto).where(ItemPhoto.user_id == user.id).order_by(ItemPhoto.created_at, ItemPhoto.id),
