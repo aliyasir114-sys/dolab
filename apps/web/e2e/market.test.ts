@@ -27,6 +27,10 @@ async function newPage(): Promise<{ context: BrowserContext; page: Page }> {
     if (m.type() === "error") problems.push(`console: ${m.text()}`);
   });
   page.on("pageerror", (e) => problems.push(`script: ${e.message}`));
+  // Which request failed: the browser's console line does not say.
+  page.on("response", (r) => {
+    if (r.status() >= 400) problems.push(`http: ${r.request().method()} ${new URL(r.url()).pathname} ${r.status()}`);
+  });
   return { context, page };
 }
 

@@ -743,7 +743,7 @@ export const en: Messages = {
     messages: "Messages",
     messagesLink: "Messages ({count})",
     messagesBack: "← Messages",
-    messagesIntro: "Your conversations with sellers and buyers. Neither your name nor theirs is shown.",
+    messagesIntro: "Your conversations with buyers and sellers. Names are not shown.",
     messagesNone: "No conversations yet. Open a listing and write to its seller.",
     unread: "Unread: {count}",
     yourSide: { buyer: "Buying", seller: "Selling" },
