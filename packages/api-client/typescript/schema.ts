@@ -178,6 +178,12 @@ export type LoginIn = {
   password: string;
 };
 
+/** Whether the market is open, and whether this account may review its listings. */
+export type MarketStatusOut = {
+  open: boolean;
+  reviewer: boolean;
+};
+
 /** An outfit's items, as the stylist suggested them, worn today (S4). */
 export type OutfitIn = {
   item_ids: string[];
@@ -439,6 +445,9 @@ export type Paths = {
   };
   "/v1/listings/{listing_id}/withdraw": {
     post: { answer: ListingOut };
+  };
+  "/v1/market": {
+    get: { answer: MarketStatusOut };
   };
   "/v1/me": {
     get: { answer: UserOut };

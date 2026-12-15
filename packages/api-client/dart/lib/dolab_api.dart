@@ -816,6 +816,29 @@ class LoginIn {
       };
 }
 
+/// Whether the market is open, and whether this account may review its listings.
+class MarketStatusOut {
+  const MarketStatusOut({
+    required this.open,
+    required this.reviewer,
+  });
+
+  /// JSON `open`.
+  final bool open;
+  /// JSON `reviewer`.
+  final bool reviewer;
+
+  factory MarketStatusOut.fromJson(Map<String, dynamic> json) => MarketStatusOut(
+        open: json["open"] as bool,
+        reviewer: json["reviewer"] as bool,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "open": open,
+        "reviewer": reviewer,
+      };
+}
+
 /// An outfit's items, as the stylist suggested them, worn today (S4).
 class OutfitIn {
   const OutfitIn({

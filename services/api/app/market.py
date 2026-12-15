@@ -28,9 +28,13 @@ ENDED = ("rejected", "withdrawn")
 NOT_CLOTHING = "the item's type is not on the quick-pick list, so it cannot be checked as clothing; pick a type"
 
 
+def is_open() -> bool:
+    return config.settings.market_open
+
+
 def require_open() -> None:
     """Every market path answers 404 while the market is closed (DOLAB_MARKET_OPEN)."""
-    if not config.settings.market_open:
+    if not is_open():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not Found")
 
 
