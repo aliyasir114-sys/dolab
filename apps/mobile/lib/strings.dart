@@ -132,6 +132,8 @@ class Strings {
   String get english => get('english');
   String get timezone => get('timezone');
   String get timezoneHint => get('timezoneHint');
+  String get accountCountry => get('accountCountry');
+  String get accountCountryHint => get('accountCountryHint');
   String get badTimezone => get('badTimezone');
   String get saveSettings => get('saveSettings');
   String get settingsSaved => get('settingsSaved');
@@ -675,6 +677,15 @@ const _ar = <String, String>{
   'market.removed': 'أُزيل الإعلان، وأُلغيت طلباته المفتوحة.',
   'market.alreadyDecided': 'قرّر مراجع آخر في هذا البلاغ، فحُدّثت القائمة.',
   'market.tooMany': 'أرسلت كثيراً في وقت قصير. حاول بعد قليل.',
+  'market.countryTitle': 'في أي بلد أنت؟',
+  'market.countryIntro': 'لا تظهر إلا إعلانات بلدك، وتستطيع تغييره لاحقاً من حسابك.',
+  'market.country': 'البلد',
+  'market.countryPick': 'اختر بلدك.',
+  'market.countrySave': 'احفظ البلد',
+  'market.otherCountry': 'هذا الإعلان في بلد آخر، فلا تستطيع مراسلة بائعه أو طلبه.',
+  'market.countryFirst': 'اختر بلدك أولاً من حسابك.',
+  'accountCountry': 'بلدك',
+  'accountCountryHint': 'للسوق: ترى إعلانات بلدك فقط.',
 };
 
 const _en = <String, String>{
@@ -1074,4 +1085,13 @@ const _en = <String, String>{
   'market.removed': 'The listing is removed, and its open orders are cancelled.',
   'market.alreadyDecided': 'Another reviewer decided on this report first, so the list was refreshed.',
   'market.tooMany': 'You sent a lot in a short time. Try again in a little while.',
+  'market.countryTitle': 'Which country are you in?',
+  'market.countryIntro': 'Only listings in your country show. You can change it in your account.',
+  'market.country': 'Country',
+  'market.countryPick': 'Choose your country.',
+  'market.countrySave': 'Save the country',
+  'market.otherCountry': 'This listing is in another country, so you cannot message or order it.',
+  'market.countryFirst': 'Choose your country first, in your account.',
+  'accountCountry': 'Your country',
+  'accountCountryHint': 'For the market: you see only listings in your country.',
 };

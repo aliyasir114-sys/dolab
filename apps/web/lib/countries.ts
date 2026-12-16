@@ -40,7 +40,7 @@ export function countryChoices(locale: string): { code: string; name: string }[]
 }
 
 // Each time zone names one country better than a language does (many phones say en-US anywhere).
-const ZONES: Record<string, string> = {
+export const ZONES: Record<string, string> = {
   "Africa/Juba": "SS", "Africa/Khartoum": "SD", "Africa/Cairo": "EG", "Asia/Riyadh": "SA", "Asia/Dubai": "AE",
   "Asia/Qatar": "QA", "Asia/Kuwait": "KW", "Asia/Bahrain": "BH", "Asia/Muscat": "OM", "Asia/Amman": "JO",
   "Asia/Beirut": "LB", "Asia/Damascus": "SY", "Asia/Baghdad": "IQ", "Asia/Aden": "YE", "Asia/Gaza": "PS",

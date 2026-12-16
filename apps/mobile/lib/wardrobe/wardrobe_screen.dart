@@ -93,10 +93,14 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
     });
   }
 
-  Future<void> _sync() async {
-    final outcome = await widget.services.syncer.pull();
+  Future<void> _readMarket() async {
     final market = await marketStatus(widget.services.api);
     if (mounted) setState(() => _market = market);
+  }
+
+  Future<void> _sync() async {
+    final outcome = await widget.services.syncer.pull();
+    await _readMarket();
     final dropped = widget.services.syncer.takeDropped();
     if (!mounted) return;
     final s = Strings.of(context);
@@ -137,18 +141,22 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
               tooltip: s.market('title'),
               onPressed: () async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => MarketScreen(services: widget.services, reviewer: _market.reviewer),
+                  builder: (_) => MarketScreen(services: widget.services, reviewer: _market.reviewer, country: _market.country),
                 ));
                 await _load();
+                await _readMarket(); // the country may have been chosen there
               },
               icon: const Icon(Icons.storefront_outlined),
             ),
           IconButton(
             key: const Key('account'),
             tooltip: s.account,
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => AccountScreen(session: widget.session, services: widget.services),
-            )),
+            onPressed: () async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => AccountScreen(session: widget.session, services: widget.services),
+              ));
+              if (mounted && widget.session.state == SessionState.signedIn) await _readMarket(); // the country may have changed
+            },
             icon: const Icon(Icons.person_outline),
           ),
           IconButton(

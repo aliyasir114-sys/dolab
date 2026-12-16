@@ -5,6 +5,8 @@ import '../api/api_client.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
+import 'countries.dart';
+import 'country_chooser.dart';
 import 'listing_screen.dart';
 import 'market.dart';
 import 'market_widgets.dart';
@@ -12,10 +14,14 @@ import 'market_widgets.dart';
 /// Put a wardrobe item up for sale (phase 4, part 4c; PRD M5). The server checks it at once; a
 /// reviewer then checks the content, and the seller confirms it to publish it.
 class SellScreen extends StatefulWidget {
-  const SellScreen({super.key, required this.services, required this.item});
+  const SellScreen({super.key, required this.services, required this.item, this.country});
 
   final Services services;
   final ItemOut item;
+
+  /// The seller's country (phase 4e): asked for first when not chosen yet, and its usual currency
+  /// fills in an empty price currency.
+  final String? country;
 
   @override
   State<SellScreen> createState() => _SellScreenState();
@@ -25,13 +31,14 @@ class _SellScreenState extends State<SellScreen> {
   late final _title = TextEditingController(
       text: widget.item.name.length > titleMax ? widget.item.name.substring(0, titleMax) : widget.item.name);
   final _price = TextEditingController();
-  late final _currency = TextEditingController(text: widget.item.currency ?? '');
+  late final _currency = TextEditingController(text: widget.item.currency ?? currencyOf(widget.country));
   final _size = TextEditingController();
   final _description = TextEditingController();
   String _kind = 'used';
   Map<String, String> _errors = const {};
   String? _message;
   bool _busy = false;
+  late bool _needCountry = widget.country == null;
 
   ApiClient get _api => widget.services.api;
 
@@ -80,6 +87,15 @@ class _SellScreenState extends State<SellScreen> {
         }
       }
     } on ApiError catch (error) {
+      if (error.code == countryNeeded) {
+        if (mounted) {
+          setState(() {
+            _busy = false;
+            _needCountry = true;
+          });
+        }
+        return;
+      }
       message = error.offline
           ? s.needsConnection
           : error.status == 409
@@ -115,6 +131,14 @@ class _SellScreenState extends State<SellScreen> {
           if (_message != null) MarketNote(_message!, key: const Key('sell-message')),
           if (!canSell(item.status))
             Text(item.status == 'for_sale' ? s.market('onSale') : s.market('cannotSell'), key: const Key('sell-locked'))
+          else if (_needCountry)
+            CountryChooser(
+              api: _api,
+              onChosen: (country) => setState(() {
+                _needCountry = false;
+                if (_currency.text.trim().isEmpty) _currency.text = currencyOf(country);
+              }),
+            )
           else ...[
             Text(s.marketItem(item.name)),
             const SizedBox(height: DolabSpace.m),

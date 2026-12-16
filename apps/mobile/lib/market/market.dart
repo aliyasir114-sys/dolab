@@ -77,9 +77,21 @@ String? messageError(String body, Strings s) {
   return null;
 }
 
+/// The person has not chosen their country yet, or the listing is in another country (phase 4e;
+/// services/api/app/market.py).
+const countryNeeded = 'country_needed';
+const otherCountry = 'other_country';
+
 /// The words for a refused market request: offline, too many (429), or unexpected.
-String marketErrorText(ApiError error, Strings s) =>
-    error.offline ? s.needsConnection : error.status == 429 ? s.market('tooMany') : s.unexpected;
+String marketErrorText(ApiError error, Strings s) => error.offline
+    ? s.needsConnection
+    : error.code == countryNeeded
+        ? s.market('countryFirst')
+        : error.code == otherCountry
+            ? s.market('otherCountry')
+            : error.status == 429
+                ? s.market('tooMany')
+                : s.unexpected;
 
 String orderPriceText(OrderOut order) => '${order.price} ${order.currency}';
 

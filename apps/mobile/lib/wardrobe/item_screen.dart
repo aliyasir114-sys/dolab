@@ -58,6 +58,7 @@ class _ItemScreenState extends State<ItemScreen> {
 
   /// The market is open (phase 4): the card offers "Put it up for sale".
   bool _marketOpen = false;
+  String? _country;
 
   Services get _services => widget.services;
 
@@ -66,13 +67,18 @@ class _ItemScreenState extends State<ItemScreen> {
     super.initState();
     _load();
     marketStatus(_services.api).then((status) {
-      if (mounted) setState(() => _marketOpen = status.open);
+      if (mounted) {
+        setState(() {
+          _marketOpen = status.open;
+          _country = status.country;
+        });
+      }
     });
   }
 
   Future<void> _sell() async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => SellScreen(services: _services, item: _item!),
+      builder: (_) => SellScreen(services: _services, item: _item!, country: _country),
     ));
     if (mounted) await _load();
   }
