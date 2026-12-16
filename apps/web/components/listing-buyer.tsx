@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ApiError } from "../lib/api/errors.ts";
 import {
-  REPORT_REASONS, placeOrder, reportListing, startConversation, type Listing, type ReportReason,
+  COUNTRY_NEEDED, OTHER_COUNTRY, REPORT_REASONS, placeOrder, reportListing, startConversation, type Listing, type ReportReason,
 } from "../lib/api/market.ts";
 import { textDir } from "../lib/i18n/direction.ts";
 import { fill } from "../lib/i18n/messages.ts";
@@ -19,6 +19,9 @@ import { FormError, FormStatus, SelectField, TextAreaField, generalError } from 
  */
 export function ListingBuyer({ listing, refresh }: { listing: Listing; refresh: () => void }) {
   const { t, locale, api } = useApp();
+  // The buyer's country (phase 4e): not chosen yet, or not the listing's.
+  const countryError = (e: unknown) => !(e instanceof ApiError) ? null
+    : e.code === COUNTRY_NEEDED ? t.market.countryFirst : e.code === OTHER_COUNTRY ? t.market.otherCountry : null;
 
   const [body, setBody] = useState("");
   const [bodyError, setBodyError] = useState("");
@@ -55,7 +58,7 @@ export function ListingBuyer({ listing, refresh }: { listing: Listing; refresh: 
       setBody("");
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) refresh();
-      setWriteError(generalError(t, e));
+      setWriteError(countryError(e) ?? generalError(t, e));
     } finally {
       setWriting(false);
     }
@@ -70,7 +73,9 @@ export function ListingBuyer({ listing, refresh }: { listing: Listing; refresh: 
       setOrdered(true);
       setNote("");
     } catch (e) {
-      if (e instanceof ApiError && e.status === 409) {
+      if (countryError(e)) {
+        setOrderError(countryError(e) ?? "");
+      } else if (e instanceof ApiError && e.status === 409) {
         setOrderError(listing.reserved ? t.market.reservedNow : t.market.alreadyOrdered);
         refresh();
       } else {

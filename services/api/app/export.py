@@ -127,8 +127,8 @@ def write_export_json(db: Session, user: User, write: Callable[[str], None]) -> 
     # The person's market listings in every step (phase 4), with the reason of a rejection.
     array("listings", select(Listing).where(Listing.seller_id == user.id).order_by(Listing.created_at, Listing.id),
           lambda l: {"id": l.id, "item_id": l.item_id, "title": l.title, "description": l.description,
-                     "price": str(l.price), "currency": l.currency, "size": l.size, "kind": l.kind,
-                     "review_status": l.review_status, "reject_reason": l.reject_reason,
+                     "price": str(l.price), "currency": l.currency, "country": l.country, "size": l.size,
+                     "kind": l.kind, "review_status": l.review_status, "reject_reason": l.reject_reason,
                      "created_at": l.created_at.isoformat(),
                      "published_at": l.published_at.isoformat() if l.published_at else None})
     # The person's market conversations as buyer or seller (phase 4d), and their messages, the

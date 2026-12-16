@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../../../components/app-context.tsx";
 import { ConfirmDialog } from "../../../components/dialog.tsx";
-import { Shell } from "../../../components/shell.tsx";
+import { Shell, rememberCountry, useMarketOpen } from "../../../components/shell.tsx";
 import { ChoiceChips, Field, FormError, FormStatus, SelectField, generalError, showErrors } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
 import { getProfile, PROFILE_DELETION_PENDING, PROFILE_VERSION_CONFLICT, saveProfile, updateAccount } from "../../../lib/api/account.ts";
@@ -12,6 +12,7 @@ import { me } from "../../../lib/api/auth.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
 import { serverLifecycle } from "../../../lib/api/lifecycle.ts";
 import type { Locale, Profile } from "../../../lib/api/types.ts";
+import { countryChoices } from "../../../lib/countries.ts";
 import { plural } from "../../../lib/i18n/messages.ts";
 import { UNWORN_DEFAULT, unwornChoices } from "../../../lib/unworn.ts";
 import { MAX_PASSWORD, MIN_PASSWORD } from "../../../lib/validation/item.ts";
@@ -63,8 +64,11 @@ export default function ProfilePage() {
   // The version the measures shown were read at: sent back with a save (409 if it changed since).
   const [version, setVersion] = useState<string | null>(null);
   const [measureErrors, setMeasureErrors] = useState<{ height?: string; weight?: string }>({});
-  const [account, setAccount] = useState<{ locale: Locale; timezone: string; unworn_days: number }>(
-    { locale, timezone: "UTC", unworn_days: UNWORN_DEFAULT });
+  const [account, setAccount] = useState<{ locale: Locale; timezone: string; unworn_days: number; country: string }>(
+    { locale, timezone: "UTC", unworn_days: UNWORN_DEFAULT, country: "" });
+  // The country only matters to the market (phase 4e), so it shows only while the market is open.
+  const market = useMarketOpen(ready);
+  const countries = useMemo(() => countryChoices(locale), [locale]);
   const [passwords, setPasswords] = useState({ current: "", next: "" });
   const [passwordErrors, setPasswordErrors] = useState<{ current?: string; next?: string }>({});
   // Each section has its own messages, next to its own button.
@@ -84,7 +88,7 @@ export default function ProfilePage() {
       const [profile, user] = await Promise.all([getProfile(api), me(api)]);
       setMeasures(measuresOf(profile));
       setVersion(profile.version);
-      setAccount({ locale: user.locale, timezone: user.timezone, unworn_days: user.unworn_days });
+      setAccount({ locale: user.locale, timezone: user.timezone, unworn_days: user.unworn_days, country: user.country ?? "" });
       setLoaded(true);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) router.replace(`/${locale}/sign-in`);
@@ -151,8 +155,10 @@ export default function ProfilePage() {
   function saveSettings(event: FormEvent) {
     event.preventDefault();
     void run("settings", async () => {
-      const user = await updateAccount(api, account);
-      setAccount({ locale: user.locale, timezone: user.timezone, unworn_days: user.unworn_days });
+      const { country, ...rest } = account;
+      const user = await updateAccount(api, country ? { ...rest, country } : rest);
+      if (user.country) rememberCountry(user.country);
+      setAccount({ locale: user.locale, timezone: user.timezone, unworn_days: user.unworn_days, country: user.country ?? "" });
       return t.profile.saved;
     });
   }
@@ -295,6 +301,13 @@ export default function ProfilePage() {
                 <option key={days} value={days}>{plural(t.profile.unwornDays, days, locale)}</option>
               ))}
             </SelectField>
+            {market ? (
+              <SelectField id="account-country" label={t.profile.country} hint={t.profile.countryHint} value={account.country}
+                onChange={(e) => setAccount((a) => ({ ...a, country: e.target.value }))}>
+                {account.country ? null : <option value="">{t.profile.countryNone}</option>}
+                {countries.map((choice) => <option key={choice.code} value={choice.code}>{choice.name}</option>)}
+              </SelectField>
+            ) : null}
             <FormError message={messages.settings?.error ?? ""} />
             <FormStatus message={messages.settings?.status ?? ""} />
             <div className="form-actions">

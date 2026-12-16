@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useApp } from "../../../components/app-context.tsx";
+import { CountryForm } from "../../../components/country-form.tsx";
 import { ListingCard } from "../../../components/listing-card.tsx";
-import { Shell, useMarket } from "../../../components/shell.tsx";
+import { Shell, useMarketAnswer } from "../../../components/shell.tsx";
 import { Field, FormError, SelectField, generalError } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
-import { KINDS, PAGE_SIZE, reportQueue, reviewQueue, searchListings, unreadMessages, type Listing, type ListingKind, type ListingSearch } from "../../../lib/api/market.ts";
+import { COUNTRY_NEEDED, KINDS, PAGE_SIZE, reportQueue, reviewQueue, searchListings, unreadMessages, type Listing, type ListingKind, type ListingSearch } from "../../../lib/api/market.ts";
 import { textDir } from "../../../lib/i18n/direction.ts";
 import { fill } from "../../../lib/i18n/messages.ts";
 import { ITEM_TYPES, typeName } from "../../../lib/item-types.ts";
@@ -28,6 +29,8 @@ export default function MarketPage() {
   const [listings, setListings] = useState<Listing[] | null>(null);
   const [total, setTotal] = useState(0);
   const [closed, setClosed] = useState(false);
+  // The person has not chosen their country yet (phase 4e): the market asks for it first.
+  const [needCountry, setNeedCountry] = useState(false);
   const [error, setError] = useState("");
   const [priceError, setPriceError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -46,18 +49,26 @@ export default function MarketPage() {
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) router.replace(`/${locale}/sign-in`);
       else if (e instanceof ApiError && e.status === 404) setClosed(true);
+      else if (e instanceof ApiError && e.status === 409 && e.code === COUNTRY_NEEDED) setNeedCountry(true);
       else setError(generalError(t, e));
     } finally {
       setBusy(false);
     }
   }, [api, locale, router, t]);
 
+  // The search waits for the market answer: someone who has not chosen their country yet is asked
+  // for it first, without a refused search.
+  const answer = useMarketAnswer(ready);
+  const [chosen, setChosen] = useState("");
+  const noCountry = answer !== null && answer.open && !answer.country && !chosen;
   useEffect(() => {
-    if (ready) void load(search, 0);
-  }, [ready, load, search]);
+    if (!ready || answer === null) return;
+    if (noCountry) setNeedCountry(true);
+    else void load(search, 0);
+  }, [ready, answer, noCountry, load, search]);
 
   // Only reviewers ask for the queue, so nobody else gets a refused request.
-  const { reviewer } = useMarket(ready);
+  const reviewer = answer?.reviewer ?? false;
   useEffect(() => {
     if (!ready || !reviewer) return;
     reviewQueue(api).then((queue) => setWaiting(queue.length), () => setWaiting(null));
@@ -94,6 +105,11 @@ export default function MarketPage() {
 
         {closed ? (
           <p className="muted">{t.market.closed}</p>
+        ) : needCountry ? (
+          <CountryForm onChosen={(country) => {
+            setNeedCountry(false);
+            setChosen(country); // the search runs again, now in that country
+          }} />
         ) : (
           <>
             <p className="market-links">

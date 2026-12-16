@@ -21,6 +21,8 @@ export type User = {
   timezone: string;
   /** Days without wearing before an available item shows as unworn (PRD W10); 0: never. */
   unworn_days: number;
+  /** The country the person is in, for the market (phase 4e); empty until they choose it. */
+  country?: string | null;
   account_type: string;
 };
 

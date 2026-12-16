@@ -24,6 +24,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from . import clock, unworn
 from .base import Base
 
+# An ISO 3166-1 alpha-2 country code in capitals (phase 4e), checked the same way in PostgreSQL and SQLite.
+COUNTRY_CHECK = "length(country) = 2 AND country = upper(country)"
 ITEM_STATUSES = ("available", "laundry", "repair", "stored", "for_sale", "donated", "lost", "sold")
 # Items in these states have left the wardrobe and are never suggested or counted as usable. A sold
 # item stays in the wardrobe's history until its owner deletes it (phase 4d, Ali's D4-Q4).
@@ -60,6 +62,10 @@ class User(Base):
     # 0 turns that off. A setting like locale and timezone (app.account_settings).
     unworn_days: Mapped[int] = mapped_column(Integer, default=unworn.DEFAULT_DAYS,
                                              server_default=str(unworn.DEFAULT_DAYS))
+    # The country the person is in, an ISO 3166-1 alpha-2 code (phase 4e; Ali, 2026-12-15: the
+    # market works in each user's own country). Empty until they choose it; the market asks for
+    # it before showing or making listings. A setting like locale and timezone.
+    country: Mapped[str | None] = mapped_column(String(2), nullable=True)
     # Raised on password reset; access tokens carrying an older value stop working at once.
     token_version: Mapped[int] = mapped_column(Integer, default=0)
     # The profile's durable version (docs/proposals/profile-deletion-ledger-v2.md, section 3):
@@ -82,6 +88,7 @@ class User(Base):
 
     __table_args__ = (
         CheckConstraint(f"unworn_days BETWEEN 0 AND {unworn.MAX_DAYS}", name="unworn_days"),
+        CheckConstraint(COUNTRY_CHECK, name="country"),
     )
 
 
@@ -225,7 +232,9 @@ class Listing(Base):
     (M4). Removed with the item or the account by the foreign keys' ON DELETE CASCADE."""
 
     __tablename__ = "listings"
-    __table_args__ = (Index("ix_listings_status_published", "review_status", "published_at"),)
+    __table_args__ = (Index("ix_listings_status_published", "review_status", "published_at"),
+                      Index("ix_listings_country_published", "country", "review_status", "published_at"),
+                      CheckConstraint(COUNTRY_CHECK, name="country"))
 
     id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
     seller_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
@@ -235,6 +244,10 @@ class Listing(Base):
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)
     price: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     currency: Mapped[str] = mapped_column(String(3))
+    # The seller's country when the listing was made (phase 4e): only people in that country see
+    # it in search and may write about it or order it. Empty on listings made before 0022, which
+    # nobody finds in search.
+    country: Mapped[str | None] = mapped_column(String(2), nullable=True)
     size: Mapped[str | None] = mapped_column(String(20), nullable=True)
     # new, used or heritage (M4).
     kind: Mapped[str] = mapped_column(String(10))

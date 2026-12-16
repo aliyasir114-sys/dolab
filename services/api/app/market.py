@@ -43,6 +43,22 @@ def require_open() -> None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not Found")
 
 
+def require_country(user: User) -> str:
+    """Phase 4e: the market works in the country each person is in, which they choose once. 409
+    country_needed until they have."""
+    if not user.country:
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            {"code": "country_needed", "message": "choose your country before using the market"})
+    return user.country
+
+
+def require_same_country(user: User, listing: Listing) -> None:
+    """A buyer writes about or orders only a listing in their own country: 409 other_country."""
+    if require_country(user) != listing.country:
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            {"code": "other_country", "message": "this listing is in another country"})
+
+
 def is_reviewer(user: User) -> bool:
     return user.email.strip().lower() in config.settings.market_reviewers
 
@@ -126,7 +142,8 @@ def listings_out(db: Session, listings: list[Listing], viewer: User, *, full: bo
         average, count = ratings.get(listing.seller_id, (None, 0))
         out = ListingOut(
             id=listing.id, title=listing.title, description=listing.description, price=listing.price,
-            currency=listing.currency, size=listing.size, kind=listing.kind, type=listing.type_key,
+            currency=listing.currency, country=listing.country, size=listing.size, kind=listing.kind,
+            type=listing.type_key,
             colour=listing.colour_key, photos=photos.get(listing.item_id or "", []),
             published_at=listing.published_at, mine=mine, reserved=listing.review_status == "reserved",
             seller_rating=average, seller_ratings=count, reported=listing.id in reported,

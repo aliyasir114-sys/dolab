@@ -3,7 +3,7 @@ phase 4d, docs/proposals/phase-4-market.md)."""
 import pytest
 
 from tests.test_conversations import published
-from tests.test_market import REVIEWER, item_status, market_open  # noqa: F401
+from tests.test_market import REVIEWER, item_status, market_open, signup  # noqa: F401
 from tests.test_orders import act, order
 
 

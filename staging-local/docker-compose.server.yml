@@ -31,6 +31,10 @@ services:
       DOLAB_SMTP_USER: ${TRIAL_SMTP_USER:-}
       DOLAB_SMTP_PASSWORD: ${TRIAL_SMTP_PASSWORD:-}
       DOLAB_MAIL_FROM: ${TRIAL_MAIL_FROM:-DOLAB <no-reply@dolab.local>}
+      # The market, closed unless TRIAL_MARKET_OPEN=1, and the emails of the accounts that review
+      # its listings and reports (docs/ops/trial-server.md, "the market"; notice #173).
+      DOLAB_MARKET_OPEN: ${TRIAL_MARKET_OPEN:-0}
+      DOLAB_MARKET_REVIEWERS: ${TRIAL_MARKET_REVIEWERS:-}
 
   web:
     build:

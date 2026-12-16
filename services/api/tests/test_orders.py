@@ -5,7 +5,7 @@ import pytest
 
 from tests.items import patch_item
 from tests.test_conversations import published, start
-from tests.test_market import REVIEWER, item_status, market_open  # noqa: F401
+from tests.test_market import REVIEWER, item_status, market_open, signup  # noqa: F401
 
 
 @pytest.fixture

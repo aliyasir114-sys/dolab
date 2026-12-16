@@ -27,13 +27,15 @@ def _escape_like(text: str) -> str:
 def create_listing(body: ListingIn, user: CurrentUser, db: Db) -> ListingOut:
     """List a wardrobe item for sale (M5). The automatic check runs at once (M2): a listing that
     passes moves its item to for_sale and waits for a reviewer; one that fails is kept as
-    rejected, with the reason, and the item stays as it was."""
+    rejected, with the reason, and the item stays as it was. The listing is in the seller's
+    country (phase 4e): 409 country_needed until they have chosen one."""
+    country = market.require_country(user)
     item = _own_item(db, user.id, body.item_id, lock=True)
     if path_for(item.status, "for_sale") != "listing":
         raise HTTPException(status.HTTP_409_CONFLICT,
                             f"an item cannot be listed in its current status: {item.status}")
     listing = Listing(seller_id=user.id, item_id=item.id, title=body.title, description=body.description,
-                      price=body.price, currency=body.currency, size=body.size, kind=body.kind,
+                      price=body.price, currency=body.currency, country=country, size=body.size, kind=body.kind,
                       type_key="", review_status="uploaded")
     type_key, colour_or_reason = market.auto_check(item)
     db.add(listing)
@@ -71,10 +73,12 @@ def search_listings(
     limit: Annotated[int, Query(ge=1, le=PAGE)] = PAGE,
 ) -> list[ListingOut]:
     """Published listings, newest first (M4). A price range needs its currency, since prices are
-    in each seller's own currency (M8). X-Total-Count gives the number found."""
+    in each seller's own currency (M8). Only listings in the person's own country (phase 4e; 409
+    country_needed until they choose one). X-Total-Count gives the number found."""
     if (price_min is not None or price_max is not None) and currency is None:
         raise HTTPException(422, "a price range needs a currency")
-    query = select(Listing).where(Listing.review_status == "published")
+    country = market.require_country(user)
+    query = select(Listing).where(Listing.review_status == "published", Listing.country == country)
     if q and q.strip():
         query = query.where(Listing.title.ilike(f"%{_escape_like(q.strip())}%", escape="\\"))
     if type:

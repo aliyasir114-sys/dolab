@@ -57,6 +57,26 @@ async function signUpOrIn(page: Page, email: string) {
     await page.click("button[type=submit]");
     await wardrobe.waitFor();
   }
+  await chooseCountry(page);
+}
+
+// Part 4e: the market works in each person's own country, chosen on their first visit. Every
+// account here is in South Sudan, so all of them see each other's listings.
+let countryShot = false;
+async function chooseCountry(page: Page) {
+  await page.goto(`${WEB}/ar/market`);
+  const form = page.getByRole("heading", { level: 2, name: ar.market.countryTitle });
+  const results = page.locator(".listing-grid").or(page.getByText(ar.market.none));
+  await form.or(results).first().waitFor();
+  if (await form.isVisible()) {
+    if (!countryShot) {
+      await page.screenshot({ path: `${SHOTS}/market-country-ar.png`, fullPage: true });
+      countryShot = true;
+    }
+    await page.selectOption("#country", "SS");
+    await page.getByRole("button", { name: ar.market.countrySave }).click();
+  }
+  await results.first().waitFor();
 }
 
 before(async () => {

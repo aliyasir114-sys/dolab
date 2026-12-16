@@ -6,11 +6,14 @@ library;
 
 class AccountPatch {
   const AccountPatch({
+    this.country,
     this.locale,
     this.timezone,
     this.unwornDays,
   });
 
+  /// JSON `country`.
+  final String? country;
   /// JSON `locale`.
   final String? locale;
   /// JSON `timezone`.
@@ -19,12 +22,14 @@ class AccountPatch {
   final int? unwornDays;
 
   factory AccountPatch.fromJson(Map<String, dynamic> json) => AccountPatch(
+        country: json["country"] == null ? null : json["country"] as String,
         locale: json["locale"] == null ? null : json["locale"] as String,
         timezone: json["timezone"] == null ? null : json["timezone"] as String,
         unwornDays: json["unworn_days"] == null ? null : (json["unworn_days"] as num).toInt(),
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
+        if (country != null) "country": country!,
         if (locale != null) "locale": locale!,
         if (timezone != null) "timezone": timezone!,
         if (unwornDays != null) "unworn_days": unwornDays!,
@@ -831,6 +836,7 @@ class ListingIn {
 class ListingOut {
   const ListingOut({
     required this.colour,
+    this.country,
     this.createdAt,
     required this.currency,
     required this.description,
@@ -854,6 +860,8 @@ class ListingOut {
 
   /// JSON `colour`.
   final String? colour;
+  /// JSON `country`.
+  final String? country;
   /// JSON `created_at`.
   final DateTime? createdAt;
   /// JSON `currency`.
@@ -895,6 +903,7 @@ class ListingOut {
 
   factory ListingOut.fromJson(Map<String, dynamic> json) => ListingOut(
         colour: json["colour"] == null ? null : json["colour"] as String,
+        country: json["country"] == null ? null : json["country"] as String,
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"] as String),
         currency: json["currency"] as String,
         description: json["description"] == null ? null : json["description"] as String,
@@ -918,6 +927,7 @@ class ListingOut {
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         if (colour != null) "colour": colour!,
+        if (country != null) "country": country!,
         if (createdAt != null) "created_at": createdAt!.toIso8601String(),
         "currency": currency,
         if (description != null) "description": description!,
@@ -984,24 +994,29 @@ class LoginIn {
       };
 }
 
-/// Whether the market is open, and whether this account may review its listings.
+/// Whether the market is open, whether this account may review its listings, and its country.
 class MarketStatusOut {
   const MarketStatusOut({
+    this.country,
     required this.open,
     required this.reviewer,
   });
 
+  /// JSON `country`.
+  final String? country;
   /// JSON `open`.
   final bool open;
   /// JSON `reviewer`.
   final bool reviewer;
 
   factory MarketStatusOut.fromJson(Map<String, dynamic> json) => MarketStatusOut(
+        country: json["country"] == null ? null : json["country"] as String,
         open: json["open"] as bool,
         reviewer: json["reviewer"] as bool,
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
+        if (country != null) "country": country!,
         "open": open,
         "reviewer": reviewer,
       };
@@ -1772,12 +1787,15 @@ class ReviewIn {
 /// The account's settings and their version ("<generation>.<counter>"; decision D-Q4).
 class SettingsOut {
   const SettingsOut({
+    this.country,
     required this.locale,
     required this.timezone,
     this.unwornDays,
     required this.version,
   });
 
+  /// JSON `country`.
+  final String? country;
   /// JSON `locale`.
   final String locale;
   /// JSON `timezone`.
@@ -1788,6 +1806,7 @@ class SettingsOut {
   final String version;
 
   factory SettingsOut.fromJson(Map<String, dynamic> json) => SettingsOut(
+        country: json["country"] == null ? null : json["country"] as String,
         locale: json["locale"] as String,
         timezone: json["timezone"] as String,
         unwornDays: json["unworn_days"] == null ? null : (json["unworn_days"] as num).toInt(),
@@ -1795,6 +1814,7 @@ class SettingsOut {
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
+        if (country != null) "country": country!,
         "locale": locale,
         "timezone": timezone,
         if (unwornDays != null) "unworn_days": unwornDays!,
@@ -1805,6 +1825,7 @@ class SettingsOut {
 class SettingsPatch {
   const SettingsPatch({
     this.baseVersion,
+    this.country,
     this.locale,
     this.timezone,
     this.unwornDays,
@@ -1812,6 +1833,8 @@ class SettingsPatch {
 
   /// JSON `base_version`.
   final String? baseVersion;
+  /// JSON `country`.
+  final String? country;
   /// JSON `locale`.
   final String? locale;
   /// JSON `timezone`.
@@ -1821,6 +1844,7 @@ class SettingsPatch {
 
   factory SettingsPatch.fromJson(Map<String, dynamic> json) => SettingsPatch(
         baseVersion: json["base_version"] == null ? null : json["base_version"] as String,
+        country: json["country"] == null ? null : json["country"] as String,
         locale: json["locale"] == null ? null : json["locale"] as String,
         timezone: json["timezone"] == null ? null : json["timezone"] as String,
         unwornDays: json["unworn_days"] == null ? null : (json["unworn_days"] as num).toInt(),
@@ -1828,6 +1852,7 @@ class SettingsPatch {
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         if (baseVersion != null) "base_version": baseVersion!,
+        if (country != null) "country": country!,
         if (locale != null) "locale": locale!,
         if (timezone != null) "timezone": timezone!,
         if (unwornDays != null) "unworn_days": unwornDays!,
@@ -1837,6 +1862,7 @@ class SettingsPatch {
 class SettingsPatchOut {
   const SettingsPatchOut({
     this.conflicts,
+    this.country,
     required this.locale,
     required this.timezone,
     this.unwornDays,
@@ -1845,6 +1871,8 @@ class SettingsPatchOut {
 
   /// JSON `conflicts`.
   final List<FieldConflict>? conflicts;
+  /// JSON `country`.
+  final String? country;
   /// JSON `locale`.
   final String locale;
   /// JSON `timezone`.
@@ -1856,6 +1884,7 @@ class SettingsPatchOut {
 
   factory SettingsPatchOut.fromJson(Map<String, dynamic> json) => SettingsPatchOut(
         conflicts: json["conflicts"] == null ? null : (json["conflicts"] as List<dynamic>).map((e) => FieldConflict.fromJson(e as Map<String, dynamic>)).toList(),
+        country: json["country"] == null ? null : json["country"] as String,
         locale: json["locale"] as String,
         timezone: json["timezone"] as String,
         unwornDays: json["unworn_days"] == null ? null : (json["unworn_days"] as num).toInt(),
@@ -1864,6 +1893,7 @@ class SettingsPatchOut {
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         if (conflicts != null) "conflicts": conflicts!.map((e) => e.toJson()).toList(),
+        if (country != null) "country": country!,
         "locale": locale,
         "timezone": timezone,
         if (unwornDays != null) "unworn_days": unwornDays!,
@@ -2132,6 +2162,7 @@ class UnreadOut {
 class UserOut {
   const UserOut({
     required this.accountType,
+    this.country,
     required this.email,
     required this.id,
     required this.locale,
@@ -2141,6 +2172,8 @@ class UserOut {
 
   /// JSON `account_type`.
   final String accountType;
+  /// JSON `country`.
+  final String? country;
   /// JSON `email`.
   final String email;
   /// JSON `id`.
@@ -2154,6 +2187,7 @@ class UserOut {
 
   factory UserOut.fromJson(Map<String, dynamic> json) => UserOut(
         accountType: json["account_type"] as String,
+        country: json["country"] == null ? null : json["country"] as String,
         email: json["email"] as String,
         id: json["id"] as String,
         locale: json["locale"] as String,
@@ -2163,6 +2197,7 @@ class UserOut {
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         "account_type": accountType,
+        if (country != null) "country": country!,
         "email": email,
         "id": id,
         "locale": locale,

@@ -6,7 +6,7 @@ import pytest
 
 from app import clock
 from app.routers import conversations
-from tests.test_market import REVIEWER, add_item, item_status, list_item, market_open, publish  # noqa: F401
+from tests.test_market import REVIEWER, add_item, item_status, list_item, market_open, signup, publish  # noqa: F401
 
 
 @pytest.fixture
