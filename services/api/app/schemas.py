@@ -3,11 +3,11 @@ from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
-from . import clock
+from . import clock, unworn
 
-ItemStatus = Literal["available", "laundry", "repair", "stored", "for_sale", "donated", "lost"]
+ItemStatus = Literal["available", "laundry", "repair", "stored", "for_sale", "donated", "lost", "sold"]
 # Statuses an item may be created with (see transitions.CREATABLE).
 CreatableStatus = Literal["available", "laundry", "repair", "stored", "lost"]
 Locale = Literal["ar", "en"]
@@ -19,6 +19,16 @@ def _clean_email(value: str) -> str:
     value = value.strip().lower()
     if len(value) > 254 or not _EMAIL.match(value):
         raise ValueError("invalid email address")
+    return value
+
+
+def _clean_country(value: str | None) -> str | None:
+    """An ISO 3166-1 alpha-2 country code, in capitals (phase 4e)."""
+    if value is None:
+        return None
+    value = value.strip().upper()
+    if not re.fullmatch(r"[A-Z]{2}", value):
+        raise ValueError("country must be a 2-letter ISO 3166-1 code, such as SS or SD")
     return value
 
 
@@ -41,8 +51,14 @@ class RegisterIn(BaseModel):
 class AccountPatch(BaseModel):
     locale: Locale | None = None
     timezone: str | None = Field(default=None, max_length=64)
+    # Days without wearing before an available item shows as unworn (PRD W10); 0 turns it off.
+    unworn_days: int | None = Field(default=None, ge=0, le=unworn.MAX_DAYS)
+    # The country the person is in (phase 4e): the market shows them listings from it, and their
+    # own listings are in it. Set once and changed later; it cannot be emptied.
+    country: str | None = None
 
     _tz = field_validator("timezone")(_check_timezone)
+    _country = field_validator("country")(_clean_country)
 
 
 class LoginIn(BaseModel):
@@ -87,6 +103,8 @@ class UserOut(BaseModel):
     email: str
     locale: str
     timezone: str
+    unworn_days: int
+    country: str | None = None
     account_type: str
 
 
@@ -140,6 +158,9 @@ class ItemIn(BaseModel):
     category: str = Field(min_length=1, max_length=60)
     primary_color: str | None = Field(default=None, max_length=40)
     secondary_colors: list[str] = Field(default_factory=list, max_length=8)
+    # How sure the photo reading was of primary_color (POST /photos/analyze, phase 2), 0 to 1.
+    # Leave it empty when the user typed or changed the colour themselves.
+    color_confidence: float | None = Field(default=None, ge=0, le=1)
     color_confirmed: bool = False
     status: CreatableStatus = "available"
     purchase_date: date | None = None
@@ -157,6 +178,7 @@ class ItemPatch(BaseModel):
     category: str | None = Field(default=None, min_length=1, max_length=60)
     primary_color: str | None = Field(default=None, max_length=40)
     secondary_colors: list[str] | None = Field(default=None, max_length=8)
+    color_confidence: float | None = Field(default=None, ge=0, le=1)
     color_confirmed: bool | None = None
     status: ItemStatus | None = None
     purchase_date: date | None = None
@@ -227,8 +249,84 @@ class PhotoOut(BaseModel):
     thumb_url: str
 
 
+class SuggestedColor(BaseModel):
+    """One colour the photo reading found on the item (phase 2, W4)."""
+
+    key: str  # stable: black, grey, white, beige, brown, red, burgundy, pink, orange, yellow, green,
+    #           olive, navy, blue, light_blue, purple
+    name_ar: str
+    name_en: str
+    share: float  # of the item's visible area, 0 to 1
+
+
+QualityFlag = Literal["low_resolution", "too_dark", "too_bright", "blurry", "color_cast", "black_and_white",
+                      "item_unclear"]
+
+
+class PhotoAnalysisOut(BaseModel):
+    """A suggestion only: the user confirms or corrects the colour before it is saved. Nothing about
+    the photo is kept."""
+
+    # The main colour first, then up to three others that cover a fair part of the item.
+    colors: list[SuggestedColor]
+    # How sure the reading is of the main colour, 0 to 1; lowered by every quality problem.
+    color_confidence: float | None
+    # Problems that make the colours less reliable (W3). A warning, never a refusal.
+    quality: list[QualityFlag]
+    # False when the item could not be told apart from its background and the whole frame was read.
+    item_separated: bool
+
+
 class WearIn(BaseModel):
     worn_on: date | None = None
+
+
+Occasion = Literal["daily", "work", "event", "travel"]
+
+
+class OutfitReason(BaseModel):
+    """Why the stylist chose an outfit (PRD S9). code: occasion (with occasion), one_colour or
+    same_colour (with colour, a palette key), neutrals, not_worn_lately (with item_id and days).
+    The screens word them; none is the weather, which the stylist does not know."""
+
+    code: Literal["occasion", "one_colour", "same_colour", "neutrals", "not_worn_lately"]
+    occasion: Occasion | None = None
+    colour: str | None = None
+    item_id: str | None = None
+    days: int | None = None
+
+
+class OutfitOut(BaseModel):
+    """One suggested outfit. id names the outfit by its base pieces. missing lists what it lacks
+    (feet, top, bottom); empty when it is complete from the person's wardrobe (S3)."""
+
+    id: str
+    items: list[ItemOut]
+    complete: bool
+    missing: list[Literal["feet", "top", "bottom"]]
+    reasons: list[OutfitReason]
+
+
+class OutfitsOut(BaseModel):
+    """Today's outfits for an occasion (PRD S1, S2). left_out counts available items whose type
+    is not on the quick-pick list, which the stylist cannot place."""
+
+    day: date
+    occasion: Occasion
+    outfits: list[OutfitOut]
+    left_out: int
+
+
+class OutfitIn(BaseModel):
+    """An outfit's items, as the stylist suggested them, worn today (S4)."""
+
+    item_ids: list[str] = Field(min_length=1, max_length=8)
+
+
+class DismissIn(BaseModel):
+    """A suggested outfit turned down (S5), by its id from GET /outfits/today."""
+
+    outfit_id: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
 class DonationIn(BaseModel):
@@ -252,6 +350,9 @@ class DashboardOut(BaseModel):
     colors: dict[str, int]
     worn_this_month: int
     usage_ratio: float | None
+    # Available items not worn for the account's unworn_days or more (PRD W10); 0 when it is off.
+    unworn_items: int = 0
+    unworn_days: int = unworn.DEFAULT_DAYS
 
 
 class ItemPatchOut(ItemOut):
@@ -265,6 +366,8 @@ class SettingsOut(BaseModel):
 
     locale: Locale
     timezone: str
+    unworn_days: int = unworn.DEFAULT_DAYS
+    country: str | None = None
     version: str
 
 
@@ -327,3 +430,268 @@ class SyncPage(BaseModel):
     # Keep it with the changes applied (in the same local transaction), and send it next time.
     next_cursor: str
     has_more: bool
+
+
+# The market (phase 4, docs/proposals/phase-4-market.md).
+ListingKind = Literal["new", "used", "heritage"]
+ReviewStatus = Literal["uploaded", "auto_checked", "content_reviewed", "seller_confirmed", "published",
+                       "reserved", "sold", "rejected", "withdrawn", "removed"]
+
+
+class ListingIn(BaseModel):
+    """A listing made from one of the person's wardrobe items (M5). The price is in the seller's
+    currency (M8)."""
+
+    item_id: str
+    title: str = Field(min_length=1, max_length=80)
+    description: str | None = Field(default=None, max_length=500)
+    price: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+    currency: str
+    size: str | None = Field(default=None, max_length=20)
+    kind: ListingKind
+
+    _currency = field_validator("currency")(_clean_currency)
+
+    @field_validator("title", "description", "size", mode="before")
+    @classmethod
+    def _strip(cls, value: object) -> object:
+        # Surrounding spaces go; a blank title is then refused, a blank description or size is none.
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
+
+
+class ListingPhotoOut(BaseModel):
+    url: str
+    thumb_url: str
+
+
+class MarketStatusOut(BaseModel):
+    """Whether the market is open, whether this account may review its listings, and its country."""
+    open: bool
+    reviewer: bool
+    # The account's country (phase 4e), or empty until they choose one: the market's listings
+    # and new listings need it (409 country_needed).
+    country: str | None = None
+
+
+class ListingOut(BaseModel):
+    """A listing. Others see only published (or reserved) listings, without anything about the seller but
+    mine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason
+    are filled; a reviewer sees them too."""
+
+    id: str
+    title: str
+    description: str | None
+    price: Decimal
+    currency: str
+    # The seller's country when it was listed (phase 4e), an ISO 3166-1 alpha-2 code.
+    country: str | None = None
+    size: str | None
+    kind: ListingKind
+    type: str
+    colour: str | None
+    photos: list[ListingPhotoOut]
+    published_at: datetime | None
+    mine: bool
+    # An order has been accepted (phase 4d): hidden from search, waiting for the sale to complete.
+    reserved: bool = False
+    # The seller's average rating from buyers of completed orders, to one decimal, and how many
+    # ratings there are (phase 4d, M7). Empty with no rating.
+    seller_rating: Decimal | None = None
+    seller_ratings: int = 0
+    # The viewer has already reported this listing (phase 4d, M7).
+    reported: bool = False
+    item_id: str | None = None
+    review_status: ReviewStatus | None = None
+    reject_reason: str | None = None
+    created_at: datetime | None = None
+
+
+class ReviewIn(BaseModel):
+    """A reviewer's content review (M3, step 3). A rejection says why; the seller sees it."""
+
+    result: Literal["approve", "reject"]
+    reason: str | None = Field(default=None, max_length=200)
+
+    @model_validator(mode="after")
+    def _reason_on_reject(self) -> "ReviewIn":
+        if self.reason is not None:
+            self.reason = self.reason.strip() or None
+        if self.result == "reject" and not self.reason:
+            raise ValueError("a rejection needs a reason")
+        return self
+
+
+def _strip_message(value: object) -> object:
+    # Surrounding spaces and blank lines go; a message of nothing but spaces is then refused.
+    return value.strip() if isinstance(value, str) else value
+
+
+class ConversationStartIn(BaseModel):
+    """The buyer's first message about a published listing (M6). Starts the conversation, or adds
+    to the one the buyer already has about that listing."""
+
+    listing_id: str
+    body: str = Field(min_length=1, max_length=1000)
+
+    _strip = field_validator("body", mode="before")(_strip_message)
+
+
+class MessageIn(BaseModel):
+    body: str = Field(min_length=1, max_length=1000)
+
+    _strip = field_validator("body", mode="before")(_strip_message)
+
+
+class ReadIn(BaseModel):
+    """Everything up to this message number has been read."""
+
+    up_to: int = Field(ge=0)
+
+
+class MessageOut(BaseModel):
+    """A message. mine says whether this person wrote it; nothing else about the sender is shown."""
+
+    n: int
+    mine: bool
+    body: str
+    created_at: datetime
+
+
+class ConversationOut(BaseModel):
+    """A conversation as one side sees it. role is this person's side (buyer or seller); the
+    other side is only «the seller» or «the buyer» (D4-Q5). listing_id is empty once the listing
+    is gone. open says whether messages can still be sent: while the listing is published or
+    reserved."""
+
+    id: str
+    listing_id: str | None
+    title: str
+    role: Literal["buyer", "seller"]
+    open: bool
+    message_count: int
+    unread: int
+    created_at: datetime
+    last_message_at: datetime
+
+
+class ConversationDetailOut(ConversationOut):
+    """A conversation with its messages, oldest first: the latest ones, or those after `after`."""
+
+    messages: list[MessageOut]
+
+
+class UnreadOut(BaseModel):
+    """Unread messages across every conversation, for a badge."""
+
+    unread: int
+
+
+OrderStatus = Literal["requested", "accepted", "declined", "cancelled", "completed"]
+
+
+class OrderIn(BaseModel):
+    """The buyer asks to buy a published listing (M6), with an optional note for the seller.
+    Payment and handover are agreed between them, outside the app."""
+
+    listing_id: str
+    note: str | None = Field(default=None, max_length=300)
+
+    @field_validator("note", mode="before")
+    @classmethod
+    def _strip(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
+
+
+class OrderOut(BaseModel):
+    """An order as one side sees it. role is this person's side; nothing about the other is shown.
+    title, price and currency are the listing's when the order was made. listing_id is empty once
+    the listing is gone. cancelled_by says which side cancelled a cancelled order."""
+
+    id: str
+    listing_id: str | None
+    title: str
+    price: Decimal
+    currency: str
+    note: str | None
+    status: OrderStatus
+    role: Literal["buyer", "seller"]
+    # market: a reviewer removed the listing after a report.
+    cancelled_by: Literal["buyer", "seller", "market"] | None
+    created_at: datetime
+    updated_at: datetime
+    # The buyer's rating of the seller, shown to the buyer only.
+    rating: "RatingOut | None" = None
+
+
+def _strip_optional(value: object) -> object:
+    if isinstance(value, str):
+        return value.strip() or None
+    return value
+
+
+class RatingIn(BaseModel):
+    """The buyer rates the seller after a completed order (M7): 1 to 5 stars, optional comment."""
+
+    stars: int = Field(ge=1, le=5)
+    comment: str | None = Field(default=None, max_length=300)
+
+    _strip = field_validator("comment", mode="before")(_strip_optional)
+
+
+class RatingOut(BaseModel):
+    stars: int
+    comment: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+ReportReason = Literal["not_clothing", "offensive", "fraud", "duplicate", "other"]
+
+
+class ReportIn(BaseModel):
+    """A report on a listing (M7, X1): a reason from the list, and optional details."""
+
+    reason: ReportReason
+    details: str | None = Field(default=None, max_length=300)
+
+    _strip = field_validator("details", mode="before")(_strip_optional)
+
+
+class ReportOut(BaseModel):
+    """A report as its reporter sees it."""
+
+    id: str
+    listing_id: str
+    reason: ReportReason
+    details: str | None
+    status: Literal["open", "dismissed", "upheld"]
+    created_at: datetime
+
+
+class ReportReviewOut(ReportOut):
+    """An open report for a reviewer, with the listing in full. Nothing about the reporter."""
+
+    listing: ListingOut
+
+
+class ReportDecisionIn(BaseModel):
+    """A reviewer's decision on a report: dismiss it, or remove the listing with a reason the
+    seller sees."""
+
+    result: Literal["dismiss", "remove"]
+    reason: str | None = Field(default=None, max_length=200)
+
+    @model_validator(mode="after")
+    def _reason_on_remove(self) -> "ReportDecisionIn":
+        if self.reason is not None:
+            self.reason = self.reason.strip() or None
+        if self.result == "remove" and not self.reason:
+            raise ValueError("removing a listing needs a reason")
+        return self
+
+
+OrderOut.model_rebuild()

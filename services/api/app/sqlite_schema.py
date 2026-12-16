@@ -30,6 +30,9 @@ ADDED_COLUMNS = {
     ("wear_logs", "seq"): "BIGINT NOT NULL DEFAULT 0",  # migration 0013
     ("users", "settings_version"): "BIGINT NOT NULL DEFAULT 1",  # migration 0014
     ("users", "settings_seq"): "BIGINT NOT NULL DEFAULT 0",  # migration 0014
+    ("users", "unworn_days"): "INTEGER NOT NULL DEFAULT 60",  # migration 0016
+    ("users", "country"): "VARCHAR(2)",  # migration 0022
+    ("listings", "country"): "VARCHAR(2)",  # migration 0022
 }
 # name: (table, statement). Only indexes on columns added after the table first existed.
 ADDED_INDEXES = {

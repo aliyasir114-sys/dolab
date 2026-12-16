@@ -62,8 +62,8 @@ def pull(
         changes = _changes(db, user.id, after, limit + 1)
         if cursor is None or account.settings_seq > after:
             # The settings are one row: they come in their place, and always with a full sync.
-            changes.append(SyncChange(seq=account.settings_seq, type="settings", settings=SettingsOut(
-                locale=account.locale, timezone=account.timezone, version=account_settings.token(account))))
+            changes.append(SyncChange(seq=account.settings_seq, type="settings",
+                                      settings=SettingsOut(**account_settings.values(account))))
             changes.sort(key=lambda change: change.seq)
             changes = changes[:limit + 1]
     finally:

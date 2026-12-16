@@ -17,15 +17,19 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from . import clock
+from . import clock, unworn
 from .base import Base
 
-ITEM_STATUSES = ("available", "laundry", "repair", "stored", "for_sale", "donated", "lost")
-# Items in these states have left the wardrobe and are never suggested or counted as usable.
-GONE_STATUSES = ("donated", "lost")
+# An ISO 3166-1 alpha-2 country code in capitals (phase 4e), checked the same way in PostgreSQL and SQLite.
+COUNTRY_CHECK = "length(country) = 2 AND country = upper(country)"
+ITEM_STATUSES = ("available", "laundry", "repair", "stored", "for_sale", "donated", "lost", "sold")
+# Items in these states have left the wardrobe and are never suggested or counted as usable. A sold
+# item stays in the wardrobe's history until its owner deletes it (phase 4d, Ali's D4-Q4).
+GONE_STATUSES = ("donated", "lost", "sold")
 
 _ID = String(36)
 
@@ -54,6 +58,14 @@ class User(Base):
     # IANA name. Decides which calendar day a wear belongs to and where a month starts.
     timezone: Mapped[str] = mapped_column(String(64), default="UTC")
     account_type: Mapped[str] = mapped_column(String(20), default="individual")
+    # After how many days an available item that was not worn is shown as unworn (PRD W10);
+    # 0 turns that off. A setting like locale and timezone (app.account_settings).
+    unworn_days: Mapped[int] = mapped_column(Integer, default=unworn.DEFAULT_DAYS,
+                                             server_default=str(unworn.DEFAULT_DAYS))
+    # The country the person is in, an ISO 3166-1 alpha-2 code (phase 4e; Ali, 2026-12-15: the
+    # market works in each user's own country). Empty until they choose it; the market asks for
+    # it before showing or making listings. A setting like locale and timezone.
+    country: Mapped[str | None] = mapped_column(String(2), nullable=True)
     # Raised on password reset; access tokens carrying an older value stop working at once.
     token_version: Mapped[int] = mapped_column(Integer, default=0)
     # The profile's durable version (docs/proposals/profile-deletion-ledger-v2.md, section 3):
@@ -73,6 +85,11 @@ class User(Base):
     settings_seq: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+    __table_args__ = (
+        CheckConstraint(f"unworn_days BETWEEN 0 AND {unworn.MAX_DAYS}", name="unworn_days"),
+        CheckConstraint(COUNTRY_CHECK, name="country"),
+    )
 
 
 class RefreshToken(Base):
@@ -192,6 +209,198 @@ class IdempotencyKey(Base):
     status_code: Mapped[int] = mapped_column(Integer)
     response_body: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class OutfitDismissal(Base):
+    """An outfit the person turned down in the stylist (PRD S5; phase 3): it is not suggested
+    again for 30 days. The outfit is named by a hash of its items' ids (app.stylist.signature),
+    never by the items themselves, so deleting an item needs nothing here. One row per outfit,
+    with the latest day; removed with the account by the foreign key's ON DELETE CASCADE."""
+
+    __tablename__ = "outfit_dismissals"
+
+    user_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    signature: Mapped[str] = mapped_column(String(64), primary_key=True)
+    dismissed_on: Mapped[date] = mapped_column(Date)
+
+
+class Listing(Base):
+    """A market listing (PRD 4.7; phase 4, docs/proposals/phase-4-market.md). In part 4a every
+    listing is made from an item in its seller's wardrobe (M5); item_id may be empty later, for a
+    listing with no wardrobe item. Shown to other people only once published (M3). type_key and
+    colour_key are the item's quick-pick type and palette colour when it was listed, for search
+    (M4). Removed with the item or the account by the foreign keys' ON DELETE CASCADE."""
+
+    __tablename__ = "listings"
+    __table_args__ = (Index("ix_listings_status_published", "review_status", "published_at"),
+                      Index("ix_listings_country_published", "country", "review_status", "published_at"),
+                      CheckConstraint(COUNTRY_CHECK, name="country"))
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    seller_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    item_id: Mapped[str | None] = mapped_column(_ID, ForeignKey("items.id", ondelete="CASCADE"), index=True,
+                                                nullable=True)
+    title: Mapped[str] = mapped_column(String(80))
+    description: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    price: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str] = mapped_column(String(3))
+    # The seller's country when the listing was made (phase 4e): only people in that country see
+    # it in search and may write about it or order it. Empty on listings made before 0022, which
+    # nobody finds in search.
+    country: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    size: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    # new, used or heritage (M4).
+    kind: Mapped[str] = mapped_column(String(10))
+    type_key: Mapped[str] = mapped_column(String(20))
+    colour_key: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    # uploaded, auto_checked, content_reviewed, seller_confirmed, published, rejected, withdrawn.
+    review_status: Mapped[str] = mapped_column(String(20))
+    reject_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ListingReview(Base):
+    """One step of a listing's publishing cycle (M3): auto_check, content_review, seller_confirm
+    or withdraw, its result, the reason of a rejection, and who reviewed the content. Removed with
+    the listing; a reviewer's deleted account leaves the step with no reviewer."""
+
+    __tablename__ = "listing_reviews"
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    listing_id: Mapped[str] = mapped_column(_ID, ForeignKey("listings.id", ondelete="CASCADE"), index=True)
+    step: Mapped[str] = mapped_column(String(20))
+    # passed, rejected, confirmed or withdrawn.
+    result: Mapped[str] = mapped_column(String(10))
+    reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    reviewer_id: Mapped[str | None] = mapped_column(_ID, ForeignKey("users.id", ondelete="SET NULL"), index=True,
+                                                    nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Conversation(Base):
+    """A conversation between a buyer and the seller about one listing (M6; phase 4d,
+    docs/proposals/phase-4-market.md). Started by the buyer from a published listing; one per
+    listing and buyer. Neither side sees anything about the other: they are only the buyer and
+    the seller. title is the listing's title when it started, so the conversation still reads
+    after the listing goes (listing_id is then empty, ON DELETE SET NULL). Removed with either
+    account (ON DELETE CASCADE), with its messages.
+
+    message_count numbers the messages; buyer_read and seller_read are the last number each side
+    has read, so the unread count is a comparison, never a scan of times."""
+
+    __tablename__ = "conversations"
+    __table_args__ = (UniqueConstraint("listing_id", "buyer_id", name="uq_conversations_listing_buyer"),)
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    listing_id: Mapped[str | None] = mapped_column(_ID, ForeignKey("listings.id", ondelete="SET NULL"), index=True,
+                                                   nullable=True)
+    buyer_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    seller_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(80))
+    message_count: Mapped[int] = mapped_column(Integer, default=0)
+    buyer_read: Mapped[int] = mapped_column(Integer, default=0)
+    seller_read: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_message_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ConversationMessage(Base):
+    """One message of a conversation: text only, up to 1000 characters, never changed. n is its
+    number in the conversation, from 1. Removed with the conversation."""
+
+    __tablename__ = "conversation_messages"
+    __table_args__ = (
+        UniqueConstraint("conversation_id", "n", name="uq_conversation_messages_n"),
+        Index("ix_conversation_messages_sender_created", "sender_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    conversation_id: Mapped[str] = mapped_column(_ID, ForeignKey("conversations.id", ondelete="CASCADE"))
+    sender_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"))
+    n: Mapped[int] = mapped_column(Integer)
+    body: Mapped[str] = mapped_column(String(1000))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Order(Base):
+    """A buyer's request to buy a listed item, with no payment in the app (M6; phase 4d,
+    docs/proposals/phase-4-market.md). The buyer and the seller agree on payment and handover
+    between them.
+
+    status: requested -> accepted (the listing is reserved) -> completed (the listing and its item
+    are sold); or declined by the seller, or cancelled by either side before it completes. One
+    open (requested or accepted) order per listing and buyer. title, price and currency are the
+    listing's when the order was made, so the order still reads once the listing is gone
+    (listing_id is then empty, ON DELETE SET NULL). Removed with either account."""
+
+    __tablename__ = "orders"
+    __table_args__ = (
+        Index("uq_orders_open_listing_buyer", "listing_id", "buyer_id", unique=True,
+              postgresql_where=text("status IN ('requested', 'accepted')"),
+              sqlite_where=text("status IN ('requested', 'accepted')")),
+    )
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    listing_id: Mapped[str | None] = mapped_column(_ID, ForeignKey("listings.id", ondelete="SET NULL"), index=True,
+                                                   nullable=True)
+    buyer_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    seller_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(80))
+    price: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str] = mapped_column(String(3))
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    # requested, accepted, declined, cancelled or completed.
+    status: Mapped[str] = mapped_column(String(10))
+    # Who cancelled it: buyer or seller; empty otherwise.
+    cancelled_by: Mapped[str | None] = mapped_column(String(6), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class SellerRating(Base):
+    """The buyer's rating of the seller after a completed order (M7; phase 4d): 1 to 5 stars and
+    an optional comment. One per order; the buyer may change or delete it. Others see only the
+    seller's average and count. Removed with the order or either account."""
+
+    __tablename__ = "seller_ratings"
+    __table_args__ = (CheckConstraint("stars BETWEEN 1 AND 5", name="stars"),)
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    order_id: Mapped[str] = mapped_column(_ID, ForeignKey("orders.id", ondelete="CASCADE"), unique=True)
+    seller_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    buyer_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    stars: Mapped[int] = mapped_column(Integer)
+    comment: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class ListingReport(Base):
+    """A report on a listing by someone other than its seller (M7, X1; phase 4d): a reason from a
+    list and optional details. One per account and listing. A reviewer dismisses it, or upholds it
+    by removing the listing. Removed with the listing or the reporter's account; a deleted
+    reviewer's account leaves the decision with no reviewer."""
+
+    __tablename__ = "listing_reports"
+    __table_args__ = (
+        UniqueConstraint("listing_id", "reporter_id", name="uq_listing_reports_listing_reporter"),
+        Index("ix_listing_reports_status_created", "status", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    listing_id: Mapped[str] = mapped_column(_ID, ForeignKey("listings.id", ondelete="CASCADE"))
+    reporter_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # not_clothing, offensive, fraud, duplicate or other.
+    reason: Mapped[str] = mapped_column(String(20))
+    details: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    # open, dismissed or upheld.
+    status: Mapped[str] = mapped_column(String(10))
+    reviewer_id: Mapped[str | None] = mapped_column(_ID, ForeignKey("users.id", ondelete="SET NULL"), index=True,
+                                                    nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class ItemPhoto(Base):

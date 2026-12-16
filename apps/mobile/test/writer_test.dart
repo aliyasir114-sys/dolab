@@ -15,14 +15,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_server.dart';
 
-Future<ItemWriter> writerFor(FakeServer server, {List<String>? ids}) async {
+Future<ItemWriter> writerFor(FakeServer server, {List<String>? ids, Object? sync}) async {
   server
     ..json('POST /v1/auth/login', 200, tokens('a', 'r'))
-    ..json('GET /v1/sync', 200, page([], 'c0'));
+    ..json('GET /v1/sync', 200, sync ?? page([], 'c0'));
   final api = ApiClient(baseUrl: Uri.parse('https://api.test'), tokens: MemoryTokenStore(), client: server.client);
   await api.signIn('me@example.com', 'secret-password');
   final queue = [...?ids];
-  return ItemWriter(api, Syncer(api, MemoryWardrobeStore()), ids: ids == null ? null : () => queue.removeAt(0));
+  return ItemWriter(api, Syncer(api, MemoryWardrobeStore()),
+      ids: ids == null ? null : () => queue.removeAt(0), now: () => DateTime.utc(2026, 12, 5, 11));
 }
 
 ItemOut shirt({int version = 1}) => ItemOut.fromJson(itemJson('item-1', 'Shirt', version: version));
@@ -37,7 +38,7 @@ void main() {
   test('adding names the item on the device, carries a key, then syncs', () async {
     final server = FakeServer()..json('POST /v1/items', 201, itemJson('id-1', 'Shirt'));
     final writer = await writerFor(server, ids: ['id-1', 'key-1']);
-    expect(await writer.create({'name': 'Shirt', 'category': 'shirt'}), 'id-1');
+    expect(await writer.create({'name': 'Shirt', 'category': 'shirt'}), (id: 'id-1', queued: false));
     final post = server.sent.firstWhere((r) => r.url.path == '/v1/items');
     expect(jsonDecode(post.body), {'name': 'Shirt', 'category': 'shirt', 'id': 'id-1'});
     expect(post.headers['Idempotency-Key'], 'key-1');
@@ -95,6 +96,53 @@ void main() {
     final writer = await writerFor(server);
     await writer.delete('item-1');
     expect(server.routes.last, 'GET /v1/sync');
+  });
+
+  group('W11: without a connection', () {
+    http.Response offline(http.Request _) => throw http.ClientException('no network');
+
+    test('a new item is kept on the device with its key and shows at once', () async {
+      final server = FakeServer()..on('POST /v1/items', offline);
+      final writer = await writerFor(server, ids: ['id-1', 'key-1']);
+      expect(await writer.create({'name': 'Shirt', 'category': 'shirt'}), (id: 'id-1', queued: true));
+      final waiting = (await writer.store.pending()).single;
+      expect((waiting.key, waiting.kind, waiting.itemId), ('key-1', 'create', 'id-1'));
+      expect((await writer.store.items()).single.name, 'Shirt');
+      expect(await writer.onlyOnDevice('id-1'), isTrue);
+    });
+
+    test('a change waits with the version and the values it replaced; a second change joins it', () async {
+      final server = FakeServer()..on('PATCH /v1/items/item-1', offline);
+      final writer = await writerFor(server, ids: ['key-1'], sync: page([change(1, 'item', itemJson('item-1', 'Shirt'))], 'c1'));
+      await writer.syncer.pull();
+      expect(await writer.update(shirt(), {'name': 'Linen'}), WriteOutcome.queued);
+      final shown = (await writer.store.item('item-1'))!;
+      expect(shown.name, 'Linen');
+      expect(await writer.update(shown, {'name': 'Linen shirt', 'status': 'laundry'}), WriteOutcome.queued);
+      final waiting = (await writer.store.pending()).single;
+      expect(waiting.key, 'key-1');
+      expect(waiting.baseVersion, '0.1');
+      expect(waiting.fields, {'name': 'Linen shirt', 'status': 'laundry'});
+      expect(waiting.before, {'name': 'Shirt', 'status': 'available'});
+      expect(server.sent.where((r) => r.method == 'PATCH').map((r) => r.headers['Idempotency-Key']).toSet(), {'key-1'});
+    });
+
+    test('deleting an item only on the device needs no connection', () async {
+      final server = FakeServer()
+        ..on('POST /v1/items', offline)
+        ..on('DELETE /v1/items/id-1', offline);
+      final writer = await writerFor(server, ids: ['id-1', 'key-1']);
+      await writer.create({'name': 'Shirt', 'category': 'shirt'});
+      await writer.delete('id-1');
+      expect(await writer.store.pending(), isEmpty);
+      expect(await writer.store.items(), isEmpty);
+    });
+
+    test('deleting an item the server has still needs a connection', () async {
+      final server = FakeServer()..on('DELETE /v1/items/item-1', offline);
+      final writer = await writerFor(server);
+      await expectLater(writer.delete('item-1'), throwsA(isA<ApiError>()));
+    });
   });
 
   group('the form is checked as the website checks it', () {

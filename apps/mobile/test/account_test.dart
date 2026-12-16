@@ -15,14 +15,17 @@ const profile = {
   'height_cm': 181.5, 'weight_kg': 77, 'usual_size': 'XL', 'body_shape': 'oval', 'face_shape': null, 'version': '0.3',
 };
 
-Future<(FakeServer, MemoryWardrobeStore, MemoryTokenStore, FakeFiles)> openAccount(WidgetTester tester) async {
+Future<(FakeServer, MemoryWardrobeStore, MemoryTokenStore, FakeFiles)> openAccount(WidgetTester tester,
+    {bool market = false}) async {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   final server = FakeServer()
     ..json('POST /v1/auth/refresh', 200, tokens('a', 'r2'))
     ..json('GET /v1/sync', 200, page([change(1, 'item', itemJson('item-1', 'White shirt'))], 'c1'))
-    ..json('GET /v1/me/settings', 200, {'locale': 'ar', 'timezone': 'UTC', 'version': '0.1'});
+    ..json('GET /v1/me/settings', 200,
+        {'locale': 'ar', 'timezone': 'UTC', 'version': '0.1', if (market) 'country': 'SS'});
+  if (market) server.json('GET /v1/market', 200, {'open': true, 'reviewer': false, 'country': 'SS'});
   final tokenStore = MemoryTokenStore()..token = 'r1';
   final api = ApiClient(baseUrl: Uri.parse('https://api.test'), tokens: tokenStore, client: server.client);
   final store = MemoryWardrobeStore();
@@ -46,9 +49,27 @@ void main() {
     await tester.tap(find.byKey(const Key('save-settings')));
     await tester.pumpAndSettle();
     final patch = server.sent.firstWhere((r) => r.method == 'PATCH');
-    expect(jsonDecode(patch.body), {'locale': 'ar', 'timezone': 'Africa/Juba', 'base_version': '0.1'});
+    expect(jsonDecode(patch.body), {'locale': 'ar', 'timezone': 'Africa/Juba', 'unworn_days': 60, 'base_version': '0.1'});
     expect(patch.headers['Idempotency-Key'], isNotNull);
     expect(find.text('Settings saved.'), findsOneWidget);
+  });
+
+  testWidgets('with the market closed the account has no country', (tester) async {
+    await openAccount(tester);
+    expect(find.byKey(const Key('account-country')), findsNothing);
+  });
+
+  testWidgets('the country shows while the market is open, and is saved with the settings', (tester) async {
+    final (server, _, _, _) = await openAccount(tester, market: true);
+    expect(find.text('South Sudan'), findsOneWidget);
+    server.json('PATCH /v1/me/settings', 200,
+        {'locale': 'ar', 'timezone': 'UTC', 'country': 'SS', 'version': '0.2', 'conflicts': <Object>[]});
+    await tester.ensureVisible(find.byKey(const Key('save-settings')));
+    await tester.tap(find.byKey(const Key('save-settings')));
+    await tester.pumpAndSettle();
+    final patch = server.sent.firstWhere((r) => r.method == 'PATCH');
+    expect(jsonDecode(patch.body),
+        {'locale': 'ar', 'timezone': 'UTC', 'unworn_days': 60, 'country': 'SS', 'base_version': '0.1'});
   });
 
   testWidgets('a time zone the server does not know is explained', (tester) async {
@@ -144,5 +165,41 @@ void main() {
     expect(find.text('Deleting is not possible right now. Nothing was deleted; try again shortly.'), findsOneWidget);
     expect((await store.items()).length, 1);
     expect(tokenStore.token, 'r2');
+  });
+
+  testWidgets('A7: the password changes, the new pair is kept, and the fields are cleared', (tester) async {
+    final (server, _, tokenStore, _) = await openAccount(tester);
+    server.json('POST /v1/me/password', 200, tokens('a2', 'r3'));
+    await tester.enterText(find.byKey(const Key('current-password')), 'old-secret-1');
+    await tester.enterText(find.byKey(const Key('new-password')), 'new-secret-2');
+    await tester.tap(find.byKey(const Key('change-password')));
+    await tester.pumpAndSettle();
+    final post = server.sent.firstWhere((r) => r.url.path == '/v1/me/password');
+    expect(jsonDecode(post.body), {'current_password': 'old-secret-1', 'new_password': 'new-secret-2'});
+    expect(tokenStore.token, 'r3');
+    expect(find.text('Your password has changed, and your other devices have been signed out.'), findsOneWidget);
+    expect(find.text('old-secret-1'), findsNothing);
+    expect(find.text('new-secret-2'), findsNothing);
+  });
+
+  testWidgets('a wrong current password is explained and nothing is kept', (tester) async {
+    final (server, _, tokenStore, _) = await openAccount(tester);
+    server.json('POST /v1/me/password', 403, {'detail': 'wrong password'});
+    await tester.enterText(find.byKey(const Key('current-password')), 'not-it-at-all');
+    await tester.enterText(find.byKey(const Key('new-password')), 'new-secret-2');
+    await tester.tap(find.byKey(const Key('change-password')));
+    await tester.pumpAndSettle();
+    expect(find.text('The current password is wrong.'), findsOneWidget);
+    expect(tokenStore.token, 'r2');
+  });
+
+  testWidgets('a short new password is refused here, before anything is sent', (tester) async {
+    final (server, _, _, _) = await openAccount(tester);
+    await tester.enterText(find.byKey(const Key('current-password')), 'old-secret-1');
+    await tester.enterText(find.byKey(const Key('new-password')), 'short');
+    await tester.tap(find.byKey(const Key('change-password')));
+    await tester.pumpAndSettle();
+    expect(find.text('The password needs at least 8 characters.'), findsOneWidget);
+    expect(server.sent.where((r) => r.url.path == '/v1/me/password'), isEmpty);
   });
 }

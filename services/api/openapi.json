@@ -3,6 +3,17 @@
     "schemas": {
       "AccountPatch": {
         "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "locale": {
             "anyOf": [
               {
@@ -29,9 +40,37 @@
               }
             ],
             "title": "Timezone"
+          },
+          "unworn_days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unworn Days"
           }
         },
         "title": "AccountPatch",
+        "type": "object"
+      },
+      "Body_analyze_photo_v1_photos_analyze_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_analyze_photo_v1_photos_analyze_post",
         "type": "object"
       },
       "Body_upload_photo_v1_items__item_id__photos_post": {
@@ -71,6 +110,169 @@
         "title": "ChangePasswordIn",
         "type": "object"
       },
+      "ConversationDetailOut": {
+        "description": "A conversation with its messages, oldest first: the latest ones, or those after `after`.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_message_at": {
+            "format": "date-time",
+            "title": "Last Message At",
+            "type": "string"
+          },
+          "listing_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Id"
+          },
+          "message_count": {
+            "title": "Message Count",
+            "type": "integer"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "open": {
+            "title": "Open",
+            "type": "boolean"
+          },
+          "role": {
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unread": {
+            "title": "Unread",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "listing_id",
+          "title",
+          "role",
+          "open",
+          "message_count",
+          "unread",
+          "created_at",
+          "last_message_at",
+          "messages"
+        ],
+        "title": "ConversationDetailOut",
+        "type": "object"
+      },
+      "ConversationOut": {
+        "description": "A conversation as one side sees it. role is this person's side (buyer or seller); the\nother side is only «the seller» or «the buyer» (D4-Q5). listing_id is empty once the listing\nis gone. open says whether messages can still be sent: while the listing is published or\nreserved.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_message_at": {
+            "format": "date-time",
+            "title": "Last Message At",
+            "type": "string"
+          },
+          "listing_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Id"
+          },
+          "message_count": {
+            "title": "Message Count",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "boolean"
+          },
+          "role": {
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unread": {
+            "title": "Unread",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "listing_id",
+          "title",
+          "role",
+          "open",
+          "message_count",
+          "unread",
+          "created_at",
+          "last_message_at"
+        ],
+        "title": "ConversationOut",
+        "type": "object"
+      },
+      "ConversationStartIn": {
+        "description": "The buyer's first message about a published listing (M6). Starts the conversation, or adds\nto the one the buyer already has about that listing.",
+        "properties": {
+          "body": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listing_id",
+          "body"
+        ],
+        "title": "ConversationStartIn",
+        "type": "object"
+      },
       "DashboardOut": {
         "properties": {
           "active_items": {
@@ -93,6 +295,16 @@
           },
           "total_items": {
             "title": "Total Items",
+            "type": "integer"
+          },
+          "unworn_days": {
+            "default": 60,
+            "title": "Unworn Days",
+            "type": "integer"
+          },
+          "unworn_items": {
+            "default": 0,
+            "title": "Unworn Items",
             "type": "integer"
           },
           "usage_ratio": {
@@ -120,6 +332,21 @@
           "usage_ratio"
         ],
         "title": "DashboardOut",
+        "type": "object"
+      },
+      "DismissIn": {
+        "description": "A suggested outfit turned down (S5), by its id from GET /outfits/today.",
+        "properties": {
+          "outfit_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Outfit Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outfit_id"
+        ],
+        "title": "DismissIn",
         "type": "object"
       },
       "DonationIn": {
@@ -260,6 +487,19 @@
             "minLength": 1,
             "title": "Category",
             "type": "string"
+          },
+          "color_confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color Confidence"
           },
           "color_confirmed": {
             "default": false,
@@ -550,6 +790,19 @@
             ],
             "title": "Category"
           },
+          "color_confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color Confidence"
+          },
           "color_confirmed": {
             "anyOf": [
               {
@@ -649,7 +902,8 @@
                   "stored",
                   "for_sale",
                   "donated",
-                  "lost"
+                  "lost",
+                  "sold"
                 ],
                 "type": "string"
               },
@@ -833,6 +1087,297 @@
         "title": "ItemPatchOut",
         "type": "object"
       },
+      "ListingIn": {
+        "description": "A listing made from one of the person's wardrobe items (M5). The price is in the seller's\ncurrency (M8).",
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "new",
+              "used",
+              "heritage"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Price"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "title",
+          "price",
+          "currency",
+          "kind"
+        ],
+        "title": "ListingIn",
+        "type": "object"
+      },
+      "ListingOut": {
+        "description": "A listing. Others see only published (or reserved) listings, without anything about the seller but\nmine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason\nare filled; a reviewer sees them too.",
+        "properties": {
+          "colour": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "kind": {
+            "enum": [
+              "new",
+              "used",
+              "heritage"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/ListingPhotoOut"
+            },
+            "title": "Photos",
+            "type": "array"
+          },
+          "price": {
+            "title": "Price",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "reject_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reject Reason"
+          },
+          "reported": {
+            "default": false,
+            "title": "Reported",
+            "type": "boolean"
+          },
+          "reserved": {
+            "default": false,
+            "title": "Reserved",
+            "type": "boolean"
+          },
+          "review_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "uploaded",
+                  "auto_checked",
+                  "content_reviewed",
+                  "seller_confirmed",
+                  "published",
+                  "reserved",
+                  "sold",
+                  "rejected",
+                  "withdrawn",
+                  "removed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Status"
+          },
+          "seller_rating": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seller Rating"
+          },
+          "seller_ratings": {
+            "default": 0,
+            "title": "Seller Ratings",
+            "type": "integer"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "price",
+          "currency",
+          "size",
+          "kind",
+          "type",
+          "colour",
+          "photos",
+          "published_at",
+          "mine"
+        ],
+        "title": "ListingOut",
+        "type": "object"
+      },
+      "ListingPhotoOut": {
+        "properties": {
+          "thumb_url": {
+            "title": "Thumb Url",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "thumb_url"
+        ],
+        "title": "ListingPhotoOut",
+        "type": "object"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -851,6 +1396,448 @@
           "password"
         ],
         "title": "LoginIn",
+        "type": "object"
+      },
+      "MarketStatusOut": {
+        "description": "Whether the market is open, whether this account may review its listings, and its country.",
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "open": {
+            "title": "Open",
+            "type": "boolean"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "open",
+          "reviewer"
+        ],
+        "title": "MarketStatusOut",
+        "type": "object"
+      },
+      "MessageIn": {
+        "properties": {
+          "body": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "MessageIn",
+        "type": "object"
+      },
+      "MessageOut": {
+        "description": "A message. mine says whether this person wrote it; nothing else about the sender is shown.",
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "n",
+          "mine",
+          "body",
+          "created_at"
+        ],
+        "title": "MessageOut",
+        "type": "object"
+      },
+      "OrderIn": {
+        "description": "The buyer asks to buy a published listing (M6), with an optional note for the seller.\nPayment and handover are agreed between them, outside the app.",
+        "properties": {
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "listing_id"
+        ],
+        "title": "OrderIn",
+        "type": "object"
+      },
+      "OrderOut": {
+        "description": "An order as one side sees it. role is this person's side; nothing about the other is shown.\ntitle, price and currency are the listing's when the order was made. listing_id is empty once\nthe listing is gone. cancelled_by says which side cancelled a cancelled order.",
+        "properties": {
+          "cancelled_by": {
+            "anyOf": [
+              {
+                "enum": [
+                  "buyer",
+                  "seller",
+                  "market"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled By"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "listing_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "price": {
+            "title": "Price",
+            "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RatingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "accepted",
+              "declined",
+              "cancelled",
+              "completed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "listing_id",
+          "title",
+          "price",
+          "currency",
+          "note",
+          "status",
+          "role",
+          "cancelled_by",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "OrderOut",
+        "type": "object"
+      },
+      "OutfitIn": {
+        "description": "An outfit's items, as the stylist suggested them, worn today (S4).",
+        "properties": {
+          "item_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Item Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item_ids"
+        ],
+        "title": "OutfitIn",
+        "type": "object"
+      },
+      "OutfitOut": {
+        "description": "One suggested outfit. id names the outfit by its base pieces. missing lists what it lacks\n(feet, top, bottom); empty when it is complete from the person's wardrobe (S3).",
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "missing": {
+            "items": {
+              "enum": [
+                "feet",
+                "top",
+                "bottom"
+              ],
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/OutfitReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "items",
+          "complete",
+          "missing",
+          "reasons"
+        ],
+        "title": "OutfitOut",
+        "type": "object"
+      },
+      "OutfitReason": {
+        "description": "Why the stylist chose an outfit (PRD S9). code: occasion (with occasion), one_colour or\nsame_colour (with colour, a palette key), neutrals, not_worn_lately (with item_id and days).\nThe screens word them; none is the weather, which the stylist does not know.",
+        "properties": {
+          "code": {
+            "enum": [
+              "occasion",
+              "one_colour",
+              "same_colour",
+              "neutrals",
+              "not_worn_lately"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "enum": [
+                  "daily",
+                  "work",
+                  "event",
+                  "travel"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occasion"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "OutfitReason",
+        "type": "object"
+      },
+      "OutfitsOut": {
+        "description": "Today's outfits for an occasion (PRD S1, S2). left_out counts available items whose type\nis not on the quick-pick list, which the stylist cannot place.",
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "left_out": {
+            "title": "Left Out",
+            "type": "integer"
+          },
+          "occasion": {
+            "enum": [
+              "daily",
+              "work",
+              "event",
+              "travel"
+            ],
+            "title": "Occasion",
+            "type": "string"
+          },
+          "outfits": {
+            "items": {
+              "$ref": "#/components/schemas/OutfitOut"
+            },
+            "title": "Outfits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "day",
+          "occasion",
+          "outfits",
+          "left_out"
+        ],
+        "title": "OutfitsOut",
+        "type": "object"
+      },
+      "PhotoAnalysisOut": {
+        "description": "A suggestion only: the user confirms or corrects the colour before it is saved. Nothing about\nthe photo is kept.",
+        "properties": {
+          "color_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color Confidence"
+          },
+          "colors": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedColor"
+            },
+            "title": "Colors",
+            "type": "array"
+          },
+          "item_separated": {
+            "title": "Item Separated",
+            "type": "boolean"
+          },
+          "quality": {
+            "items": {
+              "enum": [
+                "low_resolution",
+                "too_dark",
+                "too_bright",
+                "blurry",
+                "color_cast",
+                "black_and_white",
+                "item_unclear"
+              ],
+              "type": "string"
+            },
+            "title": "Quality",
+            "type": "array"
+          }
+        },
+        "required": [
+          "colors",
+          "color_confidence",
+          "quality",
+          "item_separated"
+        ],
+        "title": "PhotoAnalysisOut",
         "type": "object"
       },
       "PhotoOut": {
@@ -1055,6 +2042,86 @@
         "title": "ProfileWrite",
         "type": "object"
       },
+      "RatingIn": {
+        "description": "The buyer rates the seller after a completed order (M7): 1 to 5 stars, optional comment.",
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "stars": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Stars",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stars"
+        ],
+        "title": "RatingIn",
+        "type": "object"
+      },
+      "RatingOut": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "stars": {
+            "title": "Stars",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stars",
+          "comment",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RatingOut",
+        "type": "object"
+      },
+      "ReadIn": {
+        "description": "Everything up to this message number has been read.",
+        "properties": {
+          "up_to": {
+            "minimum": 0.0,
+            "title": "Up To",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "up_to"
+        ],
+        "title": "ReadIn",
+        "type": "object"
+      },
       "RefreshIn": {
         "properties": {
           "refresh_token": {
@@ -1105,6 +2172,191 @@
         "title": "RegisterIn",
         "type": "object"
       },
+      "ReportDecisionIn": {
+        "description": "A reviewer's decision on a report: dismiss it, or remove the listing with a reason the\nseller sees.",
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "result": {
+            "enum": [
+              "dismiss",
+              "remove"
+            ],
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "ReportDecisionIn",
+        "type": "object"
+      },
+      "ReportIn": {
+        "description": "A report on a listing (M7, X1): a reason from the list, and optional details.",
+        "properties": {
+          "details": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "reason": {
+            "enum": [
+              "not_clothing",
+              "offensive",
+              "fraud",
+              "duplicate",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReportIn",
+        "type": "object"
+      },
+      "ReportOut": {
+        "description": "A report as its reporter sees it.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "not_clothing",
+              "offensive",
+              "fraud",
+              "duplicate",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "dismissed",
+              "upheld"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "listing_id",
+          "reason",
+          "details",
+          "status",
+          "created_at"
+        ],
+        "title": "ReportOut",
+        "type": "object"
+      },
+      "ReportReviewOut": {
+        "description": "An open report for a reviewer, with the listing in full. Nothing about the reporter.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "listing": {
+            "$ref": "#/components/schemas/ListingOut"
+          },
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "not_clothing",
+              "offensive",
+              "fraud",
+              "duplicate",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "dismissed",
+              "upheld"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "listing_id",
+          "reason",
+          "details",
+          "status",
+          "created_at",
+          "listing"
+        ],
+        "title": "ReportReviewOut",
+        "type": "object"
+      },
       "ResetPasswordIn": {
         "properties": {
           "new_password": {
@@ -1127,9 +2379,50 @@
         "title": "ResetPasswordIn",
         "type": "object"
       },
+      "ReviewIn": {
+        "description": "A reviewer's content review (M3, step 3). A rejection says why; the seller sees it.",
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "result": {
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "ReviewIn",
+        "type": "object"
+      },
       "SettingsOut": {
         "description": "The account's settings and their version (\"<generation>.<counter>\"; decision D-Q4).",
         "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "locale": {
             "enum": [
               "ar",
@@ -1141,6 +2434,11 @@
           "timezone": {
             "title": "Timezone",
             "type": "string"
+          },
+          "unworn_days": {
+            "default": 60,
+            "title": "Unworn Days",
+            "type": "integer"
           },
           "version": {
             "title": "Version",
@@ -1169,6 +2467,17 @@
             ],
             "title": "Base Version"
           },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "locale": {
             "anyOf": [
               {
@@ -1195,6 +2504,19 @@
               }
             ],
             "title": "Timezone"
+          },
+          "unworn_days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unworn Days"
           }
         },
         "title": "SettingsPatch",
@@ -1210,6 +2532,17 @@
             "title": "Conflicts",
             "type": "array"
           },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "locale": {
             "enum": [
               "ar",
@@ -1222,6 +2555,11 @@
             "title": "Timezone",
             "type": "string"
           },
+          "unworn_days": {
+            "default": 60,
+            "title": "Unworn Days",
+            "type": "integer"
+          },
           "version": {
             "title": "Version",
             "type": "string"
@@ -1233,6 +2571,35 @@
           "version"
         ],
         "title": "SettingsPatchOut",
+        "type": "object"
+      },
+      "SuggestedColor": {
+        "description": "One colour the photo reading found on the item (phase 2, W4).",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name_ar": {
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "name_ar",
+          "name_en",
+          "share"
+        ],
+        "title": "SuggestedColor",
         "type": "object"
       },
       "SyncChange": {
@@ -1457,11 +2824,36 @@
         "title": "TokenOut",
         "type": "object"
       },
+      "UnreadOut": {
+        "description": "Unread messages across every conversation, for a badge.",
+        "properties": {
+          "unread": {
+            "title": "Unread",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unread"
+        ],
+        "title": "UnreadOut",
+        "type": "object"
+      },
       "UserOut": {
         "properties": {
           "account_type": {
             "title": "Account Type",
             "type": "string"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
           },
           "email": {
             "title": "Email",
@@ -1478,6 +2870,10 @@
           "timezone": {
             "title": "Timezone",
             "type": "string"
+          },
+          "unworn_days": {
+            "title": "Unworn Days",
+            "type": "integer"
           }
         },
         "required": [
@@ -1485,6 +2881,7 @@
           "email",
           "locale",
           "timezone",
+          "unworn_days",
           "account_type"
         ],
         "title": "UserOut",
@@ -1591,6 +2988,184 @@
         "summary": "Health",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/v1/admin/reports": {
+      "get": {
+        "description": "Open reports, oldest first, each with its listing in full.",
+        "operationId": "open_reports_v1_admin_reports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReportReviewOut"
+                  },
+                  "title": "Response Open Reports V1 Admin Reports Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Reports",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/admin/reports/{report_id}": {
+      "post": {
+        "description": "Dismiss the report, or remove its listing with a reason the seller sees. 409 if the report\nwas already decided, or (to remove) the listing has already ended.",
+        "operationId": "decide_report_v1_admin_reports__report_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Report",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/admin/reviews": {
+      "get": {
+        "description": "Listings that passed the automatic check and wait for a reviewer, oldest first.",
+        "operationId": "waiting_reviews_v1_admin_reviews_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListingOut"
+                  },
+                  "title": "Response Waiting Reviews V1 Admin Reviews Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Waiting Reviews",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/admin/reviews/{listing_id}": {
+      "post": {
+        "description": "Approve a listing's content, which then waits for its seller's confirmation, or reject it\nwith a reason the seller sees; a rejected listing's item is available again.",
+        "operationId": "review_v1_admin_reviews__listing_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review",
+        "tags": [
+          "market"
         ]
       }
     },
@@ -1834,6 +3409,353 @@
         ]
       }
     },
+    "/v1/conversations": {
+      "get": {
+        "description": "The person's conversations as buyer or seller, latest message first; with listing_id, only\nthose about that listing. X-Total-Count gives the number found.",
+        "operationId": "my_conversations_v1_conversations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "listing_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Listing Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConversationOut"
+                  },
+                  "title": "Response My Conversations V1 Conversations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Conversations",
+        "tags": [
+          "market"
+        ]
+      },
+      "post": {
+        "description": "The buyer writes to the seller of a published listing. Starts the conversation, or adds the\nmessage to the one the buyer already has about it. 404 if the listing is not published, 409\non the person's own listing, or one in another country (other_country; phase 4e).",
+        "operationId": "start_conversation_v1_conversations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Conversation",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/conversations/unread": {
+      "get": {
+        "description": "Unread messages across every conversation of the person's.",
+        "operationId": "unread_v1_conversations_unread_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unread",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/conversations/{conversation_id}": {
+      "get": {
+        "description": "The conversation and its messages, oldest first: the latest `limit` of them, or with\n`after`, the ones after that number (to fetch only what is new). Reading marks nothing as\nread: POST .../read does.",
+        "operationId": "get_conversation_v1_conversations__conversation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Conversation",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/conversations/{conversation_id}/messages": {
+      "post": {
+        "description": "Write in a conversation. 409 once the listing is no longer published.",
+        "operationId": "send_message_v1_conversations__conversation_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Message",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/conversations/{conversation_id}/read": {
+      "post": {
+        "description": "Everything up to message number up_to has been read by this side. Never goes back.",
+        "operationId": "mark_read_v1_conversations__conversation_id__read_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Read",
+        "tags": [
+          "market"
+        ]
+      }
+    },
     "/v1/donations": {
       "get": {
         "operationId": "list_donations_v1_donations_get",
@@ -1911,7 +3833,7 @@
     },
     "/v1/items": {
       "get": {
-        "description": "List the user's items, oldest first. The total is returned in the X-Total-Count header.",
+        "description": "List the user's items, oldest first. The total is returned in the X-Total-Count header.\nWith `unworn=true`, only the unworn ones among them (PRD W10; app.unworn): available items not\nworn for the account's unworn_days or more, none when that setting is 0.",
         "operationId": "list_items_v1_items_get",
         "parameters": [
           {
@@ -1928,7 +3850,8 @@
                     "stored",
                     "for_sale",
                     "donated",
-                    "lost"
+                    "lost",
+                    "sold"
                   ],
                   "type": "string"
                 },
@@ -1969,6 +3892,16 @@
                 }
               ],
               "title": "Color"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unworn",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Unworn",
+              "type": "boolean"
             }
           },
           {
@@ -2492,6 +4425,522 @@
         ]
       }
     },
+    "/v1/listings": {
+      "get": {
+        "description": "Published listings, newest first (M4). A price range needs its currency, since prices are\nin each seller's own currency (M8). Only listings in the person's own country (phase 4e; 409\ncountry_needed until they choose one). X-Total-Count gives the number found.",
+        "operationId": "search_listings_v1_listings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "colour",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Colour"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Size"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "used",
+                    "heritage"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z]{3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Currency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "price_min",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Price Min"
+            }
+          },
+          {
+            "in": "query",
+            "name": "price_max",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Price Max"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListingOut"
+                  },
+                  "title": "Response Search Listings V1 Listings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Listings",
+        "tags": [
+          "market"
+        ]
+      },
+      "post": {
+        "description": "List a wardrobe item for sale (M5). The automatic check runs at once (M2): a listing that\npasses moves its item to for_sale and waits for a reviewer; one that fails is kept as\nrejected, with the reason, and the item stays as it was. The listing is in the seller's\ncountry (phase 4e): 409 country_needed until they have chosen one.",
+        "operationId": "create_listing_v1_listings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Listing",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/listings/mine": {
+      "get": {
+        "description": "The person's own listings in every step, newest first.",
+        "operationId": "my_listings_v1_listings_mine_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListingOut"
+                  },
+                  "title": "Response My Listings V1 Listings Mine Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Listings",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/listings/{listing_id}": {
+      "get": {
+        "operationId": "get_listing_v1_listings__listing_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Listing",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/listings/{listing_id}/confirm": {
+      "post": {
+        "description": "The seller confirms the listing as reviewed (M3, step 4), which publishes it.",
+        "operationId": "confirm_listing_v1_listings__listing_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Listing",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/listings/{listing_id}/report": {
+      "post": {
+        "description": "Report a published or reserved listing. 404 if it can't be seen, 409 on the person's own\nlisting or when they have already reported it.",
+        "operationId": "report_listing_v1_listings__listing_id__report_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Listing",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/listings/{listing_id}/withdraw": {
+      "post": {
+        "description": "The seller takes the listing down at any step before it ended, reserved included. Its item is\navailable again, and its open orders are cancelled by the seller.",
+        "operationId": "withdraw_listing_v1_listings__listing_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Listing",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/market": {
+      "get": {
+        "description": "Open or not; reviewer only when it is open and this account is in DOLAB_MARKET_REVIEWERS.",
+        "operationId": "market_status_v1_market_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Market Status",
+        "tags": [
+          "market"
+        ]
+      }
+    },
     "/v1/me": {
       "delete": {
         "description": "Delete the account and everything it owns, including photo files (PRD A6). One \"user\"\nledger entry covers all of it, written and confirmed before anything is deleted.",
@@ -2536,7 +4985,7 @@
         ]
       },
       "patch": {
-        "description": "Change account settings: language for emails, and time zone (which decides the day a wear counts on).\nWithout a version: the change applies and is recorded for the sync (app.account_settings).",
+        "description": "Change account settings: language for emails, time zone (which decides the day a wear counts on), and\nafter how many days an available item not worn shows as unworn (0: never).\nWithout a version: the change applies and is recorded for the sync (app.account_settings).",
         "operationId": "update_me_v1_me_patch",
         "requestBody": {
           "content": {
@@ -2583,7 +5032,7 @@
     },
     "/v1/me/dashboard": {
       "get": {
-        "description": "Wardrobe numbers for the fashion dashboard (PRD F1-F3).",
+        "description": "Wardrobe numbers for the fashion dashboard (PRD F1-F3), and how many items are unworn (W10).",
         "operationId": "dashboard_v1_me_dashboard_get",
         "responses": {
           "200": {
@@ -2928,6 +5377,682 @@
           }
         },
         "summary": "Get Media",
+        "tags": [
+          "photos"
+        ]
+      }
+    },
+    "/v1/orders": {
+      "get": {
+        "description": "The person's orders as buyer, seller or both, latest change first; with listing_id, only\nthose on that listing. X-Total-Count gives the number found.",
+        "operationId": "my_orders_v1_orders_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "buyer",
+                    "seller"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "in": "query",
+            "name": "listing_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Listing Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrderOut"
+                  },
+                  "title": "Response My Orders V1 Orders Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Orders",
+        "tags": [
+          "market"
+        ]
+      },
+      "post": {
+        "description": "The buyer asks to buy a published listing. 404 if it is not to be seen, 409 on the person's\nown listing, on a reserved one, on one in another country (other_country; phase 4e), or when\nthis buyer already has an open order on it.",
+        "operationId": "request_order_v1_orders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Order",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/orders/{order_id}": {
+      "get": {
+        "operationId": "get_order_v1_orders__order_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Order",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/orders/{order_id}/accept": {
+      "post": {
+        "description": "The seller accepts one request. The listing is reserved: it leaves search, and the other\nrequests wait. 409 if the listing is not published (already reserved, or ended).",
+        "operationId": "accept_order_v1_orders__order_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Order",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/orders/{order_id}/cancel": {
+      "post": {
+        "description": "Either side calls off an order before it completes. An accepted order's listing is\npublished again.",
+        "operationId": "cancel_order_v1_orders__order_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Order",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/orders/{order_id}/complete": {
+      "post": {
+        "description": "The seller says the item was handed over. The listing and its item are sold (the item stays\nin the wardrobe's history until its owner deletes it), and every other waiting request is\ndeclined.",
+        "operationId": "complete_order_v1_orders__order_id__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Complete Order",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/orders/{order_id}/decline": {
+      "post": {
+        "description": "The seller turns a request down.",
+        "operationId": "decline_order_v1_orders__order_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline Order",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/orders/{order_id}/rating": {
+      "delete": {
+        "description": "The buyer takes their rating back. 404 if there is none.",
+        "operationId": "delete_rating_v1_orders__order_id__rating_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Rating",
+        "tags": [
+          "market"
+        ]
+      },
+      "put": {
+        "description": "The buyer rates the seller of a completed order, or changes the rating.",
+        "operationId": "rate_seller_v1_orders__order_id__rating_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rate Seller",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/v1/outfits/dismiss": {
+      "post": {
+        "description": "Leave this outfit out of the suggestions for 30 days (S5). Turning it down again starts\nthe 30 days again. Days older than that are removed. The id names the outfit by a hash of its\nbase pieces, so nothing here reveals or needs the items.",
+        "operationId": "dismiss_outfit_v1_outfits_dismiss_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Outfit",
+        "tags": [
+          "stylist"
+        ]
+      }
+    },
+    "/v1/outfits/today": {
+      "get": {
+        "description": "Up to three outfits for the occasion from the person's available items, best first. Each\nsays why it was chosen and what it lacks, if anything. The same all day unless something\nchanges (an item worn, turned down, added or changed).",
+        "operationId": "today_outfits_v1_outfits_today_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "occasion",
+            "required": false,
+            "schema": {
+              "default": "daily",
+              "enum": [
+                "daily",
+                "work",
+                "event",
+                "travel"
+              ],
+              "title": "Occasion",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutfitsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Today Outfits",
+        "tags": [
+          "stylist"
+        ]
+      }
+    },
+    "/v1/outfits/wear": {
+      "post": {
+        "description": "Record today's wear on every item of the outfit (S4). Only available items can be worn;\nan item already recorded today counts once, so sending the outfit again changes nothing.",
+        "operationId": "wear_outfit_v1_outfits_wear_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutfitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ItemOut"
+                  },
+                  "title": "Response Wear Outfit V1 Outfits Wear Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Wear Outfit",
+        "tags": [
+          "stylist"
+        ]
+      }
+    },
+    "/v1/photos/analyze": {
+      "post": {
+        "description": "Read a clothing photo before the item is saved (phase 2, PRD W3 and W4): warn about problems\nthat make its colours unreliable, and suggest the item's colours with a confidence.\n\nThe photo is read in memory on this server and dropped; nothing is stored and nothing is sent\nanywhere else. To keep the photo, upload it to the item afterwards as usual.",
+        "operationId": "analyze_photo_v1_photos_analyze_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_photo_v1_photos_analyze_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoAnalysisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Analyze Photo",
         "tags": [
           "photos"
         ]

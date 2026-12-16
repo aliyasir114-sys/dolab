@@ -5,6 +5,9 @@ import '../api/api_client.dart';
 import '../items/item_form.dart';
 import '../items/item_writer.dart';
 import '../items/photo_source.dart';
+import '../market/market.dart';
+import '../market/my_listings_screen.dart';
+import '../market/sell_screen.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
@@ -19,8 +22,9 @@ List<String> patchTargets(String from) {
   return const [];
 }
 
-/// An item's card (design/Item.dc.html), read from the device's copy; its actions need a
-/// connection. Photos come from the server when online (their links expire, so they are not kept).
+/// An item's card (design/Item.dc.html), read from the device's copy. Changing its details or
+/// status also works offline (W11); wearing it and its photos need a connection. Photos come
+/// from the server when online (their links expire, so they are not kept).
 class ItemScreen extends StatefulWidget {
   const ItemScreen({super.key, required this.itemId, required this.services});
 
@@ -45,22 +49,58 @@ class _ItemScreenState extends State<ItemScreen> {
   String? _message;
   bool _busy = false;
 
+  /// Added on this device and not sent yet: the server does not have it, so it cannot be worn
+  /// or given photos until it is.
+  bool _onlyHere = false;
+
+  /// A change to it waits on this device to be sent.
+  bool _waiting = false;
+
+  /// The market is open (phase 4): the card offers "Put it up for sale".
+  bool _marketOpen = false;
+  String? _country;
+
   Services get _services => widget.services;
 
   @override
   void initState() {
     super.initState();
     _load();
+    marketStatus(_services.api).then((status) {
+      if (mounted) {
+        setState(() {
+          _marketOpen = status.open;
+          _country = status.country;
+        });
+      }
+    });
+  }
+
+  Future<void> _sell() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => SellScreen(services: _services, item: _item!, country: _country),
+    ));
+    if (mounted) await _load();
+  }
+
+  Future<void> _myListings() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => MyListingsScreen(services: _services),
+    ));
+    if (mounted) await _load();
   }
 
   Future<void> _load() async {
     final item = await _services.store.item(widget.itemId);
     final count = item == null ? 0 : (await _services.store.photosOf(item.id)).length;
+    final pending = (await _services.store.pending()).where((w) => w.itemId == widget.itemId).toList();
     if (!mounted) return;
     setState(() {
       _item = item;
       _loaded = true;
       _photoCount = count;
+      _onlyHere = pending.any((w) => w.isCreate);
+      _waiting = pending.isNotEmpty;
       if (count == 0) _photos = const [];
     });
     if (item == null || count == 0) return;
@@ -113,6 +153,7 @@ class _ItemScreenState extends State<ItemScreen> {
           WriteOutcome.saved => s.statusChanged,
           WriteOutcome.replaced => s.replaced,
           WriteOutcome.reloaded => s.reloaded,
+          WriteOutcome.queued => s.editedOffline,
         };
       });
 
@@ -201,13 +242,19 @@ class _ItemScreenState extends State<ItemScreen> {
               decoration: BoxDecoration(border: Border.all(color: DolabColors.primary)),
               child: Semantics(liveRegion: true, child: Text(_message!, key: const Key('item-message'))),
             ),
+          if (_waiting)
+            Padding(
+              padding: const EdgeInsets.only(bottom: DolabSpace.m),
+              child: Text(_onlyHere ? s.pendingItemNote : s.pendingEditNote,
+                  key: const Key('item-pending'), style: const TextStyle(color: DolabColors.textSecondary)),
+            ),
           _photosRow(s),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
                   key: const Key('add-camera'),
-                  onPressed: _busy || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.camera),
+                  onPressed: _busy || _onlyHere || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.camera),
                   icon: const Icon(Icons.photo_camera_outlined),
                   label: Text(s.camera),
                   style: _outlined,
@@ -217,7 +264,7 @@ class _ItemScreenState extends State<ItemScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   key: const Key('add-gallery'),
-                  onPressed: _busy || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.gallery),
+                  onPressed: _busy || _onlyHere || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.gallery),
                   icon: const Icon(Icons.photo_library_outlined),
                   label: Text(s.gallery),
                   style: _outlined,
@@ -241,13 +288,31 @@ class _ItemScreenState extends State<ItemScreen> {
           const SizedBox(height: DolabSpace.l),
           FilledButton(
             key: const Key('wear'),
-            onPressed: _busy || item.status != 'available' ? null : _wear,
+            onPressed: _busy || _onlyHere || item.status != 'available' ? null : _wear,
             child: Text(s.wearToday),
           ),
           if (item.status != 'available')
             Padding(
               padding: const EdgeInsets.only(top: DolabSpace.xs),
               child: Text(s.cannotWear, style: const TextStyle(color: DolabColors.textSecondary)),
+            ),
+          if (_marketOpen && canSell(item.status)) ...[
+            const SizedBox(height: DolabSpace.s),
+            OutlinedButton(
+              key: const Key('sell'),
+              onPressed: _busy || _onlyHere ? null : _sell,
+              style: _outlined,
+              child: Text(s.market('sell')),
+            ),
+          ],
+          if (_marketOpen && item.status == 'for_sale')
+            Padding(
+              padding: const EdgeInsets.only(top: DolabSpace.s),
+              child: TextButton(
+                key: const Key('on-sale'),
+                onPressed: _myListings,
+                child: Text(s.market('onSale'), style: const TextStyle(decoration: TextDecoration.underline)),
+              ),
             ),
           const SizedBox(height: DolabSpace.l),
           Text(s.changeStatus, style: const TextStyle(fontWeight: FontWeight.w600)),

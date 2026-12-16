@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "../../../components/app-context.tsx";
@@ -75,6 +76,23 @@ export default function DashboardPage() {
             </>
           ) : (
             <p className="usage-text">{t.dashboard.noActive}</p>
+          )}
+        </section>
+
+        <section aria-labelledby="unworn-title" className="dashboard-section">
+          <h2 id="unworn-title" className="section-title">{t.dashboard.unworn}</h2>
+          {data.unworn_days === 0 ? (
+            <p className="muted">{t.dashboard.unwornOff}</p>
+          ) : data.unworn_items > 0 ? (
+            <p className="unworn-note">
+              {fill(t.dashboard.unwornText, {
+                items: plural(t.wardrobe.itemCount, data.unworn_items, locale),
+                days: plural(t.profile.unwornDays, data.unworn_days, locale),
+              })}{" "}
+              <Link className="link-btn" href={`/${locale}/wardrobe?filter=unworn`}>{t.dashboard.unwornLink}</Link>
+            </p>
+          ) : (
+            <p className="muted">{fill(t.dashboard.unwornNone, { days: plural(t.profile.unwornDays, data.unworn_days, locale) })}</p>
           )}
         </section>
 

@@ -30,11 +30,10 @@ class ProcessedImage:
     height: int
 
 
-def process_image(data: bytes) -> ProcessedImage:
-    """Validate an upload and return a cleaned original plus a thumbnail.
+def open_image(data: bytes) -> tuple[Image.Image, str]:
+    """Open an upload checked by its real content: (the image turned upright, its format).
 
-    The image is re-encoded, which drops EXIF and every other embedded block, so location
-    and device details in a phone photo are not stored.
+    InvalidImage if it is not a JPEG, PNG or WebP photo that can be read whole.
     """
     try:
         with Image.open(io.BytesIO(data)) as probe:
@@ -51,7 +50,16 @@ def process_image(data: bytes) -> ProcessedImage:
         raise
     except (UnidentifiedImageError, OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
         raise InvalidImage("file is not a readable image") from error
+    return image, image_format
 
+
+def process_image(data: bytes) -> ProcessedImage:
+    """Validate an upload and return a cleaned original plus a thumbnail.
+
+    The image is re-encoded, which drops EXIF and every other embedded block, so location
+    and device details in a phone photo are not stored.
+    """
+    image, image_format = open_image(data)
     content_type, extension = _FORMATS[image_format]
     if image_format == "JPEG" and image.mode not in ("RGB", "L"):
         image = image.convert("RGB")

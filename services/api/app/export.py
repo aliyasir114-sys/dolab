@@ -45,7 +45,7 @@ from collections.abc import Callable, Iterator
 from datetime import timedelta
 from pathlib import Path, PurePosixPath
 
-from sqlalchemy import event, func, select, text
+from sqlalchemy import event, func, or_, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 from starlette.responses import FileResponse
@@ -53,7 +53,8 @@ from starlette.responses import FileResponse
 from . import clock
 from .config import settings
 from .db import SessionLocal, is_sqlite
-from .models import Donation, DonationItem, Item, ItemPhoto, ItemStatusChange, Profile, User, WearLog
+from .models import (Conversation, ConversationMessage, Donation, DonationItem, Item, ItemPhoto, ItemStatusChange,
+                     Listing, ListingReport, Order, OutfitDismissal, Profile, SellerRating, User, WearLog)
 from .schemas import ItemOut, ProfileBody, UserOut
 from .storage import Storage, storage as default_storage
 
@@ -118,6 +119,52 @@ def write_export_json(db: Session, user: User, write: Callable[[str], None]) -> 
           lambda d: {"id": d.id, "recipient_type": d.recipient_type, "recipient_name": d.recipient_name,
                      "confirmed_at": d.confirmed_at.isoformat(),
                      "item_ids": sorted(db.scalars(select(DonationItem.item_id).where(DonationItem.donation_id == d.id)))})
+    # Outfits the stylist was told not to suggest (for 30 days), by the hash of their item ids.
+    array("outfit_dismissals",
+          select(OutfitDismissal).where(OutfitDismissal.user_id == user.id)
+          .order_by(OutfitDismissal.dismissed_on, OutfitDismissal.signature),
+          lambda d: {"outfit_id": d.signature, "dismissed_on": d.dismissed_on.isoformat()})
+    # The person's market listings in every step (phase 4), with the reason of a rejection.
+    array("listings", select(Listing).where(Listing.seller_id == user.id).order_by(Listing.created_at, Listing.id),
+          lambda l: {"id": l.id, "item_id": l.item_id, "title": l.title, "description": l.description,
+                     "price": str(l.price), "currency": l.currency, "country": l.country, "size": l.size,
+                     "kind": l.kind, "review_status": l.review_status, "reject_reason": l.reject_reason,
+                     "created_at": l.created_at.isoformat(),
+                     "published_at": l.published_at.isoformat() if l.published_at else None})
+    # The person's market conversations as buyer or seller (phase 4d), and their messages, the
+    # other side's included, since they were written to this person. mine marks the person's own.
+    mine = or_(Conversation.buyer_id == user.id, Conversation.seller_id == user.id)
+    array("conversations", select(Conversation).where(mine).order_by(Conversation.created_at, Conversation.id),
+          lambda c: {"id": c.id, "listing_id": c.listing_id, "title": c.title,
+                     "role": "buyer" if c.buyer_id == user.id else "seller",
+                     "created_at": c.created_at.isoformat(), "last_message_at": c.last_message_at.isoformat()})
+    array("conversation_messages",
+          select(ConversationMessage).join(Conversation, ConversationMessage.conversation_id == Conversation.id)
+          .where(mine).order_by(Conversation.created_at, Conversation.id, ConversationMessage.n),
+          lambda m: {"conversation_id": m.conversation_id, "n": m.n, "mine": m.sender_id == user.id,
+                     "body": m.body, "created_at": m.created_at.isoformat()})
+    # The person's orders as buyer or seller (phase 4d), with the listing's title and price then.
+    array("orders", select(Order).where(or_(Order.buyer_id == user.id, Order.seller_id == user.id))
+          .order_by(Order.created_at, Order.id),
+          lambda o: {"id": o.id, "listing_id": o.listing_id, "title": o.title, "price": str(o.price),
+                     "currency": o.currency, "note": o.note, "status": o.status,
+                     "role": "buyer" if o.buyer_id == user.id else "seller", "cancelled_by": o.cancelled_by,
+                     "created_at": o.created_at.isoformat(), "updated_at": o.updated_at.isoformat()})
+    # Ratings the person gave as a buyer and received as a seller (phase 4d), without the other side.
+    array("ratings_given", select(SellerRating).where(SellerRating.buyer_id == user.id)
+          .order_by(SellerRating.created_at, SellerRating.id),
+          lambda r: {"order_id": r.order_id, "stars": r.stars, "comment": r.comment,
+                     "created_at": r.created_at.isoformat(), "updated_at": r.updated_at.isoformat()})
+    array("ratings_received", select(SellerRating).where(SellerRating.seller_id == user.id)
+          .order_by(SellerRating.created_at, SellerRating.id),
+          lambda r: {"order_id": r.order_id, "stars": r.stars, "comment": r.comment,
+                     "created_at": r.created_at.isoformat()})
+    # Reports the person made on listings, and what became of them.
+    array("listing_reports", select(ListingReport).where(ListingReport.reporter_id == user.id)
+          .order_by(ListingReport.created_at, ListingReport.id),
+          lambda r: {"listing_id": r.listing_id, "reason": r.reason, "details": r.details, "status": r.status,
+                     "created_at": r.created_at.isoformat(),
+                     "decided_at": r.decided_at.isoformat() if r.decided_at else None})
     # In the JSON export, photo files are downloaded through the signed links on each item's
     # photo list; the ZIP export carries the files themselves.
     array("photos", select(ItemPhoto).where(ItemPhoto.user_id == user.id).order_by(ItemPhoto.created_at, ItemPhoto.id),

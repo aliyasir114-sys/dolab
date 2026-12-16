@@ -79,6 +79,23 @@ TABLES = {
     "settings_field_changes": {APP: {"SELECT", "INSERT"}},
     # Migration 0015 (step D3): saved with a keyed write, dropped when expired; go with the account.
     "idempotency_keys": {APP: _APPEND},
+    # Migration 0017 (phase 3): outfits turned down in the stylist; go with the account.
+    "outfit_dismissals": {APP: _APPEND},
+    # Migration 0018 (phase 4): market listings move through their steps and are never deleted by
+    # the API; their steps are only added. Both go with the item or the account.
+    "listings": {APP: {"SELECT", "INSERT", "UPDATE"}},
+    "listing_reviews": {APP: {"SELECT", "INSERT"}},
+    # Migration 0019 (phase 4d): conversations about a listing; their counts and read marks change,
+    # their messages are only added. Both go with either account, never deleted by the API.
+    "conversations": {APP: {"SELECT", "INSERT", "UPDATE"}},
+    "conversation_messages": {APP: {"SELECT", "INSERT"}},
+    # Migration 0020 (phase 4d): orders move through their steps and are never deleted by the API;
+    # they go with either account.
+    "orders": {APP: {"SELECT", "INSERT", "UPDATE"}},
+    # Migration 0021 (phase 4d): a buyer changes or deletes their own rating; reports are only
+    # decided, never deleted by the API. Both go with the accounts (and reports with the listing).
+    "seller_ratings": {APP: {"SELECT", "INSERT", "UPDATE", "DELETE"}},
+    "listing_reports": {APP: {"SELECT", "INSERT", "UPDATE"}},
     # Migration bookkeeping: owner only.
     "alembic_version": {},
 }

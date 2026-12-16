@@ -5,10 +5,12 @@
  */
 export type Locale = "ar" | "en";
 
-export const ITEM_STATUSES = ["available", "laundry", "repair", "stored", "for_sale", "donated", "lost"] as const;
+export const ITEM_STATUSES = [
+  "available", "laundry", "repair", "stored", "for_sale", "donated", "lost", "sold",
+] as const;
 export type ItemStatus = (typeof ITEM_STATUSES)[number];
 
-/** Statuses an item may be created with (for_sale and donated come from the market and donations). */
+/** Statuses an item may be created with (for_sale, sold and donated come from the market and donations). */
 export const CREATABLE_STATUSES = ["available", "laundry", "repair", "stored", "lost"] as const;
 export type CreatableStatus = (typeof CREATABLE_STATUSES)[number];
 
@@ -17,6 +19,10 @@ export type User = {
   email: string;
   locale: Locale;
   timezone: string;
+  /** Days without wearing before an available item shows as unworn (PRD W10); 0: never. */
+  unworn_days: number;
+  /** The country the person is in, for the market (phase 4e); empty until they choose it. */
+  country?: string | null;
   account_type: string;
 };
 
@@ -64,11 +70,30 @@ export type ItemInput = {
   category: string;
   primary_color?: string | null;
   secondary_colors?: string[];
+  /** How sure the photo reading was of primary_color, 0 to 1; null when the user set the colour. */
+  color_confidence?: number | null;
   color_confirmed?: boolean;
   status?: CreatableStatus;
   purchase_date?: string | null;
   purchase_price?: string | null;
   currency?: string | null;
+};
+
+/** One colour the photo reading found (POST /v1/photos/analyze, phase 2). */
+export type SuggestedColor = { key: string; name_ar: string; name_en: string; share: number };
+
+export const QUALITY_FLAGS = [
+  "low_resolution", "too_dark", "too_bright", "blurry", "color_cast", "black_and_white", "item_unclear",
+] as const;
+export type QualityFlag = (typeof QUALITY_FLAGS)[number];
+
+/** A suggestion only: the user confirms or corrects the colour. The server keeps nothing. */
+export type PhotoAnalysis = {
+  /** The main colour first. */
+  colors: SuggestedColor[];
+  color_confidence: number | null;
+  quality: QualityFlag[];
+  item_separated: boolean;
 };
 
 export type Photo = {
@@ -118,11 +143,14 @@ export type Profile = ProfileFields & { version: string };
 
 export type Dashboard = {
   total_items: number;
-  /** Items not donated or lost. */
+  /** Items not donated, lost or sold. */
   active_items: number;
   by_status: Partial<Record<ItemStatus, number>>;
   colors: Record<string, number>;
   /** Active items worn at least once this month (in the user's time zone). */
   worn_this_month: number;
   usage_ratio: number | null;
+  /** Available items not worn for `unworn_days` or more (PRD W10); 0 when that setting is 0. */
+  unworn_items: number;
+  unworn_days: number;
 };

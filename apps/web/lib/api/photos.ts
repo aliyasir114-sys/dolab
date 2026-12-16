@@ -1,5 +1,5 @@
 import type { ApiClient } from "./client.ts";
-import type { Photo } from "./types.ts";
+import type { Photo, PhotoAnalysis } from "./types.ts";
 
 /**
  * Photo storage, behind an interface because step C changes it (storage and deletion contracts).
@@ -31,4 +31,14 @@ export function serverPhotoStore(api: ApiClient): PhotoStore {
       await api.request<void>("DELETE", `${path(itemId)}/${encodeURIComponent(photoId)}`);
     },
   };
+}
+
+/**
+ * Read a photo before the item is saved: warnings about the photo and the item's colours (phase 2,
+ * docs/proposals/phase-2-smart-wardrobe.md). The server reads it in memory and keeps nothing.
+ */
+export async function analyzePhoto(api: ApiClient, file: Blob, fileName: string): Promise<PhotoAnalysis> {
+  const form = new FormData();
+  form.append("file", file, fileName);
+  return (await api.request<PhotoAnalysis>("POST", "/photos/analyze", { form })).data;
 }

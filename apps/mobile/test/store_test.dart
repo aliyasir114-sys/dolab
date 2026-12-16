@@ -1,4 +1,5 @@
 import 'package:dolab_api/dolab_api.dart';
+import 'package:dolab_mobile/local/pending.dart';
 import 'package:dolab_mobile/local/sqlite_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -102,6 +103,50 @@ void main() {
     expect(await store.cursor(), isNull);
     expect(await store.items(), isEmpty);
     await store.close();
+  });
+
+  PendingWrite create(String key, String id, String name, {String added = '2026-12-05T10:00:00Z'}) => PendingWrite(
+      key: key, kind: 'create', itemId: id, fields: {'name': name, 'category': 'shirt'}, madeAt: DateTime.parse(added));
+
+  test('W11: changes not sent yet keep their order, show in the list, and stay through a clear that keeps them', () async {
+    final store = await openStore();
+    await store.apply(pageOf([change(1, 'item', itemJson('a', 'Shirt'))], 'c1'));
+    await store.putPending(create('k1', 'n1', 'New coat'));
+    await store.putPending(PendingWrite(key: 'k2', kind: 'update', itemId: 'a', fields: {'name': 'Linen shirt'},
+        baseVersion: '0.1', before: {'name': 'Shirt'}, madeAt: DateTime.parse('2026-12-05T11:00:00Z')));
+    await store.putPending(create('k1', 'n1', 'New wool coat')); // the same key replaces it in place
+    expect((await store.pending()).map((w) => w.key), ['k1', 'k2']);
+    expect((await store.items()).map((i) => (i.id, i.name)), [('a', 'Linen shirt'), ('n1', 'New wool coat')]);
+    expect((await store.syncedItem('a'))!.name, 'Shirt');
+    expect((await store.item('n1'))!.version, '');
+    expect((await store.items(status: 'laundry')), isEmpty);
+    await store.clear(keepPending: true);
+    expect(await store.items(), hasLength(1)); // the new coat; the shirt waits for the next sync
+    expect((await store.pending()).length, 2);
+    await store.removePending('k1');
+    await store.clear();
+    expect(await store.pending(), isEmpty);
+    await store.close();
+  });
+
+  test('W11: a version 1 store on the device gains the pending table and keeps its items', () async {
+    final path = '${(await databaseFactoryFfi.getDatabasesPath())}/upgrade-test.db';
+    await databaseFactoryFfi.deleteDatabase(path);
+    final old = await databaseFactoryFfi.openDatabase(path, options: OpenDatabaseOptions(
+      version: 1,
+      onCreate: (db, _) async {
+        for (final statement in SqliteWardrobeStore.schema.where((s) => !s.contains('pending'))) {
+          await db.execute(statement);
+        }
+      },
+    ));
+    await old.close();
+    final store = await SqliteWardrobeStore.open(databaseFactoryFfi, path);
+    await store.apply(pageOf([change(1, 'item', itemJson('a', 'Shirt'))], 'c1'));
+    await store.putPending(create('k1', 'n1', 'New coat'));
+    expect((await store.items()).length, 2);
+    await store.close();
+    await databaseFactoryFfi.deleteDatabase(path);
   });
 
   test('P6: no table or column holds the profile (decision 16)', () async {

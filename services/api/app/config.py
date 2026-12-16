@@ -69,6 +69,11 @@ class Settings:
     smtp_user: str = ""
     smtp_password: str = ""
     mail_from: str = ""
+    # The market (phase 4, docs/proposals/phase-4-market.md): closed, every path 404, unless
+    # DOLAB_MARKET_OPEN=1. Its reviewers are the accounts with these email addresses (lower case),
+    # from DOLAB_MARKET_REVIEWERS; with none, nothing can be reviewed, so nothing is published.
+    market_open: bool = False
+    market_reviewers: tuple[str, ...] = ()
 
 
 def load_settings() -> Settings:
@@ -119,7 +124,17 @@ def load_settings() -> Settings:
         restore_generation=_restore_generation(environment),
         web_url=_web_url(os.getenv("DOLAB_WEB_URL", ""), environment),
         **_smtp_settings(environment),
+        market_open=_flag("DOLAB_MARKET_OPEN"),
+        market_reviewers=tuple(sorted({email.strip().lower() for email in
+                                       os.getenv("DOLAB_MARKET_REVIEWERS", "").split(",") if email.strip()})),
     )
+
+
+def _flag(name: str) -> bool:
+    raw = os.getenv(name, "").strip()
+    if raw not in ("", "0", "1"):
+        raise RuntimeError(f"{name} must be 0 or 1; got {raw!r}")
+    return raw == "1"
 
 
 def _orphan_ledger_settings() -> dict:

@@ -1,0 +1,220 @@
+[
+ {
+  "file": "01-plaid.jpg",
+  "source": "1.webp",
+  "crop": [
+   135,
+   395,
+   270,
+   338
+  ],
+  "name_ar": "قميص كاروهات",
+  "name_en": "Plaid shirt",
+  "category_ar": "قميص",
+  "category_en": "Shirt",
+  "color_ar": "ملوّن",
+  "color_en": "Multicolour",
+  "status": "available",
+  "wears": 14,
+  "role": "story"
+ },
+ {
+  "file": "02-jeans.jpg",
+  "source": "1.webp",
+  "crop": [
+   225,
+   60,
+   200,
+   250
+  ],
+  "name_ar": "جينز أزرق",
+  "name_en": "Blue jeans",
+  "category_ar": "بنطلون",
+  "category_en": "Trousers",
+  "color_ar": "أزرق",
+  "color_en": "Blue",
+  "status": "available",
+  "wears": 18
+ },
+ {
+  "file": "03-teal-dress.jpg",
+  "source": "13.webp",
+  "crop": [
+   30,
+   40,
+   440,
+   550
+  ],
+  "name_ar": "فستان مطرّز",
+  "name_en": "Embroidered dress",
+  "category_ar": "فستان",
+  "category_en": "Dress",
+  "color_ar": "تركوازي",
+  "color_en": "Teal",
+  "status": "available",
+  "wears": 4,
+  "role": "snap"
+ },
+ {
+  "file": "04-brown-jacket.jpg",
+  "source": "8.png",
+  "crop": [
+   15,
+   170,
+   240,
+   300
+  ],
+  "name_ar": "جاكيت فرو بني",
+  "name_en": "Brown shearling jacket",
+  "category_ar": "جاكيت",
+  "category_en": "Jacket",
+  "color_ar": "بني",
+  "color_en": "Brown",
+  "status": "available",
+  "wears": 9
+ },
+ {
+  "file": "05-kaftan.jpg",
+  "source": "18.webp",
+  "crop": [
+   50,
+   150,
+   330,
+   412
+  ],
+  "name_ar": "قفطان مطرّز",
+  "name_en": "Embroidered kaftan",
+  "category_ar": "قفطان",
+  "category_en": "Kaftan",
+  "color_ar": "أسود",
+  "color_en": "Black",
+  "status": "available",
+  "wears": 2
+ },
+ {
+  "file": "06-shawl.jpg",
+  "source": "2.webp",
+  "crop": [
+   270,
+   120,
+   200,
+   250
+  ],
+  "name_ar": "شال منقوش",
+  "name_en": "Patterned shawl",
+  "category_ar": "شال",
+  "category_en": "Shawl",
+  "color_ar": "بيج",
+  "color_en": "Beige",
+  "status": "available",
+  "wears": 0
+ },
+ {
+  "file": "07-folk-shirt.jpg",
+  "source": "19.webp",
+  "crop": [
+   90,
+   150,
+   280,
+   350
+  ],
+  "name_ar": "قميص مطرّز تقليدي",
+  "name_en": "Embroidered folk shirt",
+  "category_ar": "قميص",
+  "category_en": "Shirt",
+  "color_ar": "أبيض",
+  "color_en": "White",
+  "status": "available",
+  "wears": 0
+ },
+ {
+  "file": "08-striped-top.jpg",
+  "source": "9.png",
+  "crop": [
+   125,
+   290,
+   140,
+   175
+  ],
+  "name_ar": "بلوزة مقلّمة",
+  "name_en": "Striped top",
+  "category_ar": "بلوزة",
+  "category_en": "Top",
+  "color_ar": "أبيض",
+  "color_en": "White",
+  "status": "laundry",
+  "wears": 11
+ },
+ {
+  "file": "09-white-dress.jpg",
+  "source": "9.png",
+  "crop": [
+   228,
+   290,
+   140,
+   175
+  ],
+  "name_ar": "فستان أبيض",
+  "name_en": "White dress",
+  "category_ar": "فستان",
+  "category_en": "Dress",
+  "color_ar": "أبيض",
+  "color_en": "White",
+  "status": "laundry",
+  "wears": 6
+ },
+ {
+  "file": "10-knit.jpg",
+  "source": "2.webp",
+  "crop": [
+   0,
+   380,
+   196,
+   245
+  ],
+  "name_ar": "كنزة صوف",
+  "name_en": "Wool sweater",
+  "category_ar": "كنزة",
+  "category_en": "Sweater",
+  "color_ar": "رمادي",
+  "color_en": "Grey",
+  "status": "stored",
+  "wears": 3
+ },
+ {
+  "file": "11-grey-jacket.jpg",
+  "source": "8.png",
+  "crop": [
+   245,
+   180,
+   200,
+   250
+  ],
+  "name_ar": "جاكيت فرو رمادي",
+  "name_en": "Grey shearling jacket",
+  "category_ar": "جاكيت",
+  "category_en": "Jacket",
+  "color_ar": "رمادي",
+  "color_en": "Grey",
+  "status": "stored",
+  "wears": 5
+ },
+ {
+  "file": "12-vest.jpg",
+  "source": "15.webp",
+  "crop": [
+   250,
+   160,
+   240,
+   300
+  ],
+  "name_ar": "صديري تقليدي",
+  "name_en": "Traditional vest",
+  "category_ar": "صديري",
+  "category_en": "Vest",
+  "color_ar": "أسود",
+  "color_en": "Black",
+  "status": "repair",
+  "wears": 1
+ }
+]

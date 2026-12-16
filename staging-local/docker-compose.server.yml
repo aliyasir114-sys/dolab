@@ -1,0 +1,71 @@
+# The closed trial on one server (notice #146; docs/ops/trial-server.md). Ali, 2026-12-12: launch
+# the trial. The same strict staging stack as docker-compose.yml, with three changes for a server:
+#
+#   1. Caddy is the only thing reachable from the internet (80 and 443), with automatic HTTPS.
+#      It sends /v1 and /health to the API and everything else to the site.
+#   2. The site's pages ask for one shared password (TRIAL_USER / TRIAL_PASSWORD_HASH), so only
+#      the trial group can open them. /v1 and /health stay open: the Android app calls them,
+#      and every call there already needs an account.
+#   3. Email can go out through a real SMTP service (TRIAL_SMTP_*). Without it, every email
+#      still lands in the local Mailpit inbox and reaches nobody.
+#
+#   python3 staging-local/setup.py      (once, as on a computer; then add the TRIAL_* lines)
+#   docker compose -f staging-local/docker-compose.yml -f staging-local/docker-compose.server.yml up -d --build --wait
+#
+# Every other port still listens on 127.0.0.1 only (reach the inbox or MinIO through SSH).
+# Builds natively on arm64 (e.g. Oracle Cloud's Ampere) and x86; CI runs both (arm64.yml).
+
+x-trial-origin: &origin https://${TRIAL_DOMAIN:?set TRIAL_DOMAIN in staging-local/.env}
+
+services:
+  api:
+    environment:
+      DOLAB_CORS_ORIGINS: *origin
+      DOLAB_WEB_URL: *origin
+      # The site's server and Caddy, each at a fixed address, may pass the visitor's address on.
+      DOLAB_TRUSTED_PROXIES: 172.31.0.10/32,172.31.0.11/32
+      # Mailpit unless a real service is set (docs/ops/trial-server.md, "email").
+      DOLAB_SMTP_HOST: ${TRIAL_SMTP_HOST:-mailpit}
+      DOLAB_SMTP_PORT: ${TRIAL_SMTP_PORT:-1025}
+      DOLAB_SMTP_TLS: ${TRIAL_SMTP_TLS:-none}
+      DOLAB_SMTP_USER: ${TRIAL_SMTP_USER:-}
+      DOLAB_SMTP_PASSWORD: ${TRIAL_SMTP_PASSWORD:-}
+      DOLAB_MAIL_FROM: ${TRIAL_MAIL_FROM:-DOLAB <no-reply@dolab.local>}
+      # The market, closed unless TRIAL_MARKET_OPEN=1, and the emails of the accounts that review
+      # its listings and reports (docs/ops/trial-server.md, "the market"; notice #173).
+      DOLAB_MARKET_OPEN: ${TRIAL_MARKET_OPEN:-0}
+      DOLAB_MARKET_REVIEWERS: ${TRIAL_MARKET_REVIEWERS:-}
+
+  web:
+    build:
+      args:
+        # Fixed when the site is built (browser code and content security policy).
+        NEXT_PUBLIC_API_URL: https://${TRIAL_DOMAIN:?}/v1
+    environment:
+      DOLAB_WEB_ORIGIN: *origin
+      # Caddy appends the visitor's address; the site passes it on to the API.
+      DOLAB_WEB_BEHIND_PROXY: "1"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_healthy}
+    ports: ["80:80", "443:443"]
+    environment:
+      TZ: UTC
+      TRIAL_DOMAIN: ${TRIAL_DOMAIN:?}
+      TRIAL_USER: ${TRIAL_USER:?set TRIAL_USER in staging-local/.env}
+      TRIAL_PASSWORD_HASH: ${TRIAL_PASSWORD_HASH:?set TRIAL_PASSWORD_HASH in staging-local/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks:
+      staging:
+        ipv4_address: 172.31.0.11  # trusted by the API (above)
+
+volumes:
+  caddydata:
+  caddyconfig:

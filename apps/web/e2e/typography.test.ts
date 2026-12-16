@@ -98,8 +98,12 @@ async function systemFonts(): Promise<TextFinding[]> {
 // (measureOptions, "select#timezone option …") and the option the field shows (fieldText,
 // "select#timezone shown option …"). Only a cut at the side: a font, height or visibility problem
 // in this field still fails.
+// The country list (phase 4e) is the same kind of list: a few long names of places, such as
+// "South Georgia & South Sandwich Islands", are wider than the field on a phone narrower than
+// 400px; the open list shows them in full. From 400px up they must fit.
 const KNOWN = (f: TextFinding, width: number) =>
-  f.kind === "clipped" && f.axis === "x" && width < 400 && /^select#timezone (option|shown option) /.test(f.where);
+  f.kind === "clipped" && f.axis === "x" && width < 400 &&
+  /^select#(timezone|country|account-country) (option|shown option) /.test(f.where);
 
 type CdpNode = { nodeId: number; nodeType: number; nodeName: string; nodeValue?: string; attributes?: string[]; children?: CdpNode[]; shadowRoots?: CdpNode[] };
 const FIELD_TYPES_SKIPPED = new Set(["hidden", "file", "checkbox", "radio", "submit", "button", "reset", "image"]);
@@ -455,6 +459,39 @@ test("signed-in screens, both languages", async () => {
     await page.keyboard.press("Escape");
     await open(`/${locale}/dashboard`, t.dashboard.title);
     await check("dashboard", locale);
+    // The one jalabiya makes an outfit that lacks shoes (phase 3, part 3b).
+    await open(`/${locale}/stylist`, t.stylist.title);
+    await page.locator(".outfit-card").first().waitFor();
+    await check("stylist", locale);
+    // The market (phase 4, part 4b): the search page, and the form that offers the item for sale.
+    await open(`/${locale}/market`, t.market.title);
+    // Part 4e: a new account chooses its country first.
+    const countryForm = page.getByRole("heading", { level: 2, name: t.market.countryTitle });
+    const results = page.locator(".listing-grid").or(page.getByText(t.market.none));
+    await countryForm.or(results).first().waitFor();
+    if (await countryForm.isVisible()) {
+      await check("market, country", locale);
+      await page.selectOption("#country", "SS");
+      await page.getByRole("button", { name: t.market.countrySave }).click();
+    }
+    await results.first().waitFor();
+    await check("market", locale);
+    await open(`/${locale}/market/sell/${itemPath.split("/").pop()}`, t.market.sellTitle);
+    await check("market, sell form", locale);
+    await page.fill("#price", "0");
+    await page.getByRole("button", { name: t.market.send }).click();
+    await page.locator("#price-error").getByText(t.market.priceError).waitFor();
+    await check("market, sell form with errors", locale);
+    await open(`/${locale}/market/mine`, t.market.mine);
+    await page.getByText(t.market.mineNone).waitFor();
+    await check("market, my listings", locale);
+    // Part 4d: conversations and orders, still empty for this account.
+    await open(`/${locale}/market/messages`, t.market.messages);
+    await page.getByText(t.market.messagesNone).waitFor();
+    await check("market, messages", locale);
+    await open(`/${locale}/market/orders`, t.market.orders);
+    await page.getByText(t.market.ordersNone).waitFor();
+    await check("market, orders", locale);
     await open(`/${locale}/profile`, t.profile.title);
     // Language and time zone each take a full row (Ali, 2026-11-29).
     const fullRows = async () => {

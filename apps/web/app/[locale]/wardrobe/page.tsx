@@ -8,22 +8,26 @@ import { Shell } from "../../../components/shell.tsx";
 import { FormError, generalError } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
+import { getDashboard } from "../../../lib/api/account.ts";
 import { listItems } from "../../../lib/api/items.ts";
 import type { Item, ItemStatus } from "../../../lib/api/types.ts";
 import { fill, plural } from "../../../lib/i18n/messages.ts";
 
+type Filter = ItemStatus | "all" | "unworn";
+
 // The pilot shows the wardrobe's own statuses; for_sale (market) and donated (hidden) come later.
-const FILTERS: Array<ItemStatus | "all"> = ["all", "available", "laundry", "repair", "stored", "lost"];
+// "unworn": available items not worn for the account's period (PRD W10), shown while it is on.
+const FILTERS: Filter[] = ["all", "available", "laundry", "repair", "stored", "lost"];
 const PAGE = 48;
 
 export default function WardrobePage() {
   const { t, locale, api } = useApp();
   const router = useRouter();
   const ready = useRequireSession();
-  const [filter, setFilter] = useState<ItemStatus | "all">("all");
+  const [filter, setFilter] = useState<Filter>("all");
   const [items, setItems] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
-  const [summary, setSummary] = useState<{ total: number; available: number } | null>(null);
+  const [summary, setSummary] = useState<{ total: number; available: number; unworn: number; days: number } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -40,7 +44,9 @@ export default function WardrobePage() {
       setLoading(true);
       setError("");
       try {
-        const page = await listItems(api, { status: filter === "all" ? undefined : filter, limit: PAGE, offset });
+        const page = await listItems(api, filter === "unworn"
+          ? { unworn: true, limit: PAGE, offset }
+          : { status: filter === "all" ? undefined : filter, limit: PAGE, offset });
         setItems((previous) => (offset === 0 ? page.items : [...previous, ...page.items]));
         setTotal(page.total);
       } catch (e) {
@@ -57,10 +63,19 @@ export default function WardrobePage() {
 
   useEffect(() => {
     if (!ready) return;
-    Promise.all([listItems(api, { limit: 1 }), listItems(api, { status: "available", limit: 1 })])
-      .then(([all, available]) => setSummary({ total: all.total, available: available.total }))
+    getDashboard(api)
+      .then((d) => setSummary({ total: d.total_items, available: d.by_status.available ?? 0, unworn: d.unworn_items, days: d.unworn_days }))
       .catch(() => setSummary(null));
   }, [ready, api]);
+
+  // The dashboard links here with ?filter=unworn.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("filter") === "unworn") setFilter("unworn");
+  }, []);
+
+  const unwornOn = (summary?.days ?? 0) > 0;
+  const days = summary ? plural(t.profile.unwornDays, summary.days, locale) : "";
+  const filters: Filter[] = unwornOn || filter === "unworn" ? [...FILTERS, "unworn"] : FILTERS;
 
   return (
     <Shell signedIn>
@@ -70,11 +85,17 @@ export default function WardrobePage() {
           <p className="muted" aria-live="polite">
             {summary ? fill(t.wardrobe.summary, { items: plural(t.wardrobe.itemCount, summary.total, locale), available: summary.available }) : ""}
           </p>
+          {summary && unwornOn && summary.unworn > 0 && filter !== "unworn" ? (
+            <p className="unworn-note">
+              {fill(t.wardrobe.unwornNote, { items: plural(t.wardrobe.itemCount, summary.unworn, locale), days })}{" "}
+              <button type="button" className="link-btn" onClick={() => setFilter("unworn")}>{t.wardrobe.unwornShow}</button>
+            </p>
+          ) : null}
           <div className="filter-group" role="group" aria-label={t.wardrobe.statusGroup}>
-            {FILTERS.map((value) => (
+            {filters.map((value) => (
               <button key={value} type="button" className="filter-btn" aria-pressed={filter === value}
                 onClick={() => setFilter(value)}>
-                {value === "all" ? t.wardrobe.all : t.status[value]}
+                {value === "all" ? t.wardrobe.all : value === "unworn" ? t.wardrobe.unworn : t.status[value]}
               </button>
             ))}
           </div>
@@ -92,7 +113,10 @@ export default function WardrobePage() {
           ) : null}
           {!loading && !error && items.length === 0 ? (
             <div className="card empty-state">
-              <p>{filter === "all" ? t.wardrobe.empty : t.wardrobe.emptyFilter}</p>
+              <p>
+                {filter === "all" ? t.wardrobe.empty
+                  : filter === "unworn" ? fill(t.wardrobe.emptyUnworn, { days }) : t.wardrobe.emptyFilter}
+              </p>
               {filter === "all" ? (
                 <Link className="btn btn-primary" href={`/${locale}/wardrobe/new`}>
                   {t.wardrobe.addFirst}

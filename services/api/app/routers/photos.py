@@ -6,7 +6,8 @@ from ..config import settings
 from ..deps import CurrentUser, Db
 from ..media import VARIANTS, InvalidImage, process_image, signature_is_valid, signed_path
 from ..models import ItemPhoto, new_id
-from ..schemas import PhotoOut
+from ..photo_analysis import analyze
+from ..schemas import PhotoAnalysisOut, PhotoOut, SuggestedColor
 from ..deletion import delete_with_ledger
 from ..services import delete_files_after_commit, delete_photo_files, delete_upload_files
 from ..storage import StorageUnavailable, storage
@@ -97,6 +98,31 @@ def upload_photo(item_id: str, file: UploadFile, request: Request, user: Current
         delete_photo_files([photo])
         raise
     return answer
+
+
+@router.post("/photos/analyze", response_model=PhotoAnalysisOut)
+def analyze_photo(file: UploadFile, _user: CurrentUser) -> PhotoAnalysisOut:
+    """Read a clothing photo before the item is saved (phase 2, PRD W3 and W4): warn about problems
+    that make its colours unreliable, and suggest the item's colours with a confidence.
+
+    The photo is read in memory on this server and dropped; nothing is stored and nothing is sent
+    anywhere else. To keep the photo, upload it to the item afterwards as usual.
+    """
+    data = file.file.read(settings.max_upload_bytes + 1)
+    if len(data) > settings.max_upload_bytes:
+        raise HTTPException(413, "photo is too large")
+    if not data:
+        raise HTTPException(422, "empty file")
+    try:
+        result = analyze(data)
+    except InvalidImage as error:
+        raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, str(error)) from error
+    return PhotoAnalysisOut(
+        colors=[SuggestedColor(key=c.key, name_ar=c.name_ar, name_en=c.name_en, share=c.share) for c in result.colors],
+        color_confidence=result.color_confidence,
+        quality=result.quality,
+        item_separated=result.item_separated,
+    )
 
 
 @router.get("/items/{item_id}/photos", response_model=list[PhotoOut])

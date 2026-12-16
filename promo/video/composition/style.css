@@ -1,0 +1,24 @@
+/* Tokens from apps/web/app/theme.css (design system v1.0): black, white, greys only. */
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; src: url("/apps/web/public/fonts/IBMPlexSansArabic-Regular.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 600; src: url("/apps/web/public/fonts/IBMPlexSansArabic-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 700; src: url("/apps/web/public/fonts/IBMPlexSansArabic-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 400; src: url("/apps/web/public/fonts/SpaceGrotesk-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("/apps/web/public/fonts/SpaceGrotesk-Bold.woff2") format("woff2"); }
+
+:root {
+  --black: #080808; --white: #F5F5F5; --grey-1: #E6E6E6; --grey-2: #D9D9D9; --grey-3: #A8A8A8;
+  --grey-4: #858585; --grey-5: #5E5E5E; --grey-6: #2A2A2A; --grey-7: #161616;
+  --font-ar: "IBM Plex Sans Arabic", sans-serif;
+  --font-en: "Space Grotesk", "IBM Plex Sans Arabic", sans-serif;
+  /* Platform UI covers the top 220 px and bottom 420 px (spec §5). */
+  --safe-top: 220px; --safe-bottom: 420px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--black); }
+body { font-family: var(--font-ar); color: var(--black); -webkit-font-smoothing: antialiased; }
+html[lang="en"] body { font-family: var(--font-en); }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--white); }
+.layer { position: absolute; inset: 0; }
+.caption { position: absolute; left: 90px; right: 90px; font-weight: 700; line-height: 1.25; }
+.word { display: inline-block; white-space: pre; }
+bdi, .ltr { unicode-bidi: isolate; direction: ltr; }

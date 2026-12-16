@@ -5,8 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../../../../components/app-context.tsx";
 import { ConfirmDialog } from "../../../../components/dialog.tsx";
-import { Shell } from "../../../../components/shell.tsx";
+import { Shell, useMarketOpen } from "../../../../components/shell.tsx";
 import { Field, FormError, FormStatus, SelectField, generalError, showErrors } from "../../../../components/ui.tsx";
+import { TypePicker } from "../../../../components/type-picker.tsx";
 import { useRequireSession } from "../../../../components/use-require-session.ts";
 import { me } from "../../../../lib/api/auth.ts";
 import { ApiError } from "../../../../lib/api/errors.ts";
@@ -17,6 +18,7 @@ import type { Item, ItemPatch, ItemStatus, Photo, StatusChange } from "../../../
 import { daysAgo, formatDay, formatMoment, formatPrice, itemRef, monthsBetween, todayIn } from "../../../../lib/format.ts";
 import { fill, plural, type Messages } from "../../../../lib/i18n/messages.ts";
 import { textDir } from "../../../../lib/i18n/direction.ts";
+import { canSell } from "../../../../lib/market.ts";
 import { canWear, statusTargets } from "../../../../lib/status.ts";
 import { checkPhotos, validateItem, type ItemFieldError, type ItemForm } from "../../../../lib/validation/item.ts";
 
@@ -44,6 +46,7 @@ export default function ItemPage() {
   const { t, locale, api, photos } = useApp();
   const router = useRouter();
   const ready = useRequireSession();
+  const market = useMarketOpen();
   const id = String(useParams<{ id: string }>().id ?? "");
   const lifecycle = useMemo(() => serverLifecycle(api), [api]);
 
@@ -339,6 +342,12 @@ export default function ItemPage() {
             ) : (
               <p className="muted">{t.itemPage.cannotWear}</p>
             )}
+            {market && canSell(item.status) ? (
+              <Link className="btn btn-secondary" href={`/${locale}/market/sell/${encodeURIComponent(item.id)}`}>{t.market.sell}</Link>
+            ) : null}
+            {market && item.status === "for_sale" ? (
+              <Link href={`/${locale}/market/mine`}>{t.market.onSale}</Link>
+            ) : null}
           </div>
 
           <section className="card item-section" aria-labelledby="details-title">
@@ -351,7 +360,11 @@ export default function ItemPage() {
             {editing && values ? (
               <form ref={editForm} className="form-stack" method="post" onSubmit={saveEdit} noValidate>
                 <Field id="name" label={t.item.name} maxLength={120} dir={textDir(values.name)} value={values.name} onChange={set("name")} error={fieldErrors.name} required />
-                <Field id="category" label={t.item.category} maxLength={60} dir={textDir(values.category)} value={values.category} onChange={set("category")} error={fieldErrors.category} required />
+                {/* The type field and its quick list share one cell, so the other fields keep their rows. */}
+                <div className="type-field">
+                  <Field id="category" label={t.item.category} maxLength={60} dir={textDir(values.category)} value={values.category} onChange={set("category")} error={fieldErrors.category} required />
+                  <TypePicker value={values.category} onPick={(name) => set("category")({ target: { value: name } })} />
+                </div>
                 <Field id="primaryColor" label={t.item.color} optional={t.item.optional} maxLength={40}
                   dir={textDir(values.primaryColor)} value={values.primaryColor} onChange={set("primaryColor")} error={fieldErrors.primaryColor} />
                 <Field id="purchaseDate" label={t.item.purchaseDate} optional={t.item.optional} type="date" max={today}
