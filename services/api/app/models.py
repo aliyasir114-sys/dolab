@@ -271,7 +271,8 @@ class ListingReview(Base):
     id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
     listing_id: Mapped[str] = mapped_column(_ID, ForeignKey("listings.id", ondelete="CASCADE"), index=True)
     step: Mapped[str] = mapped_column(String(20))
-    # passed, rejected, confirmed or withdrawn.
+    # passed, flagged (the automatic check could not vouch for the item; phase 4g), rejected,
+    # confirmed or withdrawn.
     result: Mapped[str] = mapped_column(String(10))
     reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
     reviewer_id: Mapped[str | None] = mapped_column(_ID, ForeignKey("users.id", ondelete="SET NULL"), index=True,

@@ -117,6 +117,20 @@ void main() {
       expect(rejectText('Blurry photos', en), 'Blurry photos');
     });
 
+    test('a listing the automatic check could not vouch for is marked for the reviewer (phase 4g)', () {
+      ListingOut listing(bool? flagged, String? typed) => ListingOut.fromJson({
+            'id': 'l-1', 'title': 'Clock', 'description': null, 'price': '20', 'currency': 'SSP', 'size': null,
+            'kind': 'used', 'type': otherType, 'colour': null, 'photos': <Object>[], 'published_at': null,
+            'mine': false, if (flagged != null) 'auto_flagged': flagged, if (typed != null) 'typed_type': typed,
+          });
+      expect(reviewFlag(listing(true, 'ديكور'), ar), ar.market('reviewFlag').replaceAll('{type}', 'ديكور'));
+      expect(reviewFlag(listing(true, null), en), en.market('reviewFlagNoType'));
+      expect(reviewFlag(listing(false, null), en), isNull);
+      expect(reviewFlag(listing(null, null), en), isNull);
+      expect(typeLabel(otherType, ar), 'أخرى');
+      expect(typeLabel(otherType, en), 'Other');
+    });
+
     test('every market word is in both languages', () {
       for (final key in ['title', 'closed', 'sell', 'confirm', 'withdraw', 'review', 'rejectReasonNeeded']) {
         expect(ar.market(key), isNot('market.$key'));
@@ -280,18 +294,26 @@ void main() {
     expect(find.byKey(const Key('listing-confirm')), findsNothing);
   });
 
-  testWidgets('an item whose type is not on the quick list is refused, and told why', (tester) async {
+  testWidgets('an item whose type is not on the quick list goes to a person, and the seller is told (phase 4g)',
+      (tester) async {
     final server = await openApp(tester, items: [itemJson('a', 'Odd thing', category: 'gadget')], locale: const Locale('ar'));
-    server.json('POST /v1/listings', 201, listingJson('l1', 'Odd thing', type: 'unknown', step: 'rejected', mine: true,
-        reason: "the item's type is not on the quick-pick list, so it cannot be checked as clothing; pick a type"));
+    final flagged = {
+      ...listingJson('l1', 'Odd thing', type: otherType, step: 'auto_checked', mine: true, itemId: 'a'),
+      'auto_flagged': true, 'typed_type': 'gadget',
+    };
+    server.json('POST /v1/listings', 201, flagged);
+    server.json('GET /v1/listings/l1', 200, flagged);
     await tester.tap(find.text('Odd thing'));
     await tester.pumpAndSettle();
     await tapKey(tester, 'sell');
     await tester.enterText(find.byKey(const Key('sell-price')), '10');
     await tester.enterText(find.byKey(const Key('sell-currency')), 'USD');
     await tapKey(tester, 'sell-send');
-    expect(find.text(ar.market('notClothing')), findsOneWidget);
-    expect(find.byKey(const Key('sell-send')), findsOneWidget);
+    expect(find.text(ar.market('sent')), findsOneWidget);
+    expect(find.text(ar.marketStep('auto_checked')), findsOneWidget);
+    expect(find.text(ar.market('flaggedForSeller')), findsOneWidget);
+    expect(find.text(ar.market('otherType')), findsOneWidget);
+    expect(find.byKey(const Key('sell-send')), findsNothing);
   });
 
   testWidgets('a reviewed listing is confirmed, then withdrawn after asking', (tester) async {
@@ -324,11 +346,20 @@ void main() {
   testWidgets('a reviewer rejects only with a reason, and approves', (tester) async {
     final server = await openApp(tester, reviewer: true);
     server.json('GET /v1/listings', 200, <Object?>[]);
-    server.json('GET /v1/admin/reviews', 200, [listingJson('l1', 'Linen shirt', step: 'auto_checked')]);
+    server.json('GET /v1/admin/reviews', 200, [
+      listingJson('l1', 'Linen shirt', step: 'auto_checked'),
+      {...listingJson('l2', 'Wall clock', type: otherType, step: 'auto_checked'), 'auto_flagged': true, 'typed_type': 'Decor'},
+    ]);
     server.json('POST /v1/admin/reviews/l1', 200, listingJson('l1', 'Linen shirt', step: 'rejected'));
     await tapKey(tester, 'market');
     await tapKey(tester, 'market-review');
     expect(find.byKey(const Key('review-l1')), findsOneWidget);
+    // Only the listing the automatic check could not vouch for is marked, with its typed type.
+    expect(find.byKey(const Key('review-l1-flag')), findsNothing);
+    final list = find.descendant(of: find.byKey(const Key('review-list')), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.byKey(const Key('review-l2-flag')), 300, scrollable: list);
+    expect(find.text(en.market('reviewFlag').replaceAll('{type}', 'Decor')), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('review-l1-reject')), -300, scrollable: list);
 
     await tapKey(tester, 'review-l1-reject');
     expect(find.text(en.market('rejectReasonNeeded')), findsOneWidget);

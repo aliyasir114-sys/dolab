@@ -263,7 +263,6 @@ class Strings {
   String marketKind(String kind) => get('market.kind.$kind');
   String marketStep(String step) => get('market.step.$step');
   String marketReason(String reason) => get('market.reason').replaceAll('{reason}', reason);
-  String marketRejectedNow(String reason) => get('market.rejectedNow').replaceAll('{reason}', reason);
   String marketItem(String name) => get('market.item').replaceAll('{name}', name);
   String marketReviewCount(int n) => get('market.reviewLink').replaceAll('{count}', '$n');
   // Phase 4d: conversations, orders, ratings and reports.
@@ -554,12 +553,15 @@ const _ar = <String, String>{
   'market.currencyError': 'اكتب رمز العملة بثلاثة أحرف.',
   'market.send': 'أرسل للمراجعة',
   'market.sent': 'أُرسل الإعلان للمراجعة.',
-  'market.rejectedNow': 'رُفض الإعلان: {reason}',
+  'market.flaggedForSeller': 'نوع القطعة ليس من القائمة السريعة، فسيتأكد شخص من أنها ملابس أو أزياء قبل نشرها.',
+  'market.otherType': 'أخرى',
   'market.notClothing': 'نوع القطعة ليس من القائمة السريعة، فلا يُعرف أنها ملابس. اختر نوعها من صفحة القطعة ثم أعد المحاولة.',
   'market.cannotSell': 'لا تُعرض للبيع إلا قطعة متاحة أو مخزّنة.',
   'market.onSale': 'معروضة للبيع. تابعها في إعلاناتي.',
   'market.review': 'المراجعة',
-  'market.reviewIntro': 'إعلانات اجتازت الفحص الآلي وتنتظر مراجعة المحتوى، الأقدم أولاً.',
+  'market.reviewIntro': 'إعلانات تنتظر مراجعة المحتوى، الأقدم أولاً. ما لم يجتز الفحص الآلي عليه علامة.',
+  'market.reviewFlag': 'لم يجتز الفحص الآلي: نوعها «{type}» ليس من القائمة السريعة. تأكد أنها ملابس أو أزياء.',
+  'market.reviewFlagNoType': 'لم يجتز الفحص الآلي: نوعها ليس من القائمة السريعة. تأكد أنها ملابس أو أزياء.',
   'market.reviewNone': 'لا إعلانات تنتظر المراجعة.',
   'market.reviewOnly': 'هذه الصفحة لمشرفي السوق فقط.',
   'market.approve': 'اقبل',
@@ -962,12 +964,15 @@ const _en = <String, String>{
   'market.currencyError': 'Write the currency\'s three-letter code.',
   'market.send': 'Send for review',
   'market.sent': 'The listing is sent for review.',
-  'market.rejectedNow': 'The listing was rejected: {reason}',
+  'market.flaggedForSeller': 'The item\'s type is not on the quick list, so a person will check that it is clothing or fashion before it is published.',
+  'market.otherType': 'Other',
   'market.notClothing': 'The item\'s type is not on the quick list, so it cannot be told to be clothing. Pick its type on the item\'s page and try again.',
   'market.cannotSell': 'Only an available or stored item can be put up for sale.',
   'market.onSale': 'For sale. Follow it in My listings.',
   'market.review': 'Review',
-  'market.reviewIntro': 'Listings that passed the automatic check and wait for a content review, oldest first.',
+  'market.reviewIntro': 'Listings waiting for a content review, oldest first. Those the automatic check could not pass are marked.',
+  'market.reviewFlag': 'Not passed by the automatic check: its type, "{type}", is not on the quick list. Check that it is clothing or fashion.',
+  'market.reviewFlagNoType': 'Not passed by the automatic check: its type is not on the quick list. Check that it is clothing or fashion.',
   'market.reviewNone': 'No listings are waiting for review.',
   'market.reviewOnly': 'This page is for market reviewers only.',
   'market.approve': 'Approve',

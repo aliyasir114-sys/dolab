@@ -11,10 +11,12 @@ import { useRequireSession } from "../../../../components/use-require-session.ts
 import { ApiError } from "../../../../lib/api/errors.ts";
 import { reviewListing, reviewQueue, type Listing } from "../../../../lib/api/market.ts";
 import { textDir } from "../../../../lib/i18n/direction.ts";
+import { fill } from "../../../../lib/i18n/messages.ts";
 import { LIMITS } from "../../../../lib/market.ts";
 
 // The content review queue for market reviewers (phase 4, part 4b): oldest first, approve or
-// reject with a reason the seller sees.
+// reject with a reason the seller sees. A listing the automatic check could not vouch for is
+// marked, with the type its seller typed (phase 4g).
 export default function ReviewPage() {
   const { t, locale, api } = useApp();
   const router = useRouter();
@@ -96,6 +98,13 @@ export default function ReviewPage() {
               <li key={listing.id} className="review-row">
                 <ListingCard listing={listing} />
                 <div className="review-decision">
+                  {listing.auto_flagged ? (
+                    <p className="review-flag" role="note">
+                      {listing.typed_type
+                        ? fill(t.market.reviewFlag, { type: listing.typed_type })
+                        : t.market.reviewFlagNoType}
+                    </p>
+                  ) : null}
                   {listing.description ? <p className="listing-description">{listing.description}</p> : null}
                   <TextAreaField id={`reason-${listing.id}`} label={t.market.rejectReason} hint={t.market.rejectReasonHint}
                     rows={2} maxLength={LIMITS.reason} value={reasons[listing.id] ?? ""} dir={textDir(reasons[listing.id])} error={reasonErrors[listing.id] || null}

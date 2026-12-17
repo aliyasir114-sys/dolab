@@ -164,6 +164,12 @@ class _ListingScreenState extends State<ListingScreen> {
             padding: const EdgeInsets.only(top: DolabSpace.xs),
             child: Text(s.marketReason(rejectText(listing.rejectReason, s)), key: const Key('listing-reason')),
           ),
+        if (step == 'auto_checked' && listing.autoFlagged == true)
+          Padding(
+            padding: const EdgeInsets.only(top: DolabSpace.xs),
+            child: Text(s.market('flaggedForSeller'), key: const Key('listing-flag'),
+                style: const TextStyle(color: DolabColors.textSecondary)),
+          ),
         const SizedBox(height: DolabSpace.m),
         if (canConfirm(listing))
           FilledButton(

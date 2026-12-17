@@ -215,8 +215,9 @@ export type ListingIn = {
   title: string;
 };
 
-/** A listing. Others see only published (or reserved) listings, without anything about the seller but mine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason are filled; a reviewer sees them too. */
+/** A listing. Others see only published (or reserved) listings, without anything about the seller but mine=false. On the seller's own listings (mine=true) item_id, review_status, reject_reason, auto_flagged and typed_type are filled; a reviewer sees them too. */
 export type ListingOut = {
+  auto_flagged?: boolean;
   colour: string | null;
   country?: string | null;
   created_at?: string | null;
@@ -238,6 +239,7 @@ export type ListingOut = {
   size: string | null;
   title: string;
   type: string;
+  typed_type?: string | null;
 };
 
 export type ListingPhotoOut = {

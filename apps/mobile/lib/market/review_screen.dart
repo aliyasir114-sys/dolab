@@ -112,6 +112,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         color: DolabColors.primary,
         onRefresh: _load,
         child: ListView(
+          key: const Key('review-list'),
           padding: const EdgeInsets.all(DolabSpace.m),
           children: [
             Text(s.market('reviewIntro'), style: const TextStyle(color: DolabColors.textSecondary)),
@@ -167,6 +168,15 @@ class _ReviewScreenState extends State<ReviewScreen> {
               ),
             ],
           ),
+          if (reviewFlag(listing, s) case final flag?) ...[
+            const SizedBox(height: DolabSpace.s),
+            Container(
+              key: Key('review-${listing.id}-flag'),
+              padding: const EdgeInsets.all(DolabSpace.s),
+              decoration: BoxDecoration(border: Border.all(color: DolabColors.textMain)),
+              child: Text(flag, style: const TextStyle(fontWeight: FontWeight.w600)),
+            ),
+          ],
           if (listing.description != null) ...[
             const SizedBox(height: DolabSpace.s),
             Text(listing.description!),

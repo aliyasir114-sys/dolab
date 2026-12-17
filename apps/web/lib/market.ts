@@ -14,7 +14,12 @@ export function canSell(status: string): boolean {
   return (SELLABLE as readonly string[]).includes(status);
 }
 
+/** The type of a listing whose item's type is not on the quick-pick list (phase 4g). */
+export const OTHER_TYPE = "other";
+const OTHER_NAME: Record<AppLocale, string> = { ar: "أخرى", en: "Other" };
+
 export function typeLabel(key: string, locale: AppLocale): string {
+  if (key === OTHER_TYPE) return OTHER_NAME[locale];
   const type = ITEM_TYPES.find((t) => t.key === key);
   return type ? typeName(type, locale) : key;
 }

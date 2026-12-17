@@ -477,8 +477,8 @@ class MarketStatusOut(BaseModel):
 
 class ListingOut(BaseModel):
     """A listing. Others see only published (or reserved) listings, without anything about the seller but
-    mine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason
-    are filled; a reviewer sees them too."""
+    mine=false. On the seller's own listings (mine=true) item_id, review_status, reject_reason,
+    auto_flagged and typed_type are filled; a reviewer sees them too."""
 
     id: str
     title: str
@@ -506,6 +506,11 @@ class ListingOut(BaseModel):
     review_status: ReviewStatus | None = None
     reject_reason: str | None = None
     created_at: datetime | None = None
+    # Phase 4g: the automatic check could not vouch for the item (its type is not on the
+    # quick-pick list), so a reviewer checks it with this flag; typed_type is the type its seller
+    # typed. Filled with the seller's own fields.
+    auto_flagged: bool = False
+    typed_type: str | None = None
 
 
 class ReviewIn(BaseModel):

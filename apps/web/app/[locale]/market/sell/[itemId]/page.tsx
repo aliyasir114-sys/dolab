@@ -81,13 +81,9 @@ export default function SellPage() {
     if (Object.keys(shown).length) return;
     setBusy(true);
     try {
+      // The automatic check never rejects (phase 4g): every listing waits for a reviewer.
       const listing = await createListing(api, listingInput(itemId, form));
-      if (listing.review_status === "rejected") {
-        setError(listing.reject_reason?.includes("quick-pick") ? t.market.notClothing
-          : fill(t.market.rejectedNow, { reason: listing.reject_reason ?? "" }));
-      } else {
-        router.push(`/${locale}/market/${encodeURIComponent(listing.id)}`);
-      }
+      router.push(`/${locale}/market/${encodeURIComponent(listing.id)}`);
     } catch (e) {
       fail(e);
     } finally {

@@ -111,7 +111,11 @@ Future<MarketStatusOut> marketStatus(ApiClient api) async {
 }
 
 /// The type's name in the screen's language, or its key when this version does not know it.
+/// The type of a listing whose item's type is not on the quick-pick list (phase 4g).
+const otherType = 'other';
+
 String typeLabel(String key, Strings s) {
+  if (key == otherType) return s.market('otherType');
   for (final type in itemTypes) {
     if (type.key == key) return typeName(type, arabic: s.isArabic);
   }
@@ -183,12 +187,23 @@ Map<String, dynamic> listingBody(String itemId, ListingForm form) {
   ).toJson();
 }
 
-/// Why a listing was rejected, for its seller. The automatic check's reason about the quick list
-/// becomes a sentence in the screen's language; a reviewer's reason is shown as written.
+/// Why a listing was rejected, for its seller. The automatic check's reason about the quick list,
+/// on listings it rejected before phase 4g, becomes a sentence in the screen's language; a
+/// reviewer's reason is shown as written.
 String rejectText(String? reason, Strings s) {
   if (reason == null || reason.isEmpty) return '';
   if (reason.contains('quick-pick')) return s.market('notClothing');
   return reason;
+}
+
+/// What the reviewer is told about a listing the automatic check could not vouch for (phase 4g),
+/// or null for one it passed.
+String? reviewFlag(ListingOut listing, Strings s) {
+  if (listing.autoFlagged != true) return null;
+  final typed = listing.typedType;
+  return typed == null || typed.isEmpty
+      ? s.market('reviewFlagNoType')
+      : s.market('reviewFlag').replaceAll('{type}', typed);
 }
 
 /// The colour's name, from the palette keys the server uses.

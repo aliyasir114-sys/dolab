@@ -25,9 +25,9 @@ def _escape_like(text: str) -> str:
 
 @router.post("", response_model=ListingOut, status_code=status.HTTP_201_CREATED)
 def create_listing(body: ListingIn, user: CurrentUser, db: Db) -> ListingOut:
-    """List a wardrobe item for sale (M5). The automatic check runs at once (M2): a listing that
-    passes moves its item to for_sale and waits for a reviewer; one that fails is kept as
-    rejected, with the reason, and the item stays as it was. The listing is in the seller's
+    """List a wardrobe item for sale (M5). The automatic check runs at once (M2): every listing
+    moves its item to for_sale and waits for a reviewer. One whose item's type is not on the
+    quick-pick list is not rejected: it waits too, flagged (phase 4g). The listing is in the seller's
     country (phase 4e): 409 country_needed until they have chosen one."""
     country = market.require_country(user)
     item = _own_item(db, user.id, body.item_id, lock=True)
@@ -40,18 +40,18 @@ def create_listing(body: ListingIn, user: CurrentUser, db: Db) -> ListingOut:
     type_key, colour_or_reason = market.auto_check(item)
     db.add(listing)
     db.flush()
+    # Phase 4g: an item the check cannot vouch for goes to a person, flagged, and is never
+    # rejected by the machine (design/Admin.dc.html).
     if type_key is None:
-        listing.type_key = "unknown"
-        listing.review_status = "rejected"
-        listing.reject_reason = colour_or_reason
-        market.record(db, listing, "auto_check", "rejected", reason=colour_or_reason)
+        listing.type_key, listing.colour_key = market.OTHER_TYPE, market.colour_key(item.primary_color)
+        market.record(db, listing, "auto_check", "flagged", reason=colour_or_reason)
     else:
         listing.type_key, listing.colour_key = type_key, colour_or_reason
-        listing.review_status = "auto_checked"
         market.record(db, listing, "auto_check", "passed")
-        set_status(db, item, "for_sale", reason="listing", ref_id=listing.id)
-        item_version.record(db, item, ["status"])
-        item.seq = sync.next_seq(db, user.id)
+    listing.review_status = "auto_checked"
+    set_status(db, item, "for_sale", reason="listing", ref_id=listing.id)
+    item_version.record(db, item, ["status"])
+    item.seq = sync.next_seq(db, user.id)
     db.commit()
     return market.listings_out(db, [listing], user)[0]
 

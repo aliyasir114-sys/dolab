@@ -1306,8 +1306,13 @@
         "type": "object"
       },
       "ListingOut": {
-        "description": "A listing. Others see only published (or reserved) listings, without anything about the seller but\nmine=false. On the seller's own listings (mine=true) item_id, review_status and reject_reason\nare filled; a reviewer sees them too.",
+        "description": "A listing. Others see only published (or reserved) listings, without anything about the seller but\nmine=false. On the seller's own listings (mine=true) item_id, review_status, reject_reason,\nauto_flagged and typed_type are filled; a reviewer sees them too.",
         "properties": {
+          "auto_flagged": {
+            "default": false,
+            "title": "Auto Flagged",
+            "type": "boolean"
+          },
           "colour": {
             "anyOf": [
               {
@@ -1486,6 +1491,17 @@
           "type": {
             "title": "Type",
             "type": "string"
+          },
+          "typed_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typed Type"
           }
         },
         "required": [
@@ -4917,7 +4933,7 @@
         ]
       },
       "post": {
-        "description": "List a wardrobe item for sale (M5). The automatic check runs at once (M2): a listing that\npasses moves its item to for_sale and waits for a reviewer; one that fails is kept as\nrejected, with the reason, and the item stays as it was. The listing is in the seller's\ncountry (phase 4e): 409 country_needed until they have chosen one.",
+        "description": "List a wardrobe item for sale (M5). The automatic check runs at once (M2): every listing\nmoves its item to for_sale and waits for a reviewer. One whose item's type is not on the\nquick-pick list is not rejected: it waits too, flagged (phase 4g). The listing is in the seller's\ncountry (phase 4e): 409 country_needed until they have chosen one.",
         "operationId": "create_listing_v1_listings_post",
         "requestBody": {
           "content": {
