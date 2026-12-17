@@ -36,6 +36,152 @@ class AccountPatch {
       };
 }
 
+/// The admin panel's counts (X1; phase 4f)
+/// Numbers only: nothing about any one person
+/// The "today" counts are for the admin's own day, in their time zone.
+class AdminOverviewOut {
+  const AdminOverviewOut({
+    required this.approvedToday,
+    required this.donatedItems,
+    required this.donations,
+    required this.items,
+    required this.listings,
+    required this.marketOpen,
+    required this.openReports,
+    required this.orders,
+    required this.rejectedToday,
+    required this.users,
+    required this.usersNew30Days,
+    required this.usersNew7Days,
+  });
+
+  /// JSON `approved_today`.
+  final int approvedToday;
+  /// JSON `donated_items`.
+  final int donatedItems;
+  /// JSON `donations`.
+  final int donations;
+  /// JSON `items`.
+  final int items;
+  /// JSON `listings`.
+  final Map<String, dynamic> listings;
+  /// JSON `market_open`.
+  final bool marketOpen;
+  /// JSON `open_reports`.
+  final int openReports;
+  /// JSON `orders`.
+  final Map<String, dynamic> orders;
+  /// JSON `rejected_today`.
+  final int rejectedToday;
+  /// JSON `users`.
+  final int users;
+  /// JSON `users_new_30_days`.
+  final int usersNew30Days;
+  /// JSON `users_new_7_days`.
+  final int usersNew7Days;
+
+  factory AdminOverviewOut.fromJson(Map<String, dynamic> json) => AdminOverviewOut(
+        approvedToday: (json["approved_today"] as num).toInt(),
+        donatedItems: (json["donated_items"] as num).toInt(),
+        donations: (json["donations"] as num).toInt(),
+        items: (json["items"] as num).toInt(),
+        listings: json["listings"] as Map<String, dynamic>,
+        marketOpen: json["market_open"] as bool,
+        openReports: (json["open_reports"] as num).toInt(),
+        orders: json["orders"] as Map<String, dynamic>,
+        rejectedToday: (json["rejected_today"] as num).toInt(),
+        users: (json["users"] as num).toInt(),
+        usersNew30Days: (json["users_new_30_days"] as num).toInt(),
+        usersNew7Days: (json["users_new_7_days"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "approved_today": approvedToday,
+        "donated_items": donatedItems,
+        "donations": donations,
+        "items": items,
+        "listings": listings,
+        "market_open": marketOpen,
+        "open_reports": openReports,
+        "orders": orders,
+        "rejected_today": rejectedToday,
+        "users": users,
+        "users_new_30_days": usersNew30Days,
+        "users_new_7_days": usersNew7Days,
+      };
+}
+
+/// Whether this account sees the admin panel (DOLAB_ADMINS; phase 4f).
+class AdminStatusOut {
+  const AdminStatusOut({
+    required this.admin,
+  });
+
+  /// JSON `admin`.
+  final bool admin;
+
+  factory AdminStatusOut.fromJson(Map<String, dynamic> json) => AdminStatusOut(
+        admin: json["admin"] as bool,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "admin": admin,
+      };
+}
+
+/// One account in the admin panel's list: who it is and how much it holds, never what (no item, photo, message or order).
+class AdminUserOut {
+  const AdminUserOut({
+    this.country,
+    required this.createdAt,
+    required this.email,
+    required this.id,
+    required this.items,
+    required this.listings,
+    required this.locale,
+    required this.openReports,
+  });
+
+  /// JSON `country`.
+  final String? country;
+  /// JSON `created_at`.
+  final DateTime createdAt;
+  /// JSON `email`.
+  final String email;
+  /// JSON `id`.
+  final String id;
+  /// JSON `items`.
+  final int items;
+  /// JSON `listings`.
+  final int listings;
+  /// JSON `locale`.
+  final String locale;
+  /// JSON `open_reports`.
+  final int openReports;
+
+  factory AdminUserOut.fromJson(Map<String, dynamic> json) => AdminUserOut(
+        country: json["country"] == null ? null : json["country"] as String,
+        createdAt: DateTime.parse(json["created_at"] as String),
+        email: json["email"] as String,
+        id: json["id"] as String,
+        items: (json["items"] as num).toInt(),
+        listings: (json["listings"] as num).toInt(),
+        locale: json["locale"] as String,
+        openReports: (json["open_reports"] as num).toInt(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (country != null) "country": country!,
+        "created_at": createdAt.toIso8601String(),
+        "email": email,
+        "id": id,
+        "items": items,
+        "listings": listings,
+        "locale": locale,
+        "open_reports": openReports,
+      };
+}
+
 class Body_analyze_photo_v1_photos_analyze_post {
   const Body_analyze_photo_v1_photos_analyze_post({
     required this.file,

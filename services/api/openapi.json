@@ -58,6 +58,151 @@
         "title": "AccountPatch",
         "type": "object"
       },
+      "AdminOverviewOut": {
+        "description": "The admin panel's counts (X1; phase 4f). Numbers only: nothing about any one person.\nThe \"today\" counts are for the admin's own day, in their time zone.",
+        "properties": {
+          "approved_today": {
+            "title": "Approved Today",
+            "type": "integer"
+          },
+          "donated_items": {
+            "title": "Donated Items",
+            "type": "integer"
+          },
+          "donations": {
+            "title": "Donations",
+            "type": "integer"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "listings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Listings",
+            "type": "object"
+          },
+          "market_open": {
+            "title": "Market Open",
+            "type": "boolean"
+          },
+          "open_reports": {
+            "title": "Open Reports",
+            "type": "integer"
+          },
+          "orders": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Orders",
+            "type": "object"
+          },
+          "rejected_today": {
+            "title": "Rejected Today",
+            "type": "integer"
+          },
+          "users": {
+            "title": "Users",
+            "type": "integer"
+          },
+          "users_new_30_days": {
+            "title": "Users New 30 Days",
+            "type": "integer"
+          },
+          "users_new_7_days": {
+            "title": "Users New 7 Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "market_open",
+          "users",
+          "users_new_7_days",
+          "users_new_30_days",
+          "items",
+          "listings",
+          "approved_today",
+          "rejected_today",
+          "open_reports",
+          "orders",
+          "donations",
+          "donated_items"
+        ],
+        "title": "AdminOverviewOut",
+        "type": "object"
+      },
+      "AdminStatusOut": {
+        "description": "Whether this account sees the admin panel (DOLAB_ADMINS; phase 4f).",
+        "properties": {
+          "admin": {
+            "title": "Admin",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "admin"
+        ],
+        "title": "AdminStatusOut",
+        "type": "object"
+      },
+      "AdminUserOut": {
+        "description": "One account in the admin panel's list: who it is and how much it holds, never what (no\nitem, photo, message or order).",
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "listings": {
+            "title": "Listings",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "open_reports": {
+            "title": "Open Reports",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "created_at",
+          "locale",
+          "items",
+          "listings",
+          "open_reports"
+        ],
+        "title": "AdminUserOut",
+        "type": "object"
+      },
       "Body_analyze_photo_v1_photos_analyze_post": {
         "properties": {
           "file": {
@@ -2991,6 +3136,58 @@
         ]
       }
     },
+    "/v1/admin": {
+      "get": {
+        "operationId": "admin_status_v1_admin_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Status",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/overview": {
+      "get": {
+        "operationId": "overview_v1_admin_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Overview",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/reports": {
       "get": {
         "description": "Open reports, oldest first, each with its listing in full.",
@@ -3166,6 +3363,89 @@
         "summary": "Review",
         "tags": [
           "market"
+        ]
+      }
+    },
+    "/v1/admin/users": {
+      "get": {
+        "description": "Accounts, newest first, PAGE at a time; q keeps those whose email address contains it.\nX-Total-Count gives how many match.",
+        "operationId": "users_v1_admin_users_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 254,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminUserOut"
+                  },
+                  "title": "Response Users V1 Admin Users Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Users",
+        "tags": [
+          "admin"
         ]
       }
     },

@@ -60,7 +60,13 @@ def require_same_country(user: User, listing: Listing) -> None:
 
 
 def is_reviewer(user: User) -> bool:
-    return user.email.strip().lower() in config.settings.market_reviewers
+    """In DOLAB_MARKET_REVIEWERS, or an admin (DOLAB_ADMINS): an admin reviews the market too."""
+    email = user.email.strip().lower()
+    return email in config.settings.market_reviewers or email in config.settings.admins
+
+
+def is_admin(user: User) -> bool:
+    return user.email.strip().lower() in config.settings.admins
 
 
 def record(db: Session, listing: Listing, step: str, result: str, *, reason: str | None = None,

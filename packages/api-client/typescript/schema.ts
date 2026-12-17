@@ -8,6 +8,39 @@ export type AccountPatch = {
   unworn_days?: number | null;
 };
 
+/** The admin panel's counts (X1; phase 4f). Numbers only: nothing about any one person. The "today" counts are for the admin's own day, in their time zone. */
+export type AdminOverviewOut = {
+  approved_today: number;
+  donated_items: number;
+  donations: number;
+  items: number;
+  listings: Record<string, number>;
+  market_open: boolean;
+  open_reports: number;
+  orders: Record<string, number>;
+  rejected_today: number;
+  users: number;
+  users_new_30_days: number;
+  users_new_7_days: number;
+};
+
+/** Whether this account sees the admin panel (DOLAB_ADMINS; phase 4f). */
+export type AdminStatusOut = {
+  admin: boolean;
+};
+
+/** One account in the admin panel's list: who it is and how much it holds, never what (no item, photo, message or order). */
+export type AdminUserOut = {
+  country?: string | null;
+  created_at: string;
+  email: string;
+  id: string;
+  items: number;
+  listings: number;
+  locale: string;
+  open_reports: number;
+};
+
 export type Body_analyze_photo_v1_photos_analyze_post = {
   file: string;
 };
@@ -514,6 +547,12 @@ export type Paths = {
   "/health": {
     get: { answer: Record<string, string | number> };
   };
+  "/v1/admin": {
+    get: { answer: AdminStatusOut };
+  };
+  "/v1/admin/overview": {
+    get: { answer: AdminOverviewOut };
+  };
   "/v1/admin/reports": {
     get: { answer: ReportReviewOut[] };
   };
@@ -525,6 +564,9 @@ export type Paths = {
   };
   "/v1/admin/reviews/{listing_id}": {
     post: { body: ReviewIn; answer: ListingOut };
+  };
+  "/v1/admin/users": {
+    get: { query: { q?: string | null; offset?: number; limit?: number }; answer: AdminUserOut[] };
   };
   "/v1/auth/login": {
     post: { body: LoginIn; answer: TokenOut };
