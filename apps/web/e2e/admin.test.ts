@@ -5,7 +5,7 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright";
-import { ar, en } from "../lib/i18n/messages.ts";
+import { ar, en, fill } from "../lib/i18n/messages.ts";
 
 const WEB = process.env.WEB_URL ?? "http://localhost:3000";
 const SHOTS = process.env.SHOTS_DIR ?? "e2e/shots";
@@ -109,9 +109,11 @@ test("an admin sees the counts and the list of accounts, and searches it", async
   await admin.locator(".admin-user-email", { hasText: ADMIN }).waitFor();
   await admin.fill("#admin-search", SOMEONE.toUpperCase());
   await admin.getByRole("button", { name: ar.admin.searchButton }).click();
+  // The list is replaced once the search answers: one account, the other one.
+  await admin.getByText(fill(ar.admin.shown, { from: 1, to: 1, total: 1 })).waitFor();
   const rows = admin.locator(".admin-user");
-  await rows.filter({ hasText: SOMEONE }).waitFor();
   assert.equal(await rows.count(), 1);
+  await rows.filter({ hasText: SOMEONE }).waitFor();
   await admin.screenshot({ path: `${SHOTS}/admin-users-ar.png`, fullPage: true });
   await admin.fill("#admin-search", "nobody-has-this-address");
   await admin.getByRole("button", { name: ar.admin.searchButton }).click();
