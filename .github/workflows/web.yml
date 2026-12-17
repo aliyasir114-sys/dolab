@@ -63,6 +63,9 @@ jobs:
           # The market is open here, with one reviewer (phase 4; e2e/market.test.ts).
           DOLAB_MARKET_OPEN: "1"
           DOLAB_MARKET_REVIEWERS: e2e-market-reviewer@example.com
+          # Two admins, one for each file that opens the admin panel (phase 4f; e2e/admin.test.ts,
+          # e2e/typography.test.ts).
+          DOLAB_ADMINS: e2e-admin@example.com,e2e-type-admin@example.com
         run: |
           pip install -r requirements.txt -c constraints.txt
           nohup uvicorn app.main:app --port 8000 > /tmp/api.log 2>&1 &
