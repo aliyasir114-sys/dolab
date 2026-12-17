@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../../../components/app-context.tsx";
@@ -7,6 +8,7 @@ import { ConfirmDialog } from "../../../components/dialog.tsx";
 import { Shell, rememberCountry, useMarketOpen } from "../../../components/shell.tsx";
 import { ChoiceChips, Field, FormError, FormStatus, SelectField, generalError, showErrors } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
+import { isAdmin } from "../../../lib/api/admin.ts";
 import { getProfile, PROFILE_DELETION_PENDING, PROFILE_VERSION_CONFLICT, saveProfile, updateAccount } from "../../../lib/api/account.ts";
 import { me } from "../../../lib/api/auth.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
@@ -57,6 +59,16 @@ export default function ProfilePage() {
   const router = useRouter();
   const ready = useRequireSession();
   const lifecycle = useMemo(() => serverLifecycle(api), [api]);
+  // Whether this account sees the admin panel (phase 4f): a link to it, for admins only.
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    let live = true;
+    isAdmin(api).then((answer) => live && setAdmin(answer), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [ready, api]);
 
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState("");
@@ -250,6 +262,16 @@ export default function ProfilePage() {
           <h1 className="page-title">{t.profile.title}</h1>
           <p className="muted">{t.profile.intro}</p>
         </div>
+
+        {admin ? (
+          <section className="card profile-section" aria-labelledby="admin-title">
+            <h2 id="admin-title" className="section-title">{t.admin.link}</h2>
+            <p className="form-hint">{t.admin.linkHint}</p>
+            <div className="form-actions">
+              <Link className="btn btn-secondary" href={`/${locale}/admin`}>{t.admin.link}</Link>
+            </div>
+          </section>
+        ) : null}
 
         <section className="card profile-section" aria-labelledby="measures-title">
           <h2 id="measures-title" className="section-title">{t.profile.measurements}</h2>

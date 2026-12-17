@@ -219,6 +219,22 @@ select.input-field {
 
 @media (max-width: 860px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* The admin panel (phase 4f, design/Admin.dc.html): sections as links, counts as label and value. */
+.admin-nav { display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-l); border-block-end: 1px solid var(--color-disabled); padding-block-end: var(--space-s); }
+.admin-nav a { color: var(--color-text-sec); font-weight: 600; text-decoration: none; padding-block: var(--space-xs); }
+.admin-nav a[aria-current="page"] { color: var(--color-primary); text-decoration: underline; text-underline-offset: 6px; }
+.admin-counts { display: flex; flex-direction: column; gap: var(--space-s); }
+.admin-counts-title { margin: 0; font-size: 16px; font-weight: 700; }
+.admin-count-list { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-s) var(--space-l); }
+.admin-count-list div { display: flex; justify-content: space-between; gap: var(--space-m); border-block-end: 1px solid var(--color-disabled); padding-block: var(--space-xs); }
+.admin-count-list dt { color: var(--color-text-sec); overflow-wrap: anywhere; }
+.admin-count-list dd { margin: 0; font-weight: 700; }
+.admin-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-m); max-width: 560px; }
+.admin-search .form-group { flex: 1 1 240px; }
+.admin-users { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-m); }
+.admin-user { gap: var(--space-s); }
+.admin-user-email { margin: 0; font-weight: 700; overflow-wrap: anywhere; text-align: start; }
+
 /* The stylist (phase 3, part 3b): one card per outfit, its pieces side by side, then why. */
 .stylist { display: flex; flex-direction: column; gap: var(--space-l); max-width: 960px; }
 .outfit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-l); }

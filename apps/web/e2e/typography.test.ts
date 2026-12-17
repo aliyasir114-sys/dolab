@@ -27,6 +27,7 @@ import { measureOptions, measureText, removeOptionProbes, type TextFinding } fro
 const WEB = process.env.WEB_URL ?? "http://localhost:3000";
 const SHOTS = process.env.SHOTS_DIR ?? "e2e/shots";
 const EMAIL = `e2e-type-${Date.now()}@example.com`;
+const ADMIN_EMAIL = "e2e-type-admin@example.com";
 const PASSWORD = "a-long-test-password";
 const WIDTHS = [320, 640, 1280];
 const MAX_CHARS = 80;
@@ -510,6 +511,27 @@ test("signed-in screens, both languages", async () => {
     await page.getByRole("dialog", { name: t.profile.deleteAccountTitle }).waitFor();
     await check("profile, delete account dialog", locale);
     await page.keyboard.press("Escape");
+  }
+});
+
+// Phase 4f: the admin panel, with an account in the server's DOLAB_ADMINS (.github/workflows/web.yml).
+test("admin screens, both languages", async () => {
+  await open("/ar/wardrobe", ar.wardrobe.title);
+  await page.getByRole("navigation", { name: ar.nav.main }).getByRole("button", { name: ar.nav.signOut }).click();
+  await page.waitForURL(/\/ar\/sign-in$/);
+  await open("/ar/sign-up", ar.auth.signUpTitle);
+  await page.fill("#email", ADMIN_EMAIL);
+  await page.fill("#password", PASSWORD);
+  await page.click("button[type=submit]");
+  await page.getByText(ar.wardrobe.empty).waitFor();
+  for (const locale of ["ar", "en"] as const) {
+    const t = M[locale];
+    await open(`/${locale}/admin`, t.admin.title);
+    await page.locator(".stat-card").first().waitFor();
+    await check("admin", locale);
+    await open(`/${locale}/admin/users`, t.admin.users);
+    await page.locator(".admin-user").first().waitFor();
+    await check("admin, users", locale);
   }
 });
 
