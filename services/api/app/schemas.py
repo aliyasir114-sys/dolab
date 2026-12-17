@@ -695,3 +695,40 @@ class ReportDecisionIn(BaseModel):
 
 
 OrderOut.model_rebuild()
+
+
+class AdminStatusOut(BaseModel):
+    """Whether this account sees the admin panel (DOLAB_ADMINS; phase 4f)."""
+    admin: bool
+
+
+class AdminOverviewOut(BaseModel):
+    """The admin panel's counts (X1; phase 4f). Numbers only: nothing about any one person.
+    The "today" counts are for the admin's own day, in their time zone."""
+    market_open: bool
+    users: int
+    users_new_7_days: int
+    users_new_30_days: int
+    items: int
+    # Listings by review status (uploaded ... removed); a status with none is left out.
+    listings: dict[str, int]
+    approved_today: int
+    rejected_today: int
+    open_reports: int
+    # Orders by status (requested, accepted, completed, declined, cancelled).
+    orders: dict[str, int]
+    donations: int
+    donated_items: int
+
+
+class AdminUserOut(BaseModel):
+    """One account in the admin panel's list: who it is and how much it holds, never what (no
+    item, photo, message or order)."""
+    id: str
+    email: str
+    created_at: datetime
+    country: str | None = None
+    locale: str
+    items: int
+    listings: int
+    open_reports: int

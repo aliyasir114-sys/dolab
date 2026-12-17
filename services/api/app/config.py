@@ -74,6 +74,10 @@ class Settings:
     # from DOLAB_MARKET_REVIEWERS; with none, nothing can be reviewed, so nothing is published.
     market_open: bool = False
     market_reviewers: tuple[str, ...] = ()
+    # The admin panel (phase 4f, X1; notice #176): the accounts with these email addresses (lower
+    # case), from DOLAB_ADMINS, see the counts and the list of accounts. An admin reviews the
+    # market too. With none, nobody does.
+    admins: tuple[str, ...] = ()
 
 
 def load_settings() -> Settings:
@@ -125,9 +129,14 @@ def load_settings() -> Settings:
         web_url=_web_url(os.getenv("DOLAB_WEB_URL", ""), environment),
         **_smtp_settings(environment),
         market_open=_flag("DOLAB_MARKET_OPEN"),
-        market_reviewers=tuple(sorted({email.strip().lower() for email in
-                                       os.getenv("DOLAB_MARKET_REVIEWERS", "").split(",") if email.strip()})),
+        market_reviewers=_emails("DOLAB_MARKET_REVIEWERS"),
+        admins=_emails("DOLAB_ADMINS"),
     )
+
+
+def _emails(name: str) -> tuple[str, ...]:
+    """A comma-separated list of email addresses, trimmed, in lower case, sorted, without repeats."""
+    return tuple(sorted({email.strip().lower() for email in os.getenv(name, "").split(",") if email.strip()}))
 
 
 def _flag(name: str) -> bool:

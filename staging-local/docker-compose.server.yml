@@ -35,6 +35,9 @@ services:
       # its listings and reports (docs/ops/trial-server.md, "the market"; notice #173).
       DOLAB_MARKET_OPEN: ${TRIAL_MARKET_OPEN:-0}
       DOLAB_MARKET_REVIEWERS: ${TRIAL_MARKET_REVIEWERS:-}
+      # The emails of the accounts that see the admin panel; none by default
+      # (docs/ops/trial-server.md, "the admin panel"; notice #176).
+      DOLAB_ADMINS: ${TRIAL_ADMINS:-}
 
   web:
     build:
