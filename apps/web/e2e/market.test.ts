@@ -281,3 +281,47 @@ test("write to the seller, report, order, complete and rate", async () => {
 
   assert.deepEqual(problems, []);
 });
+
+// Part 4g: an item whose type is typed by hand, not picked from the quick list, is not rejected
+// by the machine. Its seller is told a person will check it; the reviewer sees it marked, with
+// the typed type, and rejects it with a reason the seller then sees.
+test("an item the automatic check cannot vouch for goes to the reviewer, marked", async () => {
+  const flaggedTitle = `ساعة حائط ${Date.now()}`;
+  const typed = `ديكور ${Date.now()}`;
+  const { page: seller } = await newPage();
+  await signUpOrIn(seller, `e2e-market-flag-${Date.now()}@example.com`);
+  await seller.goto(`${WEB}/ar/wardrobe/new`);
+  await seller.getByRole("heading", { level: 1, name: ar.item.addTitle }).waitFor();
+  await seller.fill("#name", flaggedTitle);
+  await seller.fill("#category", typed);
+  await seller.click("button[type=submit]");
+  await seller.waitForURL(/\/ar\/wardrobe$/);
+  await seller.locator("a.item-link", { hasText: flaggedTitle }).click();
+  await seller.getByRole("heading", { level: 1, name: flaggedTitle }).waitFor();
+  await seller.getByRole("link", { name: ar.market.sell }).click();
+  await seller.getByRole("heading", { level: 1, name: ar.market.sellTitle }).waitFor();
+  await seller.fill("#title", flaggedTitle);
+  await seller.fill("#price", "200");
+  await seller.fill("#currency", "ssp");
+  await seller.getByRole("button", { name: ar.market.send }).click();
+  await seller.getByRole("heading", { level: 1, name: flaggedTitle }).waitFor();
+  await seller.getByText(ar.market.steps.auto_checked).waitFor();
+  await seller.getByText(ar.market.flaggedForSeller).waitFor();
+
+  const { page: reviewer } = await newPage();
+  await signUpOrIn(reviewer, REVIEWER);
+  await reviewer.goto(`${WEB}/ar/market/review`);
+  await reviewer.getByRole("heading", { level: 1, name: ar.market.review }).waitFor();
+  const row = reviewer.locator(".review-row", { hasText: flaggedTitle });
+  await row.getByText(fill(ar.market.reviewFlag, { type: typed })).waitFor();
+  await reviewer.screenshot({ path: `${SHOTS}/market-review-flagged-ar.png`, fullPage: true });
+  await row.getByLabel(ar.market.rejectReason).fill("ليست ملابس");
+  await row.getByRole("button", { name: ar.market.reject }).click();
+  await reviewer.getByRole("status").getByText(ar.market.rejected).waitFor();
+
+  await seller.reload();
+  await seller.getByText(ar.market.steps.rejected).waitFor();
+  await seller.getByText(fill(ar.market.reason, { reason: "ليست ملابس" })).waitFor();
+  assert.equal(await seller.getByText(ar.market.flaggedForSeller).count(), 0);
+  assert.deepEqual(problems, []);
+});

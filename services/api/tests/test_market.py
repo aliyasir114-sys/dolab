@@ -116,15 +116,37 @@ def test_a_listing_goes_through_every_step_and_is_then_seen_by_others(client, si
                                     ("seller_confirm", "confirmed")])
 
 
-def test_only_clothing_passes_the_automatic_check(client, signup, market_open):
-    seller = signup()
+def test_an_item_the_automatic_check_cannot_vouch_for_goes_to_a_reviewer(client, signup, market_open):
+    """Phase 4g: never rejected by the machine. It waits for a person, flagged, with the type its
+    seller typed; only the reviewer rejects, with a reason the seller sees."""
+    seller, reviewer, buyer = signup("seller@example.com"), signup(REVIEWER), signup("buyer@example.com")
     item_id = add_item(client, seller, name="Laptop", category="Electronics", colour=None)
     listing = list_item(client, seller, item_id)
-    assert listing["review_status"] == "rejected" and "quick-pick" in listing["reject_reason"]
+    assert listing["review_status"] == "auto_checked" and listing["reject_reason"] is None
+    assert listing["auto_flagged"] is True and listing["typed_type"] == "Electronics" and listing["type"] == "other"
+    assert item_status(client, seller, item_id) == "for_sale"
+    waiting = client.get("/admin/reviews", headers=reviewer).json()
+    assert [(row["id"], row["auto_flagged"], row["typed_type"]) for row in waiting] == [
+        (listing["id"], True, "Electronics")]
+    with SessionLocal() as db:
+        step = db.query(ListingReview).filter_by(listing_id=listing["id"]).one()
+    assert (step.step, step.result) == ("auto_check", "flagged") and "quick-pick" in step.reason
+    answer = client.post(f"/admin/reviews/{listing['id']}", json={"result": "reject", "reason": "Not clothing"},
+                         headers=reviewer).json()
+    assert answer["review_status"] == "rejected" and answer["reject_reason"] == "Not clothing"
     assert item_status(client, seller, item_id) == "available"
-    # Once its type is picked from the list, the same item can be listed.
-    assert patch_item(client, item_id, {"category": "Shirt"}, seller).status_code == 200
-    assert list_item(client, seller, item_id)["review_status"] == "auto_checked"
+
+    # A flagged item that is clothing after all is approved and published like any other; others
+    # never see the flag or the typed type.
+    other = add_item(client, seller, name="Sudanese thobe", category="ثوب سوداني")
+    published = publish(client, seller, reviewer, list_item(client, seller, other)["id"])
+    assert published["type"] == "other"
+    seen = client.get(f"/listings/{published['id']}", headers=buyer).json()
+    assert seen["auto_flagged"] is False and seen["typed_type"] is None
+
+    # An item whose type is on the list passes unflagged.
+    shirt = list_item(client, seller, add_item(client, seller, name="Shirt", category="Shirt"))
+    assert shirt["auto_flagged"] is False and shirt["typed_type"] is None and shirt["type"] == "shirt"
 
 
 def test_a_rejected_or_withdrawn_listing_gives_its_item_back(client, signup, market_open):

@@ -73,18 +73,13 @@ class _SellScreenState extends State<SellScreen> {
     ListingOut? listing;
     try {
       final answer = await _api.send('POST', '/v1/listings', json: listingBody(widget.item.id, form));
+      // The automatic check never rejects (phase 4g): every listing waits for a reviewer, and
+      // its item is for sale now. Bring the device's copy up to date.
       listing = ListingOut.fromJson(answer! as Map<String, dynamic>);
-      if (listing.reviewStatus == 'rejected') {
-        final reason = rejectText(listing.rejectReason, s);
-        message = listing.rejectReason?.contains('quick-pick') == true ? reason : s.marketRejectedNow(reason);
-        listing = null;
-      } else {
-        // The item is for sale now: bring the device's copy up to date.
-        try {
-          await widget.services.syncer.pull();
-        } on ApiError {
-          // The wardrobe catches up at its next sync.
-        }
+      try {
+        await widget.services.syncer.pull();
+      } on ApiError {
+        // The wardrobe catches up at its next sync.
       }
     } on ApiError catch (error) {
       if (error.code == countryNeeded) {

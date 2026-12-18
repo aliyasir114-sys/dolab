@@ -160,6 +160,9 @@ export default function ListingPage() {
                     <strong>{stepText(t, listing.review_status)}</strong>
                   </p>
                   {listing.reject_reason ? <p>{fill(t.market.reason, { reason: listing.reject_reason })}</p> : null}
+                  {listing.auto_flagged && listing.review_status === "auto_checked" ? (
+                    <p className="muted listing-flag">{t.market.flaggedForSeller}</p>
+                  ) : null}
                   <div className="outfit-actions">
                     {listing.review_status === "content_reviewed" ? (
                       <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void confirm()}>

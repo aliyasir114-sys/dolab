@@ -978,9 +978,10 @@ class ListingIn {
 
 /// A listing
 /// Others see only published (or reserved) listings, without anything about the seller but mine=false
-/// On the seller's own listings (mine=true) item_id, review_status and reject_reason are filled; a reviewer sees them too.
+/// On the seller's own listings (mine=true) item_id, review_status, reject_reason, auto_flagged and typed_type are filled; a reviewer sees them too.
 class ListingOut {
   const ListingOut({
+    this.autoFlagged,
     required this.colour,
     this.country,
     this.createdAt,
@@ -1002,8 +1003,11 @@ class ListingOut {
     required this.size,
     required this.title,
     required this.type,
+    this.typedType,
   });
 
+  /// JSON `auto_flagged`.
+  final bool? autoFlagged;
   /// JSON `colour`.
   final String? colour;
   /// JSON `country`.
@@ -1046,8 +1050,11 @@ class ListingOut {
   final String title;
   /// JSON `type`.
   final String type;
+  /// JSON `typed_type`.
+  final String? typedType;
 
   factory ListingOut.fromJson(Map<String, dynamic> json) => ListingOut(
+        autoFlagged: json["auto_flagged"] == null ? null : json["auto_flagged"] as bool,
         colour: json["colour"] == null ? null : json["colour"] as String,
         country: json["country"] == null ? null : json["country"] as String,
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"] as String),
@@ -1069,9 +1076,11 @@ class ListingOut {
         size: json["size"] == null ? null : json["size"] as String,
         title: json["title"] as String,
         type: json["type"] as String,
+        typedType: json["typed_type"] == null ? null : json["typed_type"] as String,
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
+        if (autoFlagged != null) "auto_flagged": autoFlagged!,
         if (colour != null) "colour": colour!,
         if (country != null) "country": country!,
         if (createdAt != null) "created_at": createdAt!.toIso8601String(),
@@ -1093,6 +1102,7 @@ class ListingOut {
         if (size != null) "size": size!,
         "title": title,
         "type": type,
+        if (typedType != null) "typed_type": typedType!,
       };
 }
 

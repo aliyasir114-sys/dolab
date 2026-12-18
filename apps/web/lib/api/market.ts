@@ -30,7 +30,7 @@ export type Listing = {
   currency: string;
   size: string | null;
   kind: ListingKind;
-  /** A quick-pick type key (lib/item-types.ts). */
+  /** A quick-pick type key (lib/item-types.ts), or OTHER_TYPE (lib/market.ts). */
   type: string;
   /** A palette key (lib/stylist.ts PALETTE_NAMES), or null. */
   colour: string | null;
@@ -49,6 +49,10 @@ export type Listing = {
   review_status?: ReviewStatus | null;
   reject_reason?: string | null;
   created_at?: string | null;
+  /** Phase 4g: the automatic check could not vouch for the item, so the reviewer checks it with
+   * this flag; typed_type is the type its seller typed. Filled with the seller's own fields. */
+  auto_flagged?: boolean;
+  typed_type?: string | null;
 };
 
 export type ListingInput = {

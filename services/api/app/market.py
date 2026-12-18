@@ -3,8 +3,9 @@ the automatic check (M2) and how a listing is shown.
 
 The cycle: uploaded -> auto_checked -> content_reviewed -> seller_confirmed -> published. The
 automatic check runs at once when a listing is made; a reviewer checks the content; the seller
-confirms the listing as reviewed, which publishes it. A listing may be rejected at the first two
-checks, and withdrawn by its seller at any step before it ends. Every step is one
+confirms the listing as reviewed, which publishes it. The automatic check never rejects (phase
+4g): a listing it cannot vouch for waits for the reviewer like any other, flagged, with type
+OTHER_TYPE. A reviewer may reject a listing with a reason, and its seller may withdraw it by its seller at any step before it ends. Every step is one
 listing_reviews row. A rejected or withdrawn listing gives its item back to the wardrobe as
 available (PRD 6).
 """
@@ -31,6 +32,9 @@ ENDED = ("rejected", "withdrawn", "sold", "removed")
 VISIBLE = ("published", "reserved")
 
 NOT_CLOTHING = "the item's type is not on the quick-pick list, so it cannot be checked as clothing; pick a type"
+# The type of a listing whose item's type is not on the quick-pick list (phase 4g). Not a key of
+# app/item_types.py: the apps show it as "Other".
+OTHER_TYPE = "other"
 
 
 def is_open() -> bool:
@@ -142,6 +146,11 @@ def listings_out(db: Session, listings: list[Listing], viewer: User, *, full: bo
     listing_ids = [listing.id for listing in listings]
     reported = set(db.scalars(select(ListingReport.listing_id).where(
         ListingReport.reporter_id == viewer.id, ListingReport.listing_id.in_(listing_ids)))) if listing_ids else set()
+    # Phase 4g: the type its seller typed, for a listing the automatic check flagged, shown to
+    # the seller and the reviewer.
+    flagged = [listing.item_id for listing in listings
+               if listing.type_key == OTHER_TYPE and listing.item_id and (full or listing.seller_id == viewer.id)]
+    typed = dict(db.execute(select(Item.id, Item.category).where(Item.id.in_(flagged))).all()) if flagged else {}
     result = []
     for listing in listings:
         mine = listing.seller_id == viewer.id
@@ -159,5 +168,7 @@ def listings_out(db: Session, listings: list[Listing], viewer: User, *, full: bo
             out.review_status = listing.review_status
             out.reject_reason = listing.reject_reason
             out.created_at = listing.created_at
+            out.auto_flagged = listing.type_key == OTHER_TYPE
+            out.typed_type = typed.get(listing.item_id or "")
         result.append(out)
     return result
