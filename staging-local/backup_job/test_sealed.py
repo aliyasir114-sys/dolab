@@ -87,6 +87,11 @@ class SealedTests(unittest.TestCase):
         with self.assertRaises(sealed.SealedError):
             sealed.public_key("elevenchars", SALT)
 
+    def test_the_same_words_typed_on_another_keyboard(self):
+        # "آ" is one character on some keyboards and two (alef, then madda) on others.
+        self.assertEqual(sealed.public_key("\u0622\u0645\u0646 كلمة مرور", SALT),
+                         sealed.public_key("\u0627\u0653\u0645\u0646 كلمة مرور", SALT))
+
     def test_write_after_close(self):
         writer = sealed.Writer(io.BytesIO(), self.public, SALT, CREATED)
         writer.close()

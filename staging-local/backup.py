@@ -45,9 +45,11 @@ EPOCH = datetime(2026, 1, 1, tzinfo=timezone.utc)
 # ------------------------------------------------------------------ helpers
 
 def docker(*args: str, stdin: str | None = None, capture: bool = False, check: bool = True, env: dict | None = None):
-    result = subprocess.run(["docker", *args], input=stdin, text=True, encoding="utf-8", errors="replace",
+    # Without this, docker would read the answers typed ahead for the questions below.
+    source = {"stdin": subprocess.DEVNULL} if stdin is None else {"input": stdin}
+    result = subprocess.run(["docker", *args], **source, text=True, encoding="utf-8", errors="replace",
                             stdout=subprocess.PIPE if capture else None, stderr=subprocess.PIPE if capture else None,
-                            env=dict(os.environ, COMPOSE_IGNORE_ORPHANS="1", **(env or {})), check=False)
+                            env=dict(os.environ, COMPOSE_IGNORE_ORPHANS="1", COMPOSE_PROGRESS="quiet", **(env or {})), check=False)
     if check and result.returncode != 0:
         message = (result.stderr or "").strip() if capture else ""
         sys.exit(message or f"failed: docker {' '.join(args[:6])} ...")
@@ -262,7 +264,7 @@ def switch_to(database: str, restore_point: str, backup_id: str) -> None:
     new_generation(tunnel.read_env(), backup_id)
     kept = data_step("finish", database)
     UNFINISHED.unlink()
-    print(f"the data is back. What was there before is kept for 7 days ({kept}).")
+    print("the data is back." + (f" What was there before is kept for 7 days ({kept})." if kept else ""))
 
 
 def begin(what: str) -> None:
@@ -320,7 +322,8 @@ def _restore(args: argparse.Namespace, path: Path, passphrase: str) -> None:
         live = json.loads(data_step("live"))
         if live["users"] or live["items"]:
             print(f"This computer has a trial now: {live['users']} accounts, {live['items']} items. The backup replaces it;")
-            print("everything added after the backup was made disappears from the site. It is kept for 7 days.")
+            print("what was added after the backup was made disappears from the site. The data that is here now is kept")
+            print("for 7 days, and undo-restore brings it back.")
             if ask("Type RESTORE to go on:") != "RESTORE":
                 sys.exit("nothing was changed")
     except SystemExit:
@@ -399,6 +402,8 @@ def start_with_trial() -> list[str]:
 
 
 def main() -> None:
+    for stream in (sys.stdout, sys.stderr):  # a folder name the Windows console cannot show must not stop us
+        stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     commands = {"setup": cmd_setup, "now": cmd_now, "list": cmd_list, "check": cmd_check, "restore": cmd_restore,

@@ -19,6 +19,7 @@ import base64
 import hashlib
 import json
 import struct
+import unicodedata
 from typing import BinaryIO
 
 from cryptography.exceptions import InvalidTag
@@ -45,7 +46,9 @@ def _b64(data: bytes) -> str:
 
 def _private(passphrase: str, salt: bytes) -> X25519PrivateKey:
     # About 128 MB and a fraction of a second: slow for whoever tries many passphrases.
-    seed = Scrypt(salt=salt, length=32, n=2**17, r=8, p=1).derive(passphrase.encode("utf-8"))
+    # NFC: the same Arabic letters may arrive as different characters from another keyboard.
+    text = unicodedata.normalize("NFC", passphrase).encode("utf-8")
+    seed = Scrypt(salt=salt, length=32, n=2**17, r=8, p=1).derive(text)
     return X25519PrivateKey.from_private_bytes(seed)
 
 

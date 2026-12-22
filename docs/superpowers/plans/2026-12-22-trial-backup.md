@@ -42,32 +42,32 @@
 
 ### Task 1: The encrypted stream
 **Produces:** `public_key(passphrase: str, salt: bytes) -> bytes`; `Writer(raw, public: bytes, salt: bytes, created: str)` (file-like, `.close()` writes the final chunk, `.file_key`); `Reader(raw, *, passphrase=None, file_key=None)` (file-like, `.created`); `read_header(raw) -> dict`; `SealedError`.
-- [ ] Tests: round trip at 0 bytes, 1 chunk, chunk+1; wrong passphrase; one changed byte in the header and in each chunk; truncation at a chunk edge; two chunks swapped; bytes after the end; the public key is not in the file.
-- [ ] Implement: scrypt (n=2^17, r=8, p=1) to an X25519 key; ephemeral key; HKDF-SHA256; AES-256-GCM over 1 MiB chunks, nonce = 11-byte counter + final flag, header hash as associated data.
-- [ ] Tests pass; commit.
+- [x] Tests: round trip at 0 bytes, 1 chunk, chunk+1; wrong passphrase; one changed byte in the header and in each chunk; truncation at a chunk edge; two chunks swapped; bytes after the end; the public key is not in the file.
+- [x] Implement: scrypt (n=2^17, r=8, p=1) to an X25519 key; ephemeral key; HKDF-SHA256; AES-256-GCM over 1 MiB chunks, nonce = 11-byte counter + final flag, header hash as associated data.
+- [x] Tests pass; commit.
 
 ### Task 2: The archive
 **Consumes:** Task 1. **Produces:** `create(out, *, dump: Path, photos, ledger, env: bytes, facts: dict) -> dict` (manifest); `read(stream, target: Path | None) -> dict`; `BackupError`.
-- [ ] Tests: contents come back byte for byte; ledger is read after photos; a photo that vanished is fine when the ledger names it and fails when not; unsafe member names, a missing member and a wrong hash are refused.
-- [ ] Implement as a tar stream, `manifest.json` last with size and SHA-256 of each member. Commit.
+- [x] Tests: contents come back byte for byte; ledger is read after photos; a photo that vanished is fine when the ledger names it and fails when not; unsafe member names, a missing member and a wrong hash are refused.
+- [x] Implement as a tar stream, `manifest.json` last with size and SHA-256 of each member. Commit.
 
 ### Task 3: The job
 **Produces:** `python job.py loop|now|status|list`; pure functions `due(now, last_success, last_try)`, `to_delete(files, now)`.
-- [ ] Tests: `due` at 03:33 UTC, after sleep, hourly after a failure; `to_delete` over 40 simulated days never keeps a file past 25 days and keeps about 10; foreign files and files with our name but not our header stay; missing marker fails and writes nothing; a full disk leaves no final name; leftovers of ours are removed.
-- [ ] Implement: temporary name, fsync, read back with the file key, rename. Drop kept databases after 7 days. Commit.
+- [x] Tests: `due` at 03:33 UTC, after sleep, hourly after a failure; `to_delete` over 40 simulated days never keeps a file past 25 days and keeps about 10; foreign files and files with our name but not our header stay; missing marker fails and writes nothing; a full disk leaves no final name; leftovers of ours are removed.
+- [x] Implement: temporary name, fsync, read back with the file key, rename. Drop kept databases after 7 days. Commit.
 
 ### Task 4: Identities, overlay, `setup`, `now`, `list`, `check`, warnings
-- [ ] `dolab_backup` role: LOGIN, `pg_read_all_data`, CONNECT; made by `setup`, safe to repeat. Storage identity: list and get on both buckets.
-- [ ] `tunnel.py` starts `backup` after the site; failure warns and never stops the trial; `stop` stops it.
-- [ ] Commit.
+- [x] `dolab_backup` role: LOGIN, `pg_read_all_data`, CONNECT; made by `setup`, safe to repeat. Storage identity: list and get on both buckets.
+- [x] `tunnel.py` starts `backup` after the site; failure warns and never stops the trial; `stop` stops it.
+- [x] Commit.
 
 ### Task 5: `restore`, `undo-restore`, `cancel-restore`
 Order: open and check the whole file, compare `.env`, check the schema revision, confirm, mark `.restore-in-progress`, stop the site, load, migrate, `app.restore`, finish (sessions, swap), generation, unmark, start.
-- [ ] `app.restore` exit 0 or 1 goes on (1 warns); anything else stops with the live database untouched.
-- [ ] Generation = minutes since 2026-01-01 UTC, always above the current one, in `local/restore-generations.json`; the scheduler's `verify` reads it when it exists.
-- [ ] Undo runs the same steps on the kept database, with T = when it was taken offline, and brings back photo files removed since.
-- [ ] Commit.
+- [x] `app.restore` exit 0 or 1 goes on (1 warns); anything else stops with the live database untouched.
+- [x] Generation = minutes since 2026-01-01 UTC, always above the current one, in `local/restore-generations.json`; the scheduler's `verify` reads it when it exists.
+- [x] Undo runs the same steps on the kept database, with T = when it was taken offline, and brings back photo files removed since.
+- [x] Commit.
 
 ### Task 6: The whole cycle, docs
-- [ ] `test_backup_stack.py`: spec tests 1, 2, 4, 5 and 8 against the running stack; locally with an S3 emulator, in CI with MinIO.
-- [ ] `docs/ops/trial-tunnel.md`, plan 4.10, `docs/WORKLOG.md`. Commit.
+- [x] `test_backup_stack.py`: spec tests 1, 2, 4, 5 and 8 against the running stack; locally with an S3 emulator, in CI with MinIO.
+- [x] `docs/ops/trial-tunnel.md`, plan 4.10, `docs/WORKLOG.md`. Commit.

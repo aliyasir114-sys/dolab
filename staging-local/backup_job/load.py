@@ -8,7 +8,8 @@ staging-local/backup.py runs them in order, each in its own container; not for r
     live                    what the live database holds, and the databases kept by earlier restores
     load                    /work into a new database (dolab_restoring) and into storage
     undelete <since>        bring back photo files deleted since (undo-restore)
-    finish <database>       end every session in it, then make it the live one; keep the old one
+    finish <database>       end every session in it, then make it the live one; keep the old one,
+                            and print its name, unless it was empty (a new computer)
     cancel                  drop dolab_restoring
 """
 from __future__ import annotations
@@ -81,15 +82,19 @@ def databases(db) -> list[str]:
     return [row[0] for row in db.execute("SELECT datname FROM pg_database ORDER BY datname").fetchall()]
 
 
-def live() -> None:
-    with admin() as db:
-        kept = [name for name in databases(db) if job.KEPT_DATABASE.fullmatch(name)]
+def live_counts() -> dict[str, int]:
     counts = {"users": 0, "items": 0}
     with admin("dolab") as db:
         for table in counts:
             if db.execute("SELECT to_regclass(%s)", (f"dolab.{table}",)).fetchone()[0]:
                 counts[table] = db.execute(f"SELECT count(*) FROM dolab.{table}").fetchone()[0]  # noqa: S608
-    print(json.dumps({**counts, "kept": kept}))
+    return counts
+
+
+def live() -> None:
+    with admin() as db:
+        kept = [name for name in databases(db) if job.KEPT_DATABASE.fullmatch(name)]
+    print(json.dumps({**live_counts(), "kept": kept}))
 
 
 def drop_restoring() -> None:
@@ -142,6 +147,7 @@ def finish(source: str) -> None:
         # A session or a reset code that was cancelled after the backup must not work again.
         db.execute("DELETE FROM dolab.refresh_tokens")
         db.execute("DELETE FROM dolab.password_reset_tokens")
+    empty = not any(live_counts().values())
     kept = f"dolab_before_restore_{datetime.now(timezone.utc):%Y%m%d%H%M%S}"
     with admin() as db:
         keeper = db.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (KEEPER,)).fetchone()
@@ -152,7 +158,11 @@ def finish(source: str) -> None:
             db.execute("ALTER DATABASE dolab OWNER TO postgres")
             if keeper:
                 db.execute(f"ALTER DATABASE {kept} OWNER TO {KEEPER}")
-    print(kept)
+                # Rights on the database itself are not in a dump: without this the daily backup stops.
+                db.execute(f"GRANT CONNECT ON DATABASE dolab TO {KEEPER}")
+        if empty:
+            db.execute(f"DROP DATABASE {kept} WITH (FORCE)")
+    print("" if empty else kept)
 
 
 def main(args: list[str]) -> None:
