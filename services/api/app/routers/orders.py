@@ -10,7 +10,7 @@ payment and handover between them. Closed, every path 404, unless the server ope
 - Cancelling an accepted order publishes the listing again.
 - Completing sells the listing and its item (the item stays in the history as sold, Ali's
   D4-Q4), and declines every other waiting request.
-- Withdrawing a listing cancels its open orders (listings.py); a reviewer removing it after a
+- Withdrawing a listing, or deleting its item, cancels its open orders (listings.py, deletion.py); a reviewer removing it after a
   report cancels them too (cancelled_by market, reports.py).
 - After a completed order the buyer may rate the seller, 1 to 5 stars with an optional comment
   (M7), change the rating or delete it. Others see only the seller's average and count.

@@ -42,11 +42,11 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from . import clock, ledger, ledger_store, profile_version, sync
+from . import clock, ledger, ledger_store, market, profile_version, sync
 from .config import settings
 from .db import SessionLocal, is_sqlite
 from .models import (
-    DeletionIntent, Donation, DonationItem, Item, ItemPhoto, ItemStatusChange, PasswordResetToken,
+    DeletionIntent, Donation, DonationItem, Item, ItemPhoto, ItemStatusChange, Listing, PasswordResetToken,
     PendingFileDeletion, Profile, RefreshToken, Tombstone, User, WearLog,
 )
 
@@ -172,8 +172,28 @@ def function_deletion(db: Session, entity_type: str, entity_id: str, user_id: st
                            {"entity_type": entity_type, "entity_id": entity_id, "user_id": user_id}))
 
 
+def _cancel_orders(db: Session, item_id: str, user_id: str) -> None:
+    """Before an item goes: its listings go with it, so their open orders are cancelled by the
+    seller, in the same transaction (phase 4h). Otherwise an order would stay accepted with no
+    listing left to complete it on. The locks follow the market's order (account, listing, then
+    orders); a buyer ordering at this moment holds the listing first, or finds it gone.
+
+    Not part of dolab.apply_deletion: a deletion that the reconciliation job completes after a
+    crash leaves the order open, and either side can still cancel it."""
+    listings = select(Listing).where(Listing.item_id == item_id, Listing.seller_id == user_id)
+    if db.scalar(listings.with_only_columns(Listing.id).limit(1)) is None:
+        return
+    sync.lock_user(db, user_id)
+    for listing in db.scalars(listings.order_by(Listing.id).with_for_update()):
+        market.end_orders(db, listing, "cancelled", cancelled_by="seller")
+    db.flush()
+
+
 def apply_deletion(db: Session, entity_type: str, entity_id: str, user_id: str) -> list[str]:
-    """The one deletion logic: the PostgreSQL function, or its Python twin on SQLite."""
+    """The one deletion logic: the PostgreSQL function, or its Python twin on SQLite; for an item,
+    after cancelling the open orders on it."""
+    if entity_type == "item":
+        _cancel_orders(db, entity_id, user_id)
     if is_sqlite:
         return python_deletion(db, entity_type, entity_id, user_id)
     return function_deletion(db, entity_type, entity_id, user_id)

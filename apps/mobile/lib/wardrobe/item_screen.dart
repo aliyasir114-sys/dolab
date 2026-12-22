@@ -129,9 +129,11 @@ class _ItemScreenState extends State<ItemScreen> {
     } on ApiError catch (error) {
       message = error.offline
           ? s.needsConnection
-          : error.status == 413 || error.status == 415 || error.status == 422
-              ? s.photoRefused
-              : s.conflict;
+          : error.code == 'item_listed'
+              ? s.photosListed
+              : error.status == 413 || error.status == 415 || error.status == 422
+                  ? s.photoRefused
+                  : s.conflict;
     }
     if (!mounted) return;
     setState(() {
@@ -226,6 +228,8 @@ class _ItemScreenState extends State<ItemScreen> {
     if (item == null) {
       return Scaffold(appBar: AppBar(), body: Center(child: Text(s.itemGone, key: const Key('item-gone'))));
     }
+    // Buyers see a listed item's photos, so it takes no new one until its listing ends (phase 4h).
+    final listed = item.status == 'for_sale';
     final targets = patchTargets(item.status);
     return Scaffold(
       appBar: AppBar(
@@ -254,7 +258,7 @@ class _ItemScreenState extends State<ItemScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   key: const Key('add-camera'),
-                  onPressed: _busy || _onlyHere || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.camera),
+                  onPressed: _busy || _onlyHere || listed || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.camera),
                   icon: const Icon(Icons.photo_camera_outlined),
                   label: Text(s.camera),
                   style: _outlined,
@@ -264,7 +268,7 @@ class _ItemScreenState extends State<ItemScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   key: const Key('add-gallery'),
-                  onPressed: _busy || _onlyHere || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.gallery),
+                  onPressed: _busy || _onlyHere || listed || _photoCount >= 6 ? null : () => _addPhoto(PhotoFrom.gallery),
                   icon: const Icon(Icons.photo_library_outlined),
                   label: Text(s.gallery),
                   style: _outlined,
@@ -272,7 +276,10 @@ class _ItemScreenState extends State<ItemScreen> {
               ),
             ],
           ),
-          if (_photoCount >= 6) Text(s.photosFull, style: const TextStyle(color: DolabColors.textSecondary)),
+          if (listed)
+            Text(s.photosListed, key: const Key('photos-listed'), style: const TextStyle(color: DolabColors.textSecondary))
+          else if (_photoCount >= 6)
+            Text(s.photosFull, style: const TextStyle(color: DolabColors.textSecondary)),
           const SizedBox(height: DolabSpace.m),
           Text(item.name, key: const Key('item-name'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
           const SizedBox(height: DolabSpace.m),

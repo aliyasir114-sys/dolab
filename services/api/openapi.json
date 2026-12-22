@@ -4551,7 +4551,7 @@
         ]
       },
       "post": {
-        "description": "Attach a photo to one of the user's items.\n\nThe file is checked by its real content, re-encoded (which removes location and device\ndata), and stored privately together with a thumbnail.",
+        "description": "Attach a photo to one of the user's items.\n\nThe file is checked by its real content, re-encoded (which removes location and device\ndata), and stored privately together with a thumbnail. 409 item_listed while the item has an open\nmarket listing: its photos are what buyers see, and a new one would not have been reviewed.",
         "operationId": "upload_photo_v1_items__item_id__photos_post",
         "parameters": [
           {

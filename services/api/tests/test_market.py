@@ -1,6 +1,7 @@
 """The market (PRD 4.7; phase 4, docs/proposals/phase-4-market.md): listings from wardrobe items,
 the publishing cycle, search, and the market staying closed until the server opens it."""
 import dataclasses
+import uuid
 
 import pytest
 
@@ -8,6 +9,7 @@ from app import config
 from app.db import SessionLocal
 from app.models import ListingReview
 from tests.items import patch_item
+from tests.test_photos import make_image
 
 REVIEWER = "reviewer@example.com"
 
@@ -244,3 +246,44 @@ def test_listings_go_with_the_item_and_the_account_and_are_exported(client, sign
     assert [row["item_id"] for row in client.get("/listings/mine", headers=seller).json()] == [second]
     with SessionLocal() as db:
         assert db.query(ListingReview).count() == 1  # the second listing's automatic check
+
+
+def add_photo(client, headers, item_id, **extra):
+    return client.post(f"/items/{item_id}/photos", files={"file": ("p.jpg", make_image(), "image/jpeg")},
+                       headers={**headers, **extra})
+
+
+def test_a_listed_item_takes_no_new_photo(client, signup, market_open):
+    """Phase 4h: buyers see the item's photos, so one added after the review would be shown without
+    a review (M3). Refused from the moment the item is listed until the listing ends."""
+    seller, buyer, reviewer = signup("seller@example.com"), signup("buyer@example.com"), signup(REVIEWER)
+    item_id = add_item(client, seller)
+    key = str(uuid.uuid4())
+    first = add_photo(client, seller, item_id, **{"Idempotency-Key": key})
+    assert first.status_code == 201
+    listing_id = list_item(client, seller, item_id)["id"]
+
+    def refused():
+        answer = add_photo(client, seller, item_id)
+        assert answer.status_code == 409 and answer.json()["detail"]["code"] == "item_listed", answer.text
+
+    refused()  # waiting for the reviewer
+    assert client.post(f"/admin/reviews/{listing_id}", json={"result": "approve"}, headers=reviewer).status_code == 200
+    refused()
+    assert client.post(f"/listings/{listing_id}/confirm", headers=seller).status_code == 200
+    refused()
+    assert len(client.get(f"/listings/{listing_id}", headers=buyer).json()["photos"]) == 1
+    # An upload made before the listing and sent again after a lost answer still gets its answer.
+    again = add_photo(client, seller, item_id, **{"Idempotency-Key": key})
+    assert again.status_code == 201 and again.json()["id"] == first.json()["id"]
+
+    assert client.post(f"/listings/{listing_id}/withdraw", headers=seller).status_code == 200
+    assert add_photo(client, seller, item_id).status_code == 201
+
+
+def test_a_listed_item_can_still_lose_a_photo(client, signup, market_open):
+    seller = signup("seller@example.com")
+    item_id = add_item(client, seller)
+    photo_id = add_photo(client, seller, item_id).json()["id"]
+    list_item(client, seller, item_id)
+    assert client.delete(f"/items/{item_id}/photos/{photo_id}", headers=seller).status_code == 204

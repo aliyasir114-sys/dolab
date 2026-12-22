@@ -119,6 +119,7 @@ class Strings {
   String get gallery => get('gallery');
   String get photoAdded => get('photoAdded');
   String get photosFull => get('photosFull');
+  String get photosListed => get('photosListed');
   String get photoRefused => get('photoRefused');
   String get deletePhoto => get('deletePhoto');
   String get deletePhotoBody => get('deletePhotoBody');
@@ -429,6 +430,7 @@ const _ar = <String, String>{
   'gallery': 'المعرض',
   'photoAdded': 'أُضيفت الصورة.',
   'photosFull': '6 صور، وهو الحد الأقصى.',
+  'photosListed': 'القطعة معروضة للبيع، وصورها تُراجع مع الإعلان. لإضافة صورة، اسحب الإعلان أولاً.',
   'photoRefused': 'لم تُقبل الصورة: JPEG أو PNG أو WebP، حتى 8 ميغابايت.',
   'deletePhoto': 'احذف هذه الصورة',
   'deletePhotoBody': 'تُحذف هذه الصورة نهائياً.',
@@ -840,6 +842,7 @@ const _en = <String, String>{
   'gallery': 'Gallery',
   'photoAdded': 'Photo added.',
   'photosFull': '6 photos, the most an item can have.',
+  'photosListed': 'This item is for sale, and its photos are reviewed with the listing. To add a photo, withdraw the listing first.',
   'photoRefused': 'The photo was refused: JPEG, PNG or WebP, up to 8 MB.',
   'deletePhoto': 'Delete this photo',
   'deletePhotoBody': 'This photo is deleted for good.',
