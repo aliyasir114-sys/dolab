@@ -4,7 +4,7 @@
 import { access } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
-import { OUT_DIR, isMain } from "./lib.mjs";
+import { OUT_DIR, isMain, videoName } from "./lib.mjs";
 import { NARRATION } from "../composition/narration.js";
 import { DURATION } from "../composition/timeline.js";
 import { VOICE_DIR } from "./voice.mjs";
@@ -13,8 +13,8 @@ import { music } from "./music.mjs";
 export const MUSIC_GAIN = 0.24; // the bed's level before ducking (the music sits near -14 LUFS on its own)
 
 export async function mix(lang) {
-  const silent = path.join(OUT_DIR, `dolab-promo-${lang}.silent.mp4`);
-  const out = path.join(OUT_DIR, `dolab-promo-${lang}.mp4`);
+  const silent = path.join(OUT_DIR, `${videoName(lang)}.silent.mp4`);
+  const out = path.join(OUT_DIR, `${videoName(lang)}.mp4`);
   const lines = NARRATION[lang];
   const wavs = lines.map((l) => path.join(VOICE_DIR, lang, `${l.id}.wav`));
   for (const f of [silent, ...wavs]) await access(f).catch(() => { throw new Error(`missing ${f}: run render.mjs and voice.mjs first`); });

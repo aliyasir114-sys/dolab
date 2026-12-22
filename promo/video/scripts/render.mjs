@@ -3,12 +3,12 @@
 import { mkdir } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import path from "node:path";
-import { OUT_DIR, isMain, openStage } from "./lib.mjs";
+import { OUT_DIR, isMain, openStage, videoName } from "./lib.mjs";
 import { DURATION, FPS } from "../composition/timeline.js";
 
 export async function render(lang) {
   await mkdir(OUT_DIR, { recursive: true });
-  const out = path.join(OUT_DIR, `dolab-promo-${lang}.silent.mp4`);
+  const out = path.join(OUT_DIR, `${videoName(lang)}.silent.mp4`);
   const ff = spawn("ffmpeg", ["-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "slow", "-r", String(FPS), "-movflags", "+faststart", "-an", out],
     { stdio: ["pipe", "inherit", "inherit"] });

@@ -68,12 +68,17 @@ export async function launchChromium() {
   return createRequire(import.meta.url)("playwright").chromium.launch();
 }
 
+/** Which cut to build: the drawn one (default) or the photo one from Gemini's stills (PROMO_CUT=photo). */
+export const CUT = process.env.PROMO_CUT === "photo" ? "photo" : "";
+/** File name of a video, without extension: dolab-promo-ar or dolab-promo-ar-photo. */
+export const videoName = (lang, cut = CUT) => `dolab-promo-${lang}${cut ? `-${cut}` : ""}`;
+
 /** A 1080x1920 page with the composition loaded and ready to seek. */
-export async function openStage(lang, { port = 4173 + Math.floor(Math.random() * 500) } = {}) {
+export async function openStage(lang, { port = 4173 + Math.floor(Math.random() * 500), cut = CUT } = {}) {
   const srv = await serveStatic(port);
   const browser = await launchChromium();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  await page.goto(`${srv.url}/promo/video/composition/index.html?lang=${lang}`);
+  await page.goto(`${srv.url}/promo/video/composition/index.html?lang=${lang}${cut ? `&cut=${cut}` : ""}`);
   await page.evaluate(() => window.ready);
   return { page, close: async () => { await browser.close(); await srv.close(); } };
 }

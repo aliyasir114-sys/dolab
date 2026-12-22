@@ -26,6 +26,14 @@ node promo/video/scripts/check-video.mjs ar      # الفحص ولوحة out/con
 PROMO_LANGS=ar node --test promo/video/test/*.test.mjs
 ```
 
+**نسخة الصور / Photo cut** (من صور فيديو Gemini، §14 في التصميم). ضع فيديو Gemini في `assets/supplied/gemini/source.mp4`، ثم:
+
+```bash
+python3 -I promo/video/scripts/plates.py          # الصور، تحتاج numpy و opencv-python-headless
+PROMO_CUT=photo node promo/video/scripts/render.mjs ar && PROMO_CUT=photo node promo/video/scripts/mix.mjs ar
+PROMO_CUT=photo node promo/video/scripts/check-video.mjs ar   # out/dolab-promo-ar-photo.mp4
+```
+
 ## التعديل / Changing it
 
 - **التعليق الصوتي وتوقيته والنص المرافق:** [`composition/narration.js`](composition/narration.js) وحده، ثم `voice` و`render` و`mix`.

@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { OUT_DIR, frameAt, greyFrame, loudness, probe } from "../scripts/lib.mjs";
+import { OUT_DIR, frameAt, greyFrame, loudness, probe, videoName } from "../scripts/lib.mjs";
 import { NARRATION } from "../composition/narration.js";
 
 const LANGS = (process.env.PROMO_LANGS ?? "ar").split(",");
 
 for (const lang of LANGS) {
-  test(`dolab-promo-${lang}.mp4 meets the spec`, async () => {
-    const file = path.join(OUT_DIR, `dolab-promo-${lang}.mp4`);
+  test(`${videoName(lang)}.mp4 meets the spec`, async () => {
+    const file = path.join(OUT_DIR, `${videoName(lang)}.mp4`);
     const p = await probe(file);
     assert.equal(p.width, 1080);
     assert.equal(p.height, 1920);

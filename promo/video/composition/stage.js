@@ -4,7 +4,11 @@ import { SCENES, sceneAt } from "./timeline.js";
 import { COPY, dir } from "./copy.js";
 import { NARRATION, activeSub, mouthOf } from "./narration.js";
 
-const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ar";
+const params = new URLSearchParams(location.search);
+const lang = params.get("lang") === "en" ? "en" : "ar";
+// The cut: "photo" draws Gemini's stills (scenes-photo/), falling back to the drawn scene where it has none.
+const cut = params.get("cut") === "photo" ? "photo" : "drawn";
+document.documentElement.dataset.cut = cut;
 document.documentElement.lang = lang;
 document.documentElement.dir = dir(lang);
 const stage = document.getElementById("stage");
@@ -15,7 +19,10 @@ const photo = (file) => asset(`photos/${file}`);
 const modules = {};
 async function loadScenes() {
   for (const s of SCENES) {
-    try { modules[s.id] = await import(`./scenes/${s.id}.js`); } catch { modules[s.id] = null; }
+    modules[s.id] = null;
+    for (const dirName of cut === "photo" ? ["scenes-photo", "scenes"] : ["scenes"]) {
+      try { modules[s.id] = await import(`./${dirName}/${s.id}.js`); break; } catch { /* try the next */ }
+    }
   }
 }
 
