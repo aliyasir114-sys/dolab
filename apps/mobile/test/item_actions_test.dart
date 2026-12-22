@@ -29,14 +29,14 @@ class Wardrobe {
   }
 }
 
-Future<(FakeServer, Wardrobe, FakePhotos)> open(WidgetTester tester) async {
+Future<(FakeServer, Wardrobe, FakePhotos)> open(WidgetTester tester, {String status = 'available'}) async {
   // A tall phone: every button of the item card and the form is on screen at once.
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   final server = FakeServer()..json('POST /v1/auth/refresh', 200, tokens('a', 'r2'));
   final wardrobe = Wardrobe()..attach(server);
-  wardrobe.items['item-1'] = itemJson('item-1', 'White shirt');
+  wardrobe.items['item-1'] = {...itemJson('item-1', 'White shirt'), 'status': status};
   final api = ApiClient(baseUrl: Uri.parse('https://api.test'), tokens: MemoryTokenStore()..token = 'r1',
       client: server.client);
   final store = MemoryWardrobeStore();
@@ -182,6 +182,23 @@ void main() {
     expect(photos.asked, [PhotoFrom.gallery]);
     expect(find.text('Photo added.'), findsOneWidget);
     expect(server.sent.where((r) => r.url.path == '/v1/items/item-1/photos' && r.method == 'POST').length, 1);
+  });
+
+  testWidgets('a listed item takes no new photo, and says why (phase 4h)', (tester) async {
+    await open(tester, status: 'for_sale');
+    await openItem(tester);
+    expect(find.byKey(const Key('photos-listed')), findsOneWidget);
+    expect(tester.widget<OutlinedButton>(find.byKey(const Key('add-gallery'))).onPressed, isNull);
+    expect(tester.widget<OutlinedButton>(find.byKey(const Key('add-camera'))).onPressed, isNull);
+  });
+
+  testWidgets('listed from another device meanwhile: the refused photo says why (phase 4h)', (tester) async {
+    final (server, _, _) = await open(tester);
+    server.json('POST /v1/items/item-1/photos', 409, {'detail': {'code': 'item_listed', 'message': 'withdraw first'}});
+    await openItem(tester);
+    await tester.tap(find.byKey(const Key('add-gallery')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(find.byKey(const Key('item-message'))).data, contains('withdraw the listing first'));
   });
 
   testWidgets('deleting asks first, then the item is gone', (tester) async {

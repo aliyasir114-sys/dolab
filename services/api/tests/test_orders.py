@@ -3,6 +3,7 @@ docs/proposals/phase-4-market.md): request, accept, decline, cancel and complete
 item that stays in the wardrobe's history (Ali's D4-Q4)."""
 import pytest
 
+from app import ledger_store
 from tests.items import patch_item
 from tests.test_conversations import published, start
 from tests.test_market import REVIEWER, item_status, market_open, signup  # noqa: F401
@@ -164,3 +165,45 @@ def test_orders_go_with_either_account_and_are_in_the_export(client, people):
                                                                                "Friday?")]
     assert client.delete("/me", headers=buyer).status_code == 204
     assert client.get("/orders", headers=seller).json() == []
+
+
+def test_deleting_the_item_cancels_its_open_orders(client, people, signup):  # noqa: F811
+    """Phase 4h: an order never waits on a listing that is gone."""
+    seller, buyer, reviewer = people
+    second = signup("second@example.com")
+    listing_id, item_id = published(client, seller, reviewer)
+    accepted, waiting = order(client, buyer, listing_id), order(client, second, listing_id)
+    act(client, seller, accepted["id"], "accept")
+
+    assert client.delete(f"/items/{item_id}", headers=seller).status_code == 204
+    for headers, placed in ((buyer, accepted), (second, waiting)):
+        seen = client.get(f"/orders/{placed['id']}", headers=headers).json()
+        assert (seen["status"], seen["cancelled_by"], seen["listing_id"]) == ("cancelled", "seller", None)
+
+
+def test_deleting_the_item_leaves_ended_orders_as_they_ended(client, people, signup):  # noqa: F811
+    seller, buyer, reviewer = people
+    second = signup("second@example.com")
+    listing_id, item_id = published(client, seller, reviewer)
+    declined, sold = order(client, buyer, listing_id), order(client, second, listing_id)
+    act(client, seller, declined["id"], "decline")
+    act(client, seller, sold["id"], "accept")
+    act(client, seller, sold["id"], "complete")
+
+    assert client.delete(f"/items/{item_id}", headers=seller).status_code == 204
+    assert client.get(f"/orders/{declined['id']}", headers=buyer).json()["status"] == "declined"
+    assert client.get(f"/orders/{sold['id']}", headers=second).json()["status"] == "completed"
+
+
+def test_a_refused_deletion_leaves_the_orders_open(client, people, monkeypatch):
+    """The ledger is down: nothing is deleted, so nothing is cancelled."""
+    seller, buyer, reviewer = people
+    listing_id, item_id = published(client, seller, reviewer)
+    placed = order(client, buyer, listing_id)
+
+    def down(*_args):
+        raise ledger_store.LedgerUnavailable("down")
+
+    monkeypatch.setattr(ledger_store, "write_entry", down)
+    assert client.delete(f"/items/{item_id}", headers=seller).status_code == 503
+    assert client.get(f"/orders/{placed['id']}", headers=buyer).json()["status"] == "requested"

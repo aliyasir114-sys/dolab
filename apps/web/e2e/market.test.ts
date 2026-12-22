@@ -120,6 +120,15 @@ test("sell, review, confirm, find and withdraw a listing", async () => {
   await seller.getByText(ar.market.steps.auto_checked).waitFor();
   await seller.screenshot({ path: `${SHOTS}/market-listing-waiting-ar.png`, fullPage: true });
 
+  // While it is listed the item takes no new photo, and its page says why (phase 4h).
+  const listingUrl = seller.url();
+  await seller.goto(`${WEB}/ar/wardrobe`);
+  await seller.locator("a.item-link", { hasText: TITLE }).click();
+  await seller.getByText(ar.itemPage.photosListed).waitFor();
+  assert.equal(await seller.locator("#add-photos").count(), 0);
+  await seller.goto(listingUrl);
+  await seller.getByText(ar.market.steps.auto_checked).waitFor();
+
   // The reviewer approves it.
   const { page: reviewer } = await newPage();
   await signUpOrIn(reviewer, REVIEWER);

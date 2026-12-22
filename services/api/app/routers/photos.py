@@ -41,7 +41,8 @@ def upload_photo(item_id: str, file: UploadFile, request: Request, user: Current
     """Attach a photo to one of the user's items.
 
     The file is checked by its real content, re-encoded (which removes location and device
-    data), and stored privately together with a thumbnail.
+    data), and stored privately together with a thumbnail. 409 item_listed while the item has an open
+    market listing: its photos are what buyers see, and a new one would not have been reviewed.
     """
     # Lock the item so two uploads at once cannot both pass the per-item photo limit.
     key = idempotency.key_from(request)
@@ -55,6 +56,11 @@ def upload_photo(item_id: str, file: UploadFile, request: Request, user: Current
     request_hash = idempotency.digest(request, data)
     if (saved := idempotency.replay(db, user.id, key, request_hash)) is not None:
         return saved
+    # Phase 4h: an item is for_sale exactly while its listing is open (app.market.OPEN).
+    if item.status == "for_sale":
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            {"code": "item_listed",
+                             "message": "withdraw the item's listing before adding photos; they are reviewed with it"})
     count = db.scalar(select(func.count()).select_from(ItemPhoto).where(ItemPhoto.item_id == item.id))
     if count >= MAX_PHOTOS_PER_ITEM:
         raise HTTPException(status.HTTP_409_CONFLICT, f"an item can have at most {MAX_PHOTOS_PER_ITEM} photos")

@@ -14,6 +14,8 @@ export type PhotoStore = {
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 export const MAX_PHOTOS_PER_ITEM = 6;
+/** The 409 code of an upload to an item with an open market listing (phase 4h). */
+export const ITEM_LISTED = "item_listed";
 
 /** The current server: photos go to /v1/items/{id}/photos and come back as signed links. */
 export function serverPhotoStore(api: ApiClient): PhotoStore {

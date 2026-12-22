@@ -4129,7 +4129,7 @@
     },
     "/v1/items": {
       "get": {
-        "description": "List the user's items, oldest first. The total is returned in the X-Total-Count header.\nWith `unworn=true`, only the unworn ones among them (PRD W10; app.unworn): available items not\nworn for the account's unworn_days or more, none when that setting is 0.",
+        "description": "List the user's items, oldest first. The total is returned in the X-Total-Count header.\n`q` finds items by words in their name or type. `type` is a key of the quick-pick list\n(app.item_types) and `colour` one of the photo palette: both match the item's own words in\neither language, while `category` and `color` match them exactly.\nWith `unworn=true`, only the unworn ones among them (PRD W10; app.unworn): available items not\nworn for the account's unworn_days or more, none when that setting is 0.",
         "operationId": "list_items_v1_items_get",
         "parameters": [
           {
@@ -4188,6 +4188,57 @@
                 }
               ],
               "title": "Color"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "colour",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Colour"
             }
           },
           {
@@ -4551,7 +4602,7 @@
         ]
       },
       "post": {
-        "description": "Attach a photo to one of the user's items.\n\nThe file is checked by its real content, re-encoded (which removes location and device\ndata), and stored privately together with a thumbnail.",
+        "description": "Attach a photo to one of the user's items.\n\nThe file is checked by its real content, re-encoded (which removes location and device\ndata), and stored privately together with a thumbnail. 409 item_listed while the item has an open\nmarket listing: its photos are what buyers see, and a new one would not have been reviewed.",
         "operationId": "upload_photo_v1_items__item_id__photos_post",
         "parameters": [
           {

@@ -13,7 +13,7 @@ import { me } from "../../../../lib/api/auth.ts";
 import { ApiError } from "../../../../lib/api/errors.ts";
 import { STALE_GENERATION, UNKNOWN_VERSION, getItem, itemHistory, updateItem, wearItem } from "../../../../lib/api/items.ts";
 import { serverLifecycle } from "../../../../lib/api/lifecycle.ts";
-import { MAX_PHOTOS_PER_ITEM, PHOTO_TYPES } from "../../../../lib/api/photos.ts";
+import { ITEM_LISTED, MAX_PHOTOS_PER_ITEM, PHOTO_TYPES } from "../../../../lib/api/photos.ts";
 import type { Item, ItemPatch, ItemStatus, Photo, StatusChange } from "../../../../lib/api/types.ts";
 import { daysAgo, formatDay, formatMoment, formatPrice, itemRef, monthsBetween, todayIn } from "../../../../lib/format.ts";
 import { fill, plural, type Messages } from "../../../../lib/i18n/messages.ts";
@@ -72,6 +72,7 @@ export default function ItemPage() {
     (e: unknown, where: (message: string) => void = setError) => {
       if (e instanceof ApiError && e.status === 401) router.replace(`/${locale}/sign-in`);
       else if (e instanceof ApiError && e.status === 404) setMissing(true);
+      else if (e instanceof ApiError && e.code === ITEM_LISTED) where(t.itemPage.photosListed);
       else if (e instanceof ApiError && e.status === 409) where(t.itemPage.conflict);
       else where(generalError(t, e));
     },
@@ -263,6 +264,9 @@ export default function ItemPage() {
   }
 
   const current = gallery[shown] ?? gallery[0];
+  // Buyers see a listed item's photos, so it takes no new one until its listing ends (phase 4h).
+  const listed = item.status === "for_sale";
+  const canAddPhotos = !listed && gallery.length < MAX_PHOTOS_PER_ITEM;
   const targets = statusTargets(item.status);
   const lastWorn = item.last_worn_at
     ? daysAgo(item.last_worn_at, today, { today: t.itemPage.today, yesterday: t.itemPage.yesterday, days: t.itemPage.daysAgo }, locale)
@@ -298,7 +302,7 @@ export default function ItemPage() {
             </ul>
           ) : null}
           <div className="gallery-actions">
-            {gallery.length < MAX_PHOTOS_PER_ITEM ? (
+            {canAddPhotos ? (
               <>
                 <input id="add-photos" type="file" className="file-input visually-hidden" multiple
                   accept={PHOTO_TYPES.join(",")} aria-describedby="add-photos-hint"
@@ -319,7 +323,7 @@ export default function ItemPage() {
             ) : null}
           </div>
           <p id="add-photos-hint" className="form-hint">
-            {gallery.length < MAX_PHOTOS_PER_ITEM ? t.item.photosHint : t.itemPage.photosFull}
+            {listed ? t.itemPage.photosListed : canAddPhotos ? t.item.photosHint : t.itemPage.photosFull}
           </p>
         </section>
 

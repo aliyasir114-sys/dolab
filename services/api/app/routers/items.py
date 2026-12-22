@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 
 from .. import clock, idempotency, item_version, sync, unworn
@@ -9,7 +9,9 @@ from ..deps import CurrentUser, Db
 from ..models import DonationItem, Item, ItemPhoto, ItemStatusChange, Tombstone, WearLog, new_id
 from ..schemas import FieldConflict, ItemIn, ItemOut, ItemPatch, ItemPatchOut, ItemStatus, WearIn
 from ..deletion import delete_with_ledger
-from ..services import delete_files_after_commit, item_out, items_out, set_status
+from ..item_types import fold, type_of
+from ..services import delete_files_after_commit, escape_like, item_out, items_out, set_status
+from ..stylist import colour_key
 from ..transitions import path_for, refusal
 
 router = APIRouter(prefix="/items", tags=["wardrobe"])
@@ -38,6 +40,11 @@ def _own_item(db: Db, user_id: str, item_id: str, *, lock: bool = False) -> Item
     return item
 
 
+def _own_words(db: Db, user_id: str, column) -> list[str]:
+    """The different types or colours the person's items have, as typed."""
+    return list(db.scalars(select(column).where(Item.user_id == user_id, column.is_not(None)).distinct()))
+
+
 @router.get("", response_model=list[ItemOut])
 def list_items(
     response: Response,
@@ -46,11 +53,17 @@ def list_items(
     status_filter: Annotated[ItemStatus | None, Query(alias="status")] = None,
     category: str | None = None,
     color: str | None = None,
+    q: Annotated[str | None, Query(max_length=80)] = None,
+    type_key: Annotated[str | None, Query(alias="type", max_length=20)] = None,
+    colour: Annotated[str | None, Query(max_length=20)] = None,
     unworn_only: Annotated[bool, Query(alias="unworn")] = False,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[ItemOut]:
     """List the user's items, oldest first. The total is returned in the X-Total-Count header.
+    `q` finds items by words in their name or type. `type` is a key of the quick-pick list
+    (app.item_types) and `colour` one of the photo palette: both match the item's own words in
+    either language, while `category` and `color` match them exactly.
     With `unworn=true`, only the unworn ones among them (PRD W10; app.unworn): available items not
     worn for the account's unworn_days or more, none when that setting is 0."""
     conditions = [Item.user_id == user.id]
@@ -60,6 +73,17 @@ def list_items(
         conditions.append(Item.category == category)
     if color is not None:
         conditions.append(Item.primary_color == color)
+    # An item keeps its type and colour as typed, in either language and with or without vowel marks,
+    # so the person's own distinct words are matched here and the query asks for those.
+    if q and (words := q.strip()):
+        kinds = [c for c in _own_words(db, user.id, Item.category) if (folded := fold(words)) and folded in fold(c)]
+        conditions.append(or_(Item.name.ilike(f"%{escape_like(words)}%", escape="\\"), Item.category.in_(kinds)))
+    if type_key:
+        conditions.append(Item.category.in_(
+            [c for c in _own_words(db, user.id, Item.category) if (t := type_of(c)) and t.key == type_key]))
+    if colour:
+        conditions.append(Item.primary_color.in_(
+            [c for c in _own_words(db, user.id, Item.primary_color) if colour_key(c) == colour]))
     if unworn_only:
         today = clock.today_in(user.timezone)
         candidates = db.scalars(select(Item).where(*conditions)

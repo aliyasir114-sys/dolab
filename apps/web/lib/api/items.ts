@@ -5,13 +5,17 @@ export type ItemPage = { items: Item[]; total: number };
 
 export async function listItems(
   api: ApiClient,
-  filter: { status?: ItemStatus; unworn?: boolean; limit?: number; offset?: number } = {},
+  filter: { status?: ItemStatus; unworn?: boolean; q?: string; type?: string; colour?: string; limit?: number; offset?: number } = {},
 ): Promise<ItemPage> {
   const { data, headers } = await api.request<Item[]>("GET", "/items", {
     query: {
       status: filter.status,
       // Available items not worn for the account's unworn_days or more (PRD W10).
       unworn: filter.unworn ? "true" : undefined,
+      // Words in the name or type, a quick-pick type key and a palette colour key (PRD W9).
+      q: filter.q?.trim() || undefined,
+      type: filter.type || undefined,
+      colour: filter.colour || undefined,
       limit: filter.limit ?? 50,
       offset: filter.offset ?? 0,
     },
