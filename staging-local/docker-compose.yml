@@ -131,6 +131,7 @@ services:
       S3_API_SECRET: ${S3_API_SECRET:?}
       S3_FILE_CLEANER_SECRET: ${S3_FILE_CLEANER_SECRET:?}
       S3_LEDGER_READER_SECRET: ${S3_LEDGER_READER_SECRET:?}
+      S3_BACKUP_SECRET: ${S3_BACKUP_SECRET:-}  # made by backup.py setup (notice #184)
     volumes:
       - certs:/certs:ro
       - generated:/generated:ro
@@ -242,6 +243,8 @@ services:
       - ./scheduler.py:/scheduler/scheduler.py:ro
       # The register on this checkout: keep it current (git pull) like main on AWS.
       - ../ops:/ops:ro
+      # This computer's own restores (backup.py), which are not in the register on main.
+      - ./local:/local:ro
     networks: [staging]
 
   # The orphan-file job, daily 02:43 UTC after a clean dry run (notice #133). It uses the API's

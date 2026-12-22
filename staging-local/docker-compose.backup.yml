@@ -1,0 +1,94 @@
+# The closed trial's encrypted backups and their restore (notice #184; docs/ops/trial-tunnel.md).
+# Used on top of docker-compose.yml by staging-local/backup.py and tunnel.py, never by hand.
+#
+#   backup    writes one encrypted file a day into Ali's folder. Its database role and storage
+#             identity can only read; it publishes no port. It reads .env, which is part of every
+#             backup, so it is as sensitive as this computer itself.
+#   restore-* one step of a restore each (profile "restore"), with only what that step needs.
+
+x-storage: &storage
+  TZ: UTC
+  DOLAB_S3_ENDPOINT_URL: https://minio:9000
+  DOLAB_S3_BUCKET: dolab-staging-photos
+  DOLAB_LEDGER_BUCKET: dolab-staging-ledger
+  AWS_CA_BUNDLE: /certs/ca.crt
+
+services:
+  backup:
+    image: dolab-backup:staging-local
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      <<: *storage
+      PGHOST: postgres
+      PGDATABASE: dolab
+      PGUSER: dolab_backup
+      PGPASSWORD: ${PG_BACKUP_PASSWORD:-}
+      AWS_ACCESS_KEY_ID: dolab-backup
+      AWS_SECRET_ACCESS_KEY: ${S3_BACKUP_SECRET:-}
+      BACKUP_FOLDER_ID: ${TRIAL_BACKUP_FOLDER_ID:-}
+      BACKUP_PUBLIC_KEY: ${TRIAL_BACKUP_PUBLIC_KEY:-}
+      BACKUP_SALT: ${TRIAL_BACKUP_SALT:-}
+    volumes:
+      - type: bind
+        source: ${TRIAL_BACKUP_DIR:-./local}
+        target: /backups
+      # The folder, not the file: an editor may replace .env, and a mounted file would go stale.
+      - .:/trial:ro
+      - backupstate:/state
+      - certs:/certs:ro
+    networks: [staging]
+
+  # The administrators of the database and of storage: only while a restore runs.
+  restore-data:
+    image: dolab-backup:staging-local
+    pull_policy: never
+    profiles: [restore]
+    environment:
+      <<: *storage
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      AWS_ACCESS_KEY_ID: dolab-admin
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:?}
+    volumes:
+      - restorework:/work:ro
+      - certs:/certs:ro
+    networks: [staging]
+
+  restore-migrate:
+    image: dolab-api:staging-local
+    pull_policy: never
+    profiles: [restore]
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      TZ: UTC
+      DOLAB_MIGRATION_URL: postgresql+psycopg://dolab_deploy:${PG_DEPLOY_PASSWORD:?}@postgres:5432/${RESTORE_DATABASE:-dolab_restoring}
+    networks: [staging]
+
+  # app.restore refuses to start if it can see the ledger's signing key; it gets the public half.
+  restore-deletions:
+    image: dolab-api:staging-local
+    pull_policy: never
+    profiles: [restore]
+    command:
+      - sh
+      - -c
+      - DOLAB_LEDGER_PUBLIC_KEYS="$$(cat /generated/ledger-public-keys)" exec python -m app.restore --restore-point "$$RESTORE_POINT"
+    environment:
+      <<: *storage
+      DOLAB_ENV: staging
+      DOLAB_LEDGER_STORAGE: s3
+      DOLAB_RESTORER_DATABASE_URL: postgresql+psycopg://dolab_restorer:${PG_RESTORER_PASSWORD:?}@postgres:5432/${RESTORE_DATABASE:-dolab_restoring}
+      AWS_ACCESS_KEY_ID: dolab-ledger-reader
+      AWS_SECRET_ACCESS_KEY: ${S3_LEDGER_READER_SECRET:?}
+      RESTORE_POINT: ${RESTORE_POINT:-}
+    volumes:
+      - certs:/certs:ro
+      - generated:/generated:ro
+    networks: [staging]
+
+volumes:
+  backupstate:
+  restorework:
+    name: dolab-restore-work
