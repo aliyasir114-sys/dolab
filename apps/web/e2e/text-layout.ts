@@ -8,7 +8,9 @@
  * - controls (buttons, header links, chips, filters, status pills) must stay on one line;
  * - running text must not pass `maxChars` characters on any line (WCAG 1.4.8 suggests 80);
  * - no line may stick out of its block, and no block may be cut by an overflow it cannot show;
- * - nothing may reach past the screen's edges, and the page must not scroll sideways.
+ * - nothing may reach past the screen's edges, and the page must not scroll sideways. Text in a row
+ *   made to be swiped (data-scroll-row, and it really scrolls) may wait past the edge; it is still
+ *   measured against its own box and must stay on one line where that is asked.
  */
 export type TextFinding = {
   kind: "sideways" | "outside" | "overflow" | "clipped" | "wrapped" | "long" | "system-font";
@@ -90,12 +92,15 @@ export function measureText(maxChars: number): TextFinding[] {
     const all = texts.map((t) => t.data).join("").replace(/\s+/g, " ").trim();
     const label = `${where(block)} "${sample(all)}"`;
 
-    if (left < -0.5 || right > vw + 0.5) findings.push({ kind: "outside", where: label, detail: `text spans ${Math.round(left)}..${Math.round(right)} of 0..${vw}` });
+    const row = block.closest("[data-scroll-row]");
+    const swiped = row && ["auto", "scroll"].includes(getComputedStyle(row).overflowX) ? row : null;
+    if (!swiped && (left < -0.5 || right > vw + 0.5)) findings.push({ kind: "outside", where: label, detail: `text spans ${Math.round(left)}..${Math.round(right)} of 0..${vw}` });
     if (left < box.left - 1 || right > box.right + 1) {
       findings.push({ kind: "overflow", where: label, detail: `text ${Math.round(left)}..${Math.round(right)} outside its box ${Math.round(box.left)}..${Math.round(box.right)}` });
     }
     // Cut by an ancestor (or itself) that hides overflow.
     for (let el: Element | null = block; el && el !== document.body; el = el.parentElement) {
+      if (el === swiped) continue;
       const s = getComputedStyle(el);
       if (s.overflowX === "visible" && s.overflowY === "visible" && s.textOverflow === "clip") continue;
       if (el.scrollWidth > el.clientWidth + 1 || (s.overflowY !== "visible" && el.scrollHeight > el.clientHeight + 1)) {

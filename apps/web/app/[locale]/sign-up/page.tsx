@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { useApp } from "../../../components/app-context.tsx";
+import { Rail } from "../../../components/garment.tsx";
 import { Shell, forgetMarket } from "../../../components/shell.tsx";
 import { Field, FormError, generalError, showErrors } from "../../../components/ui.tsx";
 import { register } from "../../../lib/api/auth.ts";
@@ -55,6 +56,7 @@ export default function SignUpPage() {
 
   return (
     <Shell>
+      <div className="auth-rail"><Rail /></div>
       <div className="narrow">
         <h1 className="page-title">{t.auth.signUpTitle}</h1>
         <FormError message={formError} />

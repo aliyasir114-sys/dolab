@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "../../../components/app-context.tsx";
+import { Garment } from "../../../components/garment.tsx";
 import { Shell } from "../../../components/shell.tsx";
 import { ChoiceChips, FormError, FormStatus, generalError } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
@@ -90,7 +91,7 @@ export default function StylistPage() {
         ) : (
           <>
             {data.outfits.length === 0 ? <p className="muted">{t.stylist.none}</p> : null}
-            <ol className="outfit-list">
+            <ol className="outfit-list" data-scroll-row>
               {data.outfits.map((outfit, n) => (
                 <li key={outfit.id}>
                   <article className="card outfit-card" aria-labelledby={`outfit-${outfit.id}`}>
@@ -108,7 +109,10 @@ export default function StylistPage() {
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={api.mediaUrl(item.cover_thumb_url)} alt="" loading="lazy" />
                               ) : (
-                                <span>{t.stylist.noPhoto}</span>
+                                <>
+                                  <Garment type={item.category} colour={item.primary_color} />
+                                  <span className="visually-hidden">{t.stylist.noPhoto}</span>
+                                </>
                               )}
                             </span>
                             <span className="outfit-item-name">{item.name}</span>

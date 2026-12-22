@@ -4,16 +4,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "../../../components/app-context.tsx";
+import { Garment, Rail, type RailPiece } from "../../../components/garment.tsx";
 import { Shell } from "../../../components/shell.tsx";
 import { Field, FormError, SelectField, generalError } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
 import { getDashboard } from "../../../lib/api/account.ts";
-import { listItems } from "../../../lib/api/items.ts";
+import { me } from "../../../lib/api/auth.ts";
+import { listItems, wearItem } from "../../../lib/api/items.ts";
 import type { Item, ItemStatus } from "../../../lib/api/types.ts";
+import { todayIn } from "../../../lib/format.ts";
 import { textDir } from "../../../lib/i18n/direction.ts";
 import { fill, plural } from "../../../lib/i18n/messages.ts";
 import { ITEM_TYPES, typeName } from "../../../lib/item-types.ts";
+import { canWear } from "../../../lib/status.ts";
 import { PALETTE_NAMES } from "../../../lib/stylist.ts";
 
 type Filter = ItemStatus | "all" | "unworn";
@@ -37,7 +41,12 @@ export default function WardrobePage() {
   const latest = useRef(0);
   const [items, setItems] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
-  const [summary, setSummary] = useState<{ total: number; available: number; unworn: number; days: number } | null>(null);
+  const [summary, setSummary] = useState<{ total: number; available: number; unworn: number; days: number; byStatus: Partial<Record<ItemStatus, number>> } | null>(null);
+  // The rail at the top: the first pieces of the whole wardrobe, whatever the filter shows.
+  const [rail, setRail] = useState<RailPiece[] | null>(null);
+  const [today, setToday] = useState(() => todayIn());
+  const [wearing, setWearing] = useState("");
+  const [toast, setToast] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -63,6 +72,9 @@ export default function WardrobePage() {
         if (asked !== latest.current) return;
         setItems((previous) => (offset === 0 ? page.items : [...previous, ...page.items]));
         setTotal(page.total);
+        if (offset === 0 && filter === "all" && !search.q && !search.type && !search.colour) {
+          setRail(page.items.map((i) => ({ type: i.category, colour: i.primary_color })));
+        }
       } catch (e) {
         if (asked !== latest.current) return;
         fail(e);
@@ -88,8 +100,10 @@ export default function WardrobePage() {
   useEffect(() => {
     if (!ready) return;
     getDashboard(api)
-      .then((d) => setSummary({ total: d.total_items, available: d.by_status.available ?? 0, unworn: d.unworn_items, days: d.unworn_days }))
+      .then((d) => setSummary({ total: d.total_items, available: d.by_status.available ?? 0, unworn: d.unworn_items, days: d.unworn_days, byStatus: d.by_status }))
       .catch(() => setSummary(null));
+    // "Today" is the account's day, as on the server.
+    me(api).then((account) => setToday(todayIn(account.timezone))).catch(() => undefined);
   }, [ready, api]);
 
   // The dashboard links here with ?filter=unworn.
@@ -97,6 +111,29 @@ export default function WardrobePage() {
     if (new URLSearchParams(window.location.search).get("filter") === "unworn") setFilter("unworn");
   }, []);
 
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(""), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  /** Record today's wear from the card. The server counts an item once a day. */
+  async function wear(item: Item) {
+    if (wearing) return;
+    setWearing(item.id);
+    setError("");
+    try {
+      const worn = await wearItem(api, item.id);
+      setItems((list) => list.map((i) => (i.id === worn.id ? worn : i)));
+      setToast(`${item.name}: ${t.itemPage.wornToday}`);
+    } catch (e) {
+      fail(e);
+    }
+    setWearing("");
+  }
+
+  const count = (value: Filter) =>
+    !summary ? null : value === "all" ? summary.total : value === "unworn" ? summary.unworn : summary.byStatus[value] ?? 0;
   const unwornOn = (summary?.days ?? 0) > 0;
   const searching = Boolean(search.q || search.type || search.colour);
   const set = (field: keyof typeof NO_SEARCH) => (event: { target: { value: string } }) =>
@@ -106,23 +143,29 @@ export default function WardrobePage() {
 
   return (
     <Shell signedIn>
-      <div className="wardrobe">
-        <aside className="wardrobe-aside">
+      <div className="wardrobe-hero">
+        <div className="wardrobe-hero-text">
           <h1 className="page-title">{t.wardrobe.title}</h1>
-          <p className="muted" aria-live="polite">
+          <p className="wardrobe-summary" aria-live="polite">
             {summary ? fill(t.wardrobe.summary, { items: plural(t.wardrobe.itemCount, summary.total, locale), available: summary.available }) : ""}
           </p>
+        </div>
+        <Rail pieces={rail ?? []} />
+      </div>
+      <div className="wardrobe">
+        <aside className="wardrobe-aside">
           {summary && unwornOn && summary.unworn > 0 && filter !== "unworn" ? (
             <p className="unworn-note">
               {fill(t.wardrobe.unwornNote, { items: plural(t.wardrobe.itemCount, summary.unworn, locale), days })}{" "}
               <button type="button" className="link-btn" onClick={() => setFilter("unworn")}>{t.wardrobe.unwornShow}</button>
             </p>
           ) : null}
-          <div className="filter-group" role="group" aria-label={t.wardrobe.statusGroup}>
+          <div className="filter-group" data-scroll-row role="group" aria-label={t.wardrobe.statusGroup}>
             {filters.map((value) => (
               <button key={value} type="button" className="filter-btn" aria-pressed={filter === value}
                 onClick={() => setFilter(value)}>
                 {value === "all" ? t.wardrobe.all : value === "unworn" ? t.wardrobe.unworn : t.status[value]}
+                {count(value) === null ? null : <span className="filter-count" aria-hidden="true">{count(value)}</span>}
               </button>
             ))}
           </div>
@@ -177,17 +220,22 @@ export default function WardrobePage() {
             </div>
           ) : null}
           <ul className="item-grid">
-            {items.map((item) => (
+            {items.map((item) => {
+              const worn = item.last_worn_at !== null && item.last_worn_at >= today;
+              return (
               <li key={item.id}>
-                <Link className="item-link" href={`/${locale}/wardrobe/${encodeURIComponent(item.id)}`}>
                 <article className="card item-card">
+                <Link className="item-link" href={`/${locale}/wardrobe/${encodeURIComponent(item.id)}`}>
                   <div className="item-photo">
                     {item.cover_thumb_url ? (
                       // Signed links from the API, shown as they are (no image optimisation).
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={api.mediaUrl(item.cover_thumb_url)} alt="" loading="lazy" />
                     ) : (
-                      <span>{t.wardrobe.noPhoto}</span>
+                      <>
+                        <Garment type={item.category} colour={item.primary_color} />
+                        <span className="visually-hidden">{t.wardrobe.noPhoto}</span>
+                      </>
                     )}
                   </div>
                   <div className="item-body">
@@ -196,10 +244,21 @@ export default function WardrobePage() {
                       {t.status[item.status]}
                     </span>
                   </div>
-                </article>
                 </Link>
+                {canWear(item.status) ? (
+                  <button type="button" className="wear-btn" data-worn={worn || undefined} aria-disabled={worn || undefined}
+                    aria-busy={wearing === item.id} aria-label={`${worn ? t.itemPage.wearToday : t.stylist.wear}: ${item.name}`}
+                    onClick={() => { if (!worn) void wear(item); }}>
+                    {worn ? (
+                      <svg className="tick" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 9.5l4 4 8-9" /></svg>
+                    ) : null}
+                    {worn ? t.itemPage.wearToday : t.stylist.wear}
+                  </button>
+                ) : null}
+                </article>
               </li>
-            ))}
+              );
+            })}
           </ul>
           {loading ? <p className="muted">{t.common.loading}</p> : null}
           {!loading && items.length < total ? (
@@ -209,6 +268,7 @@ export default function WardrobePage() {
           ) : null}
         </section>
       </div>
+      <p className="toast" aria-live="polite" data-on={toast ? "true" : undefined}>{toast}</p>
     </Shell>
   );
 }

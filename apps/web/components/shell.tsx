@@ -5,7 +5,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { marketStatus, type MarketStatus } from "../lib/api/market.ts";
 import { useApp } from "./app-context.tsx";
+import { GarmentGreys } from "./garment.tsx";
 import { Logo } from "./logo.tsx";
+import { NavIcon } from "./nav-icon.tsx";
 
 /** The same page in the other language: /ar/x <-> /en/x. */
 function otherLanguageHref(pathname: string, locale: string): string {
@@ -90,26 +92,32 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
   }
 
   return (
-    <div className="shell">
+    <div className="shell" data-signed-in={signedIn || undefined}>
+      <GarmentGreys />
       <header className="app-header surface-dark">
         <Link className="app-brand" href={signedIn ? wardrobe : `/${locale}/sign-in`}>
           <Logo />
           <span>{t.appName}</span>
         </Link>
         <nav className="app-nav" aria-label={t.nav.main}>
-          {signedIn
-            ? ([["wardrobe", t.nav.wardrobe], ["stylist", t.nav.stylist], ...(market ? [["market", t.nav.market] as const] : []),
+          {signedIn ? (
+            // On a phone these sections sit in a bar at the bottom of the screen (app.css).
+            <span className="app-sections">
+              {([["wardrobe", t.nav.wardrobe], ["stylist", t.nav.stylist], ...(market ? [["market", t.nav.market] as const] : []),
                 ["dashboard", t.nav.dashboard], ["profile", t.nav.profile]] as const).map(([page, label]) => {
                 const href = `/${locale}/${page}`;
                 // The item pages belong to the wardrobe: marked as its section, not as the page.
                 const current = pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined;
                 return (
                   <Link key={page} href={href} aria-current={current}>
+                    <NavIcon page={page} />
                     {label}
                   </Link>
                 );
-              })
-            : null}
+              })}
+            </span>
+          ) : null}
+          <span className="app-tools">
           {signedIn ? (
             <button type="button" onClick={signOut}>
               {t.nav.signOut}
@@ -124,6 +132,7 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
           >
             {t.nav.otherLanguage}
           </a>
+          </span>
         </nav>
       </header>
       <main className="page">
