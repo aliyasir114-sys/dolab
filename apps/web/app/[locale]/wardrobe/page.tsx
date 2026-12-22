@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "../../../components/app-context.tsx";
 import { Shell } from "../../../components/shell.tsx";
-import { FormError, generalError } from "../../../components/ui.tsx";
+import { Field, FormError, SelectField, generalError } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
 import { getDashboard } from "../../../lib/api/account.ts";
 import { listItems } from "../../../lib/api/items.ts";
 import type { Item, ItemStatus } from "../../../lib/api/types.ts";
+import { textDir } from "../../../lib/i18n/direction.ts";
 import { fill, plural } from "../../../lib/i18n/messages.ts";
+import { ITEM_TYPES, typeName } from "../../../lib/item-types.ts";
+import { PALETTE_NAMES } from "../../../lib/stylist.ts";
 
 type Filter = ItemStatus | "all" | "unworn";
 
@@ -19,12 +22,19 @@ type Filter = ItemStatus | "all" | "unworn";
 // "unworn": available items not worn for the account's period (PRD W10), shown while it is on.
 const FILTERS: Filter[] = ["all", "available", "laundry", "repair", "stored", "lost"];
 const PAGE = 48;
+// Words in the name or type, a type and a colour (PRD W9), together with the filter above. The
+// server searches the whole wardrobe, not only the items on screen.
+const NO_SEARCH = { q: "", type: "", colour: "" };
+const TYPING_PAUSE_MS = 300;
 
 export default function WardrobePage() {
   const { t, locale, api } = useApp();
   const router = useRouter();
   const ready = useRequireSession();
   const [filter, setFilter] = useState<Filter>("all");
+  const [form, setForm] = useState(NO_SEARCH);
+  const [search, setSearch] = useState(NO_SEARCH);
+  const latest = useRef(0);
   const [items, setItems] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
   const [summary, setSummary] = useState<{ total: number; available: number; unworn: number; days: number } | null>(null);
@@ -41,25 +51,39 @@ export default function WardrobePage() {
 
   const load = useCallback(
     async (offset: number) => {
+      // An answer that comes after a newer question is dropped, so the list always fits the filters.
+      const asked = ++latest.current;
       setLoading(true);
       setError("");
       try {
-        const page = await listItems(api, filter === "unworn"
-          ? { unworn: true, limit: PAGE, offset }
-          : { status: filter === "all" ? undefined : filter, limit: PAGE, offset });
+        const page = await listItems(api, {
+          ...search, limit: PAGE, offset,
+          ...(filter === "unworn" ? { unworn: true } : { status: filter === "all" ? undefined : filter }),
+        });
+        if (asked !== latest.current) return;
         setItems((previous) => (offset === 0 ? page.items : [...previous, ...page.items]));
         setTotal(page.total);
       } catch (e) {
+        if (asked !== latest.current) return;
         fail(e);
       }
       setLoading(false);
     },
-    [api, filter, fail],
+    [api, filter, search, fail],
   );
 
   useEffect(() => {
     if (ready) void load(0);
   }, [ready, load]);
+
+  // A list choice searches at once; typing, after a short pause.
+  useEffect(() => {
+    const q = form.q.trim();
+    const next = { ...form, q };
+    if (next.q === search.q && next.type === search.type && next.colour === search.colour) return;
+    const timer = setTimeout(() => setSearch(next), q === search.q ? 0 : TYPING_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [form, search]);
 
   useEffect(() => {
     if (!ready) return;
@@ -74,6 +98,9 @@ export default function WardrobePage() {
   }, []);
 
   const unwornOn = (summary?.days ?? 0) > 0;
+  const searching = Boolean(search.q || search.type || search.colour);
+  const set = (field: keyof typeof NO_SEARCH) => (event: { target: { value: string } }) =>
+    setForm((f) => ({ ...f, [field]: event.target.value }));
   const days = summary ? plural(t.profile.unwornDays, summary.days, locale) : "";
   const filters: Filter[] = unwornOn || filter === "unworn" ? [...FILTERS, "unworn"] : FILTERS;
 
@@ -105,13 +132,38 @@ export default function WardrobePage() {
         </aside>
 
         <section className="wardrobe-main" aria-busy={loading}>
+          {summary?.total === 0 ? null : (
+            <form className="wardrobe-search" role="search" aria-label={t.wardrobe.search} noValidate
+              onSubmit={(e) => { e.preventDefault(); setSearch({ ...form, q: form.q.trim() }); }}>
+              <Field id="q" label={t.wardrobe.q} value={form.q} maxLength={80} dir={textDir(form.q)} onChange={set("q")} />
+              <SelectField id="type" label={t.wardrobe.type} value={form.type} onChange={set("type")}>
+                <option value="">{t.wardrobe.any}</option>
+                {ITEM_TYPES.map((type) => <option key={type.key} value={type.key}>{typeName(type, locale)}</option>)}
+              </SelectField>
+              <SelectField id="colour" label={t.wardrobe.colour} value={form.colour} onChange={set("colour")}>
+                <option value="">{t.wardrobe.any}</option>
+                {Object.entries(PALETTE_NAMES).map(([key, name]) => <option key={key} value={key}>{name[locale]}</option>)}
+              </SelectField>
+            </form>
+          )}
+          {searching ? (
+            <p className="wardrobe-found">
+              <span role="status">
+                {loading || error ? "" : total === 0 ? t.wardrobe.noneFound
+                  : fill(t.wardrobe.found, { items: plural(t.wardrobe.itemCount, total, locale) })}
+              </span>
+              <button type="button" className="link-btn" onClick={() => { setForm(NO_SEARCH); setSearch(NO_SEARCH); }}>
+                {t.wardrobe.clearSearch}
+              </button>
+            </p>
+          ) : null}
           <FormError message={error} />
           {error ? (
             <button type="button" className="btn btn-secondary" onClick={() => load(0)}>
               {t.common.retry}
             </button>
           ) : null}
-          {!loading && !error && items.length === 0 ? (
+          {!loading && !error && !searching && items.length === 0 ? (
             <div className="card empty-state">
               <p>
                 {filter === "all" ? t.wardrobe.empty

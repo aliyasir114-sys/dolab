@@ -59,14 +59,14 @@ HEAD_NOT_WITH = {"imma": frozenset({"toob", "abaya", "dress", "skirt"}),
                  "cap": frozenset({"toob", "abaya", "dress", "skirt"})}
 
 
-def _fold(text: str) -> str:
+def fold(text: str) -> str:
     # Case and the shadda/short vowels the list's Arabic names may or may not carry ("عِمّة").
     return "".join(ch for ch in text.strip().casefold() if not "ً" <= ch <= "ْ")
 
 
-_BY_NAME = {_fold(name): t for t in TYPES for name in (t.key, t.ar, t.en)}
+_BY_NAME = {fold(name): t for t in TYPES for name in (t.key, t.ar, t.en)}
 
 
 def type_of(category: str) -> ItemType | None:
     """The list's type for an item's category, in either language, or None."""
-    return _BY_NAME.get(_fold(category))
+    return _BY_NAME.get(fold(category))

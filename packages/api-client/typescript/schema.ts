@@ -609,7 +609,7 @@ export type Paths = {
     post: { body: DonationIn; answer: DonationOut };
   };
   "/v1/items": {
-    get: { query: { status?: "available" | "laundry" | "repair" | "stored" | "for_sale" | "donated" | "lost" | "sold" | null; category?: string | null; color?: string | null; unworn?: boolean; limit?: number; offset?: number }; answer: ItemOut[] };
+    get: { query: { status?: "available" | "laundry" | "repair" | "stored" | "for_sale" | "donated" | "lost" | "sold" | null; category?: string | null; color?: string | null; q?: string | null; type?: string | null; colour?: string | null; unworn?: boolean; limit?: number; offset?: number }; answer: ItemOut[] };
     post: { body: ItemIn; answer: ItemOut };
   };
   "/v1/items/{item_id}": {

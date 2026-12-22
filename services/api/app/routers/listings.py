@@ -10,17 +10,13 @@ from .. import item_version, market, sync
 from ..deps import CurrentUser, Db
 from ..models import Listing
 from ..schemas import ListingIn, ListingKind, ListingOut
-from ..services import set_status
+from ..services import escape_like, set_status
 from ..transitions import path_for
 from .items import _own_item
 
 router = APIRouter(prefix="/listings", tags=["market"], dependencies=[Depends(market.require_open)])
 
 PAGE = 50
-
-
-def _escape_like(text: str) -> str:
-    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 @router.post("", response_model=ListingOut, status_code=status.HTTP_201_CREATED)
@@ -80,7 +76,7 @@ def search_listings(
     country = market.require_country(user)
     query = select(Listing).where(Listing.review_status == "published", Listing.country == country)
     if q and q.strip():
-        query = query.where(Listing.title.ilike(f"%{_escape_like(q.strip())}%", escape="\\"))
+        query = query.where(Listing.title.ilike(f"%{escape_like(q.strip())}%", escape="\\"))
     if type:
         query = query.where(Listing.type_key == type)
     if colour:

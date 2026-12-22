@@ -15,6 +15,11 @@ from .storage_keys import is_photo_key
 log = logging.getLogger("dolab.storage")
 
 
+def escape_like(text: str) -> str:
+    """The text as a LIKE pattern that matches it literally; use with escape="\\"."""
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def set_status(
     db: Session,
     item: Item,
