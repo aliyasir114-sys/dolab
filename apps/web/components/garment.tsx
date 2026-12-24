@@ -34,12 +34,13 @@ const SAMPLE: RailPiece[] = [
   { type: "toob", colour: "grey" }, { type: "shirt", colour: "white" },
 ];
 
-/** A clothes rail with the first four pieces that hang, and empty hangers in the places left. */
-export function Rail({ pieces = SAMPLE }: { pieces?: RailPiece[] }) {
+/** A clothes rail with the first four pieces that hang, and empty hangers in the places left. While the pieces
+    are loading it keeps its full height, so the page does not jump. */
+export function Rail({ pieces = SAMPLE, loading = false }: { pieces?: RailPiece[]; loading?: boolean }) {
   const hung = pieces.filter((p) => hangs(p.type)).slice(0, 4);
   const shown: Array<RailPiece | null> = [...hung, ...Array<null>(4 - hung.length).fill(null)];
   return (
-    <div className="rail" data-empty={hung.length === 0 || undefined} aria-hidden="true">
+    <div className="rail" data-empty={(!loading && hung.length === 0) || undefined} aria-hidden="true">
       {shown.map((piece, n) => (
         <span key={n} className="rail-piece">
           <svg className="rail-hook" viewBox="0 0 40 26" focusable="false">

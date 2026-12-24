@@ -54,6 +54,19 @@ test("drawings, wearing from the card and the bottom bar on a phone", async () =
   assert.equal(await page.locator(".item-photo .garment").count(), ITEMS.length);
   assert.equal(await page.locator(".rail .garment").count(), 2, "the imma and the unknown type do not hang");
 
+  // A failure is said on the screen, beside the thumb, and the card stays as it was.
+  await page.route("**/wear", (route) => route.abort());
+  await card.getByRole("button", { name: ar.stylist.wear }).click();
+  await page.locator(".toast").getByText(ar.common.network).waitFor();
+  assert.ok(await page.locator(".toast").evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= innerHeight;
+  }), "the failure is inside the screen");
+  await card.getByRole("button", { name: ar.stylist.wear }).waitFor();
+  await page.unroute("**/wear");
+  assert.ok(problems.every((p) => p.includes("ERR_FAILED")), problems.join("; "));
+  problems.length = 0;
+
   // Wearing from the card: once, said aloud, kept after a reload, and not sent again.
   let sent = 0;
   page.on("request", (r) => { if (r.method() === "POST" && r.url().endsWith("/wear")) sent += 1; });

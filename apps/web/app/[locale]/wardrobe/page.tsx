@@ -72,8 +72,10 @@ export default function WardrobePage() {
         if (asked !== latest.current) return;
         setItems((previous) => (offset === 0 ? page.items : [...previous, ...page.items]));
         setTotal(page.total);
-        if (offset === 0 && filter === "all" && !search.q && !search.type && !search.colour) {
-          setRail(page.items.map((i) => ({ type: i.category, colour: i.primary_color })));
+        if (offset === 0) {
+          const whole = filter === "all" && !search.q && !search.type && !search.colour;
+          const pieces = page.items.map((i) => ({ type: i.category, colour: i.primary_color }));
+          setRail((shown) => (whole || shown === null ? pieces : shown));
         }
       } catch (e) {
         if (asked !== latest.current) return;
@@ -97,14 +99,18 @@ export default function WardrobePage() {
     return () => clearTimeout(timer);
   }, [form, search]);
 
-  useEffect(() => {
-    if (!ready) return;
+  const loadSummary = useCallback(() => {
     getDashboard(api)
       .then((d) => setSummary({ total: d.total_items, available: d.by_status.available ?? 0, unworn: d.unworn_items, days: d.unworn_days, byStatus: d.by_status }))
       .catch(() => setSummary(null));
+  }, [api]);
+
+  useEffect(() => {
+    if (!ready) return;
+    loadSummary();
     // "Today" is the account's day, as on the server.
     me(api).then((account) => setToday(todayIn(account.timezone))).catch(() => undefined);
-  }, [ready, api]);
+  }, [ready, api, loadSummary]);
 
   // The dashboard links here with ?filter=unworn.
   useEffect(() => {
@@ -121,13 +127,15 @@ export default function WardrobePage() {
   async function wear(item: Item) {
     if (wearing) return;
     setWearing(item.id);
-    setError("");
     try {
       const worn = await wearItem(api, item.id);
       setItems((list) => list.map((i) => (i.id === worn.id ? worn : i)));
       setToast(`${item.name}: ${t.itemPage.wornToday}`);
+      loadSummary(); // it may have been one of the pieces not worn lately
     } catch (e) {
-      fail(e);
+      // Said where the button is: the page's own error line may be far above the card.
+      if (e instanceof ApiError && e.status === 401) router.replace(`/${locale}/sign-in`);
+      else setToast(e instanceof ApiError && e.status === 409 ? t.itemPage.cannotWear : generalError(t, e));
     }
     setWearing("");
   }
@@ -150,7 +158,7 @@ export default function WardrobePage() {
             {summary ? fill(t.wardrobe.summary, { items: plural(t.wardrobe.itemCount, summary.total, locale), available: summary.available }) : ""}
           </p>
         </div>
-        <Rail pieces={rail ?? []} />
+        <Rail pieces={rail ?? []} loading={rail === null} />
       </div>
       <div className="wardrobe">
         <aside className="wardrobe-aside">
@@ -268,7 +276,7 @@ export default function WardrobePage() {
           ) : null}
         </section>
       </div>
-      <p className="toast" aria-live="polite" data-on={toast ? "true" : undefined}>{toast}</p>
+      <p className="toast" aria-live="polite">{toast}</p>
     </Shell>
   );
 }
