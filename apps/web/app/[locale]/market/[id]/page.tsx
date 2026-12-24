@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "../../../../components/app-context.tsx";
 import { ConfirmDialog } from "../../../../components/dialog.tsx";
+import { Garment } from "../../../../components/garment.tsx";
 import { Shell } from "../../../../components/shell.tsx";
 import { ListingBuyer } from "../../../../components/listing-buyer.tsx";
 import { FormError, FormStatus, generalError } from "../../../../components/ui.tsx";
@@ -112,7 +113,10 @@ export default function ListingPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={api.mediaUrl(photo.url)} alt="" />
                 ) : (
-                  <span>{t.market.noPhoto}</span>
+                  <>
+                    <Garment type={listing.type} colour={listing.colour} />
+                    <span className="photo-note">{t.market.noPhoto}</span>
+                  </>
                 )}
               </span>
               {listing.photos.length > 1 ? (

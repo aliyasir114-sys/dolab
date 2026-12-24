@@ -5,6 +5,7 @@ import type { Listing } from "../lib/api/market.ts";
 import { formatPrice } from "../lib/format.ts";
 import { colourLabel, kindLabel, stepText, typeLabel } from "../lib/market.ts";
 import { useApp } from "./app-context.tsx";
+import { Garment } from "./garment.tsx";
 
 /** One listing in a grid: photo, title, price, and what it is. Shows its step on the seller's own. */
 export function ListingCard({ listing, showStep = false }: { listing: Listing; showStep?: boolean }) {
@@ -21,7 +22,10 @@ export function ListingCard({ listing, showStep = false }: { listing: Listing; s
           // eslint-disable-next-line @next/next/no-img-element
           <img src={api.mediaUrl(cover)} alt="" loading="lazy" />
         ) : (
-          <span>{t.market.noPhoto}</span>
+          <>
+            <Garment type={listing.type} colour={listing.colour} />
+            <span className="photo-note">{t.market.noPhoto}</span>
+          </>
         )}
       </span>
       <span className="listing-body">

@@ -251,7 +251,7 @@ test("screens for design review (screenshots only)", async () => {
       // The wardrobe shows its title before the session is restored. Leaving while that refresh is
       // in flight sends the old refresh token again from the next page, and the server ends the
       // session as a reused token: wait for the summary, which comes after the refresh.
-      await page.waitForFunction(() => document.querySelector(".wardrobe-aside .muted")?.textContent?.trim());
+      await page.waitForFunction(() => document.querySelector(".wardrobe-summary")?.textContent?.trim());
     }
     await shot(name);
   }

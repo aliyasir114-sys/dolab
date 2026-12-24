@@ -188,7 +188,7 @@ test("dashboard: usage, status grid of up to 4 per row, colours (Arabic)", async
   await page.waitForURL(/\/ar\/dashboard$/);
   await page.getByRole("heading", { level: 1, name: ar.dashboard.title }).waitFor();
   await page.getByText("ارتديت 1 من قطعتين هذا الشهر").waitFor();
-  assert.equal(await page.locator(".usage-bar").getAttribute("aria-label"), "50% من القطع النشطة ارتُديت هذا الشهر");
+  assert.equal(await page.locator(".usage-ring").getAttribute("aria-label"), "50% من القطع النشطة ارتُديت هذا الشهر");
   const cards = page.locator(".stat-card");
   assert.equal(await cards.count(), 5);
   const tops = await cards.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));

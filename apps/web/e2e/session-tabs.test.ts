@@ -48,7 +48,7 @@ function watch(page: Page, name: string) {
  * "sign-in" when the page was sent to sign in because the session could not be restored.
  */
 async function outcome(page: Page): Promise<"signed-in" | "sign-in"> {
-  const summary = page.locator(".wardrobe-aside p.muted").filter({ hasText: /\S/ });
+  const summary = page.locator(".wardrobe-summary").filter({ hasText: /\S/ });
   const signIn = page.getByRole("heading", { level: 1, name: ar.auth.signInTitle });
   await summary.or(signIn).first().waitFor({ timeout: 30_000 });
   return (await signIn.isVisible()) ? "sign-in" : "signed-in";

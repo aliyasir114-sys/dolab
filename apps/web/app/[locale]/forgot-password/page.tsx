@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { useApp } from "../../../components/app-context.tsx";
+import { Rail } from "../../../components/garment.tsx";
 import { Shell } from "../../../components/shell.tsx";
 import { Field, FormError, generalError, showErrors } from "../../../components/ui.tsx";
 import { forgotPassword } from "../../../lib/api/auth.ts";
@@ -37,6 +38,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <Shell>
+      <div className="auth-rail"><Rail /></div>
       <div className="narrow">
         <h1 className="page-title">{t.auth.forgotTitle}</h1>
         <p className="muted">{t.auth.forgotIntro}</p>

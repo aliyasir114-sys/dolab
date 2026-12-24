@@ -66,13 +66,16 @@ export default function DashboardPage() {
           <h2 id="usage-title" className="usage-title">{t.dashboard.usage}</h2>
           {data.active_items ? (
             <>
+              <div className="usage-ring" role="img" aria-label={fill(t.dashboard.usageBar, { percent })}>
+                <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                  <circle cx="60" cy="60" r="52" />
+                  {percent > 0 ? <circle className="usage-arc" cx="60" cy="60" r="52" pathLength="100" strokeDasharray={`${percent} 100`} /> : null}
+                </svg>
+                <span aria-hidden="true">{percent}%</span>
+              </div>
               <p className="usage-text">
                 {fill(plural(t.dashboard.usageText, data.active_items, locale), { worn: data.worn_this_month })}
               </p>
-              <div className="usage-bar" role="img" aria-label={fill(t.dashboard.usageBar, { percent })}>
-                <span style={{ inlineSize: `${percent}%` }} />
-              </div>
-              <p className="usage-percent" aria-hidden="true">{percent}%</p>
             </>
           ) : (
             <p className="usage-text">{t.dashboard.noActive}</p>

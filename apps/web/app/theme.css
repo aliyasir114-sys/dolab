@@ -62,6 +62,13 @@
   --color-disabled: #E6E6E6;
   --color-overlay: rgba(8, 8, 8, 0.6);
 
+  /* Gradients: greys only, between the two DOLAB colours (Ali, 2026-12-22). --grad-ink keeps
+     #F5F5F5 text at 10:1 or more at its lightest. */
+  --grad-ink: linear-gradient(180deg, #3A3A3A, #080808);
+  --grad-stage: radial-gradient(90% 130% at 50% 0, #4A4A4A, #1A1A1A 55%, #080808);
+  --grad-photo: radial-gradient(75% 60% at 50% 38%, #F5F5F5, #E2E2E2 70%, #CDCDCD);
+  --shadow-lift: 0 14px 26px -12px rgba(8, 8, 8, 0.4);
+
   /* Layers: a dialog sits above every page element, sticky headers included. */
   --z-modal: 1000;
 

@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../../../../components/app-context.tsx";
 import { ConfirmDialog } from "../../../../components/dialog.tsx";
+import { Garment } from "../../../../components/garment.tsx";
 import { Shell, useMarketOpen } from "../../../../components/shell.tsx";
 import { Field, FormError, FormStatus, SelectField, generalError, showErrors } from "../../../../components/ui.tsx";
 import { TypePicker } from "../../../../components/type-picker.tsx";
@@ -285,7 +286,10 @@ export default function ItemPage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={api.mediaUrl(current.url)} alt={fill(t.itemPage.showPhoto, { n: shown + 1 })} />
             ) : (
-              <span>{t.itemPage.noPhotos}</span>
+              <>
+                <Garment type={item.category} colour={item.primary_color} />
+                <span className="photo-note">{t.itemPage.noPhotos}</span>
+              </>
             )}
           </div>
           {gallery.length > 1 ? (
