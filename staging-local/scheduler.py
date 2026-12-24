@@ -38,6 +38,9 @@ from pathlib import Path
 
 STATE = Path(os.environ.get("SCHEDULER_STATE_DIR", "/state"))
 PUBLIC_KEYS_FILE = Path("/generated/ledger-public-keys")
+REGISTER = "/ops/restore-generations.json"
+# A trial restored on this computer has its own register (staging-local/backup.py; notice #184).
+LOCAL_REGISTER = Path("/local/restore-generations.json")
 JOB_TIMEOUT = 30 * 60
 
 # Each job's settings: the name the job reads, and the scheduler's variable that holds it.
@@ -81,7 +84,7 @@ JOBS = {
                 "AWS_SECRET_ACCESS_KEY": "AWS_SECRET_ACCESS_KEY"},
     },
     "verify": {
-        "command": ["python", "/ops/deploy_gate.py", "verify", "--register", "/ops/restore-generations.json",
+        "command": ["python", "/ops/deploy_gate.py", "verify", "--register", REGISTER,
                     "--health-url", "http://api:8000/health"],
         "env": {"TZ": "TZ", "PATH": "PATH", "HOME": "HOME"},
     },
@@ -113,6 +116,8 @@ def job_env(job: str) -> dict[str, str]:
 
 def run(job: str, dry_run: bool = False) -> int:
     command = JOBS[job]["command"] + (["--dry-run"] if dry_run else [])
+    if job == "verify" and LOCAL_REGISTER.is_file():
+        command = [str(LOCAL_REGISTER) if part == REGISTER else part for part in command]
     label = job + (" --dry-run" if dry_run else "")
     say(f"start {label}")
     try:

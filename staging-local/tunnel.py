@@ -15,7 +15,8 @@ What "start" does:
      the https://<words>.trycloudflare.com address it got from its logs;
   2. writes TRIAL_DOMAIN=<that host> into staging-local/.env;
   3. starts the whole stack, rebuilding the site when the address changed (the site's address
-     is fixed when it is built), and waits until /health answers through the tunnel.
+     is fixed when it is built), and waits until /health answers through the tunnel;
+  4. starts the daily encrypted backup and says when the last one was made (backup.py).
 The cloudflared container keeps its address until it is made again (--new, a restart of the
 computer or of Docker), so running "start" again is safe.
 """
@@ -142,6 +143,9 @@ def wait_health(host: str, wait_seconds: int = 300) -> bool:
 
 
 def cmd_start(args: argparse.Namespace) -> None:
+    import backup  # it uses this module's helpers, so not at the top
+
+    backup.refuse_if_unfinished()
     lines = read_env()
     if not env_value(lines, "TRIAL_USER") or not env_value(lines, "TRIAL_PASSWORD_HASH"):
         sys.exit("no site password yet: run  python staging-local/tunnel.py password  first")
@@ -171,10 +175,16 @@ def cmd_start(args: argparse.Namespace) -> None:
         print("  The address is new: send it to the trial group again, and build a new Android")
         print(f"  app with api_url = https://{host}  (docs/ops/trial-tunnel.md, Android).")
     print("  Keep this computer on and connected. To stop:  python staging-local/tunnel.py stop")
+    print()
+    for line in backup.start_with_trial():
+        print(f"  {line}")
 
 
 def cmd_stop(_: argparse.Namespace) -> None:
+    import backup
+
     lines = read_env()
+    backup.compose("stop", "backup", capture=True, check=False)
     compose("stop", domain=env_value(lines, "TRIAL_DOMAIN") or PLACEHOLDER)
     print("stopped; the data stays. The next start gets a new address.")
 

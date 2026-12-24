@@ -1,0 +1,51 @@
+# Encrypted backups of the closed trial and their restore (notice #184; docs/ops/trial-tunnel.md):
+# the unit tests, then the whole life of a backup against the real containers and MinIO.
+name: Trial backup
+
+on:
+  pull_request:
+    paths: ["staging-local/**", "ops/**", "services/api/**", ".github/workflows/trial-backup.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r services/api/requirements.txt -c services/api/constraints.txt
+      - working-directory: staging-local/backup_job
+        run: python -m unittest -v
+      - run: python staging-local/test_scheduler.py
+
+  backup-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        story: [test_the_whole_life, test_a_stopped_restore_and_a_new_computer]
+    env:
+      COMPOSE: docker compose -f staging-local/docker-compose.yml
+    steps:
+      - uses: actions/checkout@v4
+      - name: A trial that runs already, without backups
+        run: |
+          python3 staging-local/setup.py
+          echo TEST_STACK=1 >> staging-local/.env
+          $COMPOSE up -d --build --wait api scheduler
+      - name: Its whole life
+        env:
+          DOLAB_STACK_TEST: erases-this-trial
+        run: python3 staging-local/test_backup_stack.py StackTest.${{ matrix.story }}
+      - name: Logs
+        if: failure()
+        run: $COMPOSE -f staging-local/docker-compose.backup.yml logs --tail 80
+      - name: Stop
+        if: always()
+        run: $COMPOSE -f staging-local/docker-compose.backup.yml --profile restore down -v

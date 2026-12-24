@@ -8,7 +8,7 @@
 #                         this administrator, can delete or replace an entry before then; encrypted
 #   identities            dolab-api (photos, and writing ledger entries only), dolab-file-cleaner
 #                         (deleting photo files only), dolab-ledger-reader (listing and reading the
-#                         ledger only)
+#                         ledger only), and dolab-backup (reading both) once backups are set up
 set -eu
 
 mkdir -p /tmp/mc/certs/CAs
@@ -44,6 +44,8 @@ identity() {  # name, secret, policy file
 identity dolab-api "$S3_API_SECRET" /storage/api-policy.json
 identity dolab-file-cleaner "$S3_FILE_CLEANER_SECRET" /generated/file-cleaner-policy.json
 identity dolab-ledger-reader "$S3_LEDGER_READER_SECRET" /storage/ledger-reader-policy.json
+# Only once backups are set up (backup.py setup; notice #184): lists and reads both, writes nothing.
+[ -z "${S3_BACKUP_SECRET:-}" ] || identity dolab-backup "$S3_BACKUP_SECRET" /storage/backup-policy.json
 
 echo "storage ready:"
 m ilm rule ls local/dolab-staging-photos
