@@ -1,5 +1,6 @@
-// The photo cut (spec §14): Gemini's stills as plates, our camera, cards and subtitles; honest about what is not built
-// yet, readable, and clear of the platforms' UI. Needs the plates (python3 -I scripts/plates.py); skipped without them.
+// The photo cut (spec §14): Ali's stills of the cast (same faces throughout), our camera, cards and subtitles; honest
+// about what is not built yet, readable, and clear of the platforms' UI. Needs the stills in assets/supplied/ai/
+// (out of git); skipped without them.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { access } from "node:fs/promises";
@@ -9,13 +10,13 @@ import { DURATION, SCENES } from "../composition/timeline.js";
 
 const LANGS = (process.env.PROMO_LANGS ?? "ar").split(",");
 const SOON = ["try-on", "occasion", "stylist", "market", "order"];
-const PLATES = path.join(ROOT, "assets", "supplied", "gemini");
-const missing = await access(path.join(PLATES, "cafe.jpg")).then(() => false, () => true);
+const PLATES = path.join(ROOT, "assets", "supplied", "ai");
+const missing = await access(path.join(PLATES, "cafe-wide.jpg")).then(() => false, () => true);
 const opened = [];
 after(async () => { for (const s of opened) await s.close(); });
 
 for (const lang of LANGS) {
-  test(`photo cut ${lang}`, { skip: missing && "plates not made (scripts/plates.py)" }, async (t) => {
+  test(`photo cut ${lang}`, { skip: missing && "stills not in assets/supplied/ai/" }, async (t) => {
     const s = await openStage(lang, { cut: "photo" });
     opened.push(s);
     const { page } = s;
@@ -24,7 +25,7 @@ for (const lang of LANGS) {
     const seek = (x) => page.evaluate((v) => window.seek(v), x);
     const plates = () => page.$$eval("#stage .plate", (ps) => ps.map((p) => ({ name: p.dataset.plate, ok: p.querySelector("img").naturalWidth > 0 })));
 
-    await t.test("every scene but the end card is built on Gemini's photos, loaded, without errors", async () => {
+    await t.test("every scene but the end card is built on the photos, loaded, without errors", async () => {
       for (const sc of SCENES) {
         await seek((sc.start + sc.end) / 2);
         const ps = await plates();
@@ -57,7 +58,7 @@ for (const lang of LANGS) {
         const n = (await plates())[0]?.name;
         if (n && seq.at(-1) !== n) seq.push(n);
       }
-      assert.deepEqual(seq, ["cafe", "khaled-formal", "khaled-traditional", "khaled-festive", "cafe", "rana-traditional"]);
+      assert.deepEqual(seq, ["cafe-khaled", "khaled-formal", "khaled-traditional", "khaled-festive", "cafe-rana", "rana-formal", "rana-traditional", "rana-festive", "rana-special"]);
     });
 
     await t.test("safe zone: text stays clear of the platform UI", async () => {

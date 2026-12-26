@@ -1,8 +1,8 @@
 // Photo cut, scene 3 (27.5–35.5 s): both open DOLAB, the phones floating over their own rooms, blurred. Rana types
 // dolab.app and sees her closet (a real screen); Khaled meets the ad; both try outfits (soon). A flash, and there they
-// are at the café in the outfits it suggested, the same warm beige: "Wow… this is it!"
+// are, dressed in what it suggested, the same dusty rose: "Wow… this is it!"
 import { browser, handset, real, search, tryOn } from "../screens.js";
-import { cam, plate, shade, vignette } from "../photo.js";
+import { plate, shade, shot, vignette } from "../photo.js";
 import { floatCard } from "../world.js";
 import { divider, flash } from "../story.js";
 import { ease, step } from "../timeline.js";
@@ -12,7 +12,7 @@ const TOP = [0, 0, 1080, 955], BOTTOM = [0, 965, 1080, 955];
 export function render(root, p, ctx) {
   const { t, copy, shots } = ctx;
   if (t < 33) {
-    const room = t < 30.4 ? "rana-think" : t < 31.8 ? "khaled-room" : "cafe";
+    const room = t < 30.4 ? "rana-relief" : t < 31.8 ? "khaled-phone" : "cafe-wide";
     plate(root, room, { blur: 28, dim: 0.5 });
   }
   if (t < 29.3) {
@@ -28,9 +28,8 @@ export function render(root, p, ctx) {
     handset(root, { name: "try-on", cx: 290, top: 470, w: 420, draw: (s) => tryOn(s, "rana", k, copy) });
     handset(root, { name: "try-on", cx: 790, top: 470, w: 420, draw: (s) => tryOn(s, "khaled", k, copy) });
   } else {
-    const k = ease.inOut(step(t, 33, 35.5));
-    plate(root, "cafe", { rect: TOP, c: cam(400, 1020, 1.55 + 0.1 * k), cls: "dressed" });
-    plate(root, "cafe", { rect: BOTTOM, c: cam(700, 960, 1.55 + 0.1 * k), cls: "dressed" });
+    shot(root, "rana-phone", t, 33, 35.5, { rect: TOP, cx: 380, cy: 620, z0: 1.0, z1: 1.1, cls: "dressed" });
+    shot(root, "cafe-khaled", t, 33, 35.5, { rect: BOTTOM, cx: 330, cy: 560, z0: 1.0, z1: 1.1, cls: "dressed" });
     shade(root, TOP, { top: 260, bottom: 0 });
     shade(root, BOTTOM, { top: 0, bottom: 520 });
     vignette(root);

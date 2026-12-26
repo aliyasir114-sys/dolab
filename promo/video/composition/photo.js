@@ -1,11 +1,11 @@
-// The photo cut: Gemini's stills (plates made by scripts/plates.py) with our own camera moves, shading and cards.
+// The photo cut: Ali's stills of Rana, Khaled, Lamees and the courier, made in Gemini from the prompts in
+// gemini-prompts.md (same faces in every shot), with our own camera moves, shading and cards.
 import { el } from "./kit.js";
 import { ease, step } from "./timeline.js";
 
-/** Natural sizes of the plates, in pixels. */
-const SIZE = { "rana-room": [1080, 990], "khaled-room": [1080, 925] };
-const sizeOf = (name) => SIZE[name] ?? [1080, 1920];
-const src = (name) => `/promo/video/assets/supplied/gemini/${name}.jpg`;
+/** Natural size of the stills, in pixels: all are 9:16. */
+const sizeOf = () => [756, 1344];
+const src = (name) => `/promo/video/assets/supplied/ai/${name}.jpg`;
 const r1 = (v) => Math.round(v * 10) / 10;
 
 /** A camera on a plate: the image point (cx, cy) at the centre of the frame, at zoom z (1 = just covers the frame). */
@@ -45,11 +45,8 @@ export function plate(root, name, { rect = [0, 0, 1080, 1920], c = null, blur = 
   return (px, py) => [x + left + px * s, y + top + py * s];
 }
 
-/**
- * Dark gradients at the top and bottom of a rect: they hide the blurred bands where Gemini's text was and keep our
- * cards and subtitles readable over any photo.
- */
-export function shade(root, [x, y, w, h] = [0, 0, 1080, 1920], { top = 320, bottom = 560, a = 0.78 } = {}) {
+/** Dark gradients at the top and bottom of a rect: our cards and subtitles stay readable over any photo. */
+export function shade(root, [x, y, w, h] = [0, 0, 1080, 1920], { top = 300, bottom = 540, a = 0.62 } = {}) {
   if (top) root.appendChild(el("div", { position: "absolute", left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${top}px`,
     background: `linear-gradient(rgba(8,8,8,${a}), rgba(8,8,8,0))` }));
   if (bottom) root.appendChild(el("div", { position: "absolute", left: `${x}px`, top: `${y + h - bottom}px`, width: `${w}px`, height: `${bottom}px`,
@@ -68,6 +65,12 @@ export function bars(level, n = 9) {
     const h = 8 + 44 * level * (0.45 + 0.55 * Math.abs(Math.sin(i * 1.9 + level * 7)));
     return `<span style="display:inline-block;width:8px;height:${r1(h)}px;margin:0 4px;border-radius:4px;background:#F5F5F5;vertical-align:middle"></span>`;
   }).join("");
+}
+
+/** A shot: a plate pushed in slowly over [t0, t1], from zoom z0 to z1 around image point (cx, cy). */
+export function shot(root, name, t, t0, t1, { cx = 378, cy = 672, z0 = 1.0, z1 = 1.08, rect, cls } = {}) {
+  const k = Math.min(Math.max((t - t0) / Math.max(0.01, t1 - t0), 0), 1);
+  return plate(root, name, { rect, cls, c: cam(cx, cy, z0 + (z1 - z0) * k) });
 }
 
 /** A cross-fade in from black over `len` seconds after t0. */

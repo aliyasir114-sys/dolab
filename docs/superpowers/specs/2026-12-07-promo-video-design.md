@@ -161,3 +161,13 @@ Ali asked for "a professional video like Gemini's" and chose to re-edit Gemini's
 - **ما أُخذ وما تُرك:** صور الغرفتين والمقهى وخالد في المناسبات الثلاث ورنا بالثوب والتوصيل. لم تُؤخذ صور «قريباً» الصغيرة في الكولاج: تبدو صوراً جاهزة مجهولة المصدر، وإحداها لشخص صغير السن. شاشات التطبيق (الحقيقية، والمفاهيم بشارة «قريباً») عائمة فوق الصورة نفسها مطموسة.
 - **حدود معروفة:** رنا في صور Gemini ليست الشخص نفسه في كل لقطة: بلا حجاب في الغرفة والمقهى، وبحجاب في المناسبة والتوصيل. ولرنا صورة مناسبة واحدة، فيتغير التأطير مع كل مناسبة لا الزي. ولا توجد صورة لخالد يستلم صندوقه، فيقترب المشهد من الصندوق عند الجرس الثاني.
 - **الاختبار:** `test/photo.test.mjs`: كل مشهد على صورة محمّلة، وشارة «قريباً» على كل ميزة غير مبنية، والمناسبات بترتيبها، ومنطقة الأمان، وشاشة النهاية بالرمادي. يُتخطى إن لم تُصنع الصور.
+
+### 14.1 الصور الجديدة / Ali's new stills (2026-12-26)
+
+Ali generated 24 stills in Gemini from `promo/video/gemini-prompts.md` (4 character references, 20 shots), with the same faces in every shot. They live in `promo/video/assets/supplied/ai/<shot>.jpg`, outside git. The photo cut now uses them directly instead of the plates cut from Gemini's video, which resolves the limits listed above:
+- Rana wears a hijab in every shot, and both wear the same dusty-rose and navy outfits at the café and the delivery.
+- Each of her four occasions has its own photo (formal, traditional, festive, special).
+- The courier hands each of them a box, and they open their boxes together for «شكراً دولاب!».
+- The call is a split screen: Rana at the top, Lamees at the bottom, with the call card on the line between them.
+
+`photo.js` gained `shot()`, a slow push-in over a time span. `scripts/plates.py` is no longer needed for this cut. Before publishing, check Gemini's terms on commercial use of the generated images.
