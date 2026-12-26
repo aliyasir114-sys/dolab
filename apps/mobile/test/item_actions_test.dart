@@ -169,7 +169,7 @@ void main() {
     await openItem(tester);
     await tester.tap(find.byKey(const Key('wear')));
     await tester.pumpAndSettle();
-    expect(find.text("Today's wear is recorded."), findsOneWidget);
+    expect(find.text("White shirt: Today's wear is recorded."), findsOneWidget);
     expect(find.text('2026-12-06'), findsOneWidget);
   });
 

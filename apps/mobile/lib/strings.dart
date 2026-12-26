@@ -54,6 +54,9 @@ class Strings {
   String get emptyFilter => get('emptyFilter');
   String get noMatch => get('noMatch');
   String get search => get('search');
+  String get anyType => get('anyType');
+  String get anyColour => get('anyColour');
+  String get clearSearch => get('clearSearch');
   String get offlineCopy => get('offlineCopy');
   String get syncFailed => get('syncFailed');
   String get noPhoto => get('noPhoto');
@@ -105,6 +108,8 @@ class Strings {
   String get wrongCurrent => get('wrongCurrent');
   String get wearToday => get('wearToday');
   String get wornToday => get('wornToday');
+  String get undoWear => get('undoWear');
+  String get wearUndone => get('wearUndone');
   String get cannotWear => get('cannotWear');
   String get changeStatus => get('changeStatus');
   String get statusChanged => get('statusChanged');
@@ -328,6 +333,9 @@ const _ar = <String, String>{
   'unwornOff': 'أوقف التنبيه',
   'noMatch': 'لا قطع تطابق البحث.',
   'search': 'ابحث بالاسم أو النوع',
+  'anyType': 'كل الأنواع',
+  'anyColour': 'كل الألوان',
+  'clearSearch': 'امسح البحث',
   'offlineCopy': 'لا اتصال: تعرض آخر نسخة محفوظة على جهازك.',
   'syncFailed': 'تعذّر تحديث الدولاب. اسحب للأسفل لتحاول مجدداً.',
   'noPhoto': 'لا صورة',
@@ -416,6 +424,8 @@ const _ar = <String, String>{
   'wrongCurrent': 'كلمة المرور الحالية غير صحيحة.',
   'wearToday': 'ارتديتها اليوم',
   'wornToday': 'سُجّل الارتداء لليوم.',
+  'undoWear': 'تراجع',
+  'wearUndone': 'أُلغي تسجيل الارتداء.',
   'cannotWear': 'تُرتدى القطع المتاحة فقط.',
   'changeStatus': 'غيّر الحالة إلى',
   'statusChanged': 'تغيّرت الحالة.',
@@ -740,6 +750,9 @@ const _en = <String, String>{
   'unwornOff': 'Turn the alert off',
   'noMatch': 'No items match your search.',
   'search': 'Search by name or type',
+  'anyType': 'All types',
+  'anyColour': 'All colours',
+  'clearSearch': 'Clear search',
   'offlineCopy': 'Offline: showing the copy saved on your device.',
   'syncFailed': 'The wardrobe could not be updated. Pull down to try again.',
   'noPhoto': 'No photo',
@@ -828,6 +841,8 @@ const _en = <String, String>{
   'wrongCurrent': 'The current password is wrong.',
   'wearToday': 'I wore it today',
   'wornToday': 'Today\'s wear is recorded.',
+  'undoWear': 'Undo',
+  'wearUndone': 'The wear was taken back.',
   'cannotWear': 'Only available items can be worn.',
   'changeStatus': 'Change status to',
   'statusChanged': 'Status changed.',

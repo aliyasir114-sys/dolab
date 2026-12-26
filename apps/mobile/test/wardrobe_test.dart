@@ -98,6 +98,9 @@ void main() {
     expect(find.byKey(const Key('submit')), findsOneWidget);
   });
   testWidgets('items not worn lately get a note and their own filter', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     await open(tester, FakeServer()..json('GET /v1/sync', 200, page([
       change(1, 'settings', {'locale': 'en', 'timezone': 'UTC', 'version': '0.1', 'unworn_days': 30}),
       change(2, 'item', itemJson('a', 'White shirt', added: '2026-09-01T10:00:00Z', worn: '2026-11-01')),

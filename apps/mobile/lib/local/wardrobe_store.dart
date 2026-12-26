@@ -1,5 +1,6 @@
 import 'package:dolab_api/dolab_api.dart';
 
+import '../items/garments.dart';
 import 'pending.dart';
 
 /// The wardrobe as this device last synced it (G2): what the screens read, online or not.
@@ -23,10 +24,11 @@ abstract class WardrobeStore {
   Future<ItemOut?> syncedItem(String id);
 
   /// Items in the order they were added, with the changes not sent yet on top (W11),
-  /// optionally only one status and/or matching `query` (name or type, any case).
-  Future<List<ItemOut>> items({String? status, String? query}) async {
+  /// optionally only one status, matching `query` (name or type, any case), of one quick-pick
+  /// type and/or of one palette colour (their keys).
+  Future<List<ItemOut>> items({String? status, String? query, String? type, String? colour}) async {
     final all = withPending(await syncedItems(), await pending());
-    return all.where((i) => itemMatches(i, status: status, query: query)).toList();
+    return all.where((i) => itemMatches(i, status: status, query: query, type: type, colour: colour)).toList();
   }
 
   Future<ItemOut?> item(String id) async {
@@ -49,12 +51,16 @@ abstract class WardrobeStore {
   Future<void> removePending(String key);
 }
 
-/// What a page does to the rows, the same for every store.
-bool itemMatches(ItemOut item, {String? status, String? query}) {
+/// Whether an item fits the filters, the same for every store and as the server's list does
+/// (services/api/app/routers/items.py): an item keeps its type and colour as typed, in either
+/// language and with or without vowel marks.
+bool itemMatches(ItemOut item, {String? status, String? query, String? type, String? colour}) {
   if (status != null && item.status != status) return false;
+  if (type != null && typeKeyOf(item.category) != type) return false;
+  if (colour != null && colourKeyOf(item.primaryColor) != colour) return false;
   final q = query?.trim().toLowerCase() ?? '';
   if (q.isEmpty) return true;
-  return item.name.toLowerCase().contains(q) || item.category.toLowerCase().contains(q);
+  return item.name.toLowerCase().contains(q) || (foldText(q).isNotEmpty && foldText(item.category).contains(foldText(q)));
 }
 
 /// For widget tests: the same behaviour in memory.
@@ -75,7 +81,11 @@ class MemoryWardrobeStore extends WardrobeStore {
     for (final change in page.changes) {
       switch (change.type) {
         case 'item':
-          _items[change.item!.id] = change.item!;
+          final item = change.item!;
+          _items[item.id] = item;
+          // A wear taken back has no deletion record: only an item's latest day can go, so any
+          // wear after its last day is gone (services/api/app/routers/items.py, undo_wear).
+          _wears.removeWhere((_, w) => w.itemId == item.id && w.wornOn.compareTo(item.lastWornAt ?? '') > 0);
         case 'photo':
           _photos[change.photo!.id] = change.photo!;
         case 'wear':

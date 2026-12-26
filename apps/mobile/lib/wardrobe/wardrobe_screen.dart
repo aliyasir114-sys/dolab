@@ -2,22 +2,28 @@ import 'package:dolab_api/dolab_api.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../account/account_screen.dart';
+import '../api/api_client.dart';
 import '../auth/session.dart';
+import '../items/garment_view.dart';
 import '../items/item_form.dart';
+import '../items/item_types.dart';
 import '../items/unworn.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../market/market.dart';
 import '../market/market_screen.dart';
+import '../stylist/stylist.dart';
 import '../stylist/stylist_screen.dart';
 import '../sync/syncer.dart';
 import '../theme.dart';
 import 'item_screen.dart';
+import 'wear_message.dart';
 
 const statuses = ['available', 'laundry', 'repair', 'stored', 'for_sale', 'donated', 'lost', 'sold'];
 
 /// My wardrobe (design/Wardrobe.dc.html): the device's copy, shown at once, then brought up to
-/// date. Filters by status, search by name or type, pull down to sync again. Works offline:
+/// date. Filters by status, type and colour, search by name or type, "I'll wear it today" on
+/// each available item, pull down to sync again. Works offline:
 /// items added or changed without a connection show here at once, marked as not sent yet,
 /// and are sent when the app syncs again, including when it comes back to the front (W11).
 class WardrobeScreen extends StatefulWidget {
@@ -48,6 +54,16 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
   bool _loaded = false;
   String? _message;
   Set<String> _waiting = const {};
+
+  /// Added on this device and not sent yet: the server cannot record a wear for them.
+  Set<String> _onlyHere = const {};
+  String? _type;
+  String? _colour;
+  String? _wearing;
+
+  /// Links to the items' first photos, by item id. They expire, so they are read again with
+  /// each sync and never kept on the device.
+  Map<String, String> _covers = const {};
   List<String> _dropped = const [];
 
   /// Whether the market is open for this account (phase 4): its button shows only then.
@@ -57,12 +73,14 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.services.writer.undone.addListener(_load);
     _load().then((_) => _sync());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.services.writer.undone.removeListener(_load);
     _search.dispose();
     super.dispose();
   }
@@ -78,9 +96,10 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
     final days = unwornDays(await widget.services.store.settings());
     final now = widget.services.now();
     final unwornOnly = _unwornOnly && days > 0;
-    var shown = await widget.services.store.items(status: unwornOnly ? null : _status, query: _search.text);
+    var shown = await widget.services.store.items(
+        status: unwornOnly ? null : _status, query: _search.text, type: _type, colour: _colour);
     if (unwornOnly) shown = [for (final item in shown) if (isUnworn(item, days, now)) item];
-    final waiting = {for (final write in await widget.services.store.pending()) write.itemId};
+    final pending = await widget.services.store.pending();
     if (!mounted) return;
     setState(() {
       _all = all;
@@ -88,7 +107,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
       _unwornOnly = unwornOnly;
       _unwornDays = days;
       _unwornCount = all.where((item) => isUnworn(item, days, now)).length;
-      _waiting = waiting;
+      _waiting = {for (final write in pending) write.itemId};
+      _onlyHere = {for (final write in pending) if (write.isCreate) write.itemId};
       _loaded = true;
     });
   }
@@ -96,6 +116,42 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
   Future<void> _readMarket() async {
     final market = await marketStatus(widget.services.api);
     if (mounted) setState(() => _market = market);
+  }
+
+  /// The photos' links, if the wardrobe has any photo. Without a connection the drawings stay.
+  Future<void> _readCovers() async {
+    const size = 200;
+    var any = false;
+    for (final item in _all) {
+      if ((await widget.services.store.photosOf(item.id)).isNotEmpty) {
+        any = true;
+        break;
+      }
+    }
+    final covers = <String, String>{};
+    try {
+      for (var offset = 0; any; offset += size) {
+        final answer = await widget.services.api.send('GET', '/v1/items', query: {'limit': '$size', 'offset': '$offset'});
+        final items = [for (final i in answer! as List<dynamic>) ItemOut.fromJson(i as Map<String, dynamic>)];
+        for (final item in items) {
+          final url = item.coverThumbUrl;
+          if (url != null) covers[item.id] = widget.services.api.baseUrl.resolve(url).toString();
+        }
+        any = items.length == size;
+      }
+    } on ApiError {
+      return;
+    }
+    if (mounted) setState(() => _covers = covers);
+  }
+
+  Future<void> _wear(ItemOut item) async {
+    if (_wearing != null) return;
+    setState(() => _wearing = item.id);
+    await wearWithUndo(context, widget.services, item, () async {
+      if (mounted) await _load();
+    });
+    if (mounted) setState(() => _wearing = null);
   }
 
   Future<void> _sync() async {
@@ -109,6 +165,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
       if (dropped.isNotEmpty) _dropped = [for (final d in dropped) s.dropped(d.reason.name, d.itemName)];
     });
     await _load();
+    if (outcome == SyncOutcome.synced) await _readCovers();
   }
 
   Future<void> _signOut() async {
@@ -118,6 +175,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
+    final now = widget.services.now();
+    final searching = _search.text.trim().isNotEmpty || _type != null || _colour != null;
     final available = _all.where((i) => i.status == 'available').length;
     return Scaffold(
       appBar: AppBar(
@@ -213,6 +272,33 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
               onChanged: (_) => _load(),
             ),
             const SizedBox(height: DolabSpace.s),
+            Row(
+              children: [
+                Expanded(
+                  child: _choice('type', s.anyType, _type,
+                      {for (final type in itemTypes) type.key: typeName(type, arabic: s.isArabic)}, (v) => _type = v),
+                ),
+                const SizedBox(width: DolabSpace.s),
+                Expanded(
+                  child: _choice('colour', s.anyColour, _colour,
+                      {for (final key in paletteNames.keys) key: paletteName(key, s)}, (v) => _colour = v),
+                ),
+              ],
+            ),
+            if (searching)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  key: const Key('clear-search'),
+                  onPressed: () {
+                    _search.clear();
+                    setState(() => _type = _colour = null);
+                    _load();
+                  },
+                  child: Text(s.clearSearch, style: const TextStyle(decoration: TextDecoration.underline)),
+                ),
+              ),
+            const SizedBox(height: DolabSpace.s),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -230,7 +316,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
                 child: Text(
                   _all.isEmpty
                       ? s.empty
-                      : (_search.text.trim().isNotEmpty
+                      : (searching
                           ? s.noMatch
                           : (_unwornOnly ? s.emptyUnworn(_unwornDays) : s.emptyFilter)),
                   key: const Key('empty'),
@@ -238,10 +324,38 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
                 ),
               ),
             for (final item in _shown)
-              _ItemTile(item: item, waiting: _waiting.contains(item.id), onOpen: () => _open(item)),
+              _ItemTile(
+                item: item,
+                waiting: _waiting.contains(item.id),
+                photoUrl: _covers[item.id],
+                wornToday: item.lastWornAt != null && !unwornSince(item).isBefore(DateTime(now.year, now.month, now.day)),
+                onOpen: () => _open(item),
+                onWear: item.status != 'available' || _onlyHere.contains(item.id) ? null : () => _wear(item),
+              ),
           ],
         ),
       ),
+    );
+  }
+
+  /// A list that narrows the wardrobe at once; its first choice takes the filter off.
+  Widget _choice(String name, String any, String? value, Map<String, String> choices, void Function(String?) set) {
+    return DropdownButtonFormField<String?>(
+      // The key changes with the value, so "clear" shows in the field too.
+      key: Key('choose-$name-${value ?? 'any'}'),
+      initialValue: value,
+      isExpanded: true,
+      decoration: const InputDecoration(
+          contentPadding: EdgeInsets.symmetric(horizontal: DolabSpace.m, vertical: DolabSpace.s)),
+      items: [
+        DropdownMenuItem(child: Text(any, overflow: TextOverflow.ellipsis)),
+        for (final MapEntry(:key, value: label) in choices.entries)
+          DropdownMenuItem(value: key, child: Text(label, overflow: TextOverflow.ellipsis)),
+      ],
+      onChanged: (chosen) {
+        setState(() => set(chosen));
+        _load();
+      },
     );
   }
 
@@ -293,30 +407,92 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
 }
 
 class _ItemTile extends StatelessWidget {
-  const _ItemTile({required this.item, required this.waiting, required this.onOpen});
+  const _ItemTile({
+    required this.item,
+    required this.waiting,
+    required this.wornToday,
+    required this.onOpen,
+    this.photoUrl,
+    this.onWear,
+  });
 
   final ItemOut item;
   final bool waiting;
+  final bool wornToday;
+  final String? photoUrl;
   final VoidCallback onOpen;
+
+  /// Null where a wear cannot be recorded: an item that is not available, or not sent yet.
+  final VoidCallback? onWear;
 
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
+    const secondary = TextStyle(color: DolabColors.textSecondary);
     return Card(
       key: Key('item-${item.id}'),
       elevation: 0,
       color: DolabColors.surface,
+      clipBehavior: Clip.antiAlias,
       shape: const RoundedRectangleBorder(side: BorderSide(color: DolabColors.border)),
       margin: const EdgeInsets.only(bottom: DolabSpace.s),
-      child: ListTile(
+      child: InkWell(
         onTap: onOpen,
-        title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text([
-          item.category,
-          if (item.primaryColor != null) item.primaryColor!,
-          if (waiting) s.pendingTag,
-        ].join(' · ')),
-        trailing: Text(s.status(item.status)),
+        // The picture is as tall as the text beside it, however long or large that is.
+        child: Stack(
+          children: [
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: 88,
+              child: GarmentView(type: item.category, colour: item.primaryColor, photoUrl: photoUrl),
+            ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 108, minWidth: double.infinity),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(88 + DolabSpace.m, DolabSpace.s, DolabSpace.m, DolabSpace.s),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    Text(
+                      [
+                        item.category,
+                        if (item.primaryColor != null) item.primaryColor!,
+                        if (waiting) s.pendingTag,
+                      ].join(' · '),
+                      style: secondary,
+                    ),
+                    Text(s.status(item.status), style: secondary),
+                    if (onWear != null)
+                      Semantics(
+                        label: '${wornToday ? s.wearToday : s.wearOutfit}: ${item.name}',
+                        button: true,
+                        enabled: !wornToday,
+                        onTap: wornToday ? null : onWear,
+                        excludeSemantics: true,
+                        child: TextButton.icon(
+                          key: Key('wear-${item.id}'),
+                          onPressed: wornToday ? null : onWear,
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            disabledForegroundColor: DolabColors.textSecondary,
+                          ),
+                          icon: wornToday ? const Icon(Icons.check, size: 18) : null,
+                          label: Text(
+                            wornToday ? s.wearToday : s.wearOutfit,
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600, decoration: wornToday ? null : TextDecoration.underline),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

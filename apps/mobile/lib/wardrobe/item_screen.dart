@@ -2,6 +2,7 @@ import 'package:dolab_api/dolab_api.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
+import '../items/garment_view.dart';
 import '../items/item_form.dart';
 import '../items/item_writer.dart';
 import '../items/photo_source.dart';
@@ -11,6 +12,7 @@ import '../market/sell_screen.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../theme.dart';
+import 'wear_message.dart';
 
 /// The statuses PATCH may move an item to (services/api/app/transitions.py): the four
 /// editable ones among themselves and to lost; lost back to available. Donated and for sale
@@ -143,11 +145,16 @@ class _ItemScreenState extends State<ItemScreen> {
     await _load();
   }
 
-  Future<void> _wear() => _act((s) async {
-        if (_item!.status != 'available') return s.cannotWear;
-        await _services.writer.wear(_item!.id);
-        return s.wornToday;
-      });
+  Future<void> _wear() async {
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    await wearWithUndo(context, _services, _item!, () async {
+      if (mounted) await _load();
+    });
+    if (mounted) setState(() => _busy = false);
+  }
 
   Future<void> _changeStatus(String to) => _act((s) async {
         final outcome = await _services.writer.update(_item!, {'status': to});
@@ -364,9 +371,18 @@ class _ItemScreenState extends State<ItemScreen> {
         key: const Key('no-photo'),
         height: 160,
         margin: const EdgeInsets.only(bottom: DolabSpace.s),
-        alignment: Alignment.center,
         decoration: BoxDecoration(border: Border.all(color: DolabColors.border)),
-        child: Text(s.noPhoto, style: const TextStyle(color: DolabColors.textSecondary)),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            GarmentView(type: _item!.category, colour: _item!.primaryColor),
+            PositionedDirectional(
+              start: DolabSpace.s,
+              bottom: DolabSpace.xs,
+              child: Text(s.noPhoto, style: const TextStyle(color: DolabColors.textMain, fontSize: 12)),
+            ),
+          ],
+        ),
       );
     }
     return Container(
