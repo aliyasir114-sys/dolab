@@ -461,7 +461,8 @@ class Tombstone(Base):
 
     Written by dolab.apply_deletion (and its Python twin) in the deletion's own transaction, so
     the server, the reconciliation and the restore all leave one. An item's photos and wear logs
-    have none: a device removes them with the item. An account deletion removes the user's."""
+    have none: a device removes them with the item. Nor has a wear taken back: a device drops the
+    item's wears after its last_worn_at (DELETE /items/{id}/wear/{day}). An account deletion removes the user's."""
 
     __tablename__ = "tombstones"
     __table_args__ = (Index("ix_tombstones_user_seq", "user_id", "seq"),)

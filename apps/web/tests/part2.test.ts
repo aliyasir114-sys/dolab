@@ -6,7 +6,7 @@ import { createApiClient } from "../lib/api/client.ts";
 import { serverLifecycle } from "../lib/api/lifecycle.ts";
 import { PROFILE_VERSION_CONFLICT, saveProfile } from "../lib/api/account.ts";
 import { ApiError, codeFrom } from "../lib/api/errors.ts";
-import { STALE_GENERATION, updateItem, wearItem } from "../lib/api/items.ts";
+import { STALE_GENERATION, updateItem, undoWear, wearItem } from "../lib/api/items.ts";
 import { fakeFetch, json } from "./fake-fetch.ts";
 
 test("status targets mirror the server's transition table", () => {
@@ -60,15 +60,17 @@ test("data lifecycle: export is a JSON file; deletions call the right endpoints"
 });
 
 test("profile save sends every field; wear sends a day only when given", async () => {
-  const f = fakeFetch([() => json(200, {}), () => json(200, {}), () => json(200, {})]);
+  const f = fakeFetch([() => json(200, {}), () => json(200, {}), () => json(200, {}), () => json(200, {})]);
   const api = createApiClient({ baseUrl: BASE, tokens, fetch: f.fn });
   await saveProfile(api, { height_cm: 180, weight_kg: null, usual_size: "M", body_shape: null, face_shape: null }, "0.4");
   assert.deepEqual(f.sent[0].body,
     { height_cm: 180, weight_kg: null, usual_size: "M", body_shape: null, face_shape: null, base_version: "0.4" });
   await wearItem(api, "x");
   await wearItem(api, "x", "2026-11-20");
+  await undoWear(api, "x", "2026-11-20");
   assert.deepEqual(f.sent[1].body, {});
   assert.deepEqual(f.sent[2].body, { worn_on: "2026-11-20" });
+  assert.deepEqual([f.sent[3].method, f.sent[3].url.replace(BASE, "")], ["DELETE", "/items/x/wear/2026-11-20"]);
 });
 
 test("a profile saved over a newer version is refused with its code", async () => {

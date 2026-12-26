@@ -55,6 +55,11 @@ export async function wearItem(api: ApiClient, id: string, wornOn?: string): Pro
   return (await api.request<Item>("POST", `/items/${encodeURIComponent(id)}/wear`, { json: wornOn ? { worn_on: wornOn } : {} })).data;
 }
 
+/** Take back a wear recorded by mistake: the item's latest day only (409 for an earlier one). Safe to repeat. */
+export async function undoWear(api: ApiClient, id: string, day: string): Promise<Item> {
+  return (await api.request<Item>("DELETE", `/items/${encodeURIComponent(id)}/wear/${encodeURIComponent(day)}`)).data;
+}
+
 export async function itemHistory(api: ApiClient, id: string): Promise<StatusChange[]> {
   return (await api.request<StatusChange[]>("GET", `/items/${encodeURIComponent(id)}/history`)).data;
 }

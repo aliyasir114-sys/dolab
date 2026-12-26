@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
@@ -219,6 +220,28 @@ def wear_item(item_id: str, user: CurrentUser, db: Db, body: WearIn | None = Non
         # Another request recorded the same item and day first (unique constraint). Same answer.
         db.rollback()
         return item_out(db, _own_item(db, user.id, item_id))
+    return item_out(db, item)
+
+
+@router.delete("/{item_id}/wear/{worn_on}", response_model=ItemOut)
+def undo_wear(item_id: str, worn_on: date, user: CurrentUser, db: Db) -> ItemOut:
+    """Take back a wear recorded by mistake. Only the item's latest day can be taken back: 409
+    `not_latest_wear` for an earlier one. A day without a wear changes nothing, so sending this
+    twice is safe. The item's status does not matter: it may have gone to the laundry since.
+
+    The sync carries no deletion record for it, only the item with its new count and last day.
+    Since only the latest day goes, a device drops the item's wears after `last_worn_at`.
+    """
+    item = _own_item(db, user.id, item_id, lock=True)
+    if not _already_worn(db, item.id, worn_on):
+        return item_out(db, item)
+    if item.last_worn_at is not None and worn_on < item.last_worn_at:
+        raise HTTPException(status.HTTP_409_CONFLICT, {"code": "not_latest_wear"})
+    db.execute(delete(WearLog).where(WearLog.item_id == item.id, WearLog.worn_on == worn_on))
+    item.seq = sync.next_seq(db, user.id)
+    item.wear_count = max(item.wear_count - 1, 0)
+    item.last_worn_at = db.scalar(select(func.max(WearLog.worn_on)).where(WearLog.item_id == item.id))
+    db.commit()
     return item_out(db, item)
 
 

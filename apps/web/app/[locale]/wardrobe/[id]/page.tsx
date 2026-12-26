@@ -12,7 +12,7 @@ import { TypePicker } from "../../../../components/type-picker.tsx";
 import { useRequireSession } from "../../../../components/use-require-session.ts";
 import { me } from "../../../../lib/api/auth.ts";
 import { ApiError } from "../../../../lib/api/errors.ts";
-import { STALE_GENERATION, UNKNOWN_VERSION, getItem, itemHistory, updateItem, wearItem } from "../../../../lib/api/items.ts";
+import { STALE_GENERATION, UNKNOWN_VERSION, getItem, itemHistory, undoWear, updateItem, wearItem } from "../../../../lib/api/items.ts";
 import { serverLifecycle } from "../../../../lib/api/lifecycle.ts";
 import { ITEM_LISTED, MAX_PHOTOS_PER_ITEM, PHOTO_TYPES } from "../../../../lib/api/photos.ts";
 import type { Item, ItemPatch, ItemStatus, Photo, StatusChange } from "../../../../lib/api/types.ts";
@@ -99,6 +99,9 @@ export default function ItemPage() {
     if (ready) void load();
   }, [ready, load]);
 
+  // The day the last press of "I wore it today" added, while its message shows.
+  const [undoDay, setUndoDay] = useState("");
+
   /** One action at a time; each says what it did in the status region. */
   async function run(name: string, action: () => Promise<string | void>) {
     if (working.current) return;
@@ -106,6 +109,7 @@ export default function ItemPage() {
     setBusy(name);
     setError("");
     setNotice("");
+    setUndoDay("");
     try {
       const done = await action();
       if (done) setNotice(done);
@@ -120,8 +124,17 @@ export default function ItemPage() {
 
   function wear() {
     void run("wear", async () => {
-      setItem(await wearItem(api, id));
+      const worn = await wearItem(api, id);
+      if (item && worn.wear_count > item.wear_count) setUndoDay(worn.last_worn_at ?? "");
+      setItem(worn);
       return t.itemPage.wornToday;
+    });
+  }
+
+  function takeBack(day: string) {
+    void run("undo", async () => {
+      setItem(await undoWear(api, id, day));
+      return t.itemPage.wearUndone;
     });
   }
 
@@ -341,6 +354,9 @@ export default function ItemPage() {
 
           <FormError message={error} />
           <FormStatus message={notice} />
+          {undoDay ? (
+            <button type="button" className="link-btn" onClick={() => takeBack(undoDay)}>{t.itemPage.undoWear}</button>
+          ) : null}
 
           <div className="item-actions">
             {canWear(item.status) ? (
