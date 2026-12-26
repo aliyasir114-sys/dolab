@@ -630,6 +630,9 @@ export type Paths = {
   "/v1/items/{item_id}/wear": {
     post: { body: WearIn | null; answer: ItemOut };
   };
+  "/v1/items/{item_id}/wear/{worn_on}": {
+    delete: { answer: ItemOut };
+  };
   "/v1/listings": {
     get: { query: { q?: string | null; type?: string | null; colour?: string | null; size?: string | null; kind?: "new" | "used" | "heritage" | null; currency?: string | null; price_min?: number | string | null; price_max?: number | string | null; offset?: number; limit?: number }; answer: ListingOut[] };
     post: { body: ListingIn; answer: ListingOut };

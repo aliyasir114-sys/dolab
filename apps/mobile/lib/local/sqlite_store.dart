@@ -90,6 +90,9 @@ class SqliteWardrobeStore extends WardrobeStore {
               'added_at': item.addedAt.toUtc().toIso8601String(), 'seq': change.seq,
               'json': jsonEncode(item.toJson()),
             }, conflictAlgorithm: ConflictAlgorithm.replace);
+            // A wear taken back has no deletion record: only an item's latest day can go, so any
+            // wear after its last day is gone (services/api/app/routers/items.py, undo_wear).
+            await txn.delete('wears', where: 'item_id = ? AND worn_on > ?', whereArgs: [item.id, item.lastWornAt ?? '']);
           case 'photo':
             final photo = change.photo!;
             await txn.insert('photos', {

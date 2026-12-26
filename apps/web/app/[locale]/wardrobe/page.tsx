@@ -11,7 +11,7 @@ import { useRequireSession } from "../../../components/use-require-session.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
 import { getDashboard } from "../../../lib/api/account.ts";
 import { me } from "../../../lib/api/auth.ts";
-import { listItems, wearItem } from "../../../lib/api/items.ts";
+import { listItems, undoWear, wearItem } from "../../../lib/api/items.ts";
 import type { Item, ItemStatus } from "../../../lib/api/types.ts";
 import { todayIn } from "../../../lib/format.ts";
 import { textDir } from "../../../lib/i18n/direction.ts";
@@ -30,6 +30,10 @@ const PAGE = 48;
 // server searches the whole wardrobe, not only the items on screen.
 const NO_SEARCH = { q: "", type: "", colour: "" };
 const TYPING_PAUSE_MS = 300;
+// A message goes after a moment; one that can be undone stays longer, and while it is in use.
+const TOAST_MS = 3000;
+const UNDO_MS = 8000;
+type Toast = { text: string; undo?: { id: string; name: string; day: string } };
 
 export default function WardrobePage() {
   const { t, locale, api } = useApp();
@@ -46,7 +50,8 @@ export default function WardrobePage() {
   const [rail, setRail] = useState<RailPiece[] | null>(null);
   const [today, setToday] = useState(() => todayIn());
   const [wearing, setWearing] = useState("");
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<Toast>({ text: "" });
+  const [holdToast, setHoldToast] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -118,10 +123,16 @@ export default function WardrobePage() {
   }, []);
 
   useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(""), 3000);
+    if (!toast.text || holdToast) return;
+    const timer = setTimeout(() => setToast({ text: "" }), toast.undo ? UNDO_MS : TOAST_MS);
     return () => clearTimeout(timer);
-  }, [toast]);
+  }, [toast, holdToast]);
+
+  // Said where the button is: the page's own error line may be far above the card.
+  function sayFailed(e: unknown) {
+    if (e instanceof ApiError && e.status === 401) router.replace(`/${locale}/sign-in`);
+    else setToast({ text: e instanceof ApiError && e.status === 409 ? t.itemPage.cannotWear : generalError(t, e) });
+  }
 
   /** Record today's wear from the card. The server counts an item once a day. */
   async function wear(item: Item) {
@@ -130,13 +141,32 @@ export default function WardrobePage() {
     try {
       const worn = await wearItem(api, item.id);
       setItems((list) => list.map((i) => (i.id === worn.id ? worn : i)));
-      setToast(`${item.name}: ${t.itemPage.wornToday}`);
+      // Undo only what this press added: the day may have been recorded already, elsewhere.
+      const added = worn.wear_count > item.wear_count && worn.last_worn_at;
+      setToast({
+        text: `${item.name}: ${t.itemPage.wornToday}`,
+        undo: added ? { id: item.id, name: item.name, day: added } : undefined,
+      });
       loadSummary(); // it may have been one of the pieces not worn lately
     } catch (e) {
-      // Said where the button is: the page's own error line may be far above the card.
-      if (e instanceof ApiError && e.status === 401) router.replace(`/${locale}/sign-in`);
-      else setToast(e instanceof ApiError && e.status === 409 ? t.itemPage.cannotWear : generalError(t, e));
+      sayFailed(e);
     }
+    setWearing("");
+  }
+
+  async function undo({ id, name, day }: NonNullable<Toast["undo"]>) {
+    if (wearing) return;
+    setWearing(id);
+    try {
+      const item = await undoWear(api, id, day);
+      setItems((list) => list.map((i) => (i.id === id ? item : i)));
+      setToast({ text: `${name}: ${t.itemPage.wearUndone}` });
+      loadSummary();
+      document.getElementById(`wear-${id}`)?.focus(); // the undo button is gone
+    } catch (e) {
+      sayFailed(e);
+    }
+    setHoldToast(false);
     setWearing("");
   }
 
@@ -254,7 +284,7 @@ export default function WardrobePage() {
                   </div>
                 </Link>
                 {canWear(item.status) ? (
-                  <button type="button" className="wear-btn" data-worn={worn || undefined} aria-disabled={worn || undefined}
+                  <button type="button" id={`wear-${item.id}`} className="wear-btn" data-worn={worn || undefined} aria-disabled={worn || undefined}
                     aria-busy={wearing === item.id} aria-label={`${worn ? t.itemPage.wearToday : t.stylist.wear}: ${item.name}`}
                     onClick={() => { if (!worn) void wear(item); }}>
                     {worn ? (
@@ -276,7 +306,17 @@ export default function WardrobePage() {
           ) : null}
         </section>
       </div>
-      <p className="toast" aria-live="polite">{toast}</p>
+      <div className="toast" data-empty={!toast.text || undefined}
+        onFocus={() => setHoldToast(true)} onBlur={() => setHoldToast(false)}
+        onPointerEnter={() => setHoldToast(true)} onPointerLeave={() => setHoldToast(false)}>
+        <p aria-live="polite">{toast.text}</p>
+        {toast.undo ? (
+          <button type="button" className="toast-undo" aria-busy={wearing !== ""}
+            aria-label={`${t.itemPage.undoWear}: ${toast.undo.name}`} onClick={() => void undo(toast.undo!)}>
+            {t.itemPage.undoWear}
+          </button>
+        ) : null}
+      </div>
     </Shell>
   );
 }

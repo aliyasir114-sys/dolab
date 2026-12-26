@@ -4772,6 +4772,64 @@
         ]
       }
     },
+    "/v1/items/{item_id}/wear/{worn_on}": {
+      "delete": {
+        "description": "Take back a wear recorded by mistake. Only the item's latest day can be taken back: 409\n`not_latest_wear` for an earlier one. A day without a wear changes nothing, so sending this\ntwice is safe. The item's status does not matter: it may have gone to the laundry since.\n\nThe sync carries no deletion record for it, only the item with its new count and last day.\nSince only the latest day goes, a device drops the item's wears after `last_worn_at`.",
+        "operationId": "undo_wear_v1_items__item_id__wear__worn_on__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "worn_on",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Worn On",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Undo Wear",
+        "tags": [
+          "wardrobe"
+        ]
+      }
+    },
     "/v1/listings": {
       "get": {
         "description": "Published listings, newest first (M4). A price range needs its currency, since prices are\nin each seller's own currency (M8). Only listings in the person's own country (phase 4e; 409\ncountry_needed until they choose one). X-Total-Count gives the number found.",
