@@ -208,7 +208,8 @@ def test_the_temporary_file_is_private_and_removed_on_failure(client, signup, mo
     try:
         if os.name != "nt":
             assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
-        assert zipfile.ZipFile(path).testzip() is None
+        with zipfile.ZipFile(path) as archive:
+            assert archive.testzip() is None
         assert str(path) in export.active_files()  # protected from the clean-up until sent
     finally:
         export.release_file(path)

@@ -331,8 +331,9 @@ def test_e3_50_mb_of_photos_in_under_16_mb(client, signup):
     peak, (path,) = measure(lambda: export.build_zip(user_id))
     try:
         assert isinstance(path, Path), path
-        assert zipfile.ZipFile(path).testzip() is None
-        assert check_manifest(zipfile.ZipFile(path))["snapshot"]["photo_bytes"] == 50 * MB
+        with zipfile.ZipFile(path) as archive:
+            assert archive.testzip() is None
+            assert check_manifest(archive)["snapshot"]["photo_bytes"] == 50 * MB
     finally:
         export.release_file(path)
     report("E3", peak)
@@ -392,16 +393,17 @@ def test_e13_3000_small_photos_in_under_16_mb(client, signup):
     bulk_wardrobe(user_id, items=500, photos=3000, photo_bytes=1024)
     peak, (path,) = measure(lambda: export.build_zip(user_id))
     try:
-        archive = zipfile.ZipFile(path)
-        assert len(archive.namelist()) == 3002
-        assert archive.testzip() is None
+        with zipfile.ZipFile(path) as archive:
+            assert len(archive.namelist()) == 3002
+            assert archive.testzip() is None
         # The ZIP index this many entries needs, measured on its own.
         gc.collect()
         tracemalloc.start()
-        index = zipfile.ZipFile(path).filelist
-        index_bytes = tracemalloc.get_traced_memory()[0]
-        tracemalloc.stop()
-        assert len(index) == 3002
+        with zipfile.ZipFile(path) as index_archive:
+            index = index_archive.filelist
+            index_bytes = tracemalloc.get_traced_memory()[0]
+            tracemalloc.stop()
+            assert len(index) == 3002
     finally:
         export.release_file(path)
     report("E13", peak, f"(ZIP index of 3002 entries: {index_bytes / MB:.2f} MB)")
@@ -415,8 +417,9 @@ def test_e15_3000_photos_and_data_json_near_8_mb_in_under_16_mb(client, signup):
     peak, (path,) = measure(lambda: export.build_zip(user_id))
     try:
         assert isinstance(path, Path), path
-        data_size = zipfile.ZipFile(path).getinfo("data.json").file_size
-        assert 6.5 * MB < data_size <= 8 * MB, data_size
+        with zipfile.ZipFile(path) as archive:
+            data_size = archive.getinfo("data.json").file_size
+            assert 6.5 * MB < data_size <= 8 * MB, data_size
     finally:
         export.release_file(path)
     report("E15", peak, f"(data.json {data_size / MB:.2f} MB)")
@@ -430,7 +433,9 @@ def test_e16_two_exports_of_3000_photos_at_once_in_under_32_mb(client, signup):
     peak, paths = measure(*(lambda u=u: export.build_zip(u) for u in users))
     try:
         assert all(isinstance(p, Path) for p in paths), paths
-        assert all(len(zipfile.ZipFile(p).namelist()) == 3002 for p in paths)
+        for path in paths:
+            with zipfile.ZipFile(path) as archive:
+                assert len(archive.namelist()) == 3002
     finally:
         for path in paths:
             export.release_file(path)
