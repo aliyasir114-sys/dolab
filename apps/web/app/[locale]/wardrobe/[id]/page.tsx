@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { useApp } from "../../../../components/app-context.tsx";
 import { ConfirmDialog } from "../../../../components/dialog.tsx";
 import { Garment } from "../../../../components/garment.tsx";
+import { useSwipe } from "../../../../components/gestures.tsx";
 import { Shell, useMarketOpen } from "../../../../components/shell.tsx";
 import { Field, FormError, FormStatus, SelectField, generalError, showErrors } from "../../../../components/ui.tsx";
 import { TypePicker } from "../../../../components/type-picker.tsx";
@@ -67,6 +68,14 @@ export default function ItemPage() {
   const [pending, setPending] = useState<Pending>(null);
   const [dialogError, setDialogError] = useState("");
   const editForm = useRef<HTMLFormElement>(null);
+  // Swipe between the photos on a phone (notice #204); the thumbnails do the same with a tap.
+  const photoCount = useRef(0);
+  photoCount.current = gallery.length;
+  const galleryRef = useSwipe((step) => {
+    const count = photoCount.current;
+    if (count < 2) return;
+    setShown((n) => (step === "next" ? Math.min(count - 1, n + 1) : Math.max(0, n - 1)));
+  });
   const working = useRef(false);
 
   const fail = useCallback(
@@ -281,7 +290,7 @@ export default function ItemPage() {
       <div className="item-page">
         <section className="item-gallery" aria-labelledby="photos-title">
           <h2 id="photos-title" className="visually-hidden">{t.itemPage.photosTitle}</h2>
-          <div className="gallery-main">
+          <div ref={galleryRef} className="gallery-main" data-swipe={gallery.length > 1 || undefined}>
             {current ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={api.mediaUrl(current.url)} alt={fill(t.itemPage.showPhoto, { n: shown + 1 })} />
@@ -291,6 +300,9 @@ export default function ItemPage() {
                 <span className="photo-note">{t.itemPage.noPhotos}</span>
               </>
             )}
+            {current && gallery.length > 1 ? (
+              <span className="photo-count" aria-hidden="true">{shown + 1} / {gallery.length}</span>
+            ) : null}
           </div>
           {gallery.length > 1 ? (
             <ul className="gallery-thumbs">

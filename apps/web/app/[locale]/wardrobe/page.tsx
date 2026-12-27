@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useApp } from "../../../components/app-context.tsx";
+import { Modal } from "../../../components/dialog.tsx";
 import { Garment, Rail, type RailPiece } from "../../../components/garment.tsx";
+import { PullToRefresh, useLongPress } from "../../../components/gestures.tsx";
 import { Shell } from "../../../components/shell.tsx";
 import { Field, FormError, SelectField, generalError } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
 import { getDashboard } from "../../../lib/api/account.ts";
 import { me } from "../../../lib/api/auth.ts";
-import { listItems, wearItem } from "../../../lib/api/items.ts";
+import { STALE_GENERATION, UNKNOWN_VERSION, listItems, updateItem, wearItem } from "../../../lib/api/items.ts";
 import type { Item, ItemStatus } from "../../../lib/api/types.ts";
 import { todayIn } from "../../../lib/format.ts";
 import { textDir } from "../../../lib/i18n/direction.ts";
 import { fill, plural } from "../../../lib/i18n/messages.ts";
 import { ITEM_TYPES, typeName } from "../../../lib/item-types.ts";
-import { canWear } from "../../../lib/status.ts";
+import { canWear, statusTargets } from "../../../lib/status.ts";
 import { PALETTE_NAMES } from "../../../lib/stylist.ts";
 
 type Filter = ItemStatus | "all" | "unworn";
@@ -122,6 +124,30 @@ export default function WardrobePage() {
     const timer = setTimeout(() => setToast(""), 3000);
     return () => clearTimeout(timer);
   }, [toast]);
+
+  // The quick actions a long press on a card opens (notice #204).
+  const [quick, setQuick] = useState<Item | null>(null);
+  const [quickBusy, setQuickBusy] = useState(false);
+
+  /** Change the status from the quick actions, on the version shown (step D1). */
+  async function moveTo(item: Item, status: ItemStatus) {
+    if (quickBusy) return;
+    setQuickBusy(true);
+    try {
+      const { conflicts: _c, ...saved } = await updateItem(api, item.id, item.version, { status });
+      setItems((list) => (filter === "all" || filter === status ? list.map((i) => (i.id === saved.id ? saved : i)) : list.filter((i) => i.id !== saved.id)));
+      setToast(`${item.name}: ${t.status[status]}`);
+      loadSummary();
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) router.replace(`/${locale}/sign-in`);
+      else if (e instanceof ApiError && e.status === 409 && (e.code === STALE_GENERATION || e.code === UNKNOWN_VERSION)) {
+        setToast(t.itemPage.reloaded);
+        void load(0);
+      } else setToast(e instanceof ApiError && e.status === 409 ? t.itemPage.conflict : generalError(t, e));
+    }
+    setQuickBusy(false);
+    setQuick(null);
+  }
 
   /** Record today's wear from the card. The server counts an item once a day. */
   async function wear(item: Item) {
@@ -232,7 +258,7 @@ export default function WardrobePage() {
               const worn = item.last_worn_at !== null && item.last_worn_at >= today;
               return (
               <li key={item.id}>
-                <article className="card item-card">
+                <ItemCard onLongPress={() => setQuick(item)}>
                 <Link className="item-link" href={`/${locale}/wardrobe/${encodeURIComponent(item.id)}`}>
                   <div className="item-photo">
                     {item.cover_thumb_url ? (
@@ -263,7 +289,7 @@ export default function WardrobePage() {
                     {worn ? t.itemPage.wearToday : t.stylist.wear}
                   </button>
                 ) : null}
-                </article>
+                </ItemCard>
               </li>
               );
             })}
@@ -277,6 +303,38 @@ export default function WardrobePage() {
         </section>
       </div>
       <p className="toast" aria-live="polite">{toast}</p>
+      <PullToRefresh onRefresh={() => { loadSummary(); return load(0); }} />
+      <Modal open={quick !== null} title={quick ? fill(t.gestures.quickTitle, { name: quick.name }) : ""}
+        closeLabel={t.common.closeDialog} onClose={() => { if (!quickBusy) setQuick(null); }} className="quick-actions">
+        {quick ? (
+          <ul className="quick-list">
+            {canWear(quick.status) && !(quick.last_worn_at !== null && quick.last_worn_at >= today) ? (
+              <li>
+                <button type="button" className="btn btn-primary" aria-busy={wearing === quick.id}
+                  onClick={() => { const it = quick; setQuick(null); void wear(it); }}>
+                  {t.stylist.wear}
+                </button>
+              </li>
+            ) : null}
+            {statusTargets(quick.status).map((status) => (
+              <li key={status}>
+                <button type="button" className="btn btn-secondary" aria-busy={quickBusy} onClick={() => void moveTo(quick, status)}>
+                  {fill(t.gestures.moveTo, { status: t.status[status] })}
+                </button>
+              </li>
+            ))}
+            <li>
+              <Link className="btn btn-secondary" href={`/${locale}/wardrobe/${encodeURIComponent(quick.id)}`}>{t.gestures.open}</Link>
+            </li>
+          </ul>
+        ) : null}
+      </Modal>
     </Shell>
   );
+}
+
+/** An item card: a long press (touch) opens its quick actions; a tap opens the item as before. */
+function ItemCard({ children, onLongPress }: { children: ReactNode; onLongPress: () => void }) {
+  const press = useLongPress(onLongPress);
+  return <article className="card item-card" {...press}>{children}</article>;
 }
