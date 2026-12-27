@@ -21,3 +21,8 @@ export function statusTargets(from: ItemStatus): ItemStatus[] {
 export function canWear(status: ItemStatus): boolean {
   return status === "available";
 }
+
+/** Items that can be given away: the wardrobe's own statuses (the server's "donation" path). */
+export function canDonate(status: ItemStatus): boolean {
+  return EDITABLE.includes(status);
+}

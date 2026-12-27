@@ -464,6 +464,10 @@ test("signed-in screens, both languages", async () => {
     await open(`/${locale}/stylist`, t.stylist.title);
     await page.locator(".outfit-card").first().waitFor();
     await check("stylist", locale);
+    // Donations (PRD 4.8): the item list and the history.
+    await open(`/${locale}/donate`, t.donate.title);
+    await page.locator(".donate-item").first().waitFor();
+    await check("donate", locale);
     // The market (phase 4, part 4b): the search page, and the form that offers the item for sale.
     await open(`/${locale}/market`, t.market.title);
     // Part 4e: a new account chooses its country first.
