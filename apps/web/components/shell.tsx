@@ -78,8 +78,15 @@ export function useMarketOpen(enabled = true): boolean {
   return useMarket(enabled).open;
 }
 
+// Whether a page has been shown since the site was loaded: only the pages after it rise in.
+let firstPageShown = false;
+
 export function Shell({ children, signedIn = false }: { children: ReactNode; signedIn?: boolean }) {
   const { t, locale, session } = useApp();
+  const [arrived] = useState(() => firstPageShown);
+  useEffect(() => {
+    firstPageShown = true;
+  }, []);
   const market = useMarketOpen(signedIn);
   const pathname = usePathname() ?? `/${locale}`;
   const router = useRouter();
@@ -136,7 +143,9 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
         </nav>
       </header>
       <main className="page">
-        <div className="page-inner">{children}</div>
+        {/* A page reached from another one rises into place (notice #204); the first page of a
+            visit does not, so it is still while it loads. Keyed by the address so each page does. */}
+        <div className="page-inner" key={pathname} data-enter={arrived || undefined}>{children}</div>
       </main>
     </div>
   );

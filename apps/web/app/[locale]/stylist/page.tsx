@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "../../../components/app-context.tsx";
 import { Garment } from "../../../components/garment.tsx";
+import { PullToRefresh } from "../../../components/gestures.tsx";
 import { Shell } from "../../../components/shell.tsx";
 import { ChoiceChips, FormError, FormStatus, generalError } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
@@ -24,6 +25,26 @@ export default function StylistPage() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState("");
+  // On a phone the outfits are one row to swipe; the dots say which one is on screen.
+  const row = useRef<HTMLOListElement>(null);
+  const [onScreen, setOnScreen] = useState(0);
+  useEffect(() => {
+    const list = row.current;
+    if (!list || !data?.outfits.length) return;
+    const watch = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) setOnScreen(Number((entry.target as HTMLElement).dataset.index));
+      }
+    }, { root: list, threshold: 0.6 });
+    for (const li of Array.from(list.children)) watch.observe(li);
+    return () => watch.disconnect();
+  }, [data]);
+
+  function showOutfit(n: number) {
+    const li = row.current?.children[n] as HTMLElement | undefined;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    li?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "nearest", inline: "center" });
+  }
 
   const fail = useCallback((e: unknown) => {
     if (e instanceof ApiError && e.status === 401) router.replace(`/${locale}/sign-in`);
@@ -91,9 +112,9 @@ export default function StylistPage() {
         ) : (
           <>
             {data.outfits.length === 0 ? <p className="muted">{t.stylist.none}</p> : null}
-            <ol className="outfit-list" data-scroll-row>
+            <ol ref={row} className="outfit-list" data-scroll-row>
               {data.outfits.map((outfit, n) => (
-                <li key={outfit.id}>
+                <li key={outfit.id} data-index={n}>
                   <article className="card outfit-card" aria-labelledby={`outfit-${outfit.id}`}>
                     <div className="outfit-head">
                       <h2 id={`outfit-${outfit.id}`} className="section-title">{fill(t.stylist.outfit, { n: n + 1 })}</h2>
@@ -137,10 +158,19 @@ export default function StylistPage() {
                 </li>
               ))}
             </ol>
+            {data.outfits.length > 1 ? (
+              <div className="swipe-dots" role="group" aria-label={t.stylist.title}>
+                {data.outfits.map((outfit, n) => (
+                  <button key={outfit.id} type="button" className="swipe-dot" aria-current={n === onScreen || undefined}
+                    aria-label={fill(t.gestures.outfitOf, { n: n + 1, total: data.outfits.length })} onClick={() => showOutfit(n)} />
+                ))}
+              </div>
+            ) : null}
             {data.left_out > 0 ? <p className="unworn-note">{fill(t.stylist.leftOut, { count: data.left_out })}</p> : null}
           </>
         )}
       </div>
+      <PullToRefresh onRefresh={() => load(occasion)} />
     </Shell>
   );
 }

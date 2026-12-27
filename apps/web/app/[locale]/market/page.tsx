@@ -7,6 +7,7 @@ import { useApp } from "../../../components/app-context.tsx";
 import { CountryForm } from "../../../components/country-form.tsx";
 import { ListingCard } from "../../../components/listing-card.tsx";
 import { Shell, useMarketAnswer } from "../../../components/shell.tsx";
+import { PullToRefresh } from "../../../components/gestures.tsx";
 import { Field, FormError, SelectField, generalError } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
@@ -173,6 +174,7 @@ export default function MarketPage() {
           </>
         )}
       </div>
+      {needCountry || closed ? null : <PullToRefresh onRefresh={() => load(search, 0)} />}
     </Shell>
   );
 }

@@ -267,6 +267,17 @@ export const ar = {
     leftOut: "قطع بلا نوع من القائمة السريعة: {count}. اختر نوعها من صفحة القطعة ليستعملها المستشار.",
     noPhoto: "بلا صورة",
   },
+  gestures: {
+    pull: "اسحب للتحديث",
+    release: "أفلت للتحديث",
+    refreshing: "جارٍ التحديث…",
+    // The quick actions a long press opens on an item card (notice #204).
+    quickTitle: "{name}",
+    open: "افتح القطعة",
+    moveTo: "انقلها إلى: {status}",
+    outfitOf: "الإطلالة {n} من {total}",
+    photoOf: "الصورة {n} من {total}",
+  },
   market: {
     caption: "بِع واشترِ الملابس",
     title: "السوق",
@@ -778,6 +789,16 @@ export const en: Messages = {
     none: "No outfit for this occasion right now. Add available items, or try another occasion.",
     leftOut: "Items without a type from the quick list: {count}. Pick one on the item's page so the stylist can use them.",
     noPhoto: "No photo",
+  },
+  gestures: {
+    pull: "Pull to refresh",
+    release: "Release to refresh",
+    refreshing: "Refreshing…",
+    quickTitle: "{name}",
+    open: "Open the item",
+    moveTo: "Move to: {status}",
+    outfitOf: "Outfit {n} of {total}",
+    photoOf: "Photo {n} of {total}",
   },
   market: {
     caption: "Buy and sell clothes",

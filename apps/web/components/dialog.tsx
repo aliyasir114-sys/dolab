@@ -1,36 +1,36 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * A confirmation dialog in the design system's pattern (theme.css section 12, showcase.html):
- * while it is open the page behind is inert and does not scroll; Tab stays inside; Escape and the
- * close button cancel; on close, focus and the scroll position go back to where they were.
- * Focus starts on Cancel, so a stray Enter never confirms a deletion.
+ * A dialog in the design system's pattern (theme.css section 12, showcase.html): while it is open
+ * the page behind is inert and does not scroll; Tab stays inside; Escape and the close button
+ * close it; on close, focus and the scroll position go back to where they were. Focus starts on
+ * `focusRef` if given, else on the first control inside.
  */
-export function ConfirmDialog({
-  open, title, body, confirmLabel, cancelLabel, closeLabel, busy = false, error, onConfirm, onCancel,
+export function Modal({
+  open, title, closeLabel, onClose, children, footer, focusRef, className,
 }: {
   open: boolean;
   title: string;
-  body: ReactNode;
-  confirmLabel: string;
-  cancelLabel: string;
   closeLabel: string;
-  busy?: boolean;
-  /** A failure shown inside the dialog (role="alert", empty until there is one). */
-  error?: string;
-  onConfirm: () => void;
-  onCancel: () => void;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+  focusRef?: RefObject<HTMLElement | null>;
+  className?: string;
 }) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
-  const cancel = useRef<HTMLButtonElement>(null);
   // Mounted hidden first, then shown, so the theme's fade runs.
   const [shown, setShown] = useState(false);
+
+  // The latest handler, without re-running the effect below on every render.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -48,7 +48,7 @@ export function ConfirmDialog({
       if (!dialog) return;
       if (event.key === "Escape") {
         event.preventDefault();
-        onCancelRef.current();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab") return;
@@ -88,38 +88,64 @@ export function ConfirmDialog({
 
   // Focus moves in once the dialog is visible: an element under visibility:hidden cannot take it.
   useEffect(() => {
-    if (shown) cancel.current?.focus({ preventScroll: true });
-  }, [shown]);
-
-  // The latest handler, without re-running the effect above on every render.
-  const onCancelRef = useRef(onCancel);
-  onCancelRef.current = onCancel;
+    if (!shown) return;
+    const target = focusRef?.current ?? box.current?.querySelector<HTMLElement>(`.modal-body ${FOCUSABLE.split(", ").join(", .modal-body ")}`)
+      ?? box.current?.querySelector<HTMLElement>(FOCUSABLE);
+    target?.focus({ preventScroll: true });
+  }, [shown, focusRef]);
 
   if (!open || typeof document === "undefined") return null;
   return createPortal(
     <div className="modal-overlay" aria-hidden={shown ? "false" : "true"}>
-      <div ref={box} className="modal-content" role="dialog" aria-modal="true"
+      <div ref={box} className={className ? `modal-content ${className}` : "modal-content"} role="dialog" aria-modal="true"
         aria-labelledby={`${id}-title`} aria-describedby={`${id}-body`}>
         <div className="modal-header">
           <h2 id={`${id}-title`} className="modal-title">{title}</h2>
-          <button type="button" className="modal-close" aria-label={closeLabel} onClick={onCancel}>
+          <button type="button" className="modal-close" aria-label={closeLabel} onClick={onClose}>
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
         </div>
-        <div id={`${id}-body`} className="modal-body">
-          {body}
-          <div className="form-error dialog-error" role="alert">{error ? <span>{error}</span> : null}</div>
-        </div>
-        <div className="modal-footer">
-          <button ref={cancel} type="button" className="btn btn-secondary" onClick={onCancel}>{cancelLabel}</button>
-          <button type="button" className="btn btn-primary" aria-busy={busy}
-            onClick={() => { if (!busy) onConfirm(); }}>{confirmLabel}</button>
-        </div>
+        <div id={`${id}-body`} className="modal-body">{children}</div>
+        {footer ? <div className="modal-footer">{footer}</div> : null}
       </div>
     </div>,
     document.body,
+  );
+}
+
+/**
+ * A confirmation dialog. Focus starts on Cancel, so a stray Enter never confirms a deletion.
+ */
+export function ConfirmDialog({
+  open, title, body, confirmLabel, cancelLabel, closeLabel, busy = false, error, onConfirm, onCancel,
+}: {
+  open: boolean;
+  title: string;
+  body: ReactNode;
+  confirmLabel: string;
+  cancelLabel: string;
+  closeLabel: string;
+  busy?: boolean;
+  /** A failure shown inside the dialog (role="alert", empty until there is one). */
+  error?: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const cancel = useRef<HTMLButtonElement>(null);
+  return (
+    <Modal open={open} title={title} closeLabel={closeLabel} onClose={onCancel} focusRef={cancel}
+      footer={
+        <>
+          <button ref={cancel} type="button" className="btn btn-secondary" onClick={onCancel}>{cancelLabel}</button>
+          <button type="button" className="btn btn-primary" aria-busy={busy}
+            onClick={() => { if (!busy) onConfirm(); }}>{confirmLabel}</button>
+        </>
+      }>
+      {body}
+      <div className="form-error dialog-error" role="alert">{error ? <span>{error}</span> : null}</div>
+    </Modal>
   );
 }
