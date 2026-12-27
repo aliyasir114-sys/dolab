@@ -348,11 +348,11 @@ def test_e11_two_exports_at_once_of_50_mb_each_in_under_32_mb(client, signup):
         assert all(isinstance(p, Path) for p in paths), paths
         assert paths[0] != paths[1]
         for user_id, path in zip(users, paths):
-            archive = zipfile.ZipFile(path)
-            assert archive.testzip() is None
-            assert read_json(archive, "data.json")["user"]["id"] == user_id
             other = users[1 - users.index(user_id)]
-            assert other not in archive.read("data.json").decode()
+            with zipfile.ZipFile(path) as archive:
+                assert archive.testzip() is None
+                assert read_json(archive, "data.json")["user"]["id"] == user_id
+                assert other not in archive.read("data.json").decode()
     finally:
         for path in paths:
             export.release_file(path)
@@ -379,7 +379,8 @@ def test_e12_one_of_two_exports_failing_leaves_the_other_intact(client, signup):
     _, (good, bad) = measure(lambda: export.build_zip(users[0]), lambda: export.build_zip(users[1], FailsHalfWay()))
     try:
         assert isinstance(good, Path) and isinstance(bad, StorageUnavailable)
-        assert zipfile.ZipFile(good).testzip() is None
+        with zipfile.ZipFile(good) as archive:
+            assert archive.testzip() is None
         assert temp_files() == [good.name]  # only the good one is left, untouched
     finally:
         export.release_file(good)
