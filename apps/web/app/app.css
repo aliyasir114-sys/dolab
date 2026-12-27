@@ -474,3 +474,21 @@ select.input-field {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Donations (PRD 4.8, design/Donate.dc.html) */
+.donate { display: flex; flex-direction: column; gap: var(--space-l); max-width: 960px; }
+.donate p, .donate .form-hint { max-inline-size: 30em; }
+.donate-form { display: flex; flex-direction: column; gap: var(--space-l); }
+.donate-pick { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-s); }
+.donate-pick legend { padding: 0; margin-block-end: var(--space-s); }
+.donate-items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-s); }
+.donate-item { display: flex; align-items: center; gap: var(--space-m); min-height: 64px; padding: var(--space-s); border: 1px solid var(--color-field-border); cursor: pointer; }
+.donate-item:has(input:checked) { border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); }
+.donate-item input { inline-size: 20px; block-size: 20px; margin: 0; flex: none; accent-color: var(--color-primary); }
+.donate-item input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.donate-photo { inline-size: 48px; block-size: 48px; flex: none; display: grid; place-items: center; overflow: hidden; background: var(--grad-photo); }
+.donate-photo img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.donate-photo svg { inline-size: 36px; block-size: 36px; }
+.donate-text { display: flex; flex-direction: column; min-width: 0; }
+.donate-name { font-weight: 600; overflow-wrap: anywhere; }
+.donate-history { display: flex; flex-direction: column; gap: var(--space-s); }

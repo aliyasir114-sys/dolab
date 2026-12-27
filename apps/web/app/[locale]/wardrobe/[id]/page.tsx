@@ -20,7 +20,7 @@ import { daysAgo, formatDay, formatMoment, formatPrice, itemRef, monthsBetween, 
 import { fill, plural, type Messages } from "../../../../lib/i18n/messages.ts";
 import { textDir } from "../../../../lib/i18n/direction.ts";
 import { canSell } from "../../../../lib/market.ts";
-import { canWear, statusTargets } from "../../../../lib/status.ts";
+import { canDonate, canWear, statusTargets } from "../../../../lib/status.ts";
 import { checkPhotos, validateItem, type ItemFieldError, type ItemForm } from "../../../../lib/validation/item.ts";
 
 type Pending = null | "deleteItem" | { photo: Photo };
@@ -352,6 +352,12 @@ export default function ItemPage() {
             )}
             {market && canSell(item.status) ? (
               <Link className="btn btn-secondary" href={`/${locale}/market/sell/${encodeURIComponent(item.id)}`}>{t.market.sell}</Link>
+            ) : null}
+            {canDonate(item.status) ? (
+              <Link className="btn btn-secondary" href={`/${locale}/donate?item=${encodeURIComponent(item.id)}`}>{t.donate.fromItem}</Link>
+            ) : null}
+            {item.status === "donated" ? (
+              <Link href={`/${locale}/donate`}>{t.donate.historyTitle}</Link>
             ) : null}
             {market && item.status === "for_sale" ? (
               <Link href={`/${locale}/market/mine`}>{t.market.onSale}</Link>

@@ -22,9 +22,9 @@ import { PALETTE_NAMES } from "../../../lib/stylist.ts";
 
 type Filter = ItemStatus | "all" | "unworn";
 
-// The pilot shows the wardrobe's own statuses; for_sale (market) and donated (hidden) come later.
+// The wardrobe's own statuses, and donated items (PRD 4.8); for_sale has its own market pages.
 // "unworn": available items not worn for the account's period (PRD W10), shown while it is on.
-const FILTERS: Filter[] = ["all", "available", "laundry", "repair", "stored", "lost"];
+const FILTERS: Filter[] = ["all", "available", "laundry", "repair", "stored", "lost", "donated"];
 const PAGE = 48;
 // Words in the name or type, a type and a colour (PRD W9), together with the filter above. The
 // server searches the whole wardrobe, not only the items on screen.
@@ -147,7 +147,9 @@ export default function WardrobePage() {
   const set = (field: keyof typeof NO_SEARCH) => (event: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [field]: event.target.value }));
   const days = summary ? plural(t.profile.unwornDays, summary.days, locale) : "";
-  const filters: Filter[] = unwornOn || filter === "unworn" ? [...FILTERS, "unworn"] : FILTERS;
+  // "Donated" only once there is a donated item (or it is the filter on screen).
+  const own = FILTERS.filter((f) => f !== "donated" || filter === "donated" || (summary?.byStatus.donated ?? 0) > 0);
+  const filters: Filter[] = unwornOn || filter === "unworn" ? [...own, "unworn"] : own;
 
   return (
     <Shell signedIn>
@@ -180,6 +182,9 @@ export default function WardrobePage() {
           <Link className="btn btn-primary" href={`/${locale}/wardrobe/new`}>
             {t.wardrobe.add}
           </Link>
+          {summary && summary.total > 0 ? (
+            <Link className="btn btn-secondary" href={`/${locale}/donate`}>{t.donate.fromWardrobe}</Link>
+          ) : null}
         </aside>
 
         <section className="wardrobe-main" aria-busy={loading}>
