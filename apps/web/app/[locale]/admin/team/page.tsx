@@ -95,7 +95,7 @@ export default function AdminTeamPage() {
       <div className="dashboard admin">
         <div>
           <h1 className="page-title">{t.admin.team}</h1>
-          <p className="muted">{t.admin.teamIntro}</p>
+          <p className="muted admin-team-intro">{t.admin.teamIntro}</p>
         </div>
         {forbidden ? (
           <p className="muted">{t.admin.adminOnly}</p>
