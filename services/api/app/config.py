@@ -78,6 +78,12 @@ class Settings:
     # case), from DOLAB_ADMINS, see the counts and the list of accounts. An admin reviews the
     # market too. With none, nobody does.
     admins: tuple[str, ...] = ()
+    # Type recognition from photos (W2; docs/proposals/type-recognition.md): off unless a provider
+    # is named in DOLAB_VISION_PROVIDER. Only "fake" exists until Ali chooses one (T-Q2), and
+    # production refuses it. Guesses per account and in all, per hour, across every instance.
+    vision_provider: str = ""
+    vision_per_hour: int = 20
+    vision_global_per_hour: int = 200
 
 
 def load_settings() -> Settings:
@@ -131,7 +137,19 @@ def load_settings() -> Settings:
         market_open=_flag("DOLAB_MARKET_OPEN"),
         market_reviewers=_emails("DOLAB_MARKET_REVIEWERS"),
         admins=_emails("DOLAB_ADMINS"),
+        vision_provider=_vision_provider(environment),
+        vision_per_hour=_positive_int("DOLAB_VISION_PER_HOUR", 20),
+        vision_global_per_hour=_positive_int("DOLAB_VISION_GLOBAL_PER_HOUR", 200),
     )
+
+
+def _vision_provider(environment: str) -> str:
+    name = os.getenv("DOLAB_VISION_PROVIDER", "").strip().lower()
+    if name not in ("", "fake"):
+        raise RuntimeError(f"DOLAB_VISION_PROVIDER must be empty or 'fake' until a provider is chosen; got {name!r}")
+    if name == "fake" and environment == "production":
+        raise RuntimeError("DOLAB_VISION_PROVIDER=fake is for tests and development, never production")
+    return name
 
 
 def _emails(name: str) -> tuple[str, ...]:
