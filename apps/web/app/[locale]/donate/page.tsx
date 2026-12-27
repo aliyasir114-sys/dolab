@@ -9,7 +9,7 @@ import { Garment } from "../../../components/garment.tsx";
 import { Shell } from "../../../components/shell.tsx";
 import { ChoiceChips, Field, FormError, FormStatus, generalError } from "../../../components/ui.tsx";
 import { useRequireSession } from "../../../components/use-require-session.ts";
-import { MAX_DONATION_ITEMS, MAX_RECIPIENT_NAME, donate, listDonations, type Donation, type RecipientType } from "../../../lib/api/donations.ts";
+import { MAX_DONATION_ITEMS, MAX_RECIPIENT_NAME, UNDO_WINDOW_PASSED, canCancel, cancelDonation, donate, listDonations, type Donation, type RecipientType } from "../../../lib/api/donations.ts";
 import { ApiError } from "../../../lib/api/errors.ts";
 import { listItems } from "../../../lib/api/items.ts";
 import type { Item } from "../../../lib/api/types.ts";
@@ -45,6 +45,7 @@ export default function DonatePage() {
   const [recipient, setRecipient] = useState<RecipientType>("charity");
   const [recipientName, setRecipientName] = useState("");
   const [asking, setAsking] = useState(false);
+  const [undoing, setUndoing] = useState<Donation | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [dialogError, setDialogError] = useState("");
@@ -129,6 +130,26 @@ export default function DonatePage() {
       } else {
         fail(e, setDialogError);
       }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function undo() {
+    if (busy || !undoing) return;
+    setBusy(true);
+    setDialogError("");
+    try {
+      await cancelDonation(api, undoing.id);
+      setUndoing(null);
+      await load();
+      setNotice(t.donate.undone);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409 && e.code === UNDO_WINDOW_PASSED) setDialogError(t.donate.undoLate);
+      else if (e instanceof ApiError && e.status === 404) {
+        setUndoing(null);
+        await load();
+      } else fail(e, setDialogError);
     } finally {
       setBusy(false);
     }
@@ -231,6 +252,15 @@ export default function DonatePage() {
                       ))}
                     </span>
                     <time className="muted" dateTime={d.confirmed_at}>{formatMoment(d.confirmed_at, locale)}</time>
+                    {canCancel(d) ? (
+                      <span className="donate-undo">
+                        <span className="muted">{fill(t.donate.undoUntil, { time: formatMoment(d.cancellable_until, locale) })}</span>
+                        <button type="button" className="btn btn-secondary btn-small"
+                          onClick={() => { setNotice(""); setDialogError(""); setUndoing(d); }}>
+                          {t.donate.undo}
+                        </button>
+                      </span>
+                    ) : null}
                   </li>
                 ))}
               </ol>
@@ -250,6 +280,18 @@ export default function DonatePage() {
         error={dialogError}
         onConfirm={() => void send()}
         onCancel={() => { if (!busy) setAsking(false); }}
+      />
+      <ConfirmDialog
+        open={undoing !== null}
+        title={t.donate.undoTitle}
+        body={<p>{t.donate.undoBody}</p>}
+        confirmLabel={t.donate.undoConfirm}
+        cancelLabel={t.common.cancel}
+        closeLabel={t.common.closeDialog}
+        busy={busy}
+        error={dialogError}
+        onConfirm={() => void undo()}
+        onCancel={() => { if (!busy) setUndoing(null); }}
       />
     </Shell>
   );

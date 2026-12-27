@@ -341,6 +341,8 @@ class DonationOut(BaseModel):
     recipient_name: str | None
     confirmed_at: datetime
     item_ids: list[str]
+    # Until when POST /donations/{id}/cancel takes it back (24 hours after confirmed_at; Ali, 2026-12-27).
+    cancellable_until: datetime
 
 
 class DashboardOut(BaseModel):

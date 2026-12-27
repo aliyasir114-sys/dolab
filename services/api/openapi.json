@@ -535,6 +535,11 @@
       },
       "DonationOut": {
         "properties": {
+          "cancellable_until": {
+            "format": "date-time",
+            "title": "Cancellable Until",
+            "type": "string"
+          },
           "confirmed_at": {
             "format": "date-time",
             "title": "Confirmed At",
@@ -572,7 +577,8 @@
           "recipient_type",
           "recipient_name",
           "confirmed_at",
-          "item_ids"
+          "item_ids",
+          "cancellable_until"
         ],
         "title": "DonationOut",
         "type": "object"
@@ -711,6 +717,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
                 "type": "string"
               },
               {
@@ -776,6 +783,7 @@
           "cost_per_wear": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -853,6 +861,7 @@
           "purchase_price": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1014,6 +1023,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
                 "type": "string"
               },
               {
@@ -1100,6 +1110,7 @@
           "cost_per_wear": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1177,6 +1188,7 @@
           "purchase_price": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1271,6 +1283,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
                 "type": "string"
               }
             ],
@@ -1398,6 +1411,7 @@
             "type": "array"
           },
           "price": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Price",
             "type": "string"
           },
@@ -1460,6 +1474,7 @@
           "seller_rating": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1715,6 +1730,7 @@
             "title": "Note"
           },
           "price": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Price",
             "type": "string"
           },
@@ -4127,6 +4143,58 @@
         ]
       }
     },
+    "/v1/donations/{donation_id}/cancel": {
+      "post": {
+        "description": "Take a donation back within 24 hours of confirming it. Each item returns to the status it\nhad before (its history says which), and the donation leaves the record as if it never\nhappened. 404 if it is not the user's; 409 code undo_window_passed after 24 hours.",
+        "operationId": "cancel_donation_v1_donations__donation_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "donation_id",
+            "required": true,
+            "schema": {
+              "title": "Donation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ItemOut"
+                  },
+                  "title": "Response Cancel Donation V1 Donations  Donation Id  Cancel Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Donation",
+        "tags": [
+          "donations"
+        ]
+      }
+    },
     "/v1/items": {
       "get": {
         "description": "List the user's items, oldest first. The total is returned in the X-Total-Count header.\n`q` finds items by words in their name or type. `type` is a key of the quick-pick list\n(app.item_types) and `colour` one of the photo palette: both match the item's own words in\neither language, while `category` and `color` match them exactly.\nWith `unworn=true`, only the unworn ones among them (PRD W10; app.unworn): available items not\nworn for the account's unworn_days or more, none when that setting is 0.",
@@ -4894,6 +4962,7 @@
                   "type": "number"
                 },
                 {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                   "type": "string"
                 },
                 {
@@ -4914,6 +4983,7 @@
                   "type": "number"
                 },
                 {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                   "type": "string"
                 },
                 {

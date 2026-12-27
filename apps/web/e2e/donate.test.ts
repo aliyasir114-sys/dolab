@@ -122,5 +122,15 @@ test("donate from an item's page and from the wardrobe (Arabic, then English)", 
   await page.getByRole("region", { name: en.donate.historyTitle }).getByText(en.donate.toCharity).waitFor();
   await page.screenshot({ path: `${SHOTS}/donate-en.png`, fullPage: true });
 
+  // Within 24 hours a donation can be undone: the newest one, the shoes, come back.
+  const newest = page.getByRole("region", { name: en.donate.historyTitle }).getByRole("listitem").first();
+  await newest.getByText(en.donate.toCharity).waitFor();
+  await newest.getByRole("button", { name: en.donate.undo }).click();
+  await page.getByRole("dialog").getByText(en.donate.undoBody).waitFor();
+  await page.getByRole("dialog").getByRole("button", { name: en.donate.undoConfirm }).click();
+  await page.getByRole("status").getByText(en.donate.undone).waitFor();
+  await page.getByRole("checkbox", { name: /حذاء رياضي/ }).waitFor();
+  assert.equal(await page.getByRole("region", { name: en.donate.historyTitle }).getByRole("listitem").count(), 1);
+
   assert.deepEqual(problems, []);
 });

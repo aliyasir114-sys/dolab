@@ -485,6 +485,7 @@ class DonationIn {
 
 class DonationOut {
   const DonationOut({
+    required this.cancellableUntil,
     required this.confirmedAt,
     required this.id,
     required this.itemIds,
@@ -492,6 +493,8 @@ class DonationOut {
     required this.recipientType,
   });
 
+  /// JSON `cancellable_until`.
+  final DateTime cancellableUntil;
   /// JSON `confirmed_at`.
   final DateTime confirmedAt;
   /// JSON `id`.
@@ -504,6 +507,7 @@ class DonationOut {
   final String recipientType;
 
   factory DonationOut.fromJson(Map<String, dynamic> json) => DonationOut(
+        cancellableUntil: DateTime.parse(json["cancellable_until"] as String),
         confirmedAt: DateTime.parse(json["confirmed_at"] as String),
         id: json["id"] as String,
         itemIds: (json["item_ids"] as List<dynamic>).map((e) => e as String).toList(),
@@ -512,6 +516,7 @@ class DonationOut {
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
+        "cancellable_until": cancellableUntil.toIso8601String(),
         "confirmed_at": confirmedAt.toIso8601String(),
         "id": id,
         "item_ids": itemIds.map((e) => e).toList(),
