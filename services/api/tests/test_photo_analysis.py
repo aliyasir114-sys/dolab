@@ -149,7 +149,9 @@ def test_endpoint_answers_with_the_suggestion(client, signup):
     response = post(client, headers, encode(garment((28, 38, 75), (215, 195, 160))))
     assert response.status_code == 200, response.text
     body = response.json()
-    assert set(body) == {"colors", "color_confidence", "quality", "item_separated"}
+    assert set(body) == {"colors", "color_confidence", "quality", "item_separated", "type_key", "type_confidence",
+                         "type_status"}
+    assert body["type_status"] == "not_asked"
     assert body["colors"][0] == {"key": "navy", "name_ar": "كحلي", "name_en": "Navy",
                                  "share": body["colors"][0]["share"]}
     assert 0.75 <= body["color_confidence"] <= 1

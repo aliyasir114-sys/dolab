@@ -711,6 +711,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
                 "type": "string"
               },
               {
@@ -776,6 +777,7 @@
           "cost_per_wear": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -853,6 +855,7 @@
           "purchase_price": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1014,6 +1017,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
                 "type": "string"
               },
               {
@@ -1100,6 +1104,7 @@
           "cost_per_wear": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1177,6 +1182,7 @@
           "purchase_price": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1271,6 +1277,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
                 "type": "string"
               }
             ],
@@ -1398,6 +1405,7 @@
             "type": "array"
           },
           "price": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Price",
             "type": "string"
           },
@@ -1460,6 +1468,7 @@
           "seller_rating": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1715,6 +1724,7 @@
             "title": "Note"
           },
           "price": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Price",
             "type": "string"
           },
@@ -1990,6 +2000,41 @@
             },
             "title": "Quality",
             "type": "array"
+          },
+          "type_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type Confidence"
+          },
+          "type_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type Key"
+          },
+          "type_status": {
+            "default": "not_asked",
+            "enum": [
+              "not_asked",
+              "off",
+              "limited",
+              "unavailable",
+              "unknown",
+              "ok"
+            ],
+            "title": "Type Status",
+            "type": "string"
           }
         },
         "required": [
@@ -2281,6 +2326,20 @@
           "up_to"
         ],
         "title": "ReadIn",
+        "type": "object"
+      },
+      "RecognitionOut": {
+        "description": "Whether this server can suggest an item's type from its photo (part 5a).",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "RecognitionOut",
         "type": "object"
       },
       "RefreshIn": {
@@ -4894,6 +4953,7 @@
                   "type": "number"
                 },
                 {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                   "type": "string"
                 },
                 {
@@ -4914,6 +4974,7 @@
                   "type": "number"
                 },
                 {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                   "type": "string"
                 },
                 {
@@ -6360,8 +6421,20 @@
     },
     "/v1/photos/analyze": {
       "post": {
-        "description": "Read a clothing photo before the item is saved (phase 2, PRD W3 and W4): warn about problems\nthat make its colours unreliable, and suggest the item's colours with a confidence.\n\nThe photo is read in memory on this server and dropped; nothing is stored and nothing is sent\nanywhere else. To keep the photo, upload it to the item afterwards as usual.",
+        "description": "Read a clothing photo before the item is saved (phase 2, PRD W3 and W4): warn about problems\nthat make its colours unreliable, and suggest the item's colours with a confidence.\n\nThe photo is read in memory on this server and dropped; nothing is stored. With type=true,\nwhich the person agreed to in the app, it is also sent once to the server's type provider to\nsuggest the item's type (part 5a, app.vision); without it, it goes nowhere else. To keep the\nphoto, upload it to the item afterwards as usual.",
         "operationId": "analyze_photo_v1_photos_analyze_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Type",
+              "type": "boolean"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -6400,6 +6473,33 @@
           }
         ],
         "summary": "Analyze Photo",
+        "tags": [
+          "photos"
+        ]
+      }
+    },
+    "/v1/photos/recognition": {
+      "get": {
+        "description": "Whether /photos/analyze can suggest the type (type=true): the apps offer it only then.",
+        "operationId": "recognition_v1_photos_recognition_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecognitionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recognition",
         "tags": [
           "photos"
         ]

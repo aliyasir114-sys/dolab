@@ -1470,6 +1470,9 @@ class PhotoAnalysisOut {
     required this.colors,
     required this.itemSeparated,
     required this.quality,
+    this.typeConfidence,
+    this.typeKey,
+    this.typeStatus,
   });
 
   /// JSON `color_confidence`.
@@ -1480,12 +1483,21 @@ class PhotoAnalysisOut {
   final bool itemSeparated;
   /// JSON `quality`.
   final List<String> quality;
+  /// JSON `type_confidence`.
+  final double? typeConfidence;
+  /// JSON `type_key`.
+  final String? typeKey;
+  /// JSON `type_status`.
+  final String? typeStatus;
 
   factory PhotoAnalysisOut.fromJson(Map<String, dynamic> json) => PhotoAnalysisOut(
         colorConfidence: json["color_confidence"] == null ? null : (json["color_confidence"] as num).toDouble(),
         colors: (json["colors"] as List<dynamic>).map((e) => SuggestedColor.fromJson(e as Map<String, dynamic>)).toList(),
         itemSeparated: json["item_separated"] as bool,
         quality: (json["quality"] as List<dynamic>).map((e) => e as String).toList(),
+        typeConfidence: json["type_confidence"] == null ? null : (json["type_confidence"] as num).toDouble(),
+        typeKey: json["type_key"] == null ? null : json["type_key"] as String,
+        typeStatus: json["type_status"] == null ? null : json["type_status"] as String,
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -1493,6 +1505,9 @@ class PhotoAnalysisOut {
         "colors": colors.map((e) => e.toJson()).toList(),
         "item_separated": itemSeparated,
         "quality": quality.map((e) => e).toList(),
+        if (typeConfidence != null) "type_confidence": typeConfidence!,
+        if (typeKey != null) "type_key": typeKey!,
+        if (typeStatus != null) "type_status": typeStatus!,
       };
 }
 
@@ -1704,6 +1719,24 @@ class ReadIn {
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         "up_to": upTo,
+      };
+}
+
+/// Whether this server can suggest an item's type from its photo (part 5a).
+class RecognitionOut {
+  const RecognitionOut({
+    required this.available,
+  });
+
+  /// JSON `available`.
+  final bool available;
+
+  factory RecognitionOut.fromJson(Map<String, dynamic> json) => RecognitionOut(
+        available: json["available"] as bool,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "available": available,
       };
 }
 
