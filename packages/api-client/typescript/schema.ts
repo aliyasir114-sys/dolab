@@ -330,9 +330,6 @@ export type PhotoAnalysisOut = {
   colors: SuggestedColor[];
   item_separated: boolean;
   quality: ("low_resolution" | "too_dark" | "too_bright" | "blurry" | "color_cast" | "black_and_white" | "item_unclear")[];
-  type_confidence?: number | null;
-  type_key?: string | null;
-  type_status?: "not_asked" | "off" | "limited" | "unavailable" | "unknown" | "ok";
 };
 
 export type PhotoOut = {
@@ -382,11 +379,6 @@ export type RatingOut = {
 /** Everything up to this message number has been read. */
 export type ReadIn = {
   up_to: number;
-};
-
-/** Whether this server can suggest an item's type from its photo (part 5a). */
-export type RecognitionOut = {
-  available: boolean;
 };
 
 export type RefreshIn = {
@@ -722,10 +714,7 @@ export type Paths = {
     post: { body: OutfitIn; answer: ItemOut[] };
   };
   "/v1/photos/analyze": {
-    post: { body: Body_analyze_photo_v1_photos_analyze_post; query: { type?: boolean }; answer: PhotoAnalysisOut };
-  };
-  "/v1/photos/recognition": {
-    get: { answer: RecognitionOut };
+    post: { body: Body_analyze_photo_v1_photos_analyze_post; answer: PhotoAnalysisOut };
   };
   "/v1/sync": {
     get: { query: { cursor?: string | null; limit?: number }; answer: SyncPage };

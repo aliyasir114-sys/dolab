@@ -1,6 +1,4 @@
-from typing import Annotated
-
-from fastapi import APIRouter, HTTPException, Query, Request, Response, UploadFile, status
+from fastapi import APIRouter, HTTPException, Request, Response, UploadFile, status
 from sqlalchemy import func, select
 
 from .. import clock, idempotency, sync
@@ -8,9 +6,8 @@ from ..config import settings
 from ..deps import CurrentUser, Db
 from ..media import VARIANTS, InvalidImage, process_image, signature_is_valid, signed_path
 from ..models import ItemPhoto, new_id
-from .. import vision
 from ..photo_analysis import analyze
-from ..schemas import PhotoAnalysisOut, PhotoOut, RecognitionOut, SuggestedColor
+from ..schemas import PhotoAnalysisOut, PhotoOut, SuggestedColor
 from ..deletion import delete_with_ledger
 from ..services import delete_files_after_commit, delete_photo_files, delete_upload_files
 from ..storage import StorageUnavailable, storage
@@ -109,22 +106,13 @@ def upload_photo(item_id: str, file: UploadFile, request: Request, user: Current
     return answer
 
 
-@router.get("/photos/recognition", response_model=RecognitionOut)
-def recognition(_user: CurrentUser) -> RecognitionOut:
-    """Whether /photos/analyze can suggest the type (type=true): the apps offer it only then."""
-    return RecognitionOut(available=vision.available())
-
-
 @router.post("/photos/analyze", response_model=PhotoAnalysisOut)
-def analyze_photo(file: UploadFile, _user: CurrentUser,
-                  want_type: Annotated[bool, Query(alias="type")] = False) -> PhotoAnalysisOut:
+def analyze_photo(file: UploadFile, _user: CurrentUser) -> PhotoAnalysisOut:
     """Read a clothing photo before the item is saved (phase 2, PRD W3 and W4): warn about problems
     that make its colours unreliable, and suggest the item's colours with a confidence.
 
-    The photo is read in memory on this server and dropped; nothing is stored. With type=true,
-    which the person agreed to in the app, it is also sent once to the server's type provider to
-    suggest the item's type (part 5a, app.vision); without it, it goes nowhere else. To keep the
-    photo, upload it to the item afterwards as usual.
+    The photo is read in memory on this server and dropped; nothing is stored and nothing is sent
+    anywhere else. To keep the photo, upload it to the item afterwards as usual.
     """
     data = file.file.read(settings.max_upload_bytes + 1)
     if len(data) > settings.max_upload_bytes:
@@ -135,15 +123,11 @@ def analyze_photo(file: UploadFile, _user: CurrentUser,
         result = analyze(data)
     except InvalidImage as error:
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, str(error)) from error
-    type_status, type_guess = vision.guess(_user.id, data) if want_type else ("not_asked", None)
     return PhotoAnalysisOut(
         colors=[SuggestedColor(key=c.key, name_ar=c.name_ar, name_en=c.name_en, share=c.share) for c in result.colors],
         color_confidence=result.color_confidence,
         quality=result.quality,
         item_separated=result.item_separated,
-        type_key=type_guess.type_key if type_guess else None,
-        type_confidence=type_guess.confidence if type_guess else None,
-        type_status=type_status,
     )
 
 

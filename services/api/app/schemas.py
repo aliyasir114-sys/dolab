@@ -275,18 +275,6 @@ class PhotoAnalysisOut(BaseModel):
     quality: list[QualityFlag]
     # False when the item could not be told apart from its background and the whole frame was read.
     item_separated: bool
-    # The item's type (W2; part 5a), only when asked for with type=true and the server has a
-    # provider: a key of the quick list and how sure the provider is, 0 to 1. type_status says
-    # why there is none: not_asked, off (no provider), limited (an hourly limit), unavailable
-    # (the provider did not answer), unknown (no type from the list); ok with a type.
-    type_key: str | None = None
-    type_confidence: float | None = None
-    type_status: Literal["not_asked", "off", "limited", "unavailable", "unknown", "ok"] = "not_asked"
-
-
-class RecognitionOut(BaseModel):
-    """Whether this server can suggest an item's type from its photo (part 5a)."""
-    available: bool
 
 
 class WearIn(BaseModel):
