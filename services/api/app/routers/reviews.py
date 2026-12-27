@@ -1,5 +1,6 @@
 """The market's content review (PRD M3 step 3, X1; phase 4, docs/proposals/phase-4-market.md).
-Only the accounts named in DOLAB_MARKET_REVIEWERS may review; everyone else gets 403."""
+Only market reviewers may review (DOLAB_MARKET_REVIEWERS, the market_reviewer team role, or an
+admin); everyone else gets 403."""
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 
@@ -11,15 +12,15 @@ from ..schemas import ListingOut, ReviewIn
 router = APIRouter(prefix="/admin/reviews", tags=["market"], dependencies=[Depends(market.require_open)])
 
 
-def _reviewer(user) -> None:
-    if not market.is_reviewer(user):
+def _reviewer(db, user) -> None:
+    if not market.is_reviewer(db, user):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "only market reviewers may do this")
 
 
 @router.get("", response_model=list[ListingOut])
 def waiting_reviews(user: CurrentUser, db: Db) -> list[ListingOut]:
     """Listings that passed the automatic check and wait for a reviewer, oldest first."""
-    _reviewer(user)
+    _reviewer(db, user)
     rows = list(db.scalars(select(Listing).where(Listing.review_status == "auto_checked")
                            .order_by(Listing.created_at, Listing.id)))
     return market.listings_out(db, rows, user, full=True)
@@ -29,7 +30,7 @@ def waiting_reviews(user: CurrentUser, db: Db) -> list[ListingOut]:
 def review(listing_id: str, body: ReviewIn, user: CurrentUser, db: Db) -> ListingOut:
     """Approve a listing's content, which then waits for its seller's confirmation, or reject it
     with a reason the seller sees; a rejected listing's item is available again."""
-    _reviewer(user)
+    _reviewer(db, user)
     found = db.get(Listing, listing_id)
     if found is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "listing not found")

@@ -14,6 +14,7 @@ export function AdminNav() {
   const links: Array<[string, string]> = [
     [`/${locale}/admin`, t.admin.overview],
     [`/${locale}/admin/users`, t.admin.users],
+    [`/${locale}/admin/team`, t.admin.team],
     [`/${locale}/market/review`, t.admin.review],
     [`/${locale}/market/reports`, t.admin.reports],
   ];

@@ -71,13 +71,13 @@ def test_the_market_is_closed_unless_the_server_opens_it(client, signup):
     assert client.get("/admin/reviews", headers=headers).status_code == 404
     assert item_status(client, headers, item_id) == "available"
     # The one market path that answers while closed, so the apps can ask without a failed request.
-    assert client.get("/market", headers=headers).json() == {"open": False, "reviewer": False, "country": "SS"}
+    assert client.get("/market", headers=headers).json() == {"open": False, "reviewer": False, "reports": False, "country": "SS"}
 
 
 def test_the_market_status_says_who_reviews(client, signup, market_open):
     seller, reviewer = signup("seller@example.com"), signup(REVIEWER)
-    assert client.get("/market", headers=seller).json() == {"open": True, "reviewer": False, "country": "SS"}
-    assert client.get("/market", headers=reviewer).json() == {"open": True, "reviewer": True, "country": "SS"}
+    assert client.get("/market", headers=seller).json() == {"open": True, "reviewer": False, "reports": False, "country": "SS"}
+    assert client.get("/market", headers=reviewer).json() == {"open": True, "reviewer": True, "reports": True, "country": "SS"}
     assert client.get("/market").status_code == 401
 
 

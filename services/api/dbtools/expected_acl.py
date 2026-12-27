@@ -96,6 +96,9 @@ TABLES = {
     # decided, never deleted by the API. Both go with the accounts (and reports with the listing).
     "seller_ratings": {APP: {"SELECT", "INSERT", "UPDATE", "DELETE"}},
     "listing_reports": {APP: {"SELECT", "INSERT", "UPDATE"}},
+    # Migration 0023 (notice #206): team roles an admin gives and takes back from the panel; they
+    # go with the account.
+    "staff_roles": {APP: {"SELECT", "INSERT", "DELETE"}},
     # Migration bookkeeping: owner only.
     "alembic_version": {},
 }

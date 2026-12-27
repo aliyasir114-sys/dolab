@@ -224,6 +224,26 @@ class OutfitDismissal(Base):
     dismissed_on: Mapped[date] = mapped_column(Date)
 
 
+STAFF_ROLES = ("market_reviewer", "reports_follower", "heritage_reviewer")
+
+
+class StaffRole(Base):
+    """A role in the DOLAB team (notice #206; Ali, 2026-12-27), given by an admin from the admin
+    panel: market_reviewer reviews listings and reports, reports_follower follows reports only,
+    heritage_reviewer will review the heritage section. Admins themselves stay in DOLAB_ADMINS.
+    Removed with the account by ON DELETE CASCADE; a deleted admin leaves granted_by empty."""
+
+    __tablename__ = "staff_roles"
+    __table_args__ = (CheckConstraint("role IN ('market_reviewer', 'reports_follower', 'heritage_reviewer')",
+                                      name="role"),)
+
+    user_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    role: Mapped[str] = mapped_column(String(20), primary_key=True)
+    granted_by: Mapped[str | None] = mapped_column(_ID, ForeignKey("users.id", ondelete="SET NULL"), nullable=True,
+                                                   index=True)
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class Listing(Base):
     """A market listing (PRD 4.7; phase 4, docs/proposals/phase-4-market.md). In part 4a every
     listing is made from an item in its seller's wardrobe (M5); item_id may be empty later, for a
