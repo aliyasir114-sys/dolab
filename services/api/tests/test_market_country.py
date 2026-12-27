@@ -40,7 +40,11 @@ def test_people_see_write_about_and_order_only_listings_in_their_own_country(cli
     assert [l["id"] for l in client.get("/listings", headers=near).json()] == [listing_id]
     found = client.get("/listings", headers=far)
     assert found.json() == [] and found.headers["X-Total-Count"] == "0"
+    far_detail = client.get(f"/listings/{listing_id}", headers=far)
+    assert far_detail.status_code == 409
+    assert far_detail.json()["detail"]["code"] == "other_country"
     for answer in (client.post("/conversations", json={"listing_id": listing_id, "body": "Still there?"}, headers=far),
+                   client.post(f"/listings/{listing_id}/report", json={"reason": "fraud"}, headers=far),
                    client.post("/orders", json={"listing_id": listing_id}, headers=far)):
         assert answer.status_code == 409
         assert answer.json()["detail"]["code"] == "other_country"

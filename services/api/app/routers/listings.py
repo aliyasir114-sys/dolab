@@ -121,7 +121,10 @@ def _listing(db: Db, listing_id: str, user, *, own: bool = False, lock: bool = F
 
 @router.get("/{listing_id}", response_model=ListingOut)
 def get_listing(listing_id: str, user: CurrentUser, db: Db) -> ListingOut:
-    return market.listings_out(db, [_listing(db, listing_id, user)], user)[0]
+    listing = _listing(db, listing_id, user)
+    if listing.seller_id != user.id:
+        market.require_same_country(user, listing)
+    return market.listings_out(db, [listing], user)[0]
 
 
 @router.post("/{listing_id}/confirm", response_model=ListingOut)
