@@ -5,6 +5,8 @@ A smart digital wardrobe: catalogue your clothes, get daily outfit suggestions f
 
 **الحالة / Status:** موقع إلكتروني ([`apps/web`](apps/web/README.md)، Next.js، عربي وإنجليزي) + تطبيق Android ([`apps/mobile`](apps/mobile)، Flutter) + الـ Backend ([`services/api`](services/api/README.md)، FastAPI) + النموذج التفاعلي للشاشات في `design/`. **تجربة مغلقة جارية منذ 2026-12-13** (القسم التالي). Web app, Android app, backend and design prototype; a closed trial has been running since 2026-12-13.
 
+**الترخيص / License:** جميع الحقوق محفوظة، والمستودع للاطلاع فقط ([`LICENSE`](LICENSE)). All rights reserved; viewing only.
+
 **ابدأ من هنا / Start here:** [`docs/PRD.md`](docs/PRD.md) المتطلبات · [`AGENTS.md`](AGENTS.md) قواعد العمل المشترك · [`docs/WORKLOG.md`](docs/WORKLOG.md) من يعمل على ماذا
 
 ## التجربة المغلقة / Closed trial
