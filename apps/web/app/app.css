@@ -492,3 +492,4 @@ select.input-field {
 .donate-text { display: flex; flex-direction: column; min-width: 0; }
 .donate-name { font-weight: 600; overflow-wrap: anywhere; }
 .donate-history { display: flex; flex-direction: column; gap: var(--space-s); }
+.donate-undo { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-s); }

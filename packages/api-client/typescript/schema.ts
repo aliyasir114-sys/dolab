@@ -110,6 +110,7 @@ export type DonationIn = {
 };
 
 export type DonationOut = {
+  cancellable_until: string;
   confirmed_at: string;
   id: string;
   item_ids: string[];
@@ -607,6 +608,9 @@ export type Paths = {
   "/v1/donations": {
     get: { answer: DonationOut[] };
     post: { body: DonationIn; answer: DonationOut };
+  };
+  "/v1/donations/{donation_id}/cancel": {
+    post: { answer: ItemOut[] };
   };
   "/v1/items": {
     get: { query: { status?: "available" | "laundry" | "repair" | "stored" | "for_sale" | "donated" | "lost" | "sold" | null; category?: string | null; color?: string | null; q?: string | null; type?: string | null; colour?: string | null; unworn?: boolean; limit?: number; offset?: number }; answer: ItemOut[] };
