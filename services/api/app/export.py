@@ -54,7 +54,7 @@ from . import clock
 from .config import settings
 from .db import SessionLocal, is_sqlite
 from .models import (Conversation, ConversationMessage, Donation, DonationItem, Item, ItemPhoto, ItemStatusChange,
-                     Listing, ListingReport, Order, OutfitDismissal, Profile, SellerRating, User, WearLog)
+                     Listing, ListingReport, Order, OutfitDismissal, StaffRole, Profile, SellerRating, User, WearLog)
 from .schemas import ItemOut, ProfileBody, UserOut
 from .storage import Storage, storage as default_storage
 
@@ -124,6 +124,9 @@ def write_export_json(db: Session, user: User, write: Callable[[str], None]) -> 
           select(OutfitDismissal).where(OutfitDismissal.user_id == user.id)
           .order_by(OutfitDismissal.dismissed_on, OutfitDismissal.signature),
           lambda d: {"outfit_id": d.signature, "dismissed_on": d.dismissed_on.isoformat()})
+    # The person's roles in the DOLAB team, given from the admin panel (notice #206).
+    array("team_roles", select(StaffRole).where(StaffRole.user_id == user.id).order_by(StaffRole.role),
+          lambda r: {"role": r.role, "granted_at": r.granted_at.isoformat()})
     # The person's market listings in every step (phase 4), with the reason of a rejection.
     array("listings", select(Listing).where(Listing.seller_id == user.id).order_by(Listing.created_at, Listing.id),
           lambda l: {"id": l.id, "item_id": l.item_id, "title": l.title, "description": l.description,

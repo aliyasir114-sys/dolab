@@ -67,13 +67,18 @@ export default function MarketPage() {
     else void load(search, 0);
   }, [ready, answer, noCountry, load, search]);
 
-  // Only reviewers ask for the queue, so nobody else gets a refused request.
+  // Only reviewers ask for the queue, and only those who decide reports (reviewers and the team's
+  // report followers, notice #206) for the reports, so nobody gets a refused request.
   const reviewer = answer?.reviewer ?? false;
+  const followsReports = answer?.reports ?? reviewer;
   useEffect(() => {
     if (!ready || !reviewer) return;
     reviewQueue(api).then((queue) => setWaiting(queue.length), () => setWaiting(null));
-    reportQueue(api).then((queue) => setReports(queue.length), () => setReports(null));
   }, [ready, reviewer, api]);
+  useEffect(() => {
+    if (!ready || !followsReports) return;
+    reportQueue(api).then((queue) => setReports(queue.length), () => setReports(null));
+  }, [ready, followsReports, api]);
 
   // Unread messages, for the link to the conversations. A failure leaves the plain link.
   useEffect(() => {

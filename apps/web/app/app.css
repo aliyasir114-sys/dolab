@@ -474,3 +474,7 @@ select.input-field {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The team in the admin panel (notice #206) */
+.admin-team-form { display: flex; flex-direction: column; gap: var(--space-m); max-width: 560px; }
+.admin-team-role { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-m); }

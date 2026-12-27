@@ -470,6 +470,8 @@ class MarketStatusOut(BaseModel):
     """Whether the market is open, whether this account may review its listings, and its country."""
     open: bool
     reviewer: bool
+    # Decides reports on listings: a reviewer, or a report follower of the team (notice #206).
+    reports: bool = False
     # The account's country (phase 4e), or empty until they choose one: the market's listings
     # and new listings need it (409 country_needed).
     country: str | None = None
@@ -700,6 +702,27 @@ class ReportDecisionIn(BaseModel):
 
 
 OrderOut.model_rebuild()
+
+
+StaffRoleName = Literal["market_reviewer", "reports_follower", "heritage_reviewer"]
+
+
+class StaffIn(BaseModel):
+    """Give a team role to an existing account, by its email address (notice #206)."""
+    email: str = Field(min_length=3, max_length=254)
+    role: StaffRoleName
+
+
+class StaffOut(BaseModel):
+    """One role of one team member. source is "panel" for a role given here, which can be taken
+    back here, or "config" for one set in the server's settings (DOLAB_ADMINS,
+    DOLAB_MARKET_REVIEWERS), which only the server's settings change."""
+    user_id: str | None = None
+    email: str
+    role: Literal["admin", "market_reviewer", "reports_follower", "heritage_reviewer"]
+    source: Literal["panel", "config"]
+    granted_at: datetime | None = None
+    granted_by: str | None = None
 
 
 class AdminStatusOut(BaseModel):

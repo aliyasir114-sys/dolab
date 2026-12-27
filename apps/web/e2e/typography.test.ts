@@ -532,6 +532,10 @@ test("admin screens, both languages", async () => {
     await open(`/${locale}/admin/users`, t.admin.users);
     await page.locator(".admin-user").first().waitFor();
     await check("admin, users", locale);
+    // The team (notice #206): the admins from the server's settings are listed.
+    await open(`/${locale}/admin/team`, t.admin.team);
+    await page.locator(".admin-user").first().waitFor();
+    await check("admin, team", locale);
   }
 });
 

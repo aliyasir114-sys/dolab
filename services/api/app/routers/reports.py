@@ -3,7 +3,8 @@ path 404, unless the server opens the market.
 
 - Anyone but the seller reports a published or reserved listing: a reason from a list and
   optional details. One report per account and listing.
-- Reviewers (DOLAB_MARKET_REVIEWERS; others get 403) see open reports, oldest first, with the
+- Reviewers and report followers (DOLAB_MARKET_REVIEWERS, the market_reviewer or reports_follower
+  team role, or an admin; others get 403) see open reports, oldest first, with the
   listing in full and nothing about who reported it. They dismiss a report, or remove the listing
   with a reason its seller sees: the listing becomes `removed`, its item is available again, its
   open orders are cancelled, and every open report on it is upheld.
@@ -27,9 +28,9 @@ def _report_out(report: ListingReport) -> ReportOut:
                      status=report.status, created_at=report.created_at)
 
 
-def _reviewer(user) -> None:
-    if not market.is_reviewer(user):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "only market reviewers may do this")
+def _reviewer(db, user) -> None:
+    if not market.follows_reports(db, user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "only market reviewers and report followers may do this")
 
 
 @router.post("/listings/{listing_id}/report", response_model=ReportOut, status_code=status.HTTP_201_CREATED)
@@ -56,7 +57,7 @@ def report_listing(listing_id: str, body: ReportIn, user: CurrentUser, db: Db) -
 @router.get("/admin/reports", response_model=list[ReportReviewOut])
 def open_reports(user: CurrentUser, db: Db) -> list[ReportReviewOut]:
     """Open reports, oldest first, each with its listing in full."""
-    _reviewer(user)
+    _reviewer(db, user)
     reports = list(db.scalars(select(ListingReport).where(ListingReport.status == "open")
                               .order_by(ListingReport.created_at, ListingReport.id).limit(PAGE)))
     listings = {listing.id: listing for listing in
@@ -69,7 +70,7 @@ def open_reports(user: CurrentUser, db: Db) -> list[ReportReviewOut]:
 def decide_report(report_id: str, body: ReportDecisionIn, user: CurrentUser, db: Db) -> ReportOut:
     """Dismiss the report, or remove its listing with a reason the seller sees. 409 if the report
     was already decided, or (to remove) the listing has already ended."""
-    _reviewer(user)
+    _reviewer(db, user)
     found = db.get(ListingReport, report_id)
     if found is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "report not found")

@@ -256,6 +256,7 @@ export type LoginIn = {
 export type MarketStatusOut = {
   country?: string | null;
   open: boolean;
+  reports?: boolean;
   reviewer: boolean;
 };
 
@@ -462,6 +463,22 @@ export type SettingsPatchOut = {
   version: string;
 };
 
+/** Give a team role to an existing account, by its email address (notice #206). */
+export type StaffIn = {
+  email: string;
+  role: "market_reviewer" | "reports_follower" | "heritage_reviewer";
+};
+
+/** One role of one team member. source is "panel" for a role given here, which can be taken back here, or "config" for one set in the server's settings (DOLAB_ADMINS, DOLAB_MARKET_REVIEWERS), which only the server's settings change. */
+export type StaffOut = {
+  email: string;
+  granted_at?: string | null;
+  granted_by?: string | null;
+  role: "admin" | "market_reviewer" | "reports_follower" | "heritage_reviewer";
+  source: "panel" | "config";
+  user_id?: string | null;
+};
+
 /** One colour the photo reading found on the item (phase 2, W4). */
 export type SuggestedColor = {
   key: string;
@@ -566,6 +583,13 @@ export type Paths = {
   };
   "/v1/admin/reviews/{listing_id}": {
     post: { body: ReviewIn; answer: ListingOut };
+  };
+  "/v1/admin/staff": {
+    get: { answer: StaffOut[] };
+    post: { body: StaffIn; answer: StaffOut };
+  };
+  "/v1/admin/staff/{user_id}/{role}": {
+    delete: { answer: void };
   };
   "/v1/admin/users": {
     get: { query: { q?: string | null; offset?: number; limit?: number }; answer: AdminUserOut[] };

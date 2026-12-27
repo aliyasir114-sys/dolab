@@ -84,7 +84,8 @@ export const PAGE_SIZE = 24;
  * Whether the server has opened the market, whether this account reviews it, and the account's
  * country (phase 4e), without which the market answers 409 country_needed.
  */
-export type MarketStatus = { open: boolean; reviewer: boolean; country?: string | null };
+/** reports: decides reports (a reviewer, or a report follower of the team; notice #206). */
+export type MarketStatus = { open: boolean; reviewer: boolean; reports?: boolean; country?: string | null };
 
 /** The market's 409 codes for the country (phase 4e). */
 export const COUNTRY_NEEDED = "country_needed";

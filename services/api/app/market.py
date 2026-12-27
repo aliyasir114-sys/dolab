@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from . import clock, config, item_version, sync
 from .item_types import type_of
 from .media import signed_path
-from .models import Item, ItemPhoto, Listing, ListingReport, ListingReview, Order, SellerRating, User
+from .models import Item, ItemPhoto, Listing, ListingReport, ListingReview, Order, SellerRating, StaffRole, User
 from .schemas import ListingOut, ListingPhotoOut
 from .services import set_status
 from .stylist import colour_key
@@ -63,14 +63,27 @@ def require_same_country(user: User, listing: Listing) -> None:
                             {"code": "other_country", "message": "this listing is in another country"})
 
 
-def is_reviewer(user: User) -> bool:
-    """In DOLAB_MARKET_REVIEWERS, or an admin (DOLAB_ADMINS): an admin reviews the market too."""
-    email = user.email.strip().lower()
-    return email in config.settings.market_reviewers or email in config.settings.admins
-
-
 def is_admin(user: User) -> bool:
     return user.email.strip().lower() in config.settings.admins
+
+
+def staff_roles(db: Session, user: User) -> set[str]:
+    """The team roles an admin gave this account from the admin panel (notice #206)."""
+    return set(db.scalars(select(StaffRole.role).where(StaffRole.user_id == user.id)))
+
+
+def is_reviewer(db: Session, user: User) -> bool:
+    """Reviews listings and reports: in DOLAB_MARKET_REVIEWERS, given the market_reviewer role,
+    or an admin (DOLAB_ADMINS), who reviews the market too."""
+    email = user.email.strip().lower()
+    if email in config.settings.market_reviewers or email in config.settings.admins:
+        return True
+    return "market_reviewer" in staff_roles(db, user)
+
+
+def follows_reports(db: Session, user: User) -> bool:
+    """Decides reports on listings: a reviewer, or given the reports_follower role."""
+    return is_reviewer(db, user) or "reports_follower" in staff_roles(db, user)
 
 
 def record(db: Session, listing: Listing, step: str, result: str, *, reason: str | None = None,

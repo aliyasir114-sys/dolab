@@ -49,3 +49,33 @@ export async function adminUsers(api: ApiClient, q: string, offset: number): Pro
   const total = Number(answer.headers.get("X-Total-Count") ?? answer.data.length);
   return { users: answer.data, total: Number.isFinite(total) ? total : answer.data.length };
 }
+
+/** The roles an admin gives from the panel (notice #206). Admins themselves are set on the server. */
+export const STAFF_ROLES = ["market_reviewer", "reports_follower", "heritage_reviewer"] as const;
+export type StaffRole = (typeof STAFF_ROLES)[number];
+
+export type StaffMember = {
+  user_id: string | null;
+  email: string;
+  role: StaffRole | "admin";
+  /** panel: given here, and taken back here; config: set in the server's settings. */
+  source: "panel" | "config";
+  granted_at: string | null;
+  granted_by: string | null;
+};
+
+/** 404 when no account has the address; 409 when it has the role already. */
+export const NO_ACCOUNT = "no_account";
+export const ALREADY_HAS_ROLE = "already_has_role";
+
+export async function staffList(api: ApiClient): Promise<StaffMember[]> {
+  return (await api.request<StaffMember[]>("GET", "/admin/staff")).data;
+}
+
+export async function addStaff(api: ApiClient, email: string, role: StaffRole): Promise<StaffMember> {
+  return (await api.request<StaffMember>("POST", "/admin/staff", { json: { email: email.trim(), role } })).data;
+}
+
+export async function removeStaff(api: ApiClient, userId: string, role: StaffRole): Promise<void> {
+  await api.request<unknown>("DELETE", `/admin/staff/${encodeURIComponent(userId)}/${encodeURIComponent(role)}`);
+}

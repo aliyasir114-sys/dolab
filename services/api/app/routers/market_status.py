@@ -4,14 +4,16 @@ ask on every page without a failed request: the market's own paths stay 404 unti
 from fastapi import APIRouter
 
 from .. import market
-from ..deps import CurrentUser
+from ..deps import CurrentUser, Db
 from ..schemas import MarketStatusOut
 
 router = APIRouter(prefix="/market", tags=["market"])
 
 
 @router.get("", response_model=MarketStatusOut)
-def market_status(user: CurrentUser) -> MarketStatusOut:
-    """Open or not; reviewer only when it is open and this account is in DOLAB_MARKET_REVIEWERS."""
+def market_status(user: CurrentUser, db: Db) -> MarketStatusOut:
+    """Open or not. While it is open: reviewer when this account reviews listings, reports when it
+    decides reports (a reviewer, or a report follower of the team, notice #206)."""
     open_now = market.is_open()
-    return MarketStatusOut(open=open_now, reviewer=open_now and market.is_reviewer(user), country=user.country)
+    return MarketStatusOut(open=open_now, reviewer=open_now and market.is_reviewer(db, user),
+                           reports=open_now and market.follows_reports(db, user), country=user.country)

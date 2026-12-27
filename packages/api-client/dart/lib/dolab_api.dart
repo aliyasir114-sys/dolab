@@ -1155,6 +1155,7 @@ class MarketStatusOut {
   const MarketStatusOut({
     this.country,
     required this.open,
+    this.reports,
     required this.reviewer,
   });
 
@@ -1162,18 +1163,22 @@ class MarketStatusOut {
   final String? country;
   /// JSON `open`.
   final bool open;
+  /// JSON `reports`.
+  final bool? reports;
   /// JSON `reviewer`.
   final bool reviewer;
 
   factory MarketStatusOut.fromJson(Map<String, dynamic> json) => MarketStatusOut(
         country: json["country"] == null ? null : json["country"] as String,
         open: json["open"] as bool,
+        reports: json["reports"] == null ? null : json["reports"] as bool,
         reviewer: json["reviewer"] as bool,
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         if (country != null) "country": country!,
         "open": open,
+        if (reports != null) "reports": reports!,
         "reviewer": reviewer,
       };
 }
@@ -2054,6 +2059,73 @@ class SettingsPatchOut {
         "timezone": timezone,
         if (unwornDays != null) "unworn_days": unwornDays!,
         "version": version,
+      };
+}
+
+/// Give a team role to an existing account, by its email address (notice #206).
+class StaffIn {
+  const StaffIn({
+    required this.email,
+    required this.role,
+  });
+
+  /// JSON `email`.
+  final String email;
+  /// JSON `role`.
+  final String role;
+
+  factory StaffIn.fromJson(Map<String, dynamic> json) => StaffIn(
+        email: json["email"] as String,
+        role: json["role"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "email": email,
+        "role": role,
+      };
+}
+
+/// One role of one team member
+/// source is "panel" for a role given here, which can be taken back here, or "config" for one set in the server's settings (DOLAB_ADMINS, DOLAB_MARKET_REVIEWERS), which only the server's settings change.
+class StaffOut {
+  const StaffOut({
+    required this.email,
+    this.grantedAt,
+    this.grantedBy,
+    required this.role,
+    required this.source,
+    this.userId,
+  });
+
+  /// JSON `email`.
+  final String email;
+  /// JSON `granted_at`.
+  final DateTime? grantedAt;
+  /// JSON `granted_by`.
+  final String? grantedBy;
+  /// JSON `role`.
+  final String role;
+  /// JSON `source`.
+  final String source;
+  /// JSON `user_id`.
+  final String? userId;
+
+  factory StaffOut.fromJson(Map<String, dynamic> json) => StaffOut(
+        email: json["email"] as String,
+        grantedAt: json["granted_at"] == null ? null : DateTime.parse(json["granted_at"] as String),
+        grantedBy: json["granted_by"] == null ? null : json["granted_by"] as String,
+        role: json["role"] as String,
+        source: json["source"] as String,
+        userId: json["user_id"] == null ? null : json["user_id"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "email": email,
+        if (grantedAt != null) "granted_at": grantedAt!.toIso8601String(),
+        if (grantedBy != null) "granted_by": grantedBy!,
+        "role": role,
+        "source": source,
+        if (userId != null) "user_id": userId!,
       };
 }
 

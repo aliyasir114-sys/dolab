@@ -711,6 +711,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
                 "type": "string"
               },
               {
@@ -776,6 +777,7 @@
           "cost_per_wear": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -853,6 +855,7 @@
           "purchase_price": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1014,6 +1017,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
                 "type": "string"
               },
               {
@@ -1100,6 +1104,7 @@
           "cost_per_wear": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1177,6 +1182,7 @@
           "purchase_price": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1271,6 +1277,7 @@
                 "type": "number"
               },
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
                 "type": "string"
               }
             ],
@@ -1398,6 +1405,7 @@
             "type": "array"
           },
           "price": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Price",
             "type": "string"
           },
@@ -1460,6 +1468,7 @@
           "seller_rating": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
               },
               {
@@ -1575,6 +1584,11 @@
           },
           "open": {
             "title": "Open",
+            "type": "boolean"
+          },
+          "reports": {
+            "default": false,
+            "title": "Reports",
             "type": "boolean"
           },
           "reviewer": {
@@ -1715,6 +1729,7 @@
             "title": "Note"
           },
           "price": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Price",
             "type": "string"
           },
@@ -2734,6 +2749,100 @@
         "title": "SettingsPatchOut",
         "type": "object"
       },
+      "StaffIn": {
+        "description": "Give a team role to an existing account, by its email address (notice #206).",
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "market_reviewer",
+              "reports_follower",
+              "heritage_reviewer"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "role"
+        ],
+        "title": "StaffIn",
+        "type": "object"
+      },
+      "StaffOut": {
+        "description": "One role of one team member. source is \"panel\" for a role given here, which can be taken\nback here, or \"config\" for one set in the server's settings (DOLAB_ADMINS,\nDOLAB_MARKET_REVIEWERS), which only the server's settings change.",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "granted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Granted At"
+          },
+          "granted_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Granted By"
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "market_reviewer",
+              "reports_follower",
+              "heritage_reviewer"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "panel",
+              "config"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "email",
+          "role",
+          "source"
+        ],
+        "title": "StaffOut",
+        "type": "object"
+      },
       "SuggestedColor": {
         "description": "One colour the photo reading found on the item (phase 2, W4).",
         "properties": {
@@ -3379,6 +3488,137 @@
         "summary": "Review",
         "tags": [
           "market"
+        ]
+      }
+    },
+    "/v1/admin/staff": {
+      "get": {
+        "description": "The team: roles given here (source \"panel\"), then those in the server's settings\n(source \"config\": admins and DOLAB_MARKET_REVIEWERS), each with its account when it has one.",
+        "operationId": "staff_v1_admin_staff_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StaffOut"
+                  },
+                  "title": "Response Staff V1 Admin Staff Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Give a role to the account with this email address. 404 code no_account when there is\nnone (the person signs up first), 409 code already_has_role when it has it already.",
+        "operationId": "add_staff_v1_admin_staff_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Staff",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/staff/{user_id}/{role}": {
+      "delete": {
+        "description": "Take a role given here back. 404 when the account does not have it from here (a role in\nthe server's settings is changed there).",
+        "operationId": "remove_staff_v1_admin_staff__user_id___role__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "role",
+            "required": true,
+            "schema": {
+              "enum": [
+                "market_reviewer",
+                "reports_follower",
+                "heritage_reviewer"
+              ],
+              "title": "Role",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Staff",
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -4894,6 +5134,7 @@
                   "type": "number"
                 },
                 {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                   "type": "string"
                 },
                 {
@@ -4914,6 +5155,7 @@
                   "type": "number"
                 },
                 {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                   "type": "string"
                 },
                 {
@@ -5263,7 +5505,7 @@
     },
     "/v1/market": {
       "get": {
-        "description": "Open or not; reviewer only when it is open and this account is in DOLAB_MARKET_REVIEWERS.",
+        "description": "Open or not. While it is open: reviewer when this account reviews listings, reports when it\ndecides reports (a reviewer, or a report follower of the team, notice #206).",
         "operationId": "market_status_v1_market_get",
         "responses": {
           "200": {
