@@ -477,7 +477,7 @@ select.input-field {
 
 /* Donations (PRD 4.8, design/Donate.dc.html) */
 .donate { display: flex; flex-direction: column; gap: var(--space-l); max-width: 960px; }
-.donate p { max-inline-size: 60ch; }
+.donate p, .donate .form-hint { max-inline-size: 30em; }
 .donate-form { display: flex; flex-direction: column; gap: var(--space-l); }
 .donate-pick { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-s); }
 .donate-pick legend { padding: 0; margin-block-end: var(--space-s); }

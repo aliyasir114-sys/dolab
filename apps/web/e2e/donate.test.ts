@@ -96,6 +96,8 @@ test("donate from an item's page and from the wardrobe (Arabic, then English)", 
   // The wardrobe now has a "donated" filter with the two items.
   await page.goto(`${WEB}/ar/wardrobe`);
   await filters.getByRole("button", { name: new RegExp(ar.status.donated) }).click();
+  // The filter is on once the item not donated has gone from the grid.
+  await page.getByRole("heading", { level: 2, name: "حذاء رياضي" }).waitFor({ state: "detached" });
   await page.getByRole("heading", { level: 2, name: "قميص قديم" }).waitFor();
   assert.equal(await page.locator(".item-card").count(), 2);
 
