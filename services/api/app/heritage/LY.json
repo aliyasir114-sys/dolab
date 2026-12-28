@@ -1,0 +1,38 @@
+{
+ "country": "LY",
+ "dresses": [
+  {
+   "key": "jard",
+   "name": {
+    "ar": "الجرد",
+    "en": "Jard"
+   },
+   "origin": {
+    "ar": "الجرد رداء رجالي ليبي تقليدي، لبسه المزارعون والتجار وشيوخ القبائل والحكام على السواء، وارتبط بشخصيات مثل عمر المختار. وكانت النساء ينسجنه في البيوت، ولا سيما في المناطق الجبلية، ويُعدّ اليوم من عناصر التراث غير المادي في ليبيا.",
+    "en": "The jard is the traditional Libyan men's wrap, worn alike by farmers, traders, tribal leaders and rulers, and linked with figures such as Omar al-Mukhtar. It has long been woven at home, often by women in mountain areas, and is now regarded as part of Libya's intangible heritage."
+   },
+   "occasions": {
+    "ar": "يرتدي كثير من الرجال الأكبر سنًّا الجرد في المناسبات الخاصة كصلاة الجمعة والأعراس، ويلبسه الليبيون في اليوم الوطني للزي التقليدي في شهر مارس. ومن العادات أن تمر العروس تحت جرد أبيها عند خروجها من بيت أهلها، وأن يُوضع الجرد على النعش في الجنائز احترامًا للميت.",
+    "en": "Many older men wear it for special occasions such as Friday prayers and weddings, and Libyans put it on for the national day of traditional dress in March. By custom, a bride passes beneath her father's jard as she leaves her family home, and at funerals a jard may be laid over the coffin as a mark of respect."
+   },
+   "how_to_wear": {
+    "ar": "الجرد قطعة واحدة مستطيلة غير مخيطة، طولها نحو أربعة إلى ستة أمتار، تُنسج يدويًا من الصوف بألوانه الطبيعية، وأشهرها الأبيض، مع جرود بنية للشتاء. يُلفّ على الجسم ويُلقى على الكتف ويُرفع طرفه فوق الرأس، ويُثبَّت بعقدة تترك ذراعًا حرة، ويُلبس فوق الجلابية والسروال والصدرية مع الشاشية.",
+    "en": "The jard is a single unsewn rectangle of cloth about four to six metres long, hand-woven from wool in its natural colours, usually white, with brown versions for winter. It is wrapped around the body, over the shoulder and often over the head, secured with a knot that leaves one arm free, and worn over a jalabiya, sirwal trousers and a sadriya vest, with a shashiya cap."
+   },
+   "sources": [
+    {
+     "title": "Libyan Clothing (Libyan Heritage House)",
+     "url": "https://libyanheritagehouse.org/arts-culture/libyan-clothing"
+    },
+    {
+     "title": "Who Inspired the Greeks and Romans? The Ancient Libyan Origins of the Jard (Nourelhoda Alashlem, Arab America, 2026)",
+     "url": "https://www.arabamerica.com/who-inspired-the-greeks-and-romans-the-ancient-libyan-origins-of-the-jard"
+    },
+    {
+     "title": "The Libyan Jard weaves identity and faces challenges (Libya Update, from the Libyan News Agency, 2026)",
+     "url": "https://libyaupdate.com/the-libyan-jard-weaves-identity-and-faces-challenges/"
+    }
+   ]
+  }
+ ]
+}

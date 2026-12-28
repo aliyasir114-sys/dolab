@@ -1,0 +1,34 @@
+{
+ "country": "IR",
+ "dresses": [
+  {
+   "key": "qashqai-dress",
+   "name": {
+    "ar": "زيّ نساء القشقائي",
+    "en": "Qashqai women's dress"
+   },
+   "origin": {
+    "ar": "القشقائيون شعب ناطق بالتركية يعيش أساسًا في محافظة فارس جنوب غرب إيران، ويرعى كثيرون منهم الأغنام والماعز متنقّلين بين المراعي الصيفية والشتوية في جبال زاغروس. ويُعرف زيّ نسائهم بتباين ألوانه القوي وتنوّع أقمشته وحواشيه، وهو جزء من تقاليد اللباس القبلي في المنطقة.",
+    "en": "The Qashqai are a Turkic-speaking people living mainly in Fars Province in southwestern Iran, many of them herders who move between summer and winter pastures in the Zagros Mountains. Their women's dress, known for strong colour contrasts and varied fabrics and trims, belongs to the region's wider tradition of tribal dress."
+   },
+   "occasions": {
+    "ar": "تلبس النساء هذا الزي في حياتهن اليومية، وفي أثناء الترحال على ظهور الخيل والجمال، وفي الأعراس والأعياد، حين تضيف الميسورات منهن سترة قصيرة ضيّقة. وكانت النساء يخطن ملابسهن بأنفسهن من أقمشة يشترينها من الأسواق أو من التجّار المتجوّلين.",
+    "en": "Women wear it in daily life, while migrating on horseback or camel, and at weddings and festivals, when wealthier women add a short fitted jacket. Women traditionally sewed their own clothes from fabric bought in markets or from travelling merchants."
+   },
+   "how_to_wear": {
+    "ar": "ترتدي المرأة عدة تنانير مكشكشة تحتية، من اثنتين إلى اثنتي عشرة، تحت تنورة خارجية زاهية من قماش أفخم، وفوقها ثوب طويل يُسمّى «كينك» مشقوق الجانبين لتظهر التنانير. وعلى الرأس قلنسوة صغيرة وأوشحة شفّافة تُثبَّت بدبوس، يعلوها شريط حريري ملوّن يُعقد حول الرأس.",
+    "en": "A woman wears several gathered underskirts, from two up to twelve, beneath a brightly coloured outer skirt of finer cloth, with a long tunic called a keynak slit at the sides to show them. On the head go a small cap and sheer scarves fastened with a pin, topped by a coloured silk band tied around the head."
+   },
+   "sources": [
+    {
+     "title": "Southwestern mountains of Iran — Beyond the Chador: Regional Dress from Iran, Textile Research Centre Leiden",
+     "url": "https://trc-leiden.nl/trc-digital-exhibition/index.php/beyond-the-chador-regional-dress-from-iran/item/258-6-southwestern-mountains-of-iran"
+    },
+    {
+     "title": "CLOTHING xxiv. Clothing of the Qašqāʾī tribes, by Lois Beck — Encyclopaedia Iranica",
+     "url": "https://www.iranicaonline.org/?p=9832"
+    }
+   ]
+  }
+ ]
+}

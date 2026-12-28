@@ -1,0 +1,38 @@
+{
+ "country": "TR",
+ "dresses": [
+  {
+   "key": "bindalli",
+   "name": {
+    "ar": "البِندَلّي",
+    "en": "Bindallı"
+   },
+   "origin": {
+    "ar": "البندلّي، ومعناه «ألف غصن» نسبةً إلى تطريزه الكثيف، فستان مخملي ظهر في الدولة العثمانية في منتصف القرن التاسع عشر وظلّ رائجًا حتى أوائل القرن العشرين. وقد تطوّر من الأنتاري، وهو رداء طويل تقليدي، وصُنع في إسطنبول وفي مناطق أخرى لكلٍّ منها تصاميمها.",
+    "en": "The bindallı, meaning 'a thousand branches' after its dense embroidery, is a velvet dress that came into use in the Ottoman Empire in the mid-19th century and stayed popular into the early 20th. It developed from the long entari robe and was made in Istanbul and other regions, each with its own designs."
+   },
+   "occasions": {
+    "ar": "لبسته العرائس والمدعوّات إلى الأعراس من المسلمات واليهوديات، وفي مناسبات مهمة أخرى، وكانت هذه الفساتين الغالية تُتوارث كثيرًا. واليوم تلبس العروس في ليلة الحنّاء التي تسبق العرس التركي فستانًا أحمر، وأحيانًا رداءً مطرّزًا بالذهب على طراز البندلّي.",
+    "en": "Brides and wedding guests, Muslim and Jewish alike, wore it at weddings and other important occasions, and these costly dresses were often handed down. Today, at the henna night before a Turkish wedding, the bride traditionally wears a red dress, sometimes with a gold-embroidered cloak in the bindallı style."
+   },
+   "how_to_wear": {
+    "ar": "يُصنع عادةً من المخمل الحريري بلون عنابي أو أرجواني أو أزرق داكن، ويُطرَّز بخيوط ذهبية بأسلوب «دِيوال» مع الترتر وأحيانًا اللؤلؤ. ويُلبس الفستان المكوّن من قطعة واحدة من فوق الرأس ويُشدّ غالبًا بحزام، وصارت نسخه اللاحقة تنورة واسعة مع بلوزة ضيّقة مطرّزة، وتغطّي العروس رأسها ليلة الحنّاء بخمار أحمر.",
+    "en": "It is usually made of dark maroon, purple or blue silk velvet embroidered with gold thread in the dival technique, with sequins and sometimes pearls. The one-piece dress is pulled on over the head and often belted; later versions paired a flared skirt with a fitted embroidered top, and at the henna night the bride wears a red veil."
+   },
+   "sources": [
+    {
+     "title": "Ottoman Wedding Dresses, East to West, by Nancy Micklewright — Heilbrunn Timeline of Art History, The Met",
+     "url": "https://www.metmuseum.org/de/essays/ottoman-wedding-dresses"
+    },
+    {
+     "title": "Bindalli Wedding Dress (C.I.69.6) — The Metropolitan Museum of Art",
+     "url": "https://metmuseum.org/art/collection/search/126811"
+    },
+    {
+     "title": "Diving into Turkish wedding traditions as an expat: The henna night — Daily Sabah",
+     "url": "https://www.dailysabah.com/life/diving-into-turkish-wedding-traditions-as-an-expat-the-henna-night/news"
+    }
+   ]
+  }
+ ]
+}

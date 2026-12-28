@@ -1,0 +1,16 @@
+{"country": "VE",
+ "dresses": [{"key": "liqui-liqui",
+  "name": {"ar": "الليكي ليكي", "en": "Liqui liqui"},
+  "origin": {
+   "en": "The liqui liqui is the traditional suit of the llanero, the horseman of the plains (llanos) shared by Venezuela and Colombia. Its origin is uncertain: one account links it to military uniforms adapted for civilian life after the independence wars, and its name is sometimes traced to the French liquette.",
+   "ar": "الليكي ليكي هو البدلة التقليدية لـ«اليانيرو»، فارس السهول (اليانوس) التي تتقاسمها فنزويلا وكولومبيا. وأصله غير مؤكَّد، إذ تربطه رواية بالأزياء العسكرية التي كُيّفت للحياة المدنية بعد حروب الاستقلال، ويُردّ اسمه أحيانًا إلى السترة الفرنسية «ليكيت»."},
+  "occasions": {
+   "en": "It was traditionally worn to Mass, baptisms, weddings and religious feasts, and for festivals and the joropo dance. Today it is a symbol of national pride worn at formal and official events; Gabriel García Márquez wore a white one instead of a tailcoat to receive the Nobel Prize in 1982.",
+   "ar": "كان يُلبَس تقليديًا لحضور القدّاس والمعموديات والأعراس والأعياد الدينية، وفي المهرجانات ورقصة الخوروبو. وهو اليوم رمز للاعتزاز الوطني يُرتدى في المناسبات الرسمية، وقد لبس غابرييل غارسيا ماركيز ليكي ليكي أبيض بدلًا من بدلة السهرة الرسمية لتسلّم جائزة نوبل عام 1982."},
+  "how_to_wear": {
+   "en": "It is a matching jacket and trousers, traditionally of white or beige linen, though cotton and many colours are now used. The jacket has a high, closed collar and buttons down the front, and the original cut had four pockets. It was worn with alpargatas, though dress shoes are common in cities.",
+   "ar": "يتكوّن من سترة وسروال من القماش نفسه، وكان تقليديًا من الكتّان الأبيض أو البيج، وإن صار يُصنع اليوم من القطن وبألوان كثيرة. وللسترة ياقة عالية مغلقة وأزرار في الأمام، وكان لطرازها الأصلي أربعة جيوب. وكان يُلبَس مع حذاء «ألبارغاتا» الخفيف، بينما يشيع في المدن لبسه مع الأحذية الرسمية."},
+  "sources": [
+   {"title": "El secreto del liquiliqui, el traje típico venezolano - Aleteia", "url": "https://es.aleteia.org/2018/07/10/el-secreto-del-liquiliqui-el-traje-tipico-venezolano/"},
+   {"title": "Gabriel García Márquez y el Nobel - Radio Nacional de Colombia", "url": "https://radionacional.co/cultura/gabriel-garcia-marquez-nobel"},
+   {"title": "Making Liqui-Liquis Great Again - Caracas Chronicles", "url": "https://www.caracaschronicles.com/2017/02/16/making-liqui-liquis-great/"}]}]}

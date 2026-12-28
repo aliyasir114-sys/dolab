@@ -1,0 +1,34 @@
+{
+ "country": "LK",
+ "dresses": [
+  {
+   "key": "osariya",
+   "name": {
+    "ar": "الأوساريا",
+    "en": "Osariya (Kandyan sari)"
+   },
+   "origin": {
+    "en": "The osariya, or Kandyan sari, is regarded as the national dress of Sinhalese women. It took shape in the Kandyan Kingdom with roots in South Indian draping styles, possibly brought by the Nayakkar kings, was first worn mostly by high-society women, and later gained a fitted jacket under Western influence.",
+    "ar": "تُعَدّ الأوساريا، أو الساري الكاندي، الزيَّ الوطني لنساء السنهال. وقد تشكّلت في مملكة كاندي بجذور تعود إلى طرق لفّ الساري في جنوب الهند، ربما جلبها ملوك «ناياكار»، وكانت في البداية لباس نساء الطبقة الراقية غالبًا، ثم أُضيفت إليها سترة ضيّقة بتأثير غربي."
+   },
+   "occasions": {
+    "en": "Women wear the osariya to work and at formal events, and it remains a favourite of Sri Lankan brides, especially for the poruwa wedding ceremony, where it is paired with Kandyan jewellery. Everyday versions are lighter, and the SriLankan Airlines cabin crew uniform is a Kandyan-style sari.",
+    "ar": "ترتدي النساء الأوساريا في العمل والمناسبات الرسمية، وما زالت مفضّلة لدى العرائس السريلانكيات، ولا سيّما في مراسم الزفاف «بوروا»، حيث تُلبَس مع الحليّ الكاندية. أما النسخ اليومية فأخفّ، والزيّ الموحّد لمضيفات الخطوط الجوية السريلانكية ساري على الطراز الكاندي."
+   },
+   "how_to_wear": {
+    "en": "A cloth about six yards long is wrapped around the waist without pleats at the waist and its end is thrown over the shoulder, with a frill, the odokkuwa, falling at the waist. It is worn over an underskirt and a jacket with puffed sleeves, in silk for weddings and cotton, linen or batik for daily wear, often with agate necklaces and a waist chain.",
+    "ar": "تُلَفّ قطعة قماش طولها نحو ست ياردات حول الخصر دون ثنيات عند الخصر، ويُلقى طرفها على الكتف، وتنسدل عند الخصر كشكشة تُسمّى «أودوكّوفا». وتُلبَس فوق تنورة داخلية وسترة ذات أكمام منفوخة، من الحرير للأعراس، ومن القطن أو الكتان أو الباتيك للاستعمال اليومي، وكثيرًا ما تُزيَّن بقلائد من العقيق وسلسلة للخصر."
+   },
+   "sources": [
+    {
+     "title": "A Heritage of Handloom: Feel regal in an osariya - Time Out Sri Lanka",
+     "url": "https://www.timeout.com/sri-lanka/art/feel-regal-in-an-osariya"
+    },
+    {
+     "title": "Frills That Add Flair: How The 'Osariya' Came To Be - eLanka",
+     "url": "https://www.elanka.com.au/frills-that-add-flair-how-the-osariya-came-to-be-by-shannine-daniel/"
+    }
+   ]
+  }
+ ]
+}

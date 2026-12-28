@@ -1,0 +1,38 @@
+{
+ "country": "BG",
+ "dresses": [
+  {
+   "key": "saya-and-sukman",
+   "name": {
+    "ar": "الزيّ الشعبي النسائي البلغاري (السايا والسوكمان)",
+    "en": "Bulgarian Women's Folk Costume (Saya and Sukman)"
+   },
+   "origin": {
+    "en": "Bulgarian women's folk dress varies by region, but it is built on a long shirt worn under an upper garment. In the south this is mostly the saya, a coat cut like a kaftan and open at the front; in central Bulgaria it is the sukman, a tunic-like garment often decorated with appliqué.",
+    "ar": "يختلف الزيّ الشعبي النسائي البلغاري من منطقة إلى أخرى، لكنه يقوم على قميص طويل يُلبَس تحت ثوب علوي. ففي الجنوب يغلب «السايا»، وهو معطف يشبه القفطان في قصّته ومفتوح من الأمام، أما في وسط بلغاريا فيغلب «السوكمان»، وهو ثوب يشبه السترة الطويلة وكثيرًا ما يُزيَّن بالقطع المضافة."
+   },
+   "occasions": {
+    "en": "These costumes were everyday and working dress, with richer festive versions for weddings, religious holidays and family celebrations. In the Blagoevgrad region, a white saya was once worn for holidays and summer, and in some mountain villages the saya stayed in use until the 1950s, when the more practical sukman replaced it.",
+    "ar": "كانت هذه الأزياء لباسًا يوميًا وللعمل، ولها نسخ احتفالية أغنى زخرفةً للأعراس والأعياد الدينية والمناسبات العائلية. وفي منطقة بلاغويفغراد كانت السايا البيضاء تُلبَس قديمًا في الأعياد والصيف، وفي بعض القرى الجبلية بقيت السايا مستعملة حتى خمسينيات القرن العشرين، حين حلّ محلّها السوكمان الأكثر عملية."
+   },
+   "how_to_wear": {
+    "en": "The saya or sukman goes over a long chemise, with a patterned woollen apron at the front and a woollen belt at the waist; festive outfits add tinsel aprons and, from the early 20th century, beaded belts with ornate buckles. Most costumes were made at home from local wool, linen and cotton, though bought fabrics such as velvet appeared later.",
+    "ar": "تُلبَس السايا أو السوكمان فوق قميص طويل، مع مريلة صوفية منقوشة من الأمام وحزام صوفي عند الخصر، وتُضاف إلى أزياء الأعياد مرايل مزيّنة بخيوط لامعة، ومنذ أوائل القرن العشرين أحزمة مطرّزة بالخرز ذات أبازيم مزخرفة. وكانت معظم الأزياء تُصنع في البيوت من الصوف والكتّان والقطن المحلي، ثم دخلت لاحقًا أقمشة مشتراة كالمخمل."
+   },
+   "sources": [
+    {
+     "title": "Woman's festive costume - British Museum (Google Arts & Culture)",
+     "url": "https://artsandculture.google.com/asset/woman-s-festive-costume/LQFI1POLzVJmYw"
+    },
+    {
+     "title": "The history of the black saya from the region of Bulgaria's Blagoevgrad - Bulgarian National Radio",
+     "url": "https://old-news.bnr.bg/en/post/101484310/the-history-of-the-black-saya-from-the-region-of-bulgarias-blagoevgrad"
+    },
+    {
+     "title": "Paris exhibition to showcase 22 traditional Bulgarian costumes - BTA (Bulgarian News Agency)",
+     "url": "https://bta.bg/en/bg-world/1201967-paris-exhibition-to-showcase-22-traditional-bulgarian-costumes"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{"country": "BR",
+ "dresses": [{"key": "traje-de-baiana",
+  "name": {"ar": "زيّ البايانا", "en": "Baiana dress (traje de baiana)"},
+  "origin": {"ar": "زيّ البايانا، ويُسمّى أيضًا «زيّ الكريولا»، هو لباس النساء السود من أصل أفريقي في ولاية باهيا البرازيلية، ويظهر في الصور والرسوم منذ القرن التاسع عشر. وتعود جذوره إلى غرب أفريقيا، ولا سيما «بانو دا كوستا» أي «قماش الساحل»، وهو قماش منسوج كان يُجلب من ساحل أفريقيا ثم صار نسّاجو باهيا يصنعونه بألوانهم.",
+             "en": "The baiana dress, also called the crioula dress, is the attire of Afro-Brazilian Black women in the state of Bahia, pictured in paintings and photographs since the nineteenth century. Its roots lie in West Africa, above all the pano da costa, a woven 'coast cloth' once imported from the African coast and later also woven in Bahia."},
+  "occasions": {"ar": "ما زالت النساء يرتدينه في بيوت عبادة الكاندومبليه وفي الأخويات الكاثوليكية مثل أخوية «سيدة الموت الطيب» في مدينة كاشويرا. كما ارتبط بالنساء اللواتي يبعن الطعام في شوارع سلفادور، فصار من أبرز رموز باهيا في أعينها وأعين زائريها.",
+                "en": "Women still wear it in Candomblé houses of worship and in Catholic sisterhoods such as the Sisterhood of Our Lady of the Good Death in Cachoeira. It is also tied to the women who sell food on the streets of Salvador, and it has become one of the best-known images of Bahia."},
+  "how_to_wear": {"ar": "يتألّف من بلوزة بيضاء مطرّزة أو مزيّنة بالدانتيل، وتنّورة واسعة جدًّا تُلبس فوق تنّورتين داخليتين أو أكثر، مع شال «بانو دا كوستا» المستطيل على الكتف أو الخصر، وعمامة تغطّي الشعر كلّه. ويُكمَّل بالقلائد والخرز والأساور وحِلية «البالانغاندا» المعلّقة عند الخصر، وبنعال جلدية خفيفة.",
+                  "en": "It combines a white blouse trimmed with embroidery or lace, a very full skirt worn over two or more petticoats, a rectangular pano da costa shawl over the shoulder or at the waist, and a turban covering all the hair. Bead necklaces, bracelets, a balangandã charm cluster at the waist and soft slippers complete it."},
+  "sources": [
+   {"title": "Sewing the Past - ReVista, Harvard Review of Latin America", "url": "https://revista.drclas.harvard.edu/?p=48200"},
+   {"title": "Baiana Doll - Smithsonian Anacostia Community Museum", "url": "https://anacostia.si.edu/collection/object/acm_2003.0032.0371"},
+   {"title": "Alguns aspectos da indumentária da crioula baiana - Cadernos Pagu (SciELO)", "url": "https://www.scielo.br/j/cpa/a/BWn36FWrSP6t5nL7z5TQL9w/?lang=pt"}]}]}

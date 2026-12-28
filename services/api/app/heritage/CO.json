@@ -1,0 +1,38 @@
+{
+ "country": "CO",
+ "dresses": [
+  {
+   "key": "sombrero-vueltiao",
+   "name": {
+    "ar": "السومبريرو بويلتياو",
+    "en": "Sombrero vueltiao"
+   },
+   "origin": {
+    "en": "The sombrero vueltiao is a hat of the Zenú people of Córdoba and Sucre on Colombia's Caribbean coast, made from braided caña flecha fibre. The Zenú braiding craft is centuries old, while the hat's shape shows Spanish influence; in 2004 a Colombian law declared it a cultural symbol of the nation.",
+    "ar": "السومبريرو بويلتياو قبّعة يصنعها شعب الزينو في إقليمَي قرطبة (كوردوبا) وسوكري على الساحل الكاريبي لكولومبيا، من ألياف نبات «كانيا فليتشا» المضفورة. وفنّ الضفر لدى الزينو عريق يمتدّ قرونًا، أمّا شكل القبّعة فيحمل أثرًا إسبانيًا، وفي عام 2004 أعلنها قانون كولومبي رمزًا ثقافيًا للأمّة."
+   },
+   "occasions": {
+    "en": "In the Zenú reserve around San Andrés de Sotavento and Tuchín, people are known by the hat they wear, and Tuchín schools let graduates wear it instead of a gown. It is also worn across Colombia as a sign of identity, famously by Gabriel García Márquez in Stockholm in 1982.",
+    "ar": "في محميّة الزينو حول سان أندريس دي سوتافينتو وتوتشين يُعرَف الناس بالقبّعة التي يرتدونها، وتسمح مدارس توتشين للخرّيجين بلبسها بدلًا من رداء التخرّج. كما تُلبَس في أنحاء كولومبيا علامةً على الهوية، ومن أشهر من ارتداها غابرييل غارسيا ماركيز في ستوكهولم عام 1982."
+   },
+   "how_to_wear": {
+    "en": "Strips of caña flecha fibre are braided into bands of natural and black colours, then built up in rounds from the centre of the crown, finished with a black edge. The best hats have 21 or more rounds (vueltas), making them flexible enough to regain their shape, and their patterns refer to plants and animals.",
+    "ar": "تُضفَر شرائط ألياف «كانيا فليتشا» في أشرطة بلونها الطبيعي وأخرى سوداء، ثم تُبنى في دورات تبدأ من وسط القبّعة وتُختَم بحافة سوداء. وأجود القبّعات ما بلغت دوراتها (البويلتاس) 21 أو أكثر، فتصبح مرنة تستعيد شكلها، وتشير نقوشها إلى النباتات والحيوانات."
+   },
+   "sources": [
+    {
+     "title": "Sombrero vueltiao (turned hat) - Museo de Trajes, Universidad de América, on Google Arts & Culture",
+     "url": "https://artsandculture.google.com/asset/sombrero-vueltiao-turned-hat/IQG_SMxL3aIF6w?hl=en"
+    },
+    {
+     "title": "Ley 908 de 2004 (Sombrero Vueltiao Zenú, símbolo cultural de la Nación) - Justia Colombia",
+     "url": "https://colombia.justia.com/nacionales/leyes/ley-908-de-2004/gdoc/"
+    },
+    {
+     "title": "La historia alrededor del sombrero vueltiao - El Universal (Cartagena)",
+     "url": "https://www.eluniversal.com.co/cultural/la-historia-alrededor-del-sombrero-vueltiao-XG6293426"
+    }
+   ]
+  }
+ ]
+}

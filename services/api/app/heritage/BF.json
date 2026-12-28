@@ -1,0 +1,38 @@
+{
+ "country": "BF",
+ "dresses": [
+  {
+   "key": "faso-dan-fani",
+   "name": {
+    "ar": "فاسو دان فاني",
+    "en": "Faso Dan Fani"
+   },
+   "origin": {
+    "ar": "فاسو دان فاني قماش قطني منسوج يدويًّا في بوركينا فاسو، ويعني اسمه «الإزار المنسوج في الوطن». وقد صار رمزًا وطنيًّا في ثمانينيات القرن العشرين حين روّج له النقيب توماس سانكارا تعبيرًا عن الاستقلال الاقتصادي ودعم الصناعة المحلية.",
+    "en": "Faso Dan Fani is a handwoven cotton cloth from Burkina Faso whose name means 'woven loincloth of the homeland'. It became a national emblem in the 1980s, when Captain Thomas Sankara promoted it as a statement of economic independence and support for local industry."
+   },
+   "occasions": {
+    "ar": "يُلبس في الأعراس إذ يُقال إنه يجلب الحظ للعروسين، وتُنسج منه كل عام أقمشة رسمية لليوم العالمي للمرأة في الثامن من مارس. ومنذ عام 2023 شجّعت الدولة ارتداءه في مهن عدة، فأُدخل في الزي المدرسي وفي أرواب القضاة منذ عام 2024.",
+    "en": "It is worn at weddings, where it is said to bring the couple luck, and official cloths are woven from it each year for International Women's Day on 8 March. Since a 2023 decree the state has promoted it across professions, and from 2024 it has been used for school uniforms and judges' robes."
+   },
+   "how_to_wear": {
+    "ar": "يُغزل القطن خيوطًا تُصبغ بأصباغ نباتية أو صناعية، ثم يُنسج على أنوال ضيقة تقليدية، وأشهر نقوشه الخطوط الطولية. ويُلبس إزارًا ملفوفًا، كما تُفصَّل منه ملابس كالزي المدرسي وأرواب القضاة، وتتولى نسجه في الغالب نساء منظمات في جمعيات وتعاونيات.",
+    "en": "Cotton is spun into thread, dyed with vegetable or synthetic colours and woven on traditional narrow looms, with stripes as its signature pattern. It is worn as a wrapped pagne or tailored into garments such as uniforms and court robes, and much of it is woven by women organised in associations and cooperatives."
+   },
+   "sources": [
+    {
+     "title": "Wait, It Is Not About Wigs? The Story of Faso Dan Fani Court Robes in Burkina Faso - In Custodia Legis, Library of Congress",
+     "url": "https://blogs.loc.gov/law/2025/04/wait-it-is-not-about-wigs-the-story-of-faso-dan-fani-court-robes-in-burkina-faso/"
+    },
+    {
+     "title": "Faso dan fani : Des tisseuses, entre profits et concurrence déloyale - Sidwaya",
+     "url": "https://www.sidwaya.info/faso-dan-fani-des-tisseuses-entre-profits-et-concurrence-deloyale/"
+    },
+    {
+     "title": "Faso Dan Fani – From Ouagadougou to the world - Ethical Fashion Initiative",
+     "url": "https://ethicalfashioninitiative.org/faso-danfani/"
+    }
+   ]
+  }
+ ]
+}

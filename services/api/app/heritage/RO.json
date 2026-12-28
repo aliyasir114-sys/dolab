@@ -1,0 +1,38 @@
+{
+ "country": "RO",
+ "dresses": [
+  {
+   "key": "ie",
+   "name": {
+    "ar": "الإيا (القميص الروماني المطرّز)",
+    "en": "Ie (Romanian Embroidered Blouse)"
+   },
+   "origin": {
+    "en": "The ie is the traditional embroidered blouse at the heart of women's folk costume in Romania, a tradition shared with the Republic of Moldova. In 2022 UNESCO inscribed 'the art of the traditional blouse with embroidery on the shoulder (altița)' on its Representative List; regional versions carry local names but keep a common structure.",
+    "ar": "الإيا هي القميص التقليدي المطرّز الذي يُعدّ قلب زيّ المرأة الشعبي في رومانيا، وهو تقليد تشترك فيه مع جمهورية مولدوفا. وفي عام 2022 أدرجت اليونسكو «فنّ القميص التقليدي المطرّز عند الكتف (ألتيتسا)» في قائمتها التمثيلية للتراث غير المادي، وتحمل نسخه الإقليمية أسماء محلية مختلفة لكنها تحافظ على بنية مشتركة."
+   },
+   "occasions": {
+    "en": "Festive blouses differ from those worn every day. The ie is still worn at religious celebrations, family ceremonies and community events, and on 24 June, the feast of Sânziene, Romanians around the world mark the Universal Day of the Romanian Blouse, made official by law in 2022.",
+    "ar": "تختلف قمصان الأعياد عن قمصان الاستعمال اليومي. ولا تزال الإيا تُلبَس في الاحتفالات الدينية والمناسبات العائلية والفعاليات المجتمعية، وفي 24 يونيو، عيد «سانزيِنه»، يحتفل الرومانيون حول العالم باليوم العالمي للقميص الروماني الذي أُقرّ رسميًا بقانون عام 2022."
+   },
+   "how_to_wear": {
+    "en": "The ie is a white, simply cut blouse of natural fibres such as hemp, linen, cotton or floss silk, made entirely by hand, traditionally by women. Its signature is the altița, a band of dense embroidery on the shoulder; motifs, colours and stitches vary by region, and blouses from Mărginimea Sibiului are embroidered all in black.",
+    "ar": "الإيا قميص أبيض بسيط القصّة من ألياف طبيعية كالقنّب أو الكتّان أو القطن أو الحرير، يُصنع يدويًا بالكامل، وتصنعه النساء تقليديًا. وأبرز ما يميّزه «الألتيتسا»، وهي شريط من التطريز الكثيف عند الكتف، وتختلف الزخارف والألوان والغرز من منطقة إلى أخرى، فقمصان منطقة مارجينيمِا سيبيوليوي مثلًا تُطرَّز بالأسود وحده."
+   },
+   "sources": [
+    {
+     "title": "Art of the traditional blouse with embroidery on the shoulder (altiţa) – an element of cultural identity in Romania and the Republic of Moldova - UNESCO Intangible Cultural Heritage",
+     "url": "https://ich.unesco.org/en/RL/the-art-of-the-traditional-blouse-with-embroidery-on-the-shoulder-altita-an-element-of-cultural-identity-in-romania-and-the-republic-of-moldova-01861"
+    },
+    {
+     "title": "Romanian Blouse Day: Culture Ministry celebration of women who passed down altita blouse craftsmanship - Agerpres",
+     "url": "https://agerpres.ro/2026/06/24/romanian-blouse-day-culture-ministry-celebration-of-women-who-passed-down-altita-blouse-craftsmanshi--1569899"
+    },
+    {
+     "title": "Ia Day, the Universal Day of the Romanian Blouse - Radio Romania International",
+     "url": "https://www.rri.ro/en/news-and-current-affairs/today-in-the-news/ia-day-the-universal-day-of-the-romanian-blouse-id783837.html"
+    }
+   ]
+  }
+ ]
+}

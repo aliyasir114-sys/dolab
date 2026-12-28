@@ -1,0 +1,13 @@
+{"country": "CR",
+ "dresses": [{"key": "traje-tipico",
+  "name": {"ar": "الزيّ التقليدي الكوستاريكي", "en": "Traje típico"},
+  "origin": {"ar": "لم يكن الزيّ التقليدي موجودًا بصورته الحالية عند الاستقلال عام 1821، حين كان لباس الفلاحين أبيض بسيطًا، بل تشكّل لاحقًا مع ازدهار زراعة البنّ، ممزوجًا بتأثيرات إسبانية وفرنسية. ويرتبط أصله بأسر قاطفي البنّ في الوادي الأوسط، ولكل إقليم صيغته الخاصة، مثل زيّ غواناكاستي.",
+             "en": "The traje típico did not exist in its present form at independence in 1821, when peasant clothing was plain and white; it took shape later, during the coffee boom, blending Spanish and French fashions with local dress. It is tied to coffee-picking families of the Central Valley, and provinces such as Guanacaste have their own versions."},
+  "occasions": {"ar": "يُلبس خاصةً في عيد الاستقلال في الخامس عشر من سبتمبر، إذ يشارك به التلاميذ في المسيرات والاحتفالات المدرسية، وكذلك في المهرجانات الوطنية والإقليمية والرقصات الشعبية. أما في الحياة اليومية فيرتدي معظم الكوستاريكيين ملابس حديثة.",
+                "en": "It is worn above all on Independence Day, 15 September, when schoolchildren wear it in parades and civic events, and also at national and regional festivals and folk dances. In daily life most Costa Ricans wear modern clothes."},
+  "how_to_wear": {"ar": "تلبس المرأة بلوزة بيضاء مكشكشة، مكشوفة الكتفين أحيانًا، وتنّورة طويلة واسعة بألوان زاهية متباينة، مع صندل جلدي وزهرة في الشعر المضفور. ويلبس الرجل قميصًا أبيض وبنطالًا طويلًا وحزامًا أحمر زاهيًا ومنديلًا معقودًا حول العنق، مع قبعة «تشونيتي» البيضاء وصندل «كايتي» الجلدي.",
+                  "en": "Women wear a white ruffled blouse, sometimes off the shoulder, with a long, full skirt in bright contrasting colours, leather sandals and a flower in braided hair. Men wear a white shirt, long trousers, a bright red belt and a knotted neckerchief, with a white chonete hat and leather caite sandals."},
+  "sources": [
+   {"title": "Ropa hecha a mano y trajes de domingo: así vestían los ticos en 1821 - La Nación", "url": "https://www.nacion.com/revista-dominical/ropa-hecha-a-mano-y-trajes-de-domingo-asi-vestian/B7DXBLSTPBAY5LFMGGNGNSVCYI/story/"},
+   {"title": "An Introduction to Costa Rica's National Dress - Culture Trip", "url": "https://theculturetrip.com/central-america/costa-rica/articles/an-introduction-to-costa-ricas-national-dress"},
+   {"title": "La historia única del traje típico - Delfino.cr", "url": "https://delfino.cr/2026/09/la-historia-unica-del-traje-tipico"}]}]}

@@ -1,0 +1,63 @@
+{
+ "country": "EC",
+ "dresses": [
+  {
+   "key": "otavalo-anaco",
+   "name": {
+    "ar": "الأناكو وزيّ نساء أوتافالو",
+    "en": "Anaco and Otavalo women's dress"
+   },
+   "origin": {
+    "en": "This is the dress of Kichwa Otavalo women of Otavalo, in Imbabura Province in northern Ecuador. A full outfit has at least ten pieces, jewellery included, and it is a mark of Kichwa identity, worn by the women who sell textiles at Otavalo's Plaza de Ponchos market.",
+    "ar": "هذا هو زيّ نساء الكيتشوا من شعب أوتافالو في مدينة أوتافالو بإقليم إمبابورا في شمال الإكوادور. ويتألّف الزيّ الكامل من عشر قطع على الأقلّ بما فيها الحليّ، وهو علامة على هوية الكيتشوا، ترتديه النساء اللواتي يبعن المنسوجات في سوق «بلاثا دي بونتشوس» في أوتافالو."
+   },
+   "occasions": {
+    "en": "Women usually own a simpler outfit for every day and costlier ones for special occasions. New clothes are often bought for Inti Raymi, the June festival with music and dancing, and the finest outfits are worn for baptisms, weddings and other celebrations.",
+    "ar": "تملك النساء عادةً زيًّا أبسط للاستعمال اليومي وأزياء أغلى للمناسبات الخاصة. وكثيرًا ما تُشترى الملابس الجديدة لمهرجان «إنتي رايمي» في يونيو بما فيه من موسيقى ورقص، وتُلبَس أنفس الأزياء في المعموديات والأعراس وسائر الاحتفالات."
+   },
+   "how_to_wear": {
+    "en": "A white blouse embroidered with flowers is worn with two wrap-around anaco skirts, one white under a dark blue or black one, tied with two woven belts. Strings of golden beads, coral bracelets, a fachalina shawl, a folded head cloth, white alpargatas and ribbons in the hair complete it.",
+    "ar": "تُلبَس بلوزة بيضاء مطرّزة بالزهور مع تنّورتَي أناكو ملفوفتين، بيضاء من تحت وأخرى زرقاء داكنة أو سوداء من فوق، تُشدّان بحزامين منسوجين. ويكتمل الزيّ بعقود من الخرز الذهبي وأساور المرجان وشال «الفاتشالينا» وقطعة قماش مطويّة على الرأس وأحذية «ألبارغاتا» بيضاء وأشرطة ملوّنة في الشعر."
+   },
+   "sources": [
+    {
+     "title": "El atuendo de la mujer kichwa de Otavalo es elegante y costoso - El Comercio (Ecuador)",
+     "url": "https://www.elcomercio.com/tendencias/atuendo-mujer-kichwa-otavalo-elegancia"
+    },
+    {
+     "title": "Where to experience traditional Otavalo culture in Ecuador - Wanderlust",
+     "url": "https://www.wanderlustmagazine.com/inspiration/where-to-experience-traditional-otavalo-culture-in-ecuador/"
+    }
+   ]
+  },
+  {
+   "key": "otavalo-poncho",
+   "name": {
+    "ar": "البونشو وزيّ رجال أوتافالو",
+    "en": "Poncho and Otavalo men's dress"
+   },
+   "origin": {
+    "en": "Kichwa Otavalo men of Imbabura Province in northern Ecuador have their own traditional dress, built around a white shirt and trousers and a poncho. Most men also wear their hair in a single long braid at the back, kept as a mark of identity and pride.",
+    "ar": "لرجال الكيتشوا من شعب أوتافالو في إقليم إمبابورا شمال الإكوادور زيّهم التقليدي الخاص، ويقوم على قميص وسروال أبيضين وبونشو. ويُرسل معظم الرجال شعرهم أيضًا في ضفيرة طويلة واحدة خلف الرأس، يحافظون عليها علامةً على الهوية والاعتزاز."
+   },
+   "occasions": {
+    "en": "Few men wear the full outfit except on special occasions, such as Inti Raymi in June, a festival of music and dancing, and baptisms, weddings and other celebrations. The felt hat and the braid, however, are part of many men's everyday appearance.",
+    "ar": "قلّة من الرجال يلبسون الزيّ الكامل خارج المناسبات الخاصة، مثل مهرجان «إنتي رايمي» في يونيو بما فيه من موسيقى ورقص، والمعموديات والأعراس وسائر الاحتفالات. غير أنّ قبّعة اللبّاد والضفيرة جزء من المظهر اليومي لكثير من الرجال."
+   },
+   "how_to_wear": {
+    "en": "It consists of a white shirt, white trousers reaching to the calf and white espadrilles (alpargatas). A dark poncho goes over the top, and a felt hat, often the most expensive piece of the outfit, is worn over the braid.",
+    "ar": "يتكوّن من قميص أبيض وسروال أبيض يصل إلى منتصف الساق وحذاء «ألبارغاتا» أبيض خفيف. ويُلبَس فوقها بونشو داكن، وتُوضَع فوق الضفيرة قبّعة من اللبّاد، وهي في الغالب أغلى قطع الزيّ."
+   },
+   "sources": [
+    {
+     "title": "El atuendo de la mujer kichwa de Otavalo es elegante y costoso - El Comercio (Ecuador)",
+     "url": "https://www.elcomercio.com/tendencias/atuendo-mujer-kichwa-otavalo-elegancia"
+    },
+    {
+     "title": "Where to experience traditional Otavalo culture in Ecuador - Wanderlust",
+     "url": "https://www.wanderlustmagazine.com/inspiration/where-to-experience-traditional-otavalo-culture-in-ecuador/"
+    }
+   ]
+  }
+ ]
+}
