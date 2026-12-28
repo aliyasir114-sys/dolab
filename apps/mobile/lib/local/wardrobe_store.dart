@@ -47,6 +47,12 @@ abstract class WardrobeStore {
   Future<void> putPending(PendingWrite write);
 
   Future<void> removePending(String key);
+
+  /// The World Heritage content as the server last sent it (GET /v1/heritage/all, notice #210),
+  /// for reading without a connection. Not the person's data: the same for everyone.
+  Future<String?> heritage();
+
+  Future<void> putHeritage(String json);
 }
 
 /// What a page does to the rows, the same for every store.
@@ -65,7 +71,14 @@ class MemoryWardrobeStore extends WardrobeStore {
   final List<PendingWrite> _pending = [];
   SettingsOut? _settings;
   String? _cursor;
+  String? _heritage;
   int clears = 0;
+
+  @override
+  Future<String?> heritage() async => _heritage;
+
+  @override
+  Future<void> putHeritage(String json) async => _heritage = json;
 
   @override
   Future<String?> cursor() async => _cursor;
