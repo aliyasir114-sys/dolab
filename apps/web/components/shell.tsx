@@ -109,7 +109,7 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
                 // The item pages belong to the wardrobe: marked as its section, not as the page.
                 const current = pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined;
                 return (
-                  <Link key={page} href={href} aria-current={current}>
+                  <Link key={page} href={href} aria-current={current} data-page={page}>
                     <NavIcon page={page} />
                     {label}
                   </Link>
@@ -118,6 +118,13 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
             </span>
           ) : null}
           <span className="app-tools">
+          {signedIn ? (
+            // On a phone the bar at the bottom has room for five sections, so heritage is up here.
+            <Link className="tools-heritage" href={`/${locale}/heritage`}
+              aria-current={pathname === `/${locale}/heritage` ? "page" : pathname.startsWith(`/${locale}/heritage/`) ? "true" : undefined}>
+              {t.nav.heritage}
+            </Link>
+          ) : null}
           {signedIn ? (
             <button type="button" onClick={signOut}>
               {t.nav.signOut}

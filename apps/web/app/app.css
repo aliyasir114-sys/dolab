@@ -445,6 +445,7 @@ select.input-field {
 .message[data-mine="true"], .conversation-unread { background-image: var(--grad-ink); }
 
 .app-sections, .app-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.app-nav .tools-heritage { display: none; }
 .nav-icon { display: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
 
 /* The phone: sections in a bar at the bottom, statuses and outfits in one row to swipe. */
@@ -452,6 +453,8 @@ select.input-field {
   .app-header { flex-wrap: nowrap; padding-inline: var(--space-m); }
   .app-tools { flex-wrap: nowrap; white-space: nowrap; }
   .app-tools button { padding-inline: var(--space-s); }
+  .app-nav .app-sections a[data-page="heritage"] { display: none; }
+  .app-nav .app-tools .tools-heritage { display: inline-flex; padding-inline: var(--space-s); }
   .app-sections { position: fixed; z-index: 10; inset-inline: 0; inset-block-end: 0; flex-wrap: nowrap; gap: 0; background: var(--color-primary); border-block-start: 1px solid #3A3A3A; padding-block-end: env(safe-area-inset-bottom, 0px); }
   .app-nav .app-sections a { flex: 1 1 auto; min-width: 0; min-height: 62px; white-space: nowrap; padding: 0 2px; flex-direction: column; justify-content: center; gap: 2px; font-size: 12px; color: #B5B5B5; border-block-start: 3px solid transparent; }
   .app-nav .app-sections a[aria-current] { background: var(--grad-ink); color: var(--color-surface); border-block-start-color: var(--color-surface); }

@@ -73,6 +73,7 @@ test("browse the countries, find one by name, and read its dress with its source
   // Sudan has a dress for men and one for women; in English, the same page.
   await page.goto(`${WEB}/en/heritage/SD`);
   await page.getByRole("heading", { level: 1, name: "Sudan" }).waitFor();
+  await page.locator(".heritage-dress").nth(1).waitFor();
   assert.equal(await page.locator(".heritage-dress").count(), 2);
   await page.getByRole("link", { name: en.heritage.back }).click();
   await page.getByRole("heading", { level: 1, name: en.heritage.title }).waitFor();
