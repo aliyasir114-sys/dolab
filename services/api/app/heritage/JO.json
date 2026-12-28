@@ -1,0 +1,38 @@
+{
+ "country": "JO",
+ "dresses": [
+  {
+   "key": "embroidered-thobe",
+   "name": {
+    "ar": "الثوب النسائي الأردني",
+    "en": "Jordanian women's thobe"
+   },
+   "origin": {
+    "ar": "يختلف الثوب النسائي في الأردن من منطقة إلى أخرى؛ ففي الشمال كإربد وعجلون يتأثر بطراز سهل حوران، وفي الوسط والجنوب كالكرك والسلط يكون الثوب مضاعف الطول. وأشهرها ثوب السلط المعروف بالخَلَقة، الذي يبلغ طوله نحو 315 سنتيمترًا ويُعدّ من أطول الأثواب في العالم.",
+    "en": "Women's dress in Jordan differs by region: in the north, around Irbid and Ajloun, it follows the style of the Hauran plain, while in central and southern towns such as Karak and Salt the dress is double length. Best known is Salt's khalaga, about 315 cm long and described as the longest dress in the world."
+   },
+   "occasions": {
+    "ar": "كانت للمرأة أثواب يومية للعمل وأخرى مطرّزة للأفراح، ولكل منطقة تقريبًا ثوب عرس خاص، كثوب الهرمزي في معان وثوب الأطلس في مادبا. واليوم يُلبس الزي التقليدي في الأعراس والأعياد والاحتفالات، ويرتديه كثير من الأردنيين في عيد الاستقلال.",
+    "en": "Women kept plain dresses for daily work and embroidered ones for celebrations, and many regions had their own bridal dress, such as the heremzy of Ma'an and the atlas dress of Madaba. Today traditional dress is worn at weddings, holidays and celebrations, and many Jordanians wear it on Independence Day."
+   },
+   "how_to_wear": {
+    "ar": "تُطرَّز أثواب الشمال الداكنة بخيوط الحرير على فتحة العنق والأكمام والجوانب والذيل، أما الثوب الطويل في الوسط والجنوب فيُثنى ويُشدّ عاليًا بحزام فيتكوّن فوقه جيب عند الخصر. ويحتاج ثوب السلط إلى نحو أربعة عشر مترًا من قماش الدبيت، وكانت أغطية الرأس في الشمال تُزيَّن غالبًا بالعملات الذهبية والفضية.",
+    "en": "Northern dresses of dark fabric are embroidered in silk thread on the neckline, sleeves, side panels and hem, while the long central and southern dress is folded and tied high with a belt, forming a waist pocket. A Salt dress takes about fourteen metres of dubeit cloth, and northern headpieces were often sewn with gold and silver coins."
+   },
+   "sources": [
+    {
+     "title": "Tiraz: Permanent Exhibit (Tiraz, Widad Kawar Home for Arab Dress, Google Arts & Culture)",
+     "url": "https://artsandculture.google.com/story/aQUBtwXxH-DhKQ?hl=en"
+    },
+    {
+     "title": "The Longest Dress in the World (Tiraz, Widad Kawar Home for Arab Dress, Google Arts & Culture)",
+     "url": "https://artsandculture.google.com/story/the-longest-dress-in-the-world-tiraz-widad-kawar-home-for-arab-dress/WAURJbBiXoJBfA?hl=en"
+    },
+    {
+     "title": "77th Independence Day calls for traditional Jordanian attire (Jordan News, 2023)",
+     "url": "https://www.jordannews.jo/Section-109/News/77th-Independence-Day-calls-for-traditional-Jordanian-attire-28838"
+    }
+   ]
+  }
+ ]
+}

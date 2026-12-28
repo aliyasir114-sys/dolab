@@ -1,0 +1,39 @@
+{"country": "MY",
+ "dresses": [
+  {"key": "baju-kurung",
+   "name": {"ar": "باجو كورونغ", "en": "Baju Kurung"},
+   "origin": {
+    "en": "The baju kurung, loosely \"enclosing dress\", is among the oldest Malay garments and is traced to the Melaka Sultanate about six centuries ago, when a looser bodice and wrist-length sleeves were introduced for modesty. In the late 19th century Sultan Abu Bakar of Johor revived it, and it is worn across the Malay world.",
+    "ar": "يعني اسم «باجو كورونغ» تقريبًا «الثوب الساتر»، وهو من أقدم الأزياء الملايوية، ويُنسَب إلى سلطنة ملقا قبل نحو ستة قرون، حين وُسِّع صدره وأُطيلت أكمامه حتى الرسغ طلبًا للحشمة. وفي أواخر القرن التاسع عشر أعاد السلطان أبو بكر سلطان جوهور إحياءه، وهو يُلبَس في أرجاء العالم الملايوي."
+   },
+   "occasions": {
+    "en": "It suits almost every occasion, from daily wear to weddings and formal events. During Hari Raya, the Eid celebration, families often dress in matching colours to visit relatives and friends.",
+    "ar": "يناسب الباجو كورونغ كل المناسبات تقريبًا، من اللباس اليومي إلى الأعراس والمناسبات الرسمية. وفي «هاري رايا»، أي عيد الفطر، كثيرًا ما ترتدي العائلات ألوانًا متطابقة عند زيارة الأقارب والأصدقاء."
+   },
+   "how_to_wear": {
+    "en": "Women wear a loose, long-sleeved blouse reaching about the knee over a long skirt or sarong, sometimes with a selendang scarf. Formal versions are made of silk or brocade, and everyday ones of cotton or polyester.",
+    "ar": "ترتدي النساء بلوزة واسعة طويلة الأكمام تصل إلى الركبة تقريبًا فوق تنورة طويلة أو «سارونغ»، وأحيانًا مع وشاح يُسمّى «سليندانغ». وتُصنع الأنواع الرسمية من الحرير أو الديباج، واليومية من القطن أو البوليستر."
+   },
+   "sources": [
+    {"title": "The enduring charm of Baju Kurung - New Straits Times", "url": "https://nst.com.my/amp/lifestyle/sunday-vibes/2019/08/513680/enduring-charm-baju-kurung"},
+    {"title": "Making and Wearing of Baju Kurung - Roots.sg (National Heritage Board, Singapore)", "url": "https://roots.gov.sg/ich-landing/ich/making-and-wearing-of-baju-kurung"}
+   ]},
+  {"key": "baju-melayu",
+   "name": {"ar": "باجو ملايو", "en": "Baju Melayu"},
+   "origin": {
+    "en": "The baju Melayu is the Malay men's suit. Its cekak musang style, with a stand-up collar named after the upright neck of the civet, arose in the 19th-century Johor Sultanate; Sultan Abu Bakar adopted it as court dress, and after independence it became part of Malaysia's national dress with the collarless teluk belanga style.",
+    "ar": "الباجو ملايو هو الزيّ الملايوي للرجال. نشأ طراز «تشيكاك موسانغ» ذو الياقة القائمة، المسمّى تشبيهًا بعنق قطّ الزباد المنتصب، في سلطنة جوهور في القرن التاسع عشر، واعتمده السلطان أبو بكر زيًّا للبلاط، وبعد الاستقلال صار جزءًا من الزيّ الوطني لماليزيا إلى جانب طراز «تيلوك بيلانغا» الخالي من الياقة."
+   },
+   "occasions": {
+    "en": "It is the standard dress for Eid al-Fitr and Eid al-Adha, Friday prayers, weddings and official ceremonies. Leaders, diplomats and athletes wear it to represent Malaysia, and it is also worn by communities in Sabah and Sarawak.",
+    "ar": "هو اللباس المعتاد في عيدَي الفطر والأضحى وصلاة الجمعة والأعراس والمراسم الرسمية. ويرتديه القادة والدبلوماسيون والرياضيون حين يمثّلون ماليزيا، كما تلبسه مجتمعات في صباح وساراواك."
+   },
+   "how_to_wear": {
+    "en": "A long-sleeved shirt is worn with loose trousers, and the cekak musang closes with five buttons, two of them on the collar. A samping, a short sarong of cotton or gold-threaded songket, is wrapped over the shirt to just above the knee, with a black velvet songkok cap and leather shoes or capal sandals.",
+    "ar": "يتكوّن من قميص طويل الأكمام يُلبَس مع سروال واسع، ويُغلَق طراز تشيكاك موسانغ بخمسة أزرار، اثنان منها في الياقة. ويُلَفّ فوق القميص «سامبينغ»، وهو سارونغ قصير من القطن أو من «السونغكيت» المنسوج بخيوط الذهب، حتى ما فوق الركبة، ويُلبَس معه قلنسوة «سونغكوك» من المخمل الأسود وحذاء جلدي أو صندل «تشابال»."
+   },
+   "sources": [
+    {"title": "Baju Melayu Cekak Musang - Cultural Mapping, Department of National Culture and Arts (JKKN), Malaysia", "url": "https://pemetaanbudaya.jkkn.gov.my/en/senibudaya/detail/1351"},
+    {"title": "Making and Wearing of Baju Kurung - Roots.sg (National Heritage Board, Singapore)", "url": "https://roots.gov.sg/ich-landing/ich/making-and-wearing-of-baju-kurung"}
+   ]}
+ ]}

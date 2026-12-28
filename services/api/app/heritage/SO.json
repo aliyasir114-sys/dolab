@@ -1,0 +1,13 @@
+{"country": "SO",
+ "dresses": [{"key": "dirac-garbasaar",
+  "name": {"ar": "الديراك والغربسار", "en": "Dirac and garbasaar"},
+  "origin": {"ar": "الديراك ثوب نسائي صومالي فضفاض طويل، يُلبس عادة مع الغربسار، وهو قطعة قماش طويلة تُلفّ على الجسم والرأس. نشأ هذا الزيّ في الصومال وانتقل مع المهاجرين الصوماليين إلى بلدان أخرى، ويُرجَّح أن اسم الغربسار مرتبط بالساري الهندي.",
+            "en": "The dirac is a long, loose Somali women's dress, usually worn with the garbasaar, a long cloth wrapped around the body and head. The outfit originated in Somalia and has travelled with Somali migrants to other countries; the word garbasaar may be related to the Indian sari."},
+  "occasions": {"ar": "يُلبس في الأعراس والأعياد وسائر المناسبات الخاصة، وتحرص النساء على اقتنائه خصوصًا للأعراس. ولا ترتدي الفتيات الغربسار عادةً قبل سن البلوغ.",
+                "en": "It is worn at weddings, Eid and other special occasions, and matching sets are especially sought after for weddings. Girls generally do not wear the garbasaar until they reach puberty."},
+  "how_to_wear": {"ar": "يُخاط الديراك من أمتار من قماش خفيف شفاف ملوّن يتدلّى حتى الأرض، وكثيرًا ما يُزيَّن بالخيوط والخرز والترتر. ويُباع مع الغربسار في طقم من القماش نفسه، فيُلفّ الغربسار حول الجسم ويُغطّى به الرأس، ويحتاج إلى تعديل مستمر أثناء لبسه.",
+                  "en": "The dirac is made from metres of colourful, sheer, lightweight fabric that falls to the ground, often decorated with thread, beadwork and sequins. It is sold in matching sets with the garbasaar, which is wrapped around the body and over the head and needs frequent adjusting."},
+  "sources": [
+   {"title": "Nationalism without a Nation: Understanding the Dress of Somali Women in Minnesota - Heather Marie Akou, IU ScholarWorks", "url": "https://scholarworks.iu.edu/iuswrrest/api/core/bitstreams/3dada69b-b853-4a77-afa7-36a8feb893be/content"},
+   {"title": "Somali wedding attire - Your Story, Our Story, Tenement Museum", "url": "https://yourstory.tenement.org/stories/somali-wedding-attire"},
+   {"title": "My Dirac: Exploring Culture and Belonging Through Clothing - OkayAfrica", "url": "https://www.okayafrica.com/my-dirac-exploring-culture-and-belonging-through-clothing/198003"}]}]}

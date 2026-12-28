@@ -1,0 +1,40 @@
+{"country": "PH",
+ "dresses": [
+  {"key": "barong-tagalog",
+   "name": {"ar": "البارونغ تاغالوغ", "en": "Barong Tagalog"},
+   "origin": {
+    "en": "The name joins baro, \"upper garment\", with Tagalog, and it grew from the shirts worn by Filipinos under Spanish rule, gaining its collar, cuffs and embroidered front by the late 19th century. Presidents from Manuel Quezon onward revived it, and a 1975 proclamation made it the national dress for men.",
+    "ar": "يجمع الاسم بين كلمة «بارو» أي «الثوب العلوي» وكلمة «تاغالوغ»، وقد تطوّر من القمصان التي لبسها الفلبينيون في عهد الحكم الإسباني، واكتسب ياقته وأساوره وصدره المطرّز بحلول أواخر القرن التاسع عشر. وأحياه الرؤساء بدءًا من مانويل كيزون، ثم جعله مرسوم صدر عام 1975 الزيّ الوطني للرجال."
+   },
+   "occasions": {
+    "en": "It is the Filipino man's formal wear, worn for important celebrations, weddings, church, banquets and official functions, and presidents have worn it at their inaugurations. Filipinos abroad also wear it to show pride in their heritage.",
+    "ar": "هو اللباس الرسمي للرجل الفلبيني، ويُلبَس في الاحتفالات المهمة والأعراس والكنيسة والمآدب والمناسبات الرسمية، وقد ارتداه الرؤساء في حفلات تنصيبهم. ويلبسه الفلبينيون في الخارج أيضًا تعبيرًا عن اعتزازهم بتراثهم."
+   },
+   "how_to_wear": {
+    "en": "It is a long-sleeved shirt of sheer, light fabric, most prized in piña woven from pineapple-leaf fibre, or in jusi, and decorated with fine calado openwork embroidery. It buttons partway down the front to a small collar, and a layer is often worn beneath the see-through cloth.",
+    "ar": "هو قميص طويل الأكمام من قماش شفاف خفيف، أثمنه «البينيا» المنسوج من ألياف أوراق الأناناس، ومنه أيضًا «الجوسي»، ويُزيَّن بتطريز مخرّم دقيق يُسمّى «كالادو». تُزرَّر مقدّمته إلى منتصفها حتى ياقة صغيرة، وكثيرًا ما تُلبَس تحته طبقة لأن قماشه يشفّ."
+   },
+   "sources": [
+    {"title": "The Barong and beyond: Piña textiles at the V&A - Victoria and Albert Museum", "url": "https://www.vam.ac.uk/blog/museum-life/the-barong-and-beyond-pina-textiles-at-the-va"},
+    {"title": "How the baro transformed into the garment of Filipino identity - Cultural Center of the Philippines", "url": "https://culturalcenter.gov.ph/press-release/how-the-baro-transformed-into-the-garment-of-filipino-identity/page/2/?et_blog"},
+    {"title": "Barong Tagalog: the traditional Filipino men's attire - Tatler Asia", "url": "https://www.tatlerasia.com/style/fashion/barong-tagalog-the-traditional-filipino-mens-attire"}
+   ]},
+  {"key": "barot-saya-terno",
+   "name": {"ar": "البارو تي سايا والتيرنو", "en": "Baro't Saya and Terno"},
+   "origin": {
+    "en": "The baro't saya, from the Tagalog baro (blouse) and Spanish saya (skirt), formed under Spanish rule from the 16th century as local and Spanish styles merged. Under American rule in the early 20th century the blouse and skirt joined into one gown with tall, flat butterfly sleeves: the terno.",
+    "ar": "يجمع اسم «البارو تي سايا» بين كلمة «بارو» التاغالوغية أي البلوزة وكلمة «سايا» الإسبانية أي التنورة، وقد تشكّل في عهد الحكم الإسباني منذ القرن السادس عشر حين امتزجت الأساليب المحلية بالإسبانية. وفي عهد الحكم الأمريكي مطلع القرن العشرين اتّحدت البلوزة والتنورة في ثوب واحد بأكمام عالية مسطّحة تشبه أجنحة الفراشة، فوُلد «التيرنو»."
+   },
+   "occasions": {
+    "en": "The terno is worn to balls, weddings, formal events and, today, fashion shows and red carpets, while its simpler country cousin, the balintawak, appears at village fiestas and folk dances. Filipino communities abroad wear it at cultural events.",
+    "ar": "يُلبَس التيرنو في الحفلات الراقصة والأعراس والمناسبات الرسمية، واليوم في عروض الأزياء وعلى السجادة الحمراء، أما قريبه الريفي الأبسط «البالينتاواك» فيظهر في أعياد القرى والرقصات الشعبية. وترتديه الجاليات الفلبينية في الخارج في المناسبات الثقافية."
+   },
+   "how_to_wear": {
+    "en": "The older form pairs a sheer camisa blouse with a long saya skirt, an overskirt called the tapis and a kerchief, the pañuelo, draped over the shoulders. The terno is usually a one-piece gown made from fibres such as piña or abaca, often hand-embroidered, with its standing sleeves as the defining feature.",
+    "ar": "يتكوّن الشكل الأقدم من بلوزة شفافة تُسمّى «كاميسا» مع تنورة «سايا» طويلة، وقطعة ملفوفة فوقها تُسمّى «تابيس»، ومنديل «بانيويلو» يُسدَل على الكتفين. أما التيرنو فثوب من قطعة واحدة في الغالب، يُصنع من ألياف مثل البينيا أو الأباكا ويُطرَّز يدويًا كثيرًا، وأبرز ما يميّزه أكمامه المرتفعة."
+   },
+   "sources": [
+    {"title": "Stories from My Great-Lola’s Terno: A History of Family, Fashion, and the Philippines - Smithsonian Folklife Magazine", "url": "https://folklife.si.edu/magazine/filipina-terno-history"},
+    {"title": "In Relative Fashion: The Philippine National Dress - Vogue Philippines", "url": "https://vogue.ph/magazine/in-relative-fashion-the-philippine-national-dress/"}
+   ]}
+ ]}
