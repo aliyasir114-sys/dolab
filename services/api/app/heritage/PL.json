@@ -1,0 +1,38 @@
+{
+ "country": "PL",
+ "dresses": [
+  {
+   "key": "stroj-lowicki",
+   "name": {
+    "ar": "زيّ لوفيتش الشعبي",
+    "en": "Łowicz Folk Costume (Strój Łowicki)"
+   },
+   "origin": {
+    "en": "This is the regional folk dress of Łowicz and its surrounding villages in central Poland, not a costume for the whole country; the State Ethnographic Museum in Warsaw calls it the most representative folk dress of central Poland. Its hallmark is pasiak, a hand-woven woollen cloth in rhythmic, many-coloured stripes.",
+    "ar": "هذا هو الزيّ الشعبي الإقليمي لمدينة لوفيتش والقرى المحيطة بها في وسط بولندا، وليس زيًّا للبلاد كلها؛ ويصفه المتحف الإثنوغرافي الحكومي في وارسو بأنه أكثر الأزياء الشعبية تمثيلًا لوسط بولندا. وأبرز ما يميّزه قماش «باشياك»، وهو صوف منسوج يدويًا بخطوط متعددة الألوان متناغمة الإيقاع."
+   },
+   "occasions": {
+    "en": "It served as practical clothing for rural work and as festive dress for celebrations. A garland headdress was the key part of the bride's wedding costume, and a 1939 colour film shows local people, known as Księżacy, wearing the costume in the Corpus Christi procession at Złaków Kościelny.",
+    "ar": "كان هذا الزيّ لباسًا عمليًا للعمل في الريف ولباسًا احتفاليًا في المناسبات. وكان إكليل الرأس الجزء الأهم من زيّ العروس في الأعراس، ويُظهر فيلم ملوّن صُوّر عام 1939 السكانَ المحليين المعروفين باسم «كشيونجاتسي» وهم يرتدونه في موكب عيد جسد المسيح في قرية زواكوف كوشتشيلني."
+   },
+   "how_to_wear": {
+    "en": "Women wear a striped pasiak skirt and apron over an embroidered shirt, whose stitching moved from tiny geometric cross-stitch to large shaded flowers. The stripes' background colour changed from red before 1914 to orange, then to greens, blues and violets in the 1930s. A bride's garland was a cloth cap with ribbons and pearls, topped by silk flowers and beads.",
+    "ar": "تلبس النساء تنورة ومريلة من قماش الباشياك المخطّط فوق قميص مطرّز، تطوّر تطريزه من غرز صليبية هندسية دقيقة إلى زهور كبيرة مظلّلة. وتغيّر لون أرضية الخطوط من الأحمر قبل عام 1914 إلى البرتقالي، ثم إلى الأخضر والأزرق والبنفسجي في الثلاثينيات. أما إكليل العروس فكان قلنسوة من القماش مزيّنة بالشرائط واللآلئ تعلوها زهور حريرية وخرز."
+   },
+   "sources": [
+    {
+     "title": "Regional Types – Traditional Polish Folk Costumes - State Ethnographic Museum in Warsaw (Google Arts & Culture)",
+     "url": "https://artsandculture.google.com/story/2gXxTD7-cksaLQ"
+    },
+    {
+     "title": "Łowicz region traditional folk costume - State Ethnographic Museum in Warsaw (Google Arts & Culture)",
+     "url": "https://artsandculture.google.com/asset/Łowicz-region-traditional-folk-costume/ewFRahJgy682CQ"
+    },
+    {
+     "title": "Łowicz fabric - Poland - Fashioning Cu-Se, University of Bologna",
+     "url": "https://site.unibo.it/fashioning-cuse/en/thread-of-identity/owicz-fabric-poland"
+    }
+   ]
+  }
+ ]
+}

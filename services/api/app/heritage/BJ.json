@@ -1,0 +1,13 @@
+{"country": "BJ",
+ "dresses": [{"key": "kanvo",
+  "name": {"ar": "الكانفو (القماش المنسوج)", "en": "Kanvô (woven cloth)"},
+  "origin": {"ar": "الكانفو قماش قطني منسوج يدويًّا، واسمه بلغة الفون، ويرتبط ببلاط ملوك أبومي في مملكة داهومي التاريخية. وكان الملك يلبس ثيابًا مخيطة منه، وكانت نقوشه تدل على النسب والمرتبة الاجتماعية والسلطة.",
+             "en": "Kanvô is a handwoven cotton cloth whose name comes from the Fon language and which is tied to the court of the kings of Abomey in the historic kingdom of Dahomey. The king wore garments sewn from it, and its patterns once signalled lineage, social rank and power."},
+  "occasions": {"ar": "كان الملك يلبسه عند خروجه إلى العامة، وظل القماش قرونًا محتفظًا بطابعه الاحتفالي. ويزداد اليوم الطلب عليه في الأعراس، كما يدخل في الأزياء الجاهزة وعروض الأزياء التي تحتفي بالصناعة المحلية في بنين.",
+                "en": "The king wore it when he appeared in public, and for centuries the cloth kept its ceremonial standing. Today demand for it is growing for weddings, and it is also used in ready-to-wear clothing and fashion shows celebrating local production in Benin."},
+  "how_to_wear": {"ar": "يُنسج القطن المحلي يدويًّا، وقد يحتاج النسّاج إلى يوم كامل تقريبًا لإنجاز متر واحد، وما زالت الحرفة تنتقل من جيل إلى جيل. وكانت ثياب الملك تُخاط منه ويُضاف إليها قماش كبير طوله نحو ستة أمتار يغطي الجسم كله، أما اليوم فتُخاط منه القمصان والسراويل والسترات.",
+                  "en": "Local cotton is woven by hand, a weaver may need nearly a full day for one metre, and the craft is passed down through generations. The king's clothes were sewn from it and worn with a large cloth of about six metres covering the whole body; today it is made into shirts, trousers and jackets."},
+  "sources": [
+   {"title": "L'accoutrement des rois d'Abomey : du coton tissé, une marque particulière - Le Petit Journal Cotonou", "url": "https://lepetitjournal.com/cotonou/actualites/laccoutrement-des-rois-abomey-du-coton-tisse-une-marque-particuliere-75085"},
+   {"title": "Bénin: Le Kanvô trouve une nouvelle place dans la mode contemporaine béninoise - AllAfrica", "url": "https://fr.allafrica.com/stories/202611050519.html"},
+   {"title": "Kanvo : le tissu royal béninois réinventé par la mode - Afrik.com", "url": "https://www.afrik.com/kanvo-le-tissu-royal-beninois-reinvente-par-la-mode"}]}]}

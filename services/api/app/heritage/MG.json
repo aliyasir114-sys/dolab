@@ -1,0 +1,34 @@
+{
+  "country": "MG",
+  "dresses": [
+    {
+      "key": "lamba",
+      "name": {
+        "ar": "اللامبا",
+        "en": "Lamba"
+      },
+      "origin": {
+        "ar": "كلمة «لامبا» في اللغة الملغاشية تعني القماش أو اللباس عمومًا، وتُطلق أيضًا على الوشاح المستطيل الذي يُعدّ الزي الوطني لمدغشقر، وهو عند أهل المرتفعات الوسطى علامة قوية على هويتهم. وقد اشتهرت نساء شعب الميرينا بنسج لامبا الحرير ذات النقوش الهندسية المعقدة.",
+        "en": "In Malagasy, lamba means cloth or clothing in general, and it also names the rectangular shoulder wrap regarded as Madagascar's national dress, a strong marker of identity for the peoples of the central highlands. Merina women weavers became known for silk lamba with complex geometric patterns."
+      },
+      "occasions": {
+        "en": "The lamba is worn throughout adult life. Among the Merina, the bones of the dead are wrapped in a shroud called lamba mena, 'red cloth', when they are moved to the ancestral tomb.",
+        "ar": "يُلبس اللامبا طوال حياة البالغين. وعند الميرينا تُلفّ عظام الموتى عند نقلها إلى قبر الأسلاف في كفن يسمى «لامبا مينا» أي القماش الأحمر."
+      },
+      "how_to_wear": {
+        "en": "Everyday lamba are draped over the shoulders like a shawl and were traditionally handwoven from cotton or silk.",
+        "ar": "يُلقى اللامبا اليومي على الكتفين كالشال، وكان يُصنع تقليديًّا من القطن أو الحرير المنسوج يدويًّا."
+      },
+      "sources": [
+        {
+          "title": "Silk textile (lamba akotofahana), Merina peoples - Smarthistory",
+          "url": "https://smarthistory.org/?p=57999"
+        },
+        {
+          "title": "Kingdoms of Madagascar: Malagasy Textile Arts - The Metropolitan Museum of Art",
+          "url": "https://www.metmuseum.org/essays/kingdoms-of-madagascar-malagasy-textile-arts"
+        }
+      ]
+    }
+  ]
+}

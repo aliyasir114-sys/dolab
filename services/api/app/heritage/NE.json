@@ -1,0 +1,13 @@
+{"country": "NE",
+ "dresses": [{"key": "tagelmust",
+  "name": {"ar": "التاغلموست (لثام الطوارق)", "en": "Tagelmust (Tuareg veil)"},
+  "origin": {"ar": "التاغلموست لثام وعمامة من قماش مصبوغ بالنيلي يلبسه رجال الطوارق في النيجر وغيرها من بلاد الساحل والصحراء، وهو من أبرز علامات هويتهم. ويرمز عندهم إلى قيمة التحفّظ والوقار، ويحمي كذلك من غبار الصحراء ورمالها.",
+             "en": "The tagelmust is an indigo-dyed veil and turban worn by Tuareg men in Niger and other desert lands of the Sahel and Sahara, and it is a key mark of Tuareg identity. It stands for the Tuareg value of reserve and also protects against desert dust and sand."},
+  "occasions": {"ar": "يتسلّم الشاب لثامه الأول في نحو العشرين من عمره علامةً على بلوغه، في حفل يحضره الأهل وتُذبح فيه شاة ويلبسه أسبوعًا كاملًا. ويغطي الرجل به جبهته وأنفه وفمه أمام الغرباء ولا سيما أمام حماته، ويرفعه أعلى أمام من يريد إظهار الاحترام له.",
+                "en": "A young man receives his first tagelmust at about twenty as a sign of adulthood, at a gathering where a sheep or goat is slaughtered, and wears it day and night for a week. Men cover brow, nose and mouth before strangers and especially a mother-in-law, raising the veil higher to show respect."},
+  "how_to_wear": {"ar": "التاغلموست قطعة طويلة من القطن المصبوغ بالنيلي تُلفّ حول الرأس عمامةً ثم تُسدل على الوجه، وكثيرًا ما يترك صبغها أثرًا أزرق على الجلد. ويلبس الرجل معها سروالًا وقميصًا طويل الأكمام يبلغ الساق ورداءً فضفاضًا.",
+                  "en": "It is a long length of indigo-dyed cotton wound around the head as a turban and drawn across the face; the dye often rubs off blue onto the skin. It is worn with trousers, a long-sleeved tunic reaching the calf and a voluminous robe."},
+  "sources": [
+   {"title": "Tuareg veils (World Gallery - additional information), Horniman Museum and Gardens", "url": "https://www.horniman.ac.uk/subject/subject-789/"},
+   {"title": "Tuareg man wearing turban and face veil, Chadawanka village, Niger (Eliot Elisofon, 1971), National Museum of African Art, Smithsonian Institution", "url": "https://www.si.edu/object/archives/components/sova-eepa-1973-001-ref28395"},
+   {"title": "Tuareg Clothing, Blue Gold catalogue, Mingei International Museum", "url": "https://publications.mingei.org/blue-gold/catalogue/35/"}]}]}

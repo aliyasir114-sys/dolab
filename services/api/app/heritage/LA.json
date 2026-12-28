@@ -1,0 +1,38 @@
+{
+ "country": "LA",
+ "dresses": [
+  {
+   "key": "sinh",
+   "name": {
+    "ar": "السين",
+    "en": "Sinh"
+   },
+   "origin": {
+    "en": "The sinh is the classic skirt of Lao women, woven on traditional wooden looms with skills passed from mothers to daughters. Each region and people has its own style, such as the embroidered sinh of the Tai Daeng in Houaphan or the long linear patterns of the Tai Lue in Phongsaly, and woven motifs like the naga are believed to protect the wearer.",
+    "ar": "السين هو التنورة الكلاسيكية للمرأة اللاوسية، تُنسَج على أنوال خشبية تقليدية بمهارات تتوارثها البنات عن الأمهات. ولكل منطقة وشعب أسلوبه الخاص، مثل السين المطرّز لشعب «تاي دينغ» في هوافان، أو النقوش الطولية الممتدة لشعب «تاي لو» في فونغسالي، ويُعتقَد أن النقوش المنسوجة مثل «الناغا» تحمي من ترتديه."
+   },
+   "occasions": {
+    "en": "Many Lao women wear the sinh every day, including at work, and it is expected at formal and religious occasions, where it is worn with a matching blouse. It is also worn for weddings, funerals and celebrations, and a prime minister's decree on national dress applies to Lao citizens.",
+    "ar": "ترتدي كثير من نساء لاوس السين كل يوم، بما في ذلك في العمل، ويُنتظَر ارتداؤه في المناسبات الرسمية والدينية مع بلوزة متناسقة معه. ويُلبَس أيضًا في الأعراس والجنازات والاحتفالات، ويسري مرسوم من رئيس الوزراء بشأن الزيّ الوطني على المواطنين اللاوسيين."
+   },
+   "how_to_wear": {
+    "en": "The sinh is a tube skirt wrapped around the waist and tailored to reach the shin or ankle. It has three parts: a waistband (hua), a main body (pheun) and a decorated hem (tin), where most of the embroidery sits; it is made of handwoven cotton or silk, sometimes coloured with natural dyes such as tree bark.",
+    "ar": "السين تنورة أنبوبية تُلَفّ حول الخصر وتُفصَّل لتصل إلى الساق أو الكاحل. وتتكوّن من ثلاثة أجزاء: حزام الخصر «هوا»، والجسم الرئيسي «فون»، والحاشية المزخرفة «تين» التي يتركّز فيها معظم التطريز، وتُصنع من القطن أو الحرير المنسوج يدويًا، وتُصبَغ أحيانًا بأصباغ طبيعية مثل لحاء الأشجار."
+   },
+   "sources": [
+    {
+     "title": "All About Sinh - Wee Kim Wee School of Communication and Information, Nanyang Technological University",
+     "url": "https://www.weeworks.wkwsci.ntu.edu.sg/WeeVolunteer/stories/2022/all-about-sinh.html"
+    },
+    {
+     "title": "Dressing for Success in Laos - Laotian Times",
+     "url": "https://laotiantimes.com/?p=43900"
+    },
+    {
+     "title": "Weaving cloth, weaving nagas is a Lao saying - Vientiane Times",
+     "url": "https://vientianetimes.org.la/freefreenews/freecontent_107_Weaving_y24.php"
+    }
+   ]
+  }
+ ]
+}

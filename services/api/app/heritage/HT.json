@@ -1,0 +1,13 @@
+{"country": "HT",
+ "dresses": [{"key": "karabela",
+  "name": {"ar": "فستان الكارابيلا", "en": "Karabela dress"},
+  "origin": {"ar": "الكارابيلا، ويُعرف أيضًا بفستان «الكوادريل»، هو اللباس التقليدي للمرأة الهايتية. انتشر في القرن الثامن عشر لباسًا يوميًّا، وتطغى على ألوانه درجات الأزرق والأحمر التي ترمز إلى ألوان العلم الهايتي.",
+             "en": "The karabela, also known as the quadrille dress, is the traditional dress of Haitian women. It became popular as everyday wear in the eighteenth century, and its usual blues and reds echo the colours of the Haitian flag."},
+  "occasions": {"ar": "لم يعد لباسًا يوميًّا، بل يُلبس اليوم في الاحتفالات والأعياد الوطنية وفي المناسبات التي تحتفي بالتراث الهايتي، ويرتدي الرجال الراقصون معهن قمصانًا وسراويل تُطابق ألوان فساتين شريكاتهم.",
+                "en": "No longer everyday clothing, it is now worn for celebrations, national holidays and events that honour Haitian heritage, where male dance partners often wear shirts and trousers matched to the women's dresses."},
+  "how_to_wear": {"ar": "يتكوّن من صدرية أو بلوزة مكشوفة الكتفين وتنّورة طويلة واسعة من القماش نفسه، تُصنع عادةً من القطن أو الكتّان الأزرق وتُزيَّن بالدانتيل الأحمر والكشكشة، مع لمسات من الدانتيل البرتقالي أو الأصفر أو الأخضر. وتلبس المرأة معه غطاء رأس يطابق الفستان أو يتناسق معه.",
+                  "en": "It pairs an off-the-shoulder bodice with a full-length, full skirt of the same fabric, usually blue cotton or linen trimmed with red lace and ruffles, with touches of orange, yellow or green lace. Women often add a head wrap that matches or complements the dress."},
+  "sources": [
+   {"title": "Haitian Culture - Haitian Heritage Month, Orange County Library System", "url": "https://guides.ocls.org/haitianheritage/culture"},
+   {"title": "Learn More About Traditional Haitian Dress - Restavek Freedom", "url": "https://restavekfreedom.org/?p=3105"},
+   {"title": "Karabela Dress (HC2200.43), Daily Life Collection - HAMOC", "url": "https://hamoc.libraryhost.com/items/show/1225"}]}]}

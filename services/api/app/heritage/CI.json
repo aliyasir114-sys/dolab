@@ -1,0 +1,13 @@
+{"country": "CI",
+ "dresses": [{"key": "baule-pagne",
+  "name": {"ar": "الباني المنسوج لشعب الباولي", "en": "Baoulé woven pagne"},
+  "origin": {"ar": "الباني قماش يُنسج يدويًا في شرائط ضيقة، وهو من تقاليد شعب الباولي في ساحل العاج إلى جانب شعوب أخرى كالغورو والسينوفو والمالينكي. وقد أدرجت اليونسكو مهارات نسج الباني في ساحل العاج على قائمة التراث الثقافي غير المادي عام 2023.",
+             "en": "The pagne is a hand-woven strip cloth, and the Baoulé of Côte d'Ivoire are among its best-known weavers, alongside the Gouro, Senufo, Malinke and other peoples. In 2023 UNESCO inscribed the traditional skills of loincloth weaving in Côte d'Ivoire on its Intangible Cultural Heritage list."},
+  "occasions": {"ar": "يُعدّ الباني رمزًا ثقافيًا يُستعمل في المراسم التقليدية كالأعراس والاحتفالات والجنائز. ويلبس رجال الباولي الأردية المنسوجة الكبيرة في المناسبات الخاصة، ومنها استقبال الضيوف الرسميين.",
+                "en": "Pagne cloth is a cultural symbol used in traditional ceremonies such as weddings, celebrations and funerals. Baoulé men wear large woven prestige wrappers on special occasions, including when official visitors are received."},
+  "how_to_wear": {"ar": "تغزل النساء القطن وتصبغ خيوطه بالنيلي بطريقة الربط، ثم ينسجه الرجال شرائط ضيقة على أنوال ذات بكرات خشبية منحوتة، وتُخاط الشرائط معًا لتكوين قطعة كبيرة. ويلتحف بها الرجل رداءً أو إزارًا، وقد يبلغ طولها نحو مترين ونصف.",
+                  "en": "Women spin the cotton and tie-dye the warp threads in indigo, then men weave narrow strips on looms fitted with carved wooden pulleys, and the strips are sewn into one large cloth. A man wears the cloth, which can be about two and a half metres long, as a mantle or wrapper."},
+  "sources": [
+   {"title": "Traditional skills of loincloth weaving in Côte d'Ivoire, UNESCO Intangible Cultural Heritage", "url": "https://ich.unesco.org/en/RL/traditional-skills-of-loincloth-weaving-in-cote-d-ivoire-01949"},
+   {"title": "Man's prestige wrapper, Baule peoples, The Metropolitan Museum of Art", "url": "https://metmuseum.org/art/collection/search/321365"},
+   {"title": "Mantle from Côte d'Ivoire, George Washington University Museum and The Textile Museum", "url": "https://collectionstories.museum.gwu.edu/?p=354"}]}]}

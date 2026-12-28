@@ -1,0 +1,38 @@
+{
+ "country": "BH",
+ "dresses": [
+  {
+   "key": "thob-al-nashal",
+   "name": {
+    "ar": "ثوب النشل",
+    "en": "Thob al-nashal"
+   },
+   "origin": {
+    "ar": "ثوب النشل ثوب نسائي واسع مطرّز، يُعدّ الطراز المميز لأثواب النساء من الكويت وشرق السعودية إلى البحرين وقطر، وأصل اسمه غير معروف. وفي البحرين ما زالت حرفة الكورار، التي تتعاون فيها عدة نساء على نسج أشرطة الزري المعدنية لتزيين الأثواب، تُمارَس في بيت الكورار بالمحرّق.",
+    "en": "The thob al-nashal is a loose, richly embroidered women's overdress, the signature style from Kuwait and eastern Saudi Arabia to Bahrain and Qatar; the origin of its name is unknown. In Bahrain, the kurar craft, in which several women work together to make bands of metallic zari thread for such garments, is still practised at Kurar House in Muharraq."
+   },
+   "occasions": {
+    "ar": "يُلبس ثوب النشل في المناسبات والأعياد، وكان في الأعراس البحرينية القديمة لباس العروس المعتاد، تلبسه مع الحلي الذهبية والياسمين والمشموم. وما زالت النساء في الخليج يلبسنه في الأعراس وليلة الحناء وأمسيات رمضان.",
+    "en": "It is worn for festive occasions, and at old Bahraini weddings it was the bride's usual outfit, worn with gold jewellery, jasmine and the fragrant mashmoom. Across the Gulf, women still wear it for weddings, henna nights and Ramadan evening gatherings."
+   },
+   "how_to_wear": {
+    "ar": "يُخاط عادة من الحرير بألوان زاهية كالأرجواني والأحمر والأزرق، وأكمامه واسعة جدًا، وتمتد في مقدمته لوحة من التطريز بخيوط الذهب أو الفضة من فتحة العنق حتى الأرض. ويُلبس فوق ثوب داخلي ضيق الأكمام يسمى الدراعة وسروال، وتستطيع لابسته أن ترفع فتحة عنقه فوق رأسها أو تُلقي كمه عليه.",
+    "en": "It is usually made of brightly coloured silk, such as purple, red or blue, with very wide sleeves and a front panel of gold or silver embroidery from the neckline to the floor. It is worn over a fitted-sleeved gown called the dira'a and sirwal trousers, and the wearer can lift its neck opening over her head or drape a sleeve over it."
+   },
+   "sources": [
+    {
+     "title": "The Gown That Steals Your Heart (Kay Hardy Campbell, AramcoWorld, 2016)",
+     "url": "https://www.aramcoworld.com/articles/2016/the-gown-that-steals-your-heart"
+    },
+    {
+     "title": "The heritage behind Bahrain's traditional dress (Mohamed Darwish, News of Bahrain, 2026)",
+     "url": "https://www.newsofbahrain.com/en/article/the-heritage-behind-bahrains-traditional-dress"
+    },
+    {
+     "title": "Inside old Bahraini weddings (Rehab Mohammad, News of Bahrain, 2026)",
+     "url": "https://www.newsofbahrain.com/en/article/inside-old-bahraini-weddings.md"
+    }
+   ]
+  }
+ ]
+}

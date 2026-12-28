@@ -1,0 +1,67 @@
+{
+ "country": "AF",
+ "dresses": [
+  {
+   "key": "perahan-tunban",
+   "name": {
+    "ar": "البيراهن تنبان",
+    "en": "Perahan tunban"
+   },
+   "origin": {
+    "ar": "البيراهن تنبان اسم بالدرية للقميص الطويل والسروال الواسع اللذين يشكّلان اللباس الأساسي للرجال في أنحاء أفغانستان، ويسمّي الناطقون بالبشتو السروالَ «بَرتوغ». وتذكر موسوعة إيرانيكا أن طول القميص وتفصيله يختلفان من منطقة إلى أخرى، وأن قندهار تشتهر بصدور القمصان المطرّزة.",
+    "en": "Perahan tunban is the Dari name for the long shirt and loose trousers that form the basic costume of men across Afghanistan; Pashto speakers call the trousers partug. Encyclopaedia Iranica notes that the shirt's length and cut vary by region, and that Kandahar is famous for its embroidered shirt fronts."
+   },
+   "occasions": {
+    "ar": "هو لباس يومي للرجال في معظم أنحاء البلاد، وإن كانت الملابس الغربية أكثر انتشارًا في كابل وفي المدارس والمناسبات الرسمية، بينما يغلب الزي التقليدي في مدن مثل جلال آباد وقندهار. ويُحرص على خياطة ملابس جديدة للمناسبات العائلية والدينية والموسمية.",
+    "en": "It is everyday wear for men in much of the country, though Western clothes are more common in Kabul, in schools and in formal settings, while traditional dress prevails in cities such as Jalalabad and Kandahar. New garments are expected for family, religious and seasonal celebrations."
+   },
+   "how_to_wear": {
+    "ar": "البيراهن قميص قطني فضفاض طويل الأكمام، بلا ياقة غالبًا، يصل إلى الركبة أو أدنى منها ويُلبس فوق التنبان، وهو سروال واسع يُشدّ عند الخصر برباط. ويضيف الرجال كثيرًا صدرية (واسكت) وعمامة أو قبعة البكول، وفي الشتاء شالًا صوفيًا طويلًا يُسمّى «باتو».",
+    "en": "The perahan is a loose, long-sleeved cotton shirt, often collarless, that reaches the knee or lower and is worn outside the tunban, wide trousers gathered at the waist with a drawstring. Men often add a waistcoat (waskat), a turban or a pakol cap, and in winter a long woollen shawl called a patu."
+   },
+   "sources": [
+    {
+     "title": "CLOTHING xiii. Clothing in Afghanistan, by Nancy Hatch Dupree — Encyclopaedia Iranica",
+     "url": "https://www.iranicaonline.org/?p=9816"
+    },
+    {
+     "title": "Afghan clothes (Peraahan-Tonbaan) — Dari Language Blog, Transparent Language",
+     "url": "https://blogs.transparent.com/dari/?p=302"
+    }
+   ]
+  },
+  {
+   "key": "embroidered-dress",
+   "name": {
+    "ar": "الفستان الأفغاني المطرّز",
+    "en": "Afghan women's embroidered dress"
+   },
+   "origin": {
+    "ar": "يتبع لباس المرأة في أفغانستان نمط القميص والسروال نفسه، لكنه يختلف من منطقة إلى أخرى في الطول والتفصيل ونوع القماش. وأغنى أنماطه زخرفةً هي فساتين نساء البشتون في الشرق ونساء الكوتشي الرحّل، وقد حمل اللاجئون الأفغان هذه الفساتين المطرّزة إلى باكستان في ثمانينيات القرن العشرين.",
+    "en": "Women's dress in Afghanistan follows the same shirt-and-trousers pattern as men's, but varies by region in length, cut and fabric. The most richly decorated styles belong to eastern Pashtun and nomadic Kuchi women, whose embroidered dresses Afghan refugees carried to Pakistan in the 1980s."
+   },
+   "occasions": {
+    "ar": "تُلبس الفساتين كثيفة التطريز في المناسبات الاحتفالية، وفي الأعراس على وجه الخصوص، وتُخاط الملابس الجديدة للمناسبات العائلية والدينية والموسمية. وترتديها النساء من مختلف الأعمار، كما تُهدى إلى الأقارب المقيمين في الخارج.",
+    "en": "Heavily embroidered dresses are worn mainly on festive occasions, above all at weddings, and new clothes are sewn for family, religious and seasonal celebrations. Women of all ages wear them, and they are also given as gifts to relatives living abroad."
+   },
+   "how_to_wear": {
+    "ar": "للفستان صدرية مرتفعة الخصر وأكمام تتّسع عند المرفق وتنّورة واسعة قد تحتاج إلى نحو اثني عشر مترًا من القطن المزهّر أو المخمل. وتُغطّى الصدرية بالتطريز والمرايا الصغيرة والخرز والعملات والأزرار، ويُلبس الفستان فوق سروال واسع مع غطاء رأس أو شال يُسمّى «الچادر».",
+    "en": "The dress has a high-waisted bodice, flared elbow-length cuffs and a full skirt that can take up to 12 metres of flowered cotton or velvet. The bodice is covered with embroidery, mirror work, beads, coins or buttons, and the dress is worn over wide trousers with a chadar headscarf or shawl."
+   },
+   "sources": [
+    {
+     "title": "CLOTHING xiii. Clothing in Afghanistan, by Nancy Hatch Dupree — Encyclopaedia Iranica",
+     "url": "https://www.iranicaonline.org/?p=9816"
+    },
+    {
+     "title": "Woman's dress, Kuchi, Afghanistan (object 2008,6039.1) — British Museum",
+     "url": "https://www.britishmuseum.org/collection/object/W_2008-6039-1"
+    },
+    {
+     "title": "Afghan Kochi dresses gain popularity in KP, Fata — Dawn (2 April 2017)",
+     "url": "https://www.dawn.com/news/1324315/afghan-kochi-dresses-gain-popularity-in-kp-fata"
+    }
+   ]
+  }
+ ]
+}

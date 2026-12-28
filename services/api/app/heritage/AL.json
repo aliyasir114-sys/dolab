@@ -1,0 +1,18 @@
+{"country": "AL",
+ "dresses": [
+  {"key": "xhubleta",
+   "name": {"ar": "الجوبليتا", "en": "Xhubleta"},
+   "origin": {
+    "en": "The xhubleta is the traditional garment of women and girls in the highlands of northern Albania, a symbol of highland identity often linked to very old regional traditions. In 2022 UNESCO inscribed its skills, craftsmanship and forms of use on its List of Intangible Cultural Heritage in Need of Urgent Safeguarding.",
+    "ar": "الجوبليتا اللباس التقليدي للنساء والفتيات في المرتفعات الجبلية بشمال ألبانيا، وهي رمز لهوية أهل الجبال، وكثيرًا ما تُربَط بتقاليد إقليمية عريقة جدًا. وفي عام 2022 أدرجت اليونسكو مهارات صنعها وحرفتها وأشكال استعمالها في قائمة التراث الثقافي غير المادي الذي يحتاج إلى صون عاجل."},
+   "occasions": {
+    "en": "Highland women once wore it in daily life from puberty onward, and it signalled their social and economic standing. Its everyday use declined after the 1960s, when women were sent to work in agricultural cooperatives, but it still carries social and spiritual meaning in the highlands.",
+    "ar": "كانت نساء المرتفعات يرتدينها قديمًا في حياتهن اليومية منذ البلوغ، وكانت تدلّ على مكانتهن الاجتماعية والاقتصادية. وتراجع استعمالها اليومي بعد ستينيات القرن العشرين حين فُرض على النساء العمل في التعاونيات الزراعية، لكنها ما زالت تحمل معاني اجتماعية وروحية في المرتفعات."},
+   "how_to_wear": {
+    "en": "The xhubleta is a mostly black, bell-shaped garment with an undulating lower part, held at the shoulders by two straps. It is made from shajak, a woven wool felt, which is prepared, cut and sewn, then decorated with colourful embroidered symbolic motifs.",
+    "ar": "الجوبليتا لباس يغلب عليه السواد، على شكل جرس، تتموّج حافّته السفلى، ويُثبَّت على الكتفين بحمّالتين. ويُصنع من «الشاياك»، وهو لبّاد صوفي منسوج، يُحضَّر ويُقصّ ويُخاط، ثم يُزيَّن بزخارف رمزية مطرّزة بألوان زاهية."},
+   "sources": [
+    {"title": "Xhubleta, skills, craftsmanship and forms of usage - UNESCO Intangible Cultural Heritage", "url": "https://ich.unesco.org/en/USL/xhubleta-skills-craftsmanship-and-forms-of-usage-01880"},
+    {"title": "Albanian Xhubleta: History, value and recognition by UNESCO - National Tourism Agency of Albania", "url": "https://akt.gov.al/en/unesco/Albanian-jubleta-historical-value-and-recognition-by-UNESCO/"}
+   ]}
+ ]}

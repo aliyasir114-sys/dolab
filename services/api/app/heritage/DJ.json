@@ -1,0 +1,71 @@
+{
+ "country": "DJ",
+ "dresses": [
+  {
+   "key": "futa",
+   "name": {
+    "ar": "الفوطة",
+    "en": "Futa"
+   },
+   "origin": {
+    "ar": "الفوطة، وتسمى أيضًا المعاوز أو الإزار، هي اللباس التقليدي لرجال جيبوتي، وهي قطعة قماش تُلفّ حول الخصر على طريقة السارونغ بدلًا من السروال. وعند العفر يلبس الرجال لفافة مشابهة تُسمّى السنافل، تكون عادة بيضاء غير مصبوغة.",
+    "en": "The futa, also called the maawis or izar, is the traditional dress of Djiboutian men: a length of cloth wrapped around the waist like a sarong, worn instead of trousers. Among the Afar, men wear a similar wrap called the sanafil, traditionally left undyed white."
+   },
+   "occasions": {
+    "ar": "يلبس رجال جيبوتي في حياتهم اليومية السروال أو الفوطة. وفي عيد الاستقلال في 27 يونيو يرتدي الرجال والنساء أزياء تقليدية مزينة احتفالًا بالمناسبة.",
+    "en": "Djiboutian men wear either trousers or the futa in daily life. On Independence Day, 27 June, men and women dress in richly decorated traditional clothing to celebrate."
+   },
+   "how_to_wear": {
+    "ar": "الفوطة قطعة قماش تُلفّ حول الجزء السفلي من الجسم، وكثيرًا ما تُشبَّه بالتنورة الإسكتلندية. ويلبس رجال العفر السنافل ملفوفًا حول الخصر ومعقودًا عند الورك الأيمن، ويحملون في الخصر خنجرًا طويلًا معقوفًا يُسمّى الجيلي.",
+    "en": "The futa is a cloth wrapped around the lower body, and it is often compared to a kilt. Afar men wrap the sanafil around the waist and tie it at the right hip, and carry a long curved dagger called the jile at the waist."
+   },
+   "sources": [
+    {
+     "title": "This Designer is Reinventing Men's Clothing for Women in Djibouti (Zineb Boujrada, Culture Trip, 2018)",
+     "url": "https://theculturetrip.com/africa/djibouti/articles/this-designer-is-reinventing-mens-clothing-for-women-in-djibouti"
+    },
+    {
+     "title": "Djibouti : culture (Lonely Planet France)",
+     "url": "https://www.lonelyplanet.fr/destinations/afrique/djibouti/culture"
+    },
+    {
+     "title": "Afar, Worldmark Encyclopedia of Cultures and Daily Life (Encyclopedia.com)",
+     "url": "https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/afar"
+    }
+   ]
+  },
+  {
+   "key": "dirac",
+   "name": {
+    "ar": "الديراك",
+    "en": "Dirac"
+   },
+   "origin": {
+    "ar": "الديراك، ويُسمّى أيضًا البوبو، هو الثوب النسائي التقليدي في جيبوتي، وهو فستان طويل خفيف ملوّن وواسع. وتعيد مصممات جيبوتيات اليوم تفصيله في قطع عصرية مستوحاة منه.",
+    "en": "The dirac, also called a boubou, is the traditional women's dress of Djibouti: a long, light, colourful and loose-fitting gown. Djiboutian designers today also rework it into modern pieces inspired by its form."
+   },
+   "occasions": {
+    "ar": "تلبس النساء الديراك عند الخروج وفي العمل وفي الأعياد الإسلامية والأعراس، ويُلبس مزيّنًا في عيد الاستقلال. أما في البيت فتلبس كثيرات الشيدي، وهو ثوب قطني خفيف يناسب المناخ الحار.",
+    "en": "Women wear the dirac for going out, for work, at Muslim festivals and at weddings, and in decorated form on Independence Day. At home many wear the shiide instead, a light all-cotton garment suited to the hot, dry climate."
+   },
+   "how_to_wear": {
+    "ar": "الديراك فستان طويل واسع يُخاط من قماش خفيف. ويُلبس معه وشاح من قماش رقيق زاهي الألوان يُسمّى الشالما أو الشال، تُغطّي به المرأة كتفيها أو رأسها إن شاءت.",
+    "en": "The dirac is a long, loose dress sewn from light fabric. It is worn with a very fine, brightly coloured cloth called the shalma or shaal, which women may use to cover the shoulders or the head."
+   },
+   "sources": [
+    {
+     "title": "This Designer is Reinventing Men's Clothing for Women in Djibouti (Zineb Boujrada, Culture Trip, 2018)",
+     "url": "https://theculturetrip.com/africa/djibouti/articles/this-designer-is-reinventing-mens-clothing-for-women-in-djibouti"
+    },
+    {
+     "title": "Culture and Heritage of Djibouti (Embassy of the State of Qatar in Djibouti)",
+     "url": "https://djibouti.embassy.qa/en/djibouti/culture-and-heritage"
+    },
+    {
+     "title": "Djibouti : culture (Lonely Planet France)",
+     "url": "https://www.lonelyplanet.fr/destinations/afrique/djibouti/culture"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "country": "HU",
+ "dresses": [
+  {
+   "key": "matyo-dress",
+   "name": {
+    "ar": "زيّ الماتيو المطرّز",
+    "en": "Matyó Folk Dress and Embroidery"
+   },
+   "origin": {
+    "en": "Matyó dress belongs to the Matyó, a Roman Catholic Hungarian community in and around Mezőkövesd in north-eastern Hungary, not to the whole country. Their embroidery goes back more than 200 years, and the most elaborate costumes appeared in the early 20th century; UNESCO inscribed the Matyó embroidery tradition on its Representative List in 2012.",
+    "ar": "زيّ الماتيو خاصّ بجماعة الماتيو، وهي جماعة مجرية كاثوليكية تعيش في مدينة ميزوكوفيشد وما حولها شمال شرق المجر، وليس زيًّا للمجر كلها. يمتدّ تاريخ تطريزهم أكثر من مئتي عام، وظهرت أكثر أزيائهم زخرفةً في أوائل القرن العشرين، وقد أدرجت اليونسكو تقليد تطريز الماتيو في قائمتها التمثيلية عام 2012."
+   },
+   "occasions": {
+    "en": "The finest clothes were kept for Sundays and holidays, and variations in the costume showed the wearer's age and marital status. Today the embroidered dress is worn at celebrations and for folk dancing and singing, including by the dance ensemble of the Matyó Folk Art Association.",
+    "ar": "كانت أجمل الثياب تُخصَّص لأيام الأحد والأعياد، وكانت تفاصيل الزيّ تدلّ على عمر مرتديه وحالته الاجتماعية. ويُلبَس الزيّ المطرّز اليوم في الاحتفالات وفي الرقص والغناء الشعبيين، ومن ذلك عروض فرقة الرقص التابعة لجمعية فنون الماتيو الشعبية."
+   },
+   "how_to_wear": {
+    "en": "Women's dress has a tall, slender line: a peaked headdress, a bodice and shawl over wide silk sleeves, a skirt flaring to the ankle over a shorter petticoat, and a long, narrow apron embroidered at the hem. Men wore loose shirts with very long sleeves, embroidered at the collar and front. Flat-stitch floral motifs, led by the Matyó rose, decorate it all.",
+    "ar": "يتّسم زيّ النساء بخطّ طويل نحيل: غطاء رأس مدبّب الطرف، وصدرية وشال فوق أكمام حريرية واسعة، وتنورة تتّسع حتى الكاحل فوق تنورة داخلية أقصر، ومريلة طويلة ضيّقة مطرّزة عند طرفها السفلي. أما الرجال فلبسوا قمصانًا فضفاضة بأكمام طويلة جدًا مطرّزة عند الياقة والصدر. وتزيّن الزيَّ كلَّه زخارفُ زهرية بالغرزة المسطّحة تتصدّرها «وردة الماتيو»."
+   },
+   "sources": [
+    {
+     "title": "Folk art of the Matyó, embroidery of a traditional community - UNESCO Intangible Cultural Heritage",
+     "url": "https://ich.unesco.org/en/RL/folk-art-of-the-matyo-embroidery-of-a-traditional-community-00633"
+    },
+    {
+     "title": "Upper Hungary (costume) - Balassa & Ortutay, Hungarian Ethnography and Folklore, Hungarian Electronic Library (OSZK)",
+     "url": "https://vmek.oszk.hu/02700/02790/html/107.html"
+    },
+    {
+     "title": "Matyó Museum - Atlas Obscura",
+     "url": "https://atlasobscura.com/places/matyo-museum"
+    }
+   ]
+  }
+ ]
+}

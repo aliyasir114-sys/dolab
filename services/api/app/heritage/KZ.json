@@ -1,0 +1,67 @@
+{
+ "country": "KZ",
+ "dresses": [
+  {
+   "key": "shapan",
+   "name": {
+    "ar": "الشابان",
+    "en": "Shapan"
+   },
+   "origin": {
+    "ar": "الشابان رداء طويل من لباس الكازاخ التقليدي، الذي صنعه أسلافهم الرحّل من الصوف واللباد والقطن والجلد والفراء بما يلائم مناخ السهوب القاسي. ويُعدّ من أهم عناصر لباس الرجل، وكان سُمكه ولونه يدلّان على مكانة صاحبه.",
+    "en": "The shapan is a long robe in traditional Kazakh dress, which nomadic Kazakhs made from wool, felt, cotton, leather and fur to suit the harsh steppe climate. It counts among the most important parts of men's dress, and its thickness and colour could show the wearer's standing."
+   },
+   "occasions": {
+    "ar": "كان لباسًا يوميًا للرجال والنساء، صغارًا وكبارًا، صيفًا وشتاءً. وللشابان مكانة خاصة في تقاليد الإهداء؛ إذ يُقدَّم تعبيرًا عن الاحترام وتكريمًا للشعراء المنشدين والمصارعين، وختمًا لاتفاق الزواج، واعتذارًا لإصلاح الخلاف، ولشابان العرس رمزية خاصة.",
+    "en": "It was everyday wear for men and women, young and old, in summer and winter. The shapan is also central to gift-giving: it is presented as a mark of respect, to honour bards and wrestlers, to seal a marriage agreement and to make amends, and wedding shapans carry special meaning."
+   },
+   "how_to_wear": {
+    "ar": "يلبسه الرجل فوق قميص وسروال، مع قبعة الكالباك اللبادية صيفًا أو قبعة التيماك الفرائية شتاءً، وقد تلبسه المرأة فوق فستان فضفاض. وتُخاط الشابانات الفاخرة من أقمشة غنية كالمخمل، بالأحمر غالبًا، مع حواشٍ مزخرفة ونقوش نباتية، بينما يلبس كبار السن ألوانًا أبسط وأدكن.",
+    "en": "Men wear it over a shirt and trousers, with a felt kalpak hat in summer or a fur tymak in winter, and women may wear one over a loose dress. Fine shapans are sewn from rich fabrics such as velvet, often red, with decorated borders and floral patterns, while older people wear plainer, darker ones."
+   },
+   "sources": [
+    {
+     "title": "Traditional clothing — Embassy of Kazakhstan in Hungary, gov.kz",
+     "url": "https://www.gov.kz/org/mfa-budapest/press/article/details/73574?lang=en"
+    },
+    {
+     "title": "Brief Encyclopedia of Signs and Symbols of Kazakh Culture — Kazakh Scientific Research Institute of Culture (cultural.kz)",
+     "url": "https://cultural.kz/?p=3634"
+    }
+   ]
+  },
+  {
+   "key": "saukele",
+   "name": {
+    "ar": "السّاوكيلي",
+    "en": "Saukele"
+   },
+   "origin": {
+    "ar": "السّاوكيلي غطاء رأس مخروطي طويل تلبسه العروس الكازاخية، وهو أثمن قطع ثوب زفافها وأجملها. وكان جزءًا من جهازها، وقد تستغرق صناعته شهورًا أو سنوات، ويُرجَّح أن اسمه مأخوذ من عبارة تعني «هل سيصلون سالمين؟» في إشارة إلى رحلات العرائس المحفوفة بالمخاطر.",
+    "en": "The saukele is the tall, cone-shaped headdress of a Kazakh bride and the most precious part of her wedding outfit. It formed part of her dowry and could take months or years to make, and its name may come from a phrase meaning 'will they arrive safely?', recalling dangerous bridal journeys."
+   },
+   "occasions": {
+    "ar": "تلبسه العروس يوم الزفاف، فتنحني به لأقارب العريس عند دخولها بيته، وكانت تلبسه تقليديًا طوال السنة الأولى من زواجها ثم في الأعياد الكبرى فقط. وبعد ذلك تنتقل المرأة المتزوجة إلى أغطية رأس أخرى، منها الكيميشيك الأبيض بعد أن تُرزق بالأطفال.",
+    "en": "The bride wears it on her wedding day, bowing to the groom's relatives as she enters his home, and traditionally kept wearing it through the first year of marriage, then only on major holidays. Afterwards a married woman moves on to other headdresses, such as the white kimeshek once she has children."
+   },
+   "how_to_wear": {
+    "ar": "يتكوّن من هيكل مكسوّ بالقماش قد يبلغ ارتفاعه نحو سبعين سنتيمترًا، مزيّن بصفائح معدنية ولآلئ ومرجان وفيروز وعملات، ويعلوه أحيانًا ريش البوم. وتتدلّى من جانبيه سلاسل طويلة تُسمّى «جاقتاو» حتى الخصر أو أدنى، ويُثبَّت به خمار أبيض كبير يغطّي وجه العروس وقامتها.",
+    "en": "It is a cloth-covered frame up to about 70 cm tall, decorated with metal plaques, pearls, coral, turquoise and coins and sometimes topped with owl feathers. Long pendants called zhaktau hang from the sides to the waist or below, and a large white veil attached to it covers the bride's face and figure."
+   },
+   "sources": [
+    {
+     "title": "Symbolism of Kazakh Headdresses Through Life Stages — The Astana Times",
+     "url": "https://astanatimes.com/?p=97549"
+    },
+    {
+     "title": "Saukele — e-history.kz",
+     "url": "https://e-history.kz/en/seo-materials/show/29057"
+    },
+    {
+     "title": "Traditional clothing — Embassy of Kazakhstan in Hungary, gov.kz",
+     "url": "https://www.gov.kz/org/mfa-budapest/press/article/details/73574?lang=en"
+    }
+   ]
+  }
+ ]
+}

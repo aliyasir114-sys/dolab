@@ -1,0 +1,19 @@
+{"country": "FR",
+ "dresses": [
+  {"key": "breton-coiffe",
+   "name": {"ar": "الكوافة البريتونية والزيّ البريتوني", "en": "Breton coiffe and costume"},
+   "origin": {
+    "en": "The coiffe and costume belong to Brittany in north-western France, which has dozens of costumes, each tied to a village or local area. The coiffe began as a simple cap for modesty and protection from the weather, and in the 19th and 20th centuries grew into elaborate lace shapes that showed where a woman came from and whether she was in mourning.",
+    "ar": "تنتمي الكوافة والزيّ إلى إقليم بريتاني في شمال غرب فرنسا، الذي يضمّ عشرات الأزياء يرتبط كلٌّ منها بقرية أو منطقة محلية. بدأت الكوافة قلنسوة بسيطة للحشمة والوقاية من الطقس، ثم تطوّرت في القرنين التاسع عشر والعشرين إلى أشكال متقنة من الدانتيل تدلّ على موطن المرأة، وعلى ما إذا كانت في حداد."},
+   "occasions": {
+    "en": "By the 1950s most young women had stopped wearing it every day. Today it appears at weddings, at pardons, the religious pilgrimages held on a local patron saint's feast, and at summer festivals where Celtic circles dance in full costume.",
+    "ar": "بحلول خمسينيات القرن العشرين كانت معظم الشابات قد توقّفن عن ارتدائها يوميًا. أما اليوم فتظهر في الأعراس، وفي «الباردون»، وهي مواكب حجّ دينية تُقام في عيد القدّيس شفيع البلدة، وفي مهرجانات الصيف حيث ترقص الفرق الكلتية بالزيّ الكامل."},
+   "how_to_wear": {
+    "en": "Coiffes are usually of white linen or lace, some with long openwork lappets that hang down the back or are pinned up. In the Bigouden area the hair is pinned under a black bonnet and a stiff lace coiffe about 33 cm tall is added for Sundays and festivals, taking nearly half an hour to put on.",
+    "ar": "تُصنع الكوافات عادةً من الكتّان الأبيض أو الدانتيل، ولبعضها أطراف طويلة مخرّمة تتدلّى على الظهر أو تُرفَع وتُثبَّت بالدبابيس. وفي منطقة البيغودان يُجمَع الشعر تحت قلنسوة سوداء، وتُضاف فوقها في أيام الآحاد والأعياد كوافة صلبة من الدانتيل يبلغ ارتفاعها نحو 33 سنتيمترًا، ويستغرق ارتداؤها قرابة نصف ساعة."},
+   "sources": [
+    {"title": "Legacy in Lace - National Geographic", "url": "https://www.nationalgeographic.com/magazine/article/breton-women"},
+    {"title": "Breton Woman's Coif, 1890-1910 - The Metropolitan Museum of Art", "url": "https://www.metmuseum.org/art/collection/search/157189"},
+    {"title": "'Be Breton' at Work - Bécédia (Bretagne Culture Diversité)", "url": "https://bcd.bzh/becedia/en/node/64971"}
+   ]}
+ ]}
