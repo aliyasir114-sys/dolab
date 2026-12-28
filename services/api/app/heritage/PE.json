@@ -1,0 +1,38 @@
+{
+ "country": "PE",
+ "dresses": [
+  {
+   "key": "poncho",
+   "name": {
+    "ar": "البونشو",
+    "en": "Poncho"
+   },
+   "origin": {
+    "en": "The Andean poncho developed from a pre-Columbian tunic worn in the southern highlands of Peru, Bolivia and Chile, and during the colonial period it replaced the tunic as the main woven garment for men. It became a characteristic garment of Indigenous and rural people in the Peruvian Andes.",
+    "ar": "تطوّر البونشو الأندي من رداء علوي يعود إلى ما قبل وصول الإسبان، كان يُلبَس في المرتفعات الجنوبية لبيرو وبوليفيا وتشيلي، وفي الحقبة الاستعمارية حلّ محلّه بوصفه الثوب المنسوج الرئيسي للرجال. وأصبح لباسًا مميّزًا للسكان الأصليين وأهل الريف في جبال الأنديز البيروفية."
+   },
+   "occasions": {
+    "en": "Many campesino (rural farming) men in the Cusco region wear the poncho as part of their everyday dress, and it remains a sign of Andean identity. In the 19th century, independence leaders also wore it as a symbol in their campaigns across South America.",
+    "ar": "يرتدي كثير من الرجال المزارعين في ريف منطقة كوسكو البونشو ضمن لباسهم اليومي، ولا يزال رمزًا للهوية الأندية. وفي القرن التاسع عشر ارتداه أيضًا قادة حركات الاستقلال رمزًا في حملاتهم عبر أمريكا الجنوبية."
+   },
+   "how_to_wear": {
+    "en": "It is a wide woven cloth with a neck opening, left open at the sides, and pulled on over the head; in warm weather it may be thrown over one shoulder like a cape. Ponchos are woven from alpaca or sheep's wool, often striped, and in Cusco are worn with an earflap knitted hat under a felt hat.",
+    "ar": "هو قطعة منسوجة عريضة فيها فتحة للعنق، مفتوحة من الجانبين، تُلبَس من فوق الرأس، وقد تُلقى في الطقس الدافئ على كتف واحدة كالعباءة. يُنسَج البونشو من صوف الألبكة أو صوف الغنم، وكثيرًا ما يكون مخطّطًا، ويُلبَس في كوسكو مع قبعة محبوكة ذات واقيات للأذنين تعلوها قبعة من اللبّاد."
+   },
+   "sources": [
+    {
+     "title": "Poncho (men's poncho, Sica Sica region) - The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/815003"
+    },
+    {
+     "title": "Poncho, Cusco (object 2008.523) - Horniman Museum and Gardens",
+     "url": "https://www.horniman.ac.uk/object/2008.523"
+    },
+    {
+     "title": "The revival of ancient techniques - Center for Traditional Textiles of Cusco",
+     "url": "https://www.textilescusco.org/project-detail/the-revival-of-ancient-techniques/10"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "country": "OM",
+ "dresses": [
+  {
+   "key": "dishdasha",
+   "name": {
+    "ar": "الدشداشة مع الكمّة أو المصرّ",
+    "en": "Dishdasha with the kumma or massar"
+   },
+   "origin": {
+    "ar": "الدشداشة هي الزي الوطني للرجل العُماني، ويُعترف على المستوى الوطني بخمسة أنواع رئيسية منها تختلف أساسًا في التطريز بحسب المنطقة. أما الكمّة فيختلف الباحثون في أصلها؛ فبعضهم يربطها بزنجبار وبعضهم يرى أن العُمانيين هم من نقلوها إلى شرق أفريقيا.",
+    "en": "The dishdasha is the national dress of Omani men; five main types are recognised nationally, differing mostly in regional embroidery. Experts disagree on where the kumma cap came from: some link it to Zanzibar, while others argue Omanis carried it to East Africa."
+   },
+   "occasions": {
+    "ar": "يلبسها الرجال يوميًا وفي العمل، ويُلزَم الطلاب وموظفو الحكومة بارتداء الدشداشة الرسمية. ويُعدّ اللون الأبيض الأكثر رسمية ويشيع في الأعراس والمناسبات الخاصة، بينما تُلبس الألوان الأخرى في المناسبات غير الرسمية، ويُضاف الخنجر في المناسبات الرسمية والوطنية والأعراس.",
+    "en": "Men wear it every day and at work; students and government employees are required to wear the formal dishdasha. White is the most formal and common at weddings and special occasions, coloured ones suit informal settings, and the khanjar dagger is added at official and national events and weddings."
+   },
+   "how_to_wear": {
+    "ar": "هي ثوب طويل من الرقبة حتى الكاحل، برقبة دائرية مطرّزة وأكمام طويلة، تتدلّى من صدرها شُرَّابة تُسمّى الفرّاخة وتُعطَّر عادةً. ويُلبس على الرأس الكمّة، وهي طاقية قطنية مطرّزة يدويًا غالبًا، إما وحدها أو تحت المصرّ، وهو قماش صوفي مطرّز يُلفّ حول الرأس.",
+    "en": "It is a long garment from neck to ankle with an embroidered round neck and long sleeves, and a tassel called the farrakha, often perfumed, hangs from the chest. On the head goes the kumma, an embroidered cotton cap often stitched by hand, worn alone or under the massar, an embroidered woollen cloth tied around the head."
+   },
+   "sources": [
+    {
+     "title": "Understanding an Omani man's national costume — Oman Observer",
+     "url": "https://www.omanobserver.om/article/1108560/features/fashion/understanding-an-omani-mans-national-costume"
+    },
+    {
+     "title": "Kummah, the Embroidered Crown of Omani Traditional Dress — AramcoWorld",
+     "url": "https://www.aramcoworld.com/articles/2023/kummahs-of-oman-stitches-of-tradition"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{"country": "SA",
+ "dresses": [{"key": "thobe-shemagh",
+  "name": {"ar": "الثوب والشماغ", "en": "Thobe and shemagh"},
+  "origin": {"ar": "الثوب مع الغترة أو الشماغ هو الزي الوطني للرجال في السعودية، وقد صار بعد توحيد المملكة على يد الملك عبدالعزيز تعبيرًا عن الهوية السعودية. وتغطية الرأس في الجزيرة العربية أقدم من الإسلام، أما الشماغ الأحمر المربّع بالأبيض فهو المفضل اليوم، وأصوله موضع خلاف.",
+             "en": "The thobe worn with a ghutra or shemagh headcloth is the national dress of Saudi men, and after King Abdulaziz unified the Kingdom it became an expression of Saudi identity. Head coverings in Arabia are older than Islam, while the red-and-white checked shemagh is today's favourite and its origins are debated."},
+  "occasions": {"ar": "يلبس كثير من الرجال السعوديين الثوب في حياتهم العامة اليومية، وتشترط بعض الجهات الحكومية ارتداءه مع الشماغ أو الغترة لدخول مقارّها. وفي المناسبات الرسمية والأعياد تحل الغترة البيضاء غالبًا محل الشماغ، ويُلبس البشت فوق الزي.",
+                "en": "Many Saudi men wear the thobe in everyday public life, and some government offices require it, with a shemagh or ghutra, for entry. On formal occasions and holidays a white ghutra often replaces the shemagh, and a bisht cloak is worn over the outfit."},
+  "how_to_wear": {"ar": "الثوب لباس طويل يُفصَّل عادة عند الخياط، يكون أبيض من القطن الخفيف معظم السنة، ومن أقمشة أثقل كالصوف بألوان كالبني والكحلي في الشتاء. ويُطوى غطاء الرأس المربع على شكل مثلث فوق طاقية بيضاء صغيرة تثبّته، ويعلوه العقال، وهو حبل أسود دائري.",
+                  "en": "The thobe is a long garment, usually tailor-made, in white breathable cotton for most of the year and in heavier fabrics such as wool, often brown or navy, in winter. The square headcloth is folded into a triangle over a small white cap that keeps it snug, and a round black cord, the agal, holds it in place."},
+  "sources": [
+   {"title": "The Saudi Thobe… An ongoing story (Ithra, King Abdulaziz Center for World Culture)", "url": "https://www.ithra.com/en/news/saudi-thobe-ongoing-story"},
+   {"title": "What Is the Official Attire for Men in Saudi Arabia? (Saudipedia)", "url": "https://saudipedia.com/en/what-is-the-official-attire-for-men-in-saudi-arabia"},
+   {"title": "Not just a checkered scarf (Arab News)", "url": "https://www.arabnews.com/fashion/not-just-a-checkered-scarf-769871"}]}]}

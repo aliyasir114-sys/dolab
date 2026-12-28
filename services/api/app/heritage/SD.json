@@ -1,0 +1,71 @@
+{
+ "country": "SD",
+ "dresses": [
+  {
+   "key": "jalabiya",
+   "name": {
+    "ar": "الجلابية",
+    "en": "Jalabiya"
+   },
+   "origin": {
+    "ar": "الجلابية ثوب رجالي طويل وفضفاض يصل إلى الكاحلين، وهي من أبرز ملامح الزي التقليدي للرجال في السودان وفي بلدان حوض النيل الأخرى.",
+    "en": "The jalabiya is a long, loose robe reaching the ankles and is the best-known traditional garment of Sudanese men. Similar robes are also worn in other countries of the Nile Basin."
+   },
+   "occasions": {
+    "ar": "يلبسها الرجال في المناسبات الكبرى كالأعياد الدينية والأعراس والفعاليات الثقافية، ويكثر الإقبال على شراء الجديد منها قبيل عيد الفطر لارتدائه في صلاة العيد.",
+    "en": "Men wear it for grand occasions such as religious holidays, weddings and cultural events. Sudanese families buy new jalabiyas in the days before Eid al-Fitr so they can wear them to the Eid prayers."
+   },
+   "how_to_wear": {
+    "ar": "تُخاط عادة من القطن أو الكتان الخفيف الملائم للحر، ولونها التقليدي الأبيض وقد تأتي بالبيج أو الرمادي. وتُلبس معها العِمّة الملفوفة على الرأس أو الطاقية، والسروال الواسع، وحذاء المركوب الجلدي، وقد يُضاف إليها الصديري.",
+    "en": "It is usually cut from light cotton or linen suited to the heat, traditionally in white, though beige and grey are also worn. It is paired with the long wrapped imma turban or a taqiyah skullcap, loose sirwal trousers, leather markoub shoes, and sometimes a sederi vest."
+   },
+   "sources": [
+    {
+     "title": "11.8: Sudan - Humanities LibreTexts",
+     "url": "https://human.libretexts.org/Bookshelves/Languages/Arabic/Arabic_Level_One/11:_At_The_University/11.08:_Sudan"
+    },
+    {
+     "title": "Sudanese rush for national costume jalabiya as Eid al-Fitr festival draws closer - The Star",
+     "url": "https://www.thestar.com.my/news/world/2022/04/28/sudanese-rush-for-national-costume-jalabiya-as-eid-al-fitr-festival-draws-closer"
+    },
+    {
+     "title": "Mapping the Jalabiya Across the MENA Region - Scene Now",
+     "url": "https://scenenow.com/Styled/Mapping-the-Jalabiya-Across-the-MENA-Region"
+    }
+   ]
+  },
+  {
+   "key": "toob",
+   "name": {
+    "ar": "الثوب السوداني",
+    "en": "Toob (Sudanese tobe)"
+   },
+   "origin": {
+    "ar": "الثوب قطعة قماش طويلة تلفّ جسد المرأة من الرأس إلى الكاحل، وهو الزي التقليدي للنساء في شمال السودان ووسطه. كان في بدايته لباسًا مستوردًا غالي الثمن ومقصورًا على المتزوجات، ثم صارت ترتديه الفتيات وطالبات المدارس منذ مطلع القرن العشرين.",
+    "en": "The toob is a long length of cloth that wraps a woman from head to ankle and is the traditional women's dress of northern and central Sudan. It began as a costly imported garment reserved for married women; unmarried women and schoolgirls took it up in the early twentieth century."
+   },
+   "occasions": {
+    "ar": "يُلبس في الحياة اليومية بنقوش بسيطة، أما الأثواب الزاهية والمزخرفة فتُخصص للأعراس والاحتفالات. وكان الثوب الأبيض المحاط بخطوط زرقاء زيًّا رسميًّا للقابلات، كما سُمّيت نقوشه بأسماء أحداث وطنية كالاستقلال.",
+    "en": "Plain toobs are worn for everyday life, while brighter and patterned ones are kept for weddings and celebrations. A white toob edged with blue stripes served as the uniform of midwives, and women named new patterns after national events such as independence."
+   },
+   "how_to_wear": {
+    "ar": "يبلغ طوله نحو أربعة أمتار وكثيرًا ما يُصنع من القطن، فيُلفّ حول الجسم ثم يُسدل على الكتفين ويُغطّى به الرأس، وتنسّق المرأة معه غطاء الرأس، وتضيف الحُليّ الذهبية في الأعراس والمناسبات.",
+    "en": "The toob is about four metres long and is often made of cotton. It is wound around the body, draped over the shoulders and brought up over the head, often coordinated with a headscarf, with gold jewellery added for weddings and festivities."
+   },
+   "sources": [
+    {
+     "title": "'Khartoum at Night' looks at Sudanese history through fashion - University of Kansas",
+     "url": "https://news.ku.edu/news/article/2017/08/07/khartoum-night-looks-sudanese-history-through-fashion"
+    },
+    {
+     "title": "11.8: Sudan - Humanities LibreTexts",
+     "url": "https://human.libretexts.org/Bookshelves/Languages/Arabic/Arabic_Level_One/11:_At_The_University/11.08:_Sudan"
+    },
+    {
+     "title": "tobe (women's overgarment), unrecorded Hawazma artist - Spencer Museum of Art",
+     "url": "https://spencerart.ku.edu/art/collections-online/object/35220"
+    }
+   ]
+  }
+ ]
+}

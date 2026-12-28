@@ -1,0 +1,38 @@
+{
+ "country": "CN",
+ "dresses": [
+  {
+   "key": "hanfu",
+   "name": {
+    "ar": "الهانفو",
+    "en": "Hanfu"
+   },
+   "origin": {
+    "ar": "تعني كلمة «هانفو» «لباس الهان»، وتشير إلى الملابس التقليدية التي ارتداها شعب الهان، أكبر جماعة عرقية في الصين، قبل عهد أسرة تشينغ. ولم يكن طرازًا واحدًا، بل اختلف باختلاف الأسرة الحاكمة والمنطقة والطبقة الاجتماعية. وفي مطلع القرن الحادي والعشرين بدأت حركة لإحيائه انطلقت من المنتديات الإلكترونية.",
+    "en": "Hanfu means Han clothing: the traditional dress of the Han people, China's largest ethnic group, before the Qing dynasty. It was never one fixed style, varying by dynasty, region and social class. A movement to revive it began in the early 2000s, starting on online forums."
+   },
+   "occasions": {
+    "ar": "لم يعد الهانفو لباسًا يوميًا، لكن الشباب الصيني، ومنهم طلاب الجامعات، يرتدونه اليوم في لقاءات ومناسبات خاصة بمحبّيه، وعند زيارة الحدائق والقصور والمعابد والمواقع التاريخية، وفي جلسات التصوير التي تُنشر صورها على وسائل التواصل.",
+    "en": "Hanfu is no longer everyday dress, but young Chinese, including university students, wear it today for enthusiast meetups and themed events, for visits to gardens, palaces, temples and historic sites, and for photo shoots shared on social media."
+   },
+   "how_to_wear": {
+    "ar": "يتميّز بالياقة المتقاطعة وغياب الأزرار والأكمام الواسعة والأثواب المنسدلة، ويُلبس عادةً في طبقات داخلية يعلوها رداء خارجي. وتختلف التصاميم بحسب الحقبة؛ فقد شاعت الأردية ذات الياقة الدائرية في عهد أسرة تانغ والفساتين الملفوفة متعددة الطبقات في عهد أسرة مينغ.",
+    "en": "Its hallmarks are a crossed collar, no buttons, wide sleeves and sweeping robes, usually worn as inner layers under an overcoat. Designs follow the era they recreate: round-collar robes were favoured under the Tang dynasty, while layered wrap dresses were popular under the Ming."
+   },
+   "sources": [
+    {
+     "title": "CNN Style — article on the rise of hanfu",
+     "url": "https://amp.cnn.com/cnn/style/article/hanfu-rise-intl-hnk"
+    },
+    {
+     "title": "The Revival of Hanfu: the Rise and Fall of A Cultural Movement (Lin Leiyi, CEU thesis, 2021)",
+     "url": "https://www.etd.ceu.edu/2021/lin_leiyi.htm"
+    },
+    {
+     "title": "'Cultural power not a suit and tie': hanfu traditional fashion revival strengthens — South China Morning Post",
+     "url": "https://www.scmp.com/news/people-culture/trending-china/article/3190171/cultural-power-not-suit-and-tie-hanfu"
+    }
+   ]
+  }
+ ]
+}

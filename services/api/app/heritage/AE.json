@@ -1,0 +1,34 @@
+{
+ "country": "AE",
+ "dresses": [
+  {
+   "key": "kandura",
+   "name": {
+    "ar": "الكندورة",
+    "en": "Kandura"
+   },
+   "origin": {
+    "ar": "الكندورة هي الثوب الوطني للرجل الإماراتي. حتى خمسينيات القرن العشرين كانت النساء يخطنها غالبًا في البيوت من القطن، ثم انتشر الخيّاطون في الخمسينيات والستينيات، ودخلت الأقمشة المخلوطة بالبوليستر لاحقًا، فتطوّرت قصّاتها وتفاصيلها مع الزمن.",
+    "en": "The kandura is the national garment of Emirati men. Until the 1950s it was usually sewn at home by women, mostly from cotton; tailors became popular in the 1950s and 1960s, and later polyester blends arrived, so its cut and details have changed over the decades."
+   },
+   "occasions": {
+    "ar": "تُلبس الكندورة في الحياة اليومية وفي العمل، حيث يُفضَّل اللون الأبيض مع الغترة والعقال. وفي المناسبات الخاصة كالأعراس قد يُلبس فوقها البشت.",
+    "en": "The kandura is worn every day and at work, where a white kandura with a ghutra and agal is the usual choice. For special occasions such as weddings, men sometimes add a bisht over it."
+   },
+   "how_to_wear": {
+    "ar": "هي ثوب طويل يغلب عليه اللون الأبيض، خصوصًا في الصيف، بينما تُختار الأقمشة الأثقل والألوان الداكنة في الشتاء. يُعلَّق أحيانًا عند الرقبة شُرَّابة من القماش تُسمّى الطربوشة. وتوضع فوق الرأس الغترة على طاقية صغيرة تُسمّى القحفية، ويثبّتها العقال الأسود.",
+    "en": "It is a long robe, most often white, especially in summer, while heavier fabrics and darker shades are chosen for winter. A fabric tassel called the tarbousha is sometimes attached at the neck. On the head, a ghutra is worn over a small cap called the gahfiya and held in place by a black agal cord."
+   },
+   "sources": [
+    {
+     "title": "History of the kandura: how the traditional Emirati dress has evolved in the last 100 years — The National",
+     "url": "https://www.thenationalnews.com/lifestyle/fashion/history-of-the-kandura-how-the-traditional-emirati-dress-has-evolved-in-the-last-100-years-1.945227"
+    },
+    {
+     "title": "Emirati vibes: The traditional garments that link the UAE's past and present — Khaleej Times",
+     "url": "https://www.khaleejtimes.com/uae/emirati-vibes-the-traditional-garments-that-link-the-uaes-past-and-present"
+    }
+   ]
+  }
+ ]
+}

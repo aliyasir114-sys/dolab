@@ -1,0 +1,38 @@
+{
+ "country": "KE",
+ "dresses": [
+  {
+   "key": "shuka",
+   "name": {
+    "ar": "الشوكا",
+    "en": "Shuka"
+   },
+   "origin": {
+    "ar": "الشوكا قماش ملوّن يلتحف به شعب الماساي في كينيا وتنزانيا، وهو من أوضح رموز هويتهم. وقد حلّ قماش القطن التجاري في ستينيات القرن العشرين محل الملابس الجلدية المصنوعة من جلود العجول والأغنام التي كانوا يلبسونها من قبل.",
+    "en": "The shuka is a coloured cloth worn by the Maasai people of Kenya and Tanzania and is one of the clearest symbols of Maasai identity. Commercial cotton cloth replaced earlier garments of calf hide and sheepskin in the 1960s."
+   },
+   "occasions": {
+    "ar": "يلتحف بها كبار السن للوقاية من البرد، وتختلف طريقة لبسها وألوانها بحسب الجنس والعمر والمنطقة. وكانت تُستخدم في طقوس الانتقال من فئة عمرية إلى أخرى رمزًا للقوة والشجاعة.",
+    "en": "Elders wrap themselves in it against the cold, and the way it is worn and its colours vary with sex, age and area. Shukas were also used in rites of passage from one age set to the next, where they stood for strength and courage."
+   },
+   "how_to_wear": {
+    "ar": "تُصنع من قماش قطني متين، وغالبًا ما تكون حمراء أو مربعة النقوش، والأحمر عندهم رمز للشجاعة والقوة، والأبيض للسلام، والأزرق للسماء. يلفّ الكبار قطعة حول الخصر وأخرى على الكتف، ويربط المحاربون الشباب قطعة نحيلة حول الخصر، وتُلبس معها الحُليّ المصنوعة من الخرز.",
+    "en": "It is a sturdy cotton cloth, often red or checked; red stands for bravery and strength, white for peace and blue for the sky. Elders wear one cloth around the waist and another across the shoulder, young warriors tie a slim shuka at the waist, and it is worn with beadwork."
+   },
+   "sources": [
+    {
+     "title": "Maa's unique attire is a significant tradition - Kenya News Agency",
+     "url": "https://www.kenyanews.go.ke/maas-unique-attire-is-a-significant-tradition/"
+    },
+    {
+     "title": "What We Wear: Maasai Men - Project FUEL on Google Arts & Culture",
+     "url": "https://artsandculture.google.com/story/WwVhsILaoRDFIQ"
+    },
+    {
+     "title": "Maasai Crafts and Fashions - National Museums of Kenya on Google Arts & Culture",
+     "url": "https://artsandculture.google.com/story/ggURaG-t_WgykA"
+    }
+   ]
+  }
+ ]
+}

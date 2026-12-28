@@ -1,0 +1,30 @@
+{
+ "country": "IN",
+ "dresses": [
+  {
+   "key": "sari",
+   "name": {
+    "ar": "الساري",
+    "en": "Sari"
+   },
+   "origin": {
+    "ar": "تعود كلمة «ساري» إلى عبارة سنسكريتية تعني «شريط من القماش»، وتظهر الثياب الملفوفة على المنحوتات الهندية من القرن الأول حتى القرن السادس الميلادي. ويُلبس الساري في أنحاء الهند، وتقليديًا أيضًا في باكستان وبنغلاديش ونيبال.",
+    "en": "The word sari comes from a Sanskrit phrase meaning a strip of cloth, and draped garments appear on Indian sculpture from the 1st to the 6th centuries CE. It is worn across India and traditionally also in Pakistan, Bangladesh and Nepal."
+   },
+   "occasions": {
+    "ar": "تلبسه كثير من النساء يوميًا، ولا سيما الأكبر سنًّا في الأرياف، بينما تلبسه نساء المدن والشابات غالبًا في الأعراس والحفلات. وللعرائس أنواع خاصة، مثل ساري بنارس الحريري الأحمر المطرّز بخيوط الزري المعدنية.",
+    "en": "Many women wear it every day, especially older women in rural areas, while younger and city women often keep it for weddings and parties. Brides have special types, such as the red Banarasi silk sari woven with metallic zari thread."
+   },
+   "how_to_wear": {
+    "ar": "الساري قطعة قماش طويلة غير مخيطة، ولها أكثر من مئة طريقة للف تختلف باختلاف المنطقة والقماش. وفي طريقة «نيفي» الأكثر شيوعًا يُثنى القماش ويُلفّ حول الخصر ويُلقى طرفه المزخرف (البالو) على الكتف الأيسر، ويُلبس معه غالبًا قميص قصير (تشولي) وتنّورة داخلية تثبّت اللفّات.",
+    "en": "The sari is a long, unstitched cloth with over a hundred drapes that vary by region and fabric. In the common nivi drape it is pleated and wrapped around the waist, the decorated end (pallu) is thrown over the left shoulder, and it is usually worn with a short blouse (choli) and a petticoat that holds the folds."
+   },
+   "sources": [
+    {
+     "title": "The story of the sari in India — National Geographic",
+     "url": "https://www.nationalgeographic.com/travel/photography/the-story-of-the-sari-in-india/"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "country": "NG",
+ "dresses": [
+  {
+   "key": "agbada",
+   "name": {
+    "ar": "الأغبادا",
+    "en": "Agbada"
+   },
+   "origin": {
+    "ar": "الأغبادا رداء رجالي واسع ذو أكمام عريضة يُعرف بهذا الاسم عند شعب اليوروبا، وتنتشر أردية مشابهة في غرب أفريقيا، منها «الريغا» عند الهوسا. وقد تبنّى اليوروبا الأغبادا المطرزة بعد غزو الفولاني لإمبراطورية أويو في مطلع القرن التاسع عشر.",
+    "en": "The agbada is a large, wide-sleeved men's robe known by this name among the Yoruba; similar robes are worn across West Africa, including the riga of the Hausa. The Yoruba adopted the tailored, embroidered agbada after the Fulani conquest of the Oyo Empire in the early nineteenth century."
+   },
+   "occasions": {
+    "ar": "يرتديها الرجال علامةً على المكانة والوجاهة، وتُلبس في المناسبات الكبرى كالأعراس والجنائز والمهرجانات والطقوس الخاصة. وكثيرًا ما تصير الأردية الفاخرة القديمة إرثًا عائليًّا ينتقل من الأب إلى الابن.",
+    "en": "Men wear it as a sign of status and standing, at major occasions such as weddings, funerals, festivals and special ceremonies. Fine older robes often become family heirlooms passed from father to son."
+   },
+   "how_to_wear": {
+    "ar": "تُصنع غالبًا من قماش «أسو أوكي» القطني المنسوج يدويًّا في شرائط ضيقة، وقد يدخل فيه الحرير والنيلة، وتُزيَّن بالتطريز. وتُلبس بإدخالها من الرأس فوق قميص مطابق (البوبا) وسروال (السوكوتو)، مع قبعة (الفيلا).",
+    "en": "It is often made from aso oke, cotton handwoven in narrow strips, sometimes with silk or indigo, and decorated with embroidery. It is pulled on over the head and worn over a matching top (buba) and trousers (sokoto), with a cap (fila)."
+   },
+   "sources": [
+    {
+     "title": "Agbada (man's ceremonial robe) - The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/650308"
+    },
+    {
+     "title": "Agbada (Prestige Robe) - Brooklyn Museum",
+     "url": "https://www.brooklynmuseum.org/opencollection/objects/147338"
+    },
+    {
+     "title": "Aso Oke Agbada - Penn Museum",
+     "url": "https://collections.penn.museum/collections/object/883403"
+    }
+   ]
+  }
+ ]
+}
