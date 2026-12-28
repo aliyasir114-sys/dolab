@@ -95,7 +95,7 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
     <div className="shell" data-signed-in={signedIn || undefined}>
       <GarmentGreys />
       <header className="app-header surface-dark">
-        <Link className="app-brand" href={signedIn ? wardrobe : `/${locale}/sign-in`}>
+        <Link className="app-brand" href={signedIn ? wardrobe : `/${locale}/sign-in`} aria-label={t.appName}>
           <Logo />
           <span>{t.appName}</span>
         </Link>
@@ -104,12 +104,12 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
             // On a phone these sections sit in a bar at the bottom of the screen (app.css).
             <span className="app-sections">
               {([["wardrobe", t.nav.wardrobe], ["stylist", t.nav.stylist], ...(market ? [["market", t.nav.market] as const] : []),
-                ["dashboard", t.nav.dashboard], ["profile", t.nav.profile]] as const).map(([page, label]) => {
+                ["heritage", t.nav.heritage], ["dashboard", t.nav.dashboard], ["profile", t.nav.profile]] as const).map(([page, label]) => {
                 const href = `/${locale}/${page}`;
                 // The item pages belong to the wardrobe: marked as its section, not as the page.
                 const current = pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined;
                 return (
-                  <Link key={page} href={href} aria-current={current}>
+                  <Link key={page} href={href} aria-current={current} data-page={page}>
                     <NavIcon page={page} />
                     {label}
                   </Link>
@@ -118,6 +118,14 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
             </span>
           ) : null}
           <span className="app-tools">
+          {signedIn ? (
+            // On a phone the bar at the bottom has room for five sections: heritage is one of them,
+            // as in design/Heritage.dc.html, and the profile is this icon up here.
+            <Link className="tools-profile" href={`/${locale}/profile`} aria-label={t.nav.profile} title={t.nav.profile}
+              aria-current={pathname === `/${locale}/profile` ? "page" : undefined}>
+              <NavIcon page="profile" />
+            </Link>
+          ) : null}
           {signedIn ? (
             <button type="button" onClick={signOut}>
               {t.nav.signOut}
