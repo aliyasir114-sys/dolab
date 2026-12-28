@@ -1,0 +1,22 @@
+{"country": "ES",
+ "dresses": [
+  {"key": "traje-de-flamenca",
+   "name": {"ar": "ثوب الفلامنكا", "en": "Traje de Flamenca (Flamenco Dress)"},
+   "origin": {
+    "en": "The flamenco dress belongs to Andalusia in southern Spain rather than to the whole country. It grew from the ruffled working dresses of country women and Gitana (Roma) women who sold at the 19th-century livestock fairs; wealthier women took up the style, and in 1929 it became the official dress of Seville's April Fair.",
+    "ar": "ثوب الفلامنكا لباس من إقليم الأندلس في جنوب إسبانيا، وليس لباسًا لإسبانيا كلها. نشأ من ثياب العمل المكشكشة التي لبستها نساء الريف والنساء الغجريات اللواتي كنّ يبعن في أسواق الماشية في القرن التاسع عشر، ثم تبنّته نساء الطبقات الميسورة، وفي عام 1929 صار الزيّ الرسمي لمعرض أبريل في إشبيلية."
+   },
+   "occasions": {
+    "en": "Women and girls wear it at the spring ferias held in towns across Andalusia, above all Seville's Feria de Abril, and at local pilgrimages. They eat, drink and dance in it during the fair, and many have a new dress made each year.",
+    "ar": "ترتديه النساء والفتيات في معارض الربيع التي تُقام في مدن الأندلس وبلداتها، وأشهرها معرض أبريل في إشبيلية، وفي مواكب الحجّ المحلية. ويأكلن ويشربن ويرقصن به طوال أيام المعرض، وكثيرات منهن يُفصّلن ثوبًا جديدًا كل عام."
+   },
+   "how_to_wear": {
+    "en": "The long dress fits closely to the hips and thighs, then opens into tiers of ruffles, called volantes, down to the floor, often in polka dots or bright colours. It is worn with a fringed shawl over the shoulders, dangling earrings, bracelets and a flower and comb pinned in the hair.",
+    "ar": "يضيق الثوب الطويل عند الوركين والفخذين، ثم ينفتح في طبقات من الكشكشات تُسمّى «بولانتيس» تصل إلى الأرض، وكثيرًا ما يكون منقّطًا أو بألوان زاهية. ويُلبَس معه شال مُهدَّب على الكتفين وأقراط متدلّية وأساور، وتُثبَّت في الشعر وردة ومشط."
+   },
+   "sources": [
+    {"title": "What is the origin of the flamenco dress? - Visita Sevilla (Seville tourism)", "url": "https://visitasevilla.es/zh/?p=38983"},
+    {"title": "Spain's flamenco dress: an Andalusian classic evolving with fashion - The Local Spain", "url": "https://www.thelocal.es/20240419/spains-flamenco-dress-an-andalusian-classic-evolving-with-fashion"},
+    {"title": "Fabulous frilly Feria flamenco fashion - Andalucia.com", "url": "https://www.andalucia.com/blog/fabulous-frilly-feria-flamenco-fashion"}
+   ]}
+ ]}

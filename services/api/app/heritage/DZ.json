@@ -1,0 +1,38 @@
+{
+ "country": "DZ",
+ "dresses": [
+  {
+   "key": "karakou",
+   "name": {
+    "ar": "الكاراكو",
+    "en": "Karakou"
+   },
+   "origin": {
+    "ar": "الكاراكو زيّ نسائي تقليدي من مدينة الجزائر العاصمة، تطوّر عن «الغليلة» العاصمية، وهي سترة طويلة بأكمام مطرزة. وفي مطلع القرن العشرين صارت السترة ضيقة عند الخصر وحملت اسم الكاراكو، ثم أُعيد إحياؤها بعد الاستقلال بأكمام وأشكال وزخارف جديدة.",
+    "en": "The karakou is a traditional women's costume of Algiers, the Algerian capital. It developed from the Algiers ghlila, a long jacket with embroidered sleeves; in the early twentieth century it became waist-fitted and took the name karakou, and after independence it was revived with new sleeves, necklines and motifs."
+   },
+   "occasions": {
+    "ar": "هو لباس احتفالي يُخصَّص اليوم للمناسبات الكبرى، ويرتبط خاصة بالعرائس والأعراس. وفي منطقة المدية، ولا سيما عند العائلات ذات الأصول التركية، تخرج العروس من بيت أهلها مرتدية الكاراكو.",
+    "en": "It is a ceremonial costume now kept for major occasions and is closely linked to brides and weddings. In the Médéa area, especially among families of Turkish descent, a bride may leave her family home wearing a karakou."
+   },
+   "how_to_wear": {
+    "ar": "سترته من المخمل غالبًا، مطرزة بخيوط الذهب أو الفضة بتقنيتي «الفتلة» و«المجبود» بزخارف نباتية وهندسية، وتضيق عند الخصر ثم تتسع. وتُلبس مع سروال تقليدي هو «الشلقة» أو «المدوّر»، ومع بلغة مخملية مطرزة بالذهب ومنديل رأس.",
+    "en": "Its jacket is usually velvet, embroidered in gold or silver thread using the fetla or medjboud techniques with floral and geometric motifs, fitted at the waist and flaring below. It is worn with traditional saroual trousers, the chelka or mdawar, gold-embroidered velvet slippers and a headscarf."
+   },
+   "sources": [
+    {
+     "title": "Le Karakou Algérois - Algérie360",
+     "url": "https://www.algerie360.com/le-karakou-algerois-2/"
+    },
+    {
+     "title": "الكاراكو العاصمي… هل سرقته النساء من دايات الجزائر - الشروق أونلاين",
+     "url": "https://www.echoroukonline.com/%D8%A7%D9%84%D9%83%D8%A7%D8%B1%D8%A7%D9%83%D9%88-%D8%A7%D9%84%D8%B9%D8%A7%D8%B5%D9%85%D9%8A-%D9%87%D9%84-%D8%B3%D8%B1%D9%82%D8%AA%D9%87-%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D8%A1-%D9%85%D9%86"
+    },
+    {
+     "title": "A Fashion that Reflects Flamboyance - Embassy of Algeria in Malaysia",
+     "url": "https://algerianembassy.org.my/fashion.htm"
+    }
+   ]
+  }
+ ]
+}

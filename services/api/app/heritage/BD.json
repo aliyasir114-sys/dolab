@@ -1,0 +1,13 @@
+{"country": "BD",
+ "dresses": [{"key": "jamdani-sari",
+  "name": {"ar": "ساري الجامداني", "en": "Jamdani sari"},
+  "origin": {"ar": "الجامداني قماش قطني شفاف ذو زخارف زاهية يُنسج على النول اليدوي في دكا وما حولها، وقد تطوّر عن الموسلين وازدهر منذ القرن السابع عشر. وفي عام 2013 أدرجت اليونسكو الفن التقليدي لنسج الجامداني في قائمة التراث الثقافي غير المادي للبشرية.",
+             "en": "Jamdani is a sheer, richly patterned cotton cloth handwoven in and around Dhaka; it grew out of the region's muslin tradition and rose to prominence in the 17th century. In 2013 UNESCO inscribed the traditional art of Jamdani weaving on its Representative List of the Intangible Cultural Heritage of Humanity."},
+  "occasions": {"ar": "يُصنع الجامداني في معظمه على هيئة ساري، وهو اللباس الرئيسي للمرأة البنغالية في بلدها وخارجه، ويُعدّ رمزًا للهوية والكرامة. وتلبس النساء الساري الجامداني الأكثر زخرفة في الاحتفالات والمناسبات الرسمية، ويناسب نسيجه الخفيف مناخ بنغلاديش الحار الرطب.",
+                "en": "Almost all Jamdani is made as saris, the main dress of Bengali women at home and abroad, and the Jamdani sari is seen as a symbol of identity and dignity. Women wear the more elaborately patterned ones at festivities and formal occasions, and the breathable cloth suits Bangladesh's hot, humid climate."},
+  "how_to_wear": {"ar": "يُنسج القماش من القطن على نول خشبي تقليدي، وتُشكَّل الزخارف أثناء النسج نفسه بتقنية اللُّحمة المتقطعة لا بالتطريز أو الطباعة، وقد يستغرق الساري الواحد نحو شهرين. ويُلفّ الساري حول الخصر ويُلقى طرفه الباقي على الكتف، وقد يُلبس القماش أيضًا وشاحًا (دوباتا) على الكتف.",
+                  "en": "The cloth is woven from cotton on a traditional wooden loom, with the motifs formed during weaving by a discontinuous weft technique rather than embroidered or printed; a standard sari can take about two months. The sari is wrapped around the waist with the rest draped over the shoulder, and Jamdani is also worn as a dupatta."},
+  "sources": [
+   {"title": "Traditional art of Jamdani weaving, UNESCO Intangible Cultural Heritage (2013)", "url": "https://ich.unesco.org/en/RL/traditional-skills-of-weaving-jamdani-00879"},
+   {"title": "Jamdani, Heritage Hub of Bangladesh (Government of Bangladesh)", "url": "https://heritagehub.gov.bd/HeritageInfoes/DetailsPdfEng/5"},
+   {"title": "Jamdani: our cultural ambassador (The Daily Star)", "url": "https://www.thedailystar.net/news/jamdani-our-cultural-ambassador"}]}]}

@@ -1,0 +1,13 @@
+{"country": "SN",
+ "dresses": [{"key": "grand-boubou",
+  "name": {"ar": "البوبو الكبير", "en": "Grand boubou"},
+  "origin": {"ar": "البوبو رداء فضفاض واسع يُعدّ الثوب السنغالي الكلاسيكي، ويلبسه الرجال والنساء في أنحاء غرب أفريقيا. كان في الأصل رداءً رجاليًّا ثم تبنّته النساء في القرن العشرين، وشاع «البوبو الكبير» بعد الحرب العالمية الثانية، وسُمّي كذلك لأنه يحتاج إلى قماش أكثر.",
+            "en": "The boubou is a wide, flowing robe regarded as the classic Senegalese garment and worn by men and women across West Africa. It began as a men's robe and was taken up by women in the twentieth century; the fuller grand boubou, named for its extra cloth, became fashionable after the Second World War."},
+  "occasions": {"ar": "يُلبس في المناسبات الدينية والاحتفالات التقليدية، ويُعدّ البوبو المطرّز رمزًا للوجاهة. ويُقبل السنغاليون قبيل عيد الأضحى (التباسكي) على شراء بوبوهات من أقمشة فاخرة مزيّنة بالتطريز والخرز، كما يُلبس في الأعراس.",
+                "en": "It is worn for religious and ceremonial occasions, and an embroidered boubou is a mark of prestige. Before Tabaski (Eid al-Adha), Senegalese men and women seek boubous in luxury fabrics with embroidery and beadwork, and the robe is also worn to weddings."},
+  "how_to_wear": {"ar": "يُفصَّل من قطعة قماش كبيرة واحدة تُطوى من المنتصف وتُفتح فيها فتحة للعنق وتُخاط جوانبها جزئيًّا، وكان يُصنع تاريخيًّا من القطن وقد يُنشّى ليحافظ على هيئته. يلبسه الرجال فوق قميص وسروال من القماش نفسه، وتلبسه النساء فوق إزار ملفوف (البانيي) مع ربطة رأس مطابقة.",
+                  "en": "It is cut from one large piece of cloth folded in half, with a neck opening and partly sewn sides; historically cotton, it may be starched to hold its shape. Men wear it over a matching shirt and trousers, while women wear it over a wrapped skirt (pagne) with a matching head-tie."},
+  "sources": [
+   {"title": "Boubou - Fashion History Timeline, Fashion Institute of Technology", "url": "https://fashionhistory.fitnyc.edu/boubou/"},
+   {"title": "Ensemble (grand boubou, Dakar, 1966) - Victoria and Albert Museum", "url": "https://collections.vam.ac.uk/item/O1644182/ensemble/"},
+   {"title": "Senegalese eye elegance for Eid at half the price - eNCA", "url": "https://www.enca.com/business-lifestyle/senegalese-eye-elegance-eid-half-price"}]}]}

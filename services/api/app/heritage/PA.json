@@ -1,0 +1,38 @@
+{
+ "country": "PA",
+ "dresses": [
+  {
+   "key": "pollera",
+   "name": {
+    "ar": "البوليرا",
+    "en": "Pollera"
+   },
+   "origin": {
+    "en": "The pollera is Panama's national dress. It grew from several Spanish dresses of earlier centuries and changed over time into a distinctly Panamanian costume, with regional styles; the province of Los Santos on the Azuero Peninsula is known as the cradle of this folklore.",
+    "ar": "البوليرا هي الزيّ الوطني لبنما. نشأت من عدّة أزياء إسبانية تعود إلى قرون سابقة، ثم تطوّرت مع الزمن إلى زيّ بنمي خالص له طُرز إقليمية متعدّدة، وتُعرف مقاطعة لوس سانتوس في شبه جزيرة أزويرو بأنها مهد هذا التراث الشعبي."
+   },
+   "occasions": {
+    "en": "Women of all ages wear it for many occasions, from folk dances to national celebrations, and it is most visible during carnival season. The Parade of the Thousand Polleras, held in January in Las Tablas, Los Santos, gathers large numbers of women in the dress.",
+    "ar": "ترتديها النساء من جميع الأعمار في مناسبات كثيرة، من الرقصات الشعبية إلى الاحتفالات الوطنية، وتبرز أكثر ما تبرز في موسم الكرنفال. ويجمع «موكب الألف بوليرا»، الذي يُقام في شهر يناير بمدينة لاس تابلاس في مقاطعة لوس سانتوس، أعدادًا كبيرة من النساء بهذا الزيّ."
+   },
+   "how_to_wear": {
+    "en": "It is a cotton or linen blouse with a full tiered skirt, put on over petticoats tied around the waist; the gala version uses two petticoats and the simpler montuna one. Hair is braided into a bun and set with tembleques, trembling beaded or gold hair ornaments, and the outfit is worn with gold chains, earrings and satin shoes.",
+    "ar": "تتكوّن من بلوزة من القطن أو الكتّان وتنّورة واسعة متعدّدة الطبقات، تُلبس فوق تنّورات داخلية تُربط حول الخصر؛ ويُستعمل في البوليرا الاحتفالية تنّورتان داخليتان، وفي البسيطة المعروفة بـ«المونتونا» واحدة. ويُضفَّر الشعر في كعكة تُزيَّن بـ«التيمبليكيس»، وهي حليّ للشعر من الخرز أو الذهب تهتزّ مع الحركة، ويُكمَّل الزيّ بسلاسل ذهبية وأقراط وحذاء من الساتان."
+   },
+   "sources": [
+    {
+     "title": "Pollera: National Costume of Panama - Smithsonian Collections Blog",
+     "url": "https://si-siris.blogspot.com/2013/05/pollera-national-costume-of-panama.html"
+    },
+    {
+     "title": "El arte de empollerarse, tradición que llevan con orgullo las panameñas - La Estrella de Panamá",
+     "url": "https://www.laestrella.com.pa/vida-y-cultura/cultura/arte-empollerarse-tradicion-llevan-orgullo-CFLE484446"
+    },
+    {
+     "title": "Azuero Peninsula, the Cradle of Folklore - Tourism Panama",
+     "url": "https://www.tourismpanama.com/places-to-visit/pedasi-and-tonosi/things-to-do/culture-arts/folklore/"
+    }
+   ]
+  }
+ ]
+}

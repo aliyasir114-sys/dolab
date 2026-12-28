@@ -1,0 +1,22 @@
+{"country": "MN",
+ "dresses": [
+  {"key": "deel",
+   "name": {"ar": "الديل", "en": "Deel"},
+   "origin": {
+    "en": "The deel is a long robe worn by Mongolian men and women for centuries; it was the best-known outer garment of the Mongol Empire in the 13th and 14th centuries, and its basic form has changed little since. Colours and embroidery differ between Mongolia's ethnic groups, such as the Khalkh and Buryat.",
+    "ar": "الديل رداء طويل يرتديه الرجال والنساء في منغوليا منذ قرون، وكان أشهر الثياب الخارجية في الإمبراطورية المغولية في القرنين الثالث عشر والرابع عشر، ولم يتغيّر شكله الأساسي كثيرًا منذ ذلك الحين. وتختلف ألوانه وتطريزه بين المجموعات العرقية في منغوليا، مثل الخالخ والبوريات."
+   },
+   "occasions": {
+    "en": "The deel is still part of everyday life in the countryside, where herders wear it for riding and work. It is also the dress of festivals and celebrations, worn at the Naadam games, the Tsagaan Sar lunar new year and weddings, and fine silk deels were once ceremonial dress for the nobility.",
+    "ar": "لا يزال الديل جزءًا من الحياة اليومية في الأرياف، حيث يرتديه الرعاة لركوب الخيل والعمل. وهو أيضًا لباس الأعياد والاحتفالات، فيُلبَس في ألعاب «نادام» وفي رأس السنة القمرية «تساغان سار» وفي الأعراس، وكانت أنواعه الحريرية الفاخرة قديمًا لباسًا احتفاليًا للنبلاء."
+   },
+   "how_to_wear": {
+    "en": "Its front panel wraps across the chest and fastens on the right side with knotted cloth or metal buttons below a high collar. A long silk or cotton sash is tied around the waist, and it is worn with leather boots. Light summer deels are made of silk or cotton, while winter ones are padded or lined with sheepskin.",
+    "ar": "يُلَفّ جانبه الأمامي على الصدر ويُغلَق على الجهة اليمنى بأزرار معقودة من القماش أو المعدن تحت ياقة عالية. ويُربَط حول الخصر حزام طويل من الحرير أو القطن، ويُلبَس معه حذاء جلدي طويل. وتُصنع أنواع الصيف الخفيفة من الحرير أو القطن، أما أنواع الشتاء فتُحشى أو تُبطَّن بجلد الغنم."
+   },
+   "sources": [
+    {"title": "Clothing in the Mongol Empire - World History Encyclopedia", "url": "https://www.worldhistory.org/article/1455/clothing-in-the-mongol-empire/"},
+    {"title": "Mongolian Traditional Clothing and Jewelry - National Museum of Mongolia (Google Arts & Culture)", "url": "https://artsandculture.google.com/story/KwVBTcsky5rq_A"},
+    {"title": "Mongolian traditional clothes - Discover Mongolia", "url": "https://www.discovermongolia.mn/about-mongolia/culture-art-history/mongolian-traditional-clothes"}
+   ]}
+ ]}

@@ -1,0 +1,38 @@
+{
+ "country": "RW",
+ "dresses": [
+  {
+   "key": "umushanana",
+   "name": {
+    "ar": "الأوموشانانا",
+    "en": "Umushanana"
+   },
+   "origin": {
+    "ar": "الأوموشانانا أبرز الأزياء الثقافية في رواندا، وهو لباس احتفالي ترتديه النساء في الغالب، ويُلبس أيضًا في بوروندي. ويُقال إنه قديم قِدم الثقافة الرواندية؛ إذ كان يُصنع قبل الاستعمار من قطعتين من الجلد، ثم تغيّر قماشه في الحقبة الاستعمارية وبقي تصميمه على حاله.",
+    "en": "Umushanana is the best-known cultural dress of Rwanda, a ceremonial garment worn mainly by women and also found in Burundi. It is said to be as old as Rwandan culture: before colonial rule it was made of two pieces of animal skin, and when the material changed under colonial rule the design stayed the same."
+   },
+   "occasions": {
+    "ar": "كانت النساء الأكبر سنًّا يرتدينه يوميًّا، أما اليوم فهو لباس رسمي للأعراس التقليدية والجنائز والقدّاسات والمناسبات الثقافية، وهو الزيّ المعتاد للراقصات في فرق الرقص الوطنية. ويقبل عليه الشابات اليوم تعبيرًا عن ثقافة بلدهن.",
+    "en": "Older women once wore it every day; today it is formal dress for traditional weddings, funerals, church services and cultural events, and the usual costume of female dancers in national troupes. Young Rwandan women have taken it up again as an expression of their culture."
+   },
+   "how_to_wear": {
+    "ar": "يتكوّن من تنورة ملفوفة تصل إلى الأرض وتُجمَع عند الوركين، ووشاح يُسدل على أحد الكتفين فوق قطعة علوية ضيقة. ويُخاط من الحرير الخفيف الشفاف أو القطن اللامع.",
+    "en": "It consists of a floor-length wrapped skirt gathered at the hips and a sash draped over one shoulder, worn over a fitted top or bustier. It is made from light, gauzy silk or polished cotton."
+   },
+   "sources": [
+    {
+     "title": "The Evolution of Fashion in Rwanda - Rwanda Cultural Heritage Academy on Google Arts & Culture",
+     "url": "https://artsandculture.google.com/story/0AXhd6Bj8G1ZHQ"
+    },
+    {
+     "title": "Why this traditional East African wear is making a strong come back - Face2Face Africa",
+     "url": "https://face2faceafrica.com/article/why-this-traditional-east-african-wear-is-making-a-strong-come-back/amp"
+    },
+    {
+     "title": "Cultural Beat - The New Times (Rwanda)",
+     "url": "https://www.newtimes.co.rw/article/69589/cultural-beat/amp"
+    }
+   ]
+  }
+ ]
+}

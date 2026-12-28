@@ -1,0 +1,38 @@
+{
+ "country": "AR",
+ "dresses": [
+  {
+   "key": "gaucho-dress",
+   "name": {
+    "ar": "لباس الغاوتشو",
+    "en": "Gaucho dress"
+   },
+   "origin": {
+    "en": "This is the dress of the gaucho, the horseman and cattle herder of the Argentine pampas, who became one of the country's national symbols. Gauchos first wore the chiripá, a cloth wrapped between the legs, adopted from the original peoples of South America; in the late nineteenth century loose bombacha trousers replaced it.",
+    "ar": "هذا هو لباس الغاوتشو، الفارس وراعي الماشية في سهول البامباس الأرجنتينية، الذي صار أحد الرموز الوطنية للبلاد. وكان الغاوتشو يلبسون في البداية «التشيريبا»، وهي قطعة قماش تُلفّ بين الساقين أخذوها عن الشعوب الأصلية في أمريكا الجنوبية، ثم حلّ محلّها في أواخر القرن التاسع عشر سروال «البومباتشا» الفضفاض."
+   },
+   "occasions": {
+    "en": "It was the working dress of ranch life, worn for riding and herding cattle. Today it is worn at rural festivals and gaucho events, above all the Fiesta de la Tradición in San Antonio de Areco, held on the weekend of 10 November, and young Argentines still wear the poncho and faja.",
+    "ar": "كان لباس العمل في حياة المزارع، يُلبس لركوب الخيل ورعي الماشية. أما اليوم فيُرتدى في المهرجانات الريفية وفعاليات الغاوتشو، وأبرزها «مهرجان التقاليد» في بلدة سان أنطونيو دي أريكو، الذي يُقام في عطلة نهاية الأسبوع الموافقة للعاشر من نوفمبر، ولا يزال الشباب الأرجنتيني يلبس البونشو والفاخا."
+   },
+   "how_to_wear": {
+    "en": "Bombachas are loose trousers gathered at the ankle, held at the waist by a long woven sash, the faja, wound several times around the body so a knife can be carried at the back. Over this goes the poncho, a rectangular woven cloth of wool or other fibres with a head opening that leaves the arms free, along with a beret or hat and a neck scarf.",
+    "ar": "البومباتشا سروال فضفاض يُجمَع عند الكاحل، ويُشدّ عند الخصر بحزام منسوج طويل يُسمّى «الفاخا» يُلفّ حول الجسم عدّة مرّات بحيث يمكن حمل السكين خلف الظهر. ويُلبس فوق ذلك البونشو، وهو قطعة منسوجة مستطيلة من الصوف أو ألياف أخرى فيها فتحة للرأس تترك الذراعين حرّتين، مع قبّعة أو بيريه ومنديل يُربط حول العنق."
+   },
+   "sources": [
+    {
+     "title": "Argentinian Ponchos and Fajas: symbols of heritage - Museo de Arte Popular José Hernández (Google Arts & Culture)",
+     "url": "https://artsandculture.google.com/story/rAVBwX0Uk9TfIQ"
+    },
+    {
+     "title": "Chiripá - Encyclopedia of Latin American History and Culture (Encyclopedia.com)",
+     "url": "https://encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/chiripa"
+    },
+    {
+     "title": "True gaucho tradition celebrated in San Antonio de Areco - Buenos Aires Times",
+     "url": "https://www.batimes.com.ar/news/culture/true-gaucho-tradition-celebrated-in-san-antonio-de-areco.phtml"
+    }
+   ]
+  }
+ ]
+}

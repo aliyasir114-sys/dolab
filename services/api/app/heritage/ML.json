@@ -1,0 +1,38 @@
+{
+ "country": "ML",
+ "dresses": [
+  {
+   "key": "bogolanfini",
+   "name": {
+    "ar": "البوغولانفيني (قماش الطين)",
+    "en": "Bogolanfini (mud cloth)"
+   },
+   "origin": {
+    "ar": "البوغولانفيني قماش قطني مصبوغ بالطين يصنعه شعب البامانا في مالي، ومعنى اسمه بلغتهم «قماش الطين». وهو نسيج تُفصَّل منه الملابس وليس ثوبًا بعينه، وتحمل نقوشه رموزًا قد تعبّر عن مثل شعبي أو أغنية أو حدث تاريخي، تتعلّمها البنات من أمهاتهن.",
+    "en": "Bogolanfini, Bamana for 'mud cloth', is a mud-dyed cotton textile made by the Bamana people of Mali. It is a cloth from which garments are made rather than a single garment, and its motifs can express a proverb, a song or a historical event, a visual language daughters learn from their mothers."
+   },
+   "occasions": {
+    "ar": "تلبسه الفتيات في طقوس بلوغهن، ويُلبس عند الزواج، ويُلفّ به المولود الأول، ويرتديه الصيادون، وقد يلبسه أحد الكبار لدرء الأذى. ومنذ سبعينيات القرن العشرين انتشر في الثقافة الشعبية في مالي وتبنّاه مصممو الأزياء محليًّا وعالميًّا.",
+    "en": "Girls are wrapped in it during coming-of-age rites, it is worn at marriage and swaddles a woman's first baby, hunters wear it, and an elder may wear it to ward off harm. Since the 1970s it has spread through Malian popular culture and been taken up by designers in Mali and abroad."
+   },
+   "how_to_wear": {
+    "ar": "ينسج الرجال شرائط القطن ويخيطونها معًا، ثم تصبغها النساء بمستخلصات الأوراق وترسم عليها بطين داكن معتّق، تاركات الخطوط البيضاء دون طلاء. ويُلبس تقليديًّا تنورة أو إزارًا ملفوفًا، أما اليوم فتُخاط منه أيضًا السترات والصديريات.",
+    "en": "Men weave cotton strips and sew them together, then women dye the cloth with leaf extracts and paint it with dark, aged mud, leaving the white lines unpainted. It is traditionally worn as a wrapped skirt or wrapper, and today it is also made into jackets and vests."
+   },
+   "sources": [
+    {
+     "title": "Bògòlanfini (mineral-dyed cloth), Gneli Traoré - The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/642873"
+    },
+    {
+     "title": "Bogolanfini - Fashion History Timeline, Fashion Institute of Technology",
+     "url": "https://fashionhistory.fitnyc.edu/bogolanfini/"
+    },
+    {
+     "title": "Woman's Skirt (tafé) - Herbert F. Johnson Museum of Art, Cornell University",
+     "url": "https://emuseum.cornell.edu/objects/23859/womans-skirt-tafe"
+    }
+   ]
+  }
+ ]
+}

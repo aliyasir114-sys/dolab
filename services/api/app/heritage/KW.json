@@ -1,0 +1,71 @@
+{
+ "country": "KW",
+ "dresses": [
+  {
+   "key": "dishdasha",
+   "name": {
+    "ar": "الدشداشة مع الغترة والعقال",
+    "en": "Dishdasha with ghutra and agal"
+   },
+   "origin": {
+    "ar": "الدشداشة هي اللباس التقليدي للرجل الكويتي، وجزء من تراث الكويت تتوارثه الأجيال من الأجداد إلى الأحفاد. ورغم ميل بعض الشباب إلى الأزياء الغربية، ما زالت الدشداشة الزي الرسمي المعتمد، وتُستكمل بالغترة والقحفية والعقال.",
+    "en": "The dishdasha is the traditional dress of Kuwaiti men and part of the country's heritage, handed down from grandfathers to grandsons. Although some younger men have turned to Western styles, it remains the accepted formal wear, completed by the ghutra headcloth, the small gahfiya cap and the agal cord."
+   },
+   "occasions": {
+    "ar": "يلبس الرجال الكويتيون الدشداشة في الأعراس وتجمّعات العيد والمناسبات الحكومية والاجتماعية والعزاء وغيرها من المناسبات، وتعبّر عن الاحترام والوجاهة. وفي المناسبات الخاصة كالأعراس والأعياد قد يُلبس فوقها البشت، وهو العباءة الرجالية التي أدرجتها اليونسكو عام 2025 تراثًا مشتركًا للكويت ودول عربية أخرى.",
+    "en": "Kuwaiti men wear the dishdasha to weddings, Eid gatherings, government and social events, funerals and other ceremonies, where it conveys respect and prestige. For special occasions such as weddings and festivals the bisht cloak may be worn over it; UNESCO inscribed the bisht in 2025 as heritage shared by Kuwait and other Arab states."
+   },
+   "how_to_wear": {
+    "ar": "يتغيّر لون الدشداشة بحسب الفصل، فتُلبس الألوان الفاتحة صيفًا لتردّ الحرارة، والألوان الداكنة كالرمادي والبني شتاءً. وتُلبس الغترة على الرأس بشكل متناظر فتنسدل خلف الكتفين، ويثبّتها العقال الأسود المصنوع عادةً من شعر الماعز. أما البشت فيُلقى على الكتفين ويُلفّ على الصدر.",
+    "en": "Its colour follows the season: light shades in summer to deflect the heat, darker greys and browns in winter. The ghutra is worn symmetrically so that it falls behind the shoulders, held by a black agal usually made of goat hair, and the bisht, when worn, is draped over the shoulders and wrapped across the chest."
+   },
+   "sources": [
+    {
+     "title": "Dishdashas survive sartorial swings (Kuwait Times, via Zawya, 2012)",
+     "url": "https://www.zawya.com/en/business/dishdashas-survive-sartorial-swings-xb2pbrlc"
+    },
+    {
+     "title": "Gulf: What differentiates the Dishdasha from the Kandora? (Gulf News, 2020)",
+     "url": "https://gulfnews.com/photos/lifestyle-photos/gulf-what-differentiates-the-dishdasha-from-the-kandora-1.1601284787970"
+    },
+    {
+     "title": "Bisht (men's Abaa): skills and practices, UNESCO Intangible Cultural Heritage (2025)",
+     "url": "https://ich.unesco.org/en/RL/bisht-al-bisht-mens-abaa-skills-and-practices-02233"
+    }
+   ]
+  },
+  {
+   "key": "daraa",
+   "name": {
+    "ar": "الدرّاعة",
+    "en": "Daraa"
+   },
+   "origin": {
+    "ar": "الدرّاعة هي اللباس التقليدي للمرأة الكويتية والخليجية. وفي الزي القديم كانت الدرّاعة ثوبًا ضيقًا يُلبس تحت الأثواب المطرّزة كثوب النشل، الذي يمتد طرازه من الكويت إلى شرق السعودية والبحرين وقطر، أما اليوم فيُطلق الاسم أيضًا على ثوب فضفاض يُلبس وحده وتتعدد تصاميمه.",
+    "en": "The daraa is the traditional dress of Kuwaiti and Gulf women. In the older ensemble the dira'a was the fitted gown worn beneath embroidered over-dresses such as the thobe nashal, a style found from Kuwait to eastern Saudi Arabia, Bahrain and Qatar; today the name also covers loose gowns worn on their own, in many designs."
+   },
+   "occasions": {
+    "ar": "ترتبط الدرّاعة خاصة بشهر رمضان، فبعض النساء يلبسنها كل يوم طوال الشهر، وكانت تُلبس تقليديًا في الغبقات الرمضانية، كما تكثر في ملابس العيد. أما الأثواب المطرّزة التي تُلبس فوقها فتُخصَّص للأعراس وليالي الحناء واحتفالات العيد الوطني.",
+    "en": "The daraa is closely linked with Ramadan: some women wear one every day of the month, it was traditionally worn to ghabga evening gatherings, and it is a common choice for Eid outfits. The embroidered thobes worn over it are kept for weddings, henna nights and national day celebrations."
+   },
+   "how_to_wear": {
+    "ar": "الدرّاعة ثوب طويل حتى الأرض، واسع، بأكمام طويلة، وكثيرًا ما يكون فيها جزء شفاف مزيّن بالترتر والتطريز. وكانت الدرّاعة القديمة بسيطة المظهر، وتُلبس تحت الثوب المطرّز مع سروال واسع، وكانت أكمام الثوب العريضة تُرفع أحيانًا لتغطية الرأس.",
+    "en": "It is a floor-length, loose gown with long sleeves, often with a sheer section decorated with sequins and embroidery; older daraas were plain. In the traditional ensemble it was worn with loose sirwal trousers under an embroidered thobe, whose wide sleeves or neck opening could be lifted to cover the head."
+   },
+   "sources": [
+    {
+     "title": "Are darraas in Kuwait too expensive in Ramadan? (Sahar Mousa, Kuwait Times, 2024)",
+     "url": "https://kuwaittimes.com/article/12338/lifestyle/art-fashion/are-darraas-in-kuwait-too-expensive-in-ramadan"
+    },
+    {
+     "title": "The Gown That Steals Your Heart (Kay Hardy Campbell, AramcoWorld, 2016)",
+     "url": "https://www.aramcoworld.com/articles/2016/the-gown-that-steals-your-heart"
+    },
+    {
+     "title": "Kuwait's tailors face shifting trends (Nebal Snan, Kuwait Times, 2025)",
+     "url": "https://kuwaittimes.com/article/25946/lifestyle/art-fashion/kuwaits-tailors-face-shifting-trends"
+    }
+   ]
+  }
+ ]
+}
