@@ -119,10 +119,11 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
           ) : null}
           <span className="app-tools">
           {signedIn ? (
-            // On a phone the bar at the bottom has room for five sections, so heritage is up here.
-            <Link className="tools-heritage" href={`/${locale}/heritage`}
-              aria-current={pathname === `/${locale}/heritage` ? "page" : pathname.startsWith(`/${locale}/heritage/`) ? "true" : undefined}>
-              {t.nav.heritage}
+            // On a phone the bar at the bottom has room for five sections: heritage is one of them,
+            // as in design/Heritage.dc.html, and the profile is this icon up here.
+            <Link className="tools-profile" href={`/${locale}/profile`} aria-label={t.nav.profile} title={t.nav.profile}
+              aria-current={pathname === `/${locale}/profile` ? "page" : undefined}>
+              <NavIcon page="profile" />
             </Link>
           ) : null}
           {signedIn ? (
