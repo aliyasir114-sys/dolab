@@ -261,6 +261,9 @@ class Strings {
 
   // The market (phase 4, part 4c), the same words as the website's `market` messages.
   String market(String key) => get('market.$key');
+  String heritage(String key) => get('heritage.$key');
+  String heritageShown(int shown, int total) =>
+      get('heritage.shown').replaceAll('{shown}', '$shown').replaceAll('{total}', '$total');
   String marketKind(String kind) => get('market.kind.$kind');
   String marketStep(String step) => get('market.step.$step');
   String marketReason(String reason) => get('market.reason').replaceAll('{reason}', reason);
@@ -517,6 +520,17 @@ const _ar = <String, String>{
   'outfitDismissed': 'لن تظهر لك هذه الإطلالة 30 يوماً.',
   'noOutfits': 'لا إطلالة لهذه المناسبة الآن. أضف قطعاً متاحة، أو جرّب مناسبة أخرى.',
   'leftOut': 'قطع بلا نوع من القائمة السريعة: {count}. اختر نوعها من صفحة القطعة ليستعملها المستشار.',
+  'heritage.title': 'تراث العالم',
+  'heritage.intro': 'اختر بلداً لتتعرف على أزيائه التقليدية ومناسباتها.',
+  'heritage.search': 'ابحث عن بلد',
+  'heritage.shown': '{shown} من {total}',
+  'heritage.none': 'لا بلد بهذا الاسم بعد.',
+  'heritage.more': 'تُضاف بلدان أخرى تباعاً.',
+  'heritage.origin': 'الأصل',
+  'heritage.occasions': 'المناسبات',
+  'heritage.howToWear': 'طريقة الارتداء',
+  'heritage.sources': 'المصادر',
+  'heritage.offline': 'تحتاج اتصالاً لتحميل قسم التراث أول مرة.',
   'market.title': 'السوق',
   'market.caption': 'بِع واشترِ الملابس',
   'market.intro': 'ملابس وموضة فقط. لا يظهر إعلان قبل أن يراجعه فريق دولاب.',
@@ -929,6 +943,17 @@ const _en = <String, String>{
   'outfitDismissed': "You won't see this outfit for 30 days.",
   'noOutfits': 'No outfit for this occasion right now. Add available items, or try another occasion.',
   'leftOut': "Items without a type from the quick list: {count}. Pick one on the item's page so the stylist can use them.",
+  'heritage.title': 'World heritage',
+  'heritage.intro': 'Choose a country to learn about its traditional dress and when it is worn.',
+  'heritage.search': 'Search for a country',
+  'heritage.shown': '{shown} of {total}',
+  'heritage.none': 'No country by that name yet.',
+  'heritage.more': 'More countries are added over time.',
+  'heritage.origin': 'Origin',
+  'heritage.occasions': 'Occasions',
+  'heritage.howToWear': 'How it is worn',
+  'heritage.sources': 'Sources',
+  'heritage.offline': 'The heritage section needs a connection the first time it loads.',
   'market.title': 'Market',
   'market.caption': 'Buy and sell clothes',
   'market.intro': 'Clothing and fashion only. No listing shows before the DOLAB team reviews it.',

@@ -8,6 +8,7 @@ import '../items/unworn.dart';
 import '../services.dart';
 import '../strings.dart';
 import '../market/market.dart';
+import '../heritage/heritage_screen.dart';
 import '../market/market_screen.dart';
 import '../stylist/stylist_screen.dart';
 import '../sync/syncer.dart';
@@ -148,6 +149,14 @@ class _WardrobeScreenState extends State<WardrobeScreen> with WidgetsBindingObse
               },
               icon: const Icon(Icons.storefront_outlined),
             ),
+          IconButton(
+            key: const Key('heritage'),
+            tooltip: s.heritage('title'),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => HeritageScreen(services: widget.services),
+            )),
+            icon: const Icon(Icons.public),
+          ),
           IconButton(
             key: const Key('account'),
             tooltip: s.account,
