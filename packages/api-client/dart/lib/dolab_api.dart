@@ -583,6 +583,206 @@ class HTTPValidationError {
       };
 }
 
+/// Everything at once, for reading without a connection.
+class HeritageAllOut {
+  const HeritageAllOut({
+    required this.countries,
+    required this.version,
+  });
+
+  /// JSON `countries`.
+  final List<HeritageCountry> countries;
+  /// JSON `version`.
+  final String version;
+
+  factory HeritageAllOut.fromJson(Map<String, dynamic> json) => HeritageAllOut(
+        countries: (json["countries"] as List<dynamic>).map((e) => HeritageCountry.fromJson(e as Map<String, dynamic>)).toList(),
+        version: json["version"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "countries": countries.map((e) => e.toJson()).toList(),
+        "version": version,
+      };
+}
+
+/// One country's traditional dress (H2), with the sources each entry was written from.
+class HeritageCountry {
+  const HeritageCountry({
+    required this.country,
+    required this.dresses,
+  });
+
+  /// JSON `country`.
+  final String country;
+  /// JSON `dresses`.
+  final List<HeritageDress> dresses;
+
+  factory HeritageCountry.fromJson(Map<String, dynamic> json) => HeritageCountry(
+        country: json["country"] as String,
+        dresses: (json["dresses"] as List<dynamic>).map((e) => HeritageDress.fromJson(e as Map<String, dynamic>)).toList(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "country": country,
+        "dresses": dresses.map((e) => e.toJson()).toList(),
+      };
+}
+
+class HeritageDress {
+  const HeritageDress({
+    required this.howToWear,
+    required this.key,
+    required this.name,
+    required this.occasions,
+    required this.origin,
+    required this.sources,
+  });
+
+  /// JSON `how_to_wear`.
+  final HeritageText howToWear;
+  /// JSON `key`.
+  final String key;
+  /// JSON `name`.
+  final HeritageText name;
+  /// JSON `occasions`.
+  final HeritageText occasions;
+  /// JSON `origin`.
+  final HeritageText origin;
+  /// JSON `sources`.
+  final List<HeritageSource> sources;
+
+  factory HeritageDress.fromJson(Map<String, dynamic> json) => HeritageDress(
+        howToWear: HeritageText.fromJson(json["how_to_wear"] as Map<String, dynamic>),
+        key: json["key"] as String,
+        name: HeritageText.fromJson(json["name"] as Map<String, dynamic>),
+        occasions: HeritageText.fromJson(json["occasions"] as Map<String, dynamic>),
+        origin: HeritageText.fromJson(json["origin"] as Map<String, dynamic>),
+        sources: (json["sources"] as List<dynamic>).map((e) => HeritageSource.fromJson(e as Map<String, dynamic>)).toList(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "how_to_wear": howToWear.toJson(),
+        "key": key,
+        "name": name.toJson(),
+        "occasions": occasions.toJson(),
+        "origin": origin.toJson(),
+        "sources": sources.map((e) => e.toJson()).toList(),
+      };
+}
+
+class HeritageIndexOut {
+  const HeritageIndexOut({
+    required this.countries,
+    required this.version,
+  });
+
+  /// JSON `countries`.
+  final List<HeritageSummaryOut> countries;
+  /// JSON `version`.
+  final String version;
+
+  factory HeritageIndexOut.fromJson(Map<String, dynamic> json) => HeritageIndexOut(
+        countries: (json["countries"] as List<dynamic>).map((e) => HeritageSummaryOut.fromJson(e as Map<String, dynamic>)).toList(),
+        version: json["version"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "countries": countries.map((e) => e.toJson()).toList(),
+        "version": version,
+      };
+}
+
+class HeritageNameOut {
+  const HeritageNameOut({
+    required this.key,
+    required this.name,
+  });
+
+  /// JSON `key`.
+  final String key;
+  /// JSON `name`.
+  final HeritageText name;
+
+  factory HeritageNameOut.fromJson(Map<String, dynamic> json) => HeritageNameOut(
+        key: json["key"] as String,
+        name: HeritageText.fromJson(json["name"] as Map<String, dynamic>),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "key": key,
+        "name": name.toJson(),
+      };
+}
+
+class HeritageSource {
+  const HeritageSource({
+    required this.title,
+    required this.url,
+  });
+
+  /// JSON `title`.
+  final String title;
+  /// JSON `url`.
+  final String url;
+
+  factory HeritageSource.fromJson(Map<String, dynamic> json) => HeritageSource(
+        title: json["title"] as String,
+        url: json["url"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "title": title,
+        "url": url,
+      };
+}
+
+/// A country in the list (H1): its code, which the apps name and sort in the reader's language, and the names of its dresses.
+class HeritageSummaryOut {
+  const HeritageSummaryOut({
+    required this.country,
+    required this.dresses,
+  });
+
+  /// JSON `country`.
+  final String country;
+  /// JSON `dresses`.
+  final List<HeritageNameOut> dresses;
+
+  factory HeritageSummaryOut.fromJson(Map<String, dynamic> json) => HeritageSummaryOut(
+        country: json["country"] as String,
+        dresses: (json["dresses"] as List<dynamic>).map((e) => HeritageNameOut.fromJson(e as Map<String, dynamic>)).toList(),
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "country": country,
+        "dresses": dresses.map((e) => e.toJson()).toList(),
+      };
+}
+
+/// One text in both languages.
+class HeritageText {
+  const HeritageText({
+    required this.ar,
+    required this.en,
+  });
+
+  /// JSON `ar`.
+  final String ar;
+  /// JSON `en`.
+  final String en;
+
+  factory HeritageText.fromJson(Map<String, dynamic> json) => HeritageText(
+        ar: json["ar"] as String,
+        en: json["en"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "ar": ar,
+        "en": en,
+      };
+}
+
 class ItemIn {
   const ItemIn({
     required this.category,
