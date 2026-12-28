@@ -104,7 +104,7 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
             // On a phone these sections sit in a bar at the bottom of the screen (app.css).
             <span className="app-sections">
               {([["wardrobe", t.nav.wardrobe], ["stylist", t.nav.stylist], ...(market ? [["market", t.nav.market] as const] : []),
-                ["dashboard", t.nav.dashboard], ["profile", t.nav.profile]] as const).map(([page, label]) => {
+                ["heritage", t.nav.heritage], ["dashboard", t.nav.dashboard], ["profile", t.nav.profile]] as const).map(([page, label]) => {
                 const href = `/${locale}/${page}`;
                 // The item pages belong to the wardrobe: marked as its section, not as the page.
                 const current = pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined;

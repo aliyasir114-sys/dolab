@@ -535,6 +535,18 @@ test("admin screens, both languages", async () => {
   }
 });
 
+test("heritage screens, both languages", async () => {
+  for (const locale of ["ar", "en"] as const) {
+    const t = M[locale];
+    await open(`/${locale}/heritage`, t.heritage.title);
+    await page.locator(".heritage-row").first().waitFor();
+    await check("heritage", locale);
+    await page.locator(".heritage-row").first().click();
+    await page.locator(".heritage-dress").first().waitFor();
+    await check("heritage, country", locale);
+  }
+});
+
 test("no text problems on any screen", () => {
   writeFileSync(`${SHOTS}/typography.json`, JSON.stringify({ checked, findings, notes }, null, 2));
   console.log(checked.join("\n"));

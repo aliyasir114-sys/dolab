@@ -474,3 +474,19 @@ select.input-field {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* World Heritage (PRD 4.6, H1 and H2; notice #210) */
+.heritage { display: flex; flex-direction: column; gap: var(--space-l); }
+.heritage-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); background: var(--color-surface); }
+.heritage-list li + li { border-block-start: 1px solid var(--color-border); }
+.heritage-row { min-height: 52px; padding: var(--space-s) var(--space-m); display: flex; align-items: center; justify-content: space-between; gap: var(--space-m); text-decoration: none; color: inherit; }
+.heritage-row:hover .heritage-country { text-decoration: underline; }
+.heritage-country { font-weight: 700; font-size: 16px; }
+.heritage-dresses { font-size: 13px; text-align: end; }
+.heritage-dress { display: flex; flex-direction: column; gap: var(--space-m); }
+.heritage-dress h2 { margin: 0; font-size: 20px; }
+.heritage-dress h3 { margin: 0; font-size: 14px; }
+.heritage-dress dl { margin: 0; display: flex; flex-direction: column; gap: var(--space-m); }
+.heritage-dress dt { font-weight: 700; margin-block-end: var(--space-xs); }
+.heritage-dress dd { margin: 0; line-height: 1.7; }
+.heritage-sources { margin: 0; padding-inline-start: var(--space-l); font-size: 14px; display: flex; flex-direction: column; gap: var(--space-xs); }
