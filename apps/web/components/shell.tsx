@@ -95,7 +95,7 @@ export function Shell({ children, signedIn = false }: { children: ReactNode; sig
     <div className="shell" data-signed-in={signedIn || undefined}>
       <GarmentGreys />
       <header className="app-header surface-dark">
-        <Link className="app-brand" href={signedIn ? wardrobe : `/${locale}/sign-in`}>
+        <Link className="app-brand" href={signedIn ? wardrobe : `/${locale}/sign-in`} aria-label={t.appName}>
           <Logo />
           <span>{t.appName}</span>
         </Link>

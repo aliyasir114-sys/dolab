@@ -493,3 +493,8 @@ select.input-field {
 .heritage-dress dt { font-weight: 700; margin-block-end: var(--space-xs); }
 .heritage-dress dd { margin: 0; line-height: 1.7; max-width: 30rem; }
 .heritage-sources { max-width: 30rem; margin: 0; padding-inline-start: var(--space-l); font-size: 14px; display: flex; flex-direction: column; gap: var(--space-xs); }
+
+/* The narrowest phones: the logo alone, so the header holds the profile, Sign out and the language. */
+@media (max-width: 359px) {
+  .shell[data-signed-in] .app-brand span { display: none; }
+}
