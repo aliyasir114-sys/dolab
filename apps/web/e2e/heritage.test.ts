@@ -78,8 +78,8 @@ test("browse the countries, find one by name, and read its dress with its source
   await page.getByRole("link", { name: en.heritage.back }).click();
   await page.getByRole("heading", { level: 1, name: en.heritage.title }).waitFor();
 
-  // A country with nothing yet says so.
-  await page.goto(`${WEB}/en/heritage/FR`);
+  // A country with nothing yet (Antarctica) says so.
+  await page.goto(`${WEB}/en/heritage/AQ`);
   await page.getByText(en.heritage.notFound).waitFor();
   const expected = ["console: Failed to load resource: the server responded with a status of 404 (Not Found)"];
   assert.deepEqual(problems.filter((p) => !expected.includes(p)), []);
