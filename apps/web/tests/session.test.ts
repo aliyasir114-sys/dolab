@@ -266,13 +266,19 @@ test("a refused refresh inside the lock signs the tab out and lets the next tab 
 
 test("by default the session uses navigator.locks when the browser has it", async () => {
   const locks = fakeLocks();
+  const hadOwnLocks = Object.hasOwn(globalThis.navigator, "locks");
+  const originalLocks = Object.getOwnPropertyDescriptor(globalThis.navigator, "locks");
   Object.defineProperty(globalThis.navigator, "locks", { value: locks, configurable: true });
   try {
     const f = fakeFetch([() => json(200, { access_token: "A", expires_in: 900 })]);
     assert.equal(await createSession({ fetch: f.fn }).refresh(), "A");
     assert.deepEqual(locks.names, [REFRESH_LOCK]);
   } finally {
-    delete (globalThis.navigator as { locks?: unknown }).locks;
+    if (hadOwnLocks && originalLocks) {
+      Object.defineProperty(globalThis.navigator, "locks", originalLocks);
+    } else {
+      delete (globalThis.navigator as { locks?: unknown }).locks;
+    }
   }
-  assert.equal("locks" in globalThis.navigator, false);
+  assert.equal(Object.hasOwn(globalThis.navigator, "locks"), hadOwnLocks);
 });
