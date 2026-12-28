@@ -1,0 +1,34 @@
+{
+ "country": "PS",
+ "dresses": [
+  {
+   "key": "embroidered-thobe",
+   "name": {
+    "ar": "الثوب المطرّز",
+    "en": "Embroidered thobe"
+   },
+   "origin": {
+    "ar": "الثوب ثوب نسائي فضفاض هو القطعة الأساسية في لباس المرأة القروية في فلسطين. نشأ فن التطريز في الأرياف ثم انتشر في أنحاء فلسطين وبين الفلسطينيين في المهجر، وكانت ألوانه ورموزه، كالطيور والأشجار والأزهار، تدل على منطقة المرأة ووضعها. وفي عام 2021 أدرجت اليونسكو فن التطريز في فلسطين في قائمة التراث الثقافي غير المادي.",
+    "en": "The thobe is the loose dress at the heart of Palestinian village women's clothing. Embroidery began as a rural practice and is now common across Palestine and in the diaspora; its colours and motifs, such as birds, trees and flowers, once showed a woman's region and status. In 2021 UNESCO inscribed the art of embroidery in Palestine on its heritage list."
+   },
+   "occasions": {
+    "ar": "كانت الأثواب تُخاط للحياة اليومية وللأعراس على السواء، ففي منطقة رام الله مثلًا كان الثوب الأبيض المطرز لباسًا يوميًا ثم صار ثوب العروس. ومنذ عام 1948 صار الثوب المطرز رمزًا للهوية الوطنية يرتديه الفلسطينيون في الوطن والمهجر.",
+    "en": "Thobes were made both for daily life and for weddings: around Ramallah, for example, a white embroidered thobe was everyday wear that later became the bridal dress. Since 1948 embroidered dress has also become a sign of national identity, worn by Palestinians at home and in exile."
+   },
+   "how_to_wear": {
+    "ar": "يُخاط الثوب من الكتان أو القطن أو الصوف، ويُطرَّز غالبًا بغرزة الصليب بخيوط الحرير أو القطن على قطعة الصدر والأكمام والألواح الجانبية والخلفية للتنورة. وكان يُلبس تقليديًا مع سروال وسترة وغطاء رأس وخمار، وكانت أغطية رأس العرائس تُزيَّن بالقطع النقدية والخرز.",
+    "en": "The dress is sewn from linen, cotton or wool and embroidered, mostly in cross-stitch with silk or cotton thread, on the chest panel, the sleeves and the side and back panels of the skirt. It was traditionally worn with trousers, a jacket, a headdress and a veil, and bridal headdresses were decorated with coins and beads."
+   },
+   "sources": [
+    {
+     "title": "The art of embroidery in Palestine, practices, skills, knowledge and rituals, UNESCO Intangible Cultural Heritage (2021)",
+     "url": "https://ich.unesco.org/en/RL/the-art-of-embroidery-in-palestine-practices-skills-knowledge-and-rituals-01722?RL=01722"
+    },
+    {
+     "title": "Tatreez in Time (Wafa Ghnaim, The Metropolitan Museum of Art, 2024)",
+     "url": "https://www.metmuseum.org/en/perspectives/tatreez-in-time"
+    }
+   ]
+  }
+ ]
+}

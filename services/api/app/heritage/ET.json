@@ -1,0 +1,38 @@
+{
+ "country": "ET",
+ "dresses": [
+  {
+   "key": "habesha-kemis",
+   "name": {
+    "ar": "الكميس الحبشي",
+    "en": "Habesha kemis"
+   },
+   "origin": {
+    "ar": "الكميس الحبشي فستان نسائي من القطن المنسوج يدويًّا، يُلبس في إثيوبيا وإريتريا منذ قرون، وينتمي إلى تقاليد نسج القطن في المرتفعات الشمالية والوسطى. ويحتفظ متحف فيكتوريا وألبرت بكميس من القرن التاسع عشر كان للملكة تيرووورك ووبي.",
+    "en": "The habesha kemis is a handwoven cotton dress worn in Ethiopia and Eritrea for centuries, rooted in the cotton-weaving traditions of the northern and central highlands. The V&A holds a nineteenth-century kemis that belonged to Queen Tiruwork Wube, wife of Emperor Tewodros II."
+   },
+   "occasions": {
+    "ar": "يُلبس خاصة في الأعياد والأعراس، ويبلغ الطلب عليه ذروته في مواسم مثل عيد الغطاس (تيمكت) وعيد الميلاد وعيد الفصح ورأس السنة الإثيوبية (إنكوطاطش).",
+    "en": "It is worn above all for holidays and weddings. Demand peaks around celebrations such as Timket (Epiphany), Christmas, Easter and Enkutatash, the Ethiopian New Year."
+   },
+   "how_to_wear": {
+    "ar": "يغزل الحرفيون القطن خيوطًا ثم ينسجه النسّاج قماشًا، وتُزيَّن أطرافه بشرائط ملونة تُسمّى «تيبيب»، وقد يستغرق الفستان الواحد نحو ثلاثة أسابيع. وكثيرًا ما تلبس المرأة فوقه «النطلة»، وهي شال قطني أبيض خفيف ذو حافة ملونة.",
+    "en": "Cotton is spun into yarn and woven into cloth by hand, and the dress is decorated with colourful patterned borders called tibeb; one dress can take about three weeks. Women often drape a netela, a light white cotton shawl with a coloured border, over the kemis."
+   },
+   "sources": [
+    {
+     "title": "Habesha Kemis: The Age-old Holiday Attire - The Reporter Ethiopia",
+     "url": "https://www.thereporterethiopia.com/8619/"
+    },
+    {
+     "title": "Kamis (woman's dress), Ethiopia, 1830-1868 - Victoria and Albert Museum",
+     "url": "https://collections.vam.ac.uk/item/O143065/womans-dress-unknown"
+    },
+    {
+     "title": "Shamma (natala shawl), Ethiopia - Victoria and Albert Museum",
+     "url": "https://collections.vam.ac.uk/item/O143073/shamma-unknown"
+    }
+   ]
+  }
+ ]
+}

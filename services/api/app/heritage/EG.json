@@ -1,0 +1,34 @@
+{
+ "country": "EG",
+ "dresses": [
+  {
+   "key": "galabeya",
+   "name": {
+    "ar": "الجلابية",
+    "en": "Galabeya"
+   },
+   "origin": {
+    "ar": "الجلابية ثوب فضفاض طويل يُعدّ جزءًا من اللباس المصري منذ قرون، ومنها انتشرت إلى بلدان أخرى على امتداد وادي النيل. ويرتبط بها خاصة الفلاحون في الريف ورجال الصعيد في جنوب مصر.",
+    "en": "The galabeya is a long, loose gown that has been part of Egyptian dress for centuries and spread to other countries along the Nile Valley. It is most closely associated with farmers in the countryside and with the Sa'idi men of Upper Egypt."
+   },
+   "occasions": {
+    "ar": "يلبسها الفلاحون في عملهم اليومي في الحقول، ويرتديها كبار السن في الذهاب إلى المسجد، ويلبسها المتصوفة في حلقات الذكر. ويرتديها الرجال والنساء، وللنساء في الريف أنماط خاصة منها ذات صدر محدد وألوان زاهية.",
+    "en": "Farmers wear it for daily work in the fields, elders wear it to the mosque, and Sufi devotees wear it at zikr gatherings. Both men and women wear galabeyas, and rural women have their own styles, some with a fitted bodice and bright prints."
+   },
+   "how_to_wear": {
+    "ar": "تُصنع من القطن أو الصوف، ولها ياقة واسعة وأكمام عريضة وجيوب مخيطة، وتميل في الصيف إلى الأبيض والألوان الفاتحة. ويلبس معها رجال الصعيد العِمّة الملفوفة بإحكام أو الطاقية، ويضيفون في الشتاء شالًا صوفيًّا رفيعًا.",
+    "en": "It is made of cotton or wool, with a wide collar, wide sleeves and sewn-in pockets, and summer versions are usually white or light-coloured. Men in Upper Egypt pair it with a tightly wrapped turban (ammama) or a patterned taqiyah skullcap, adding a narrow wool scarf in winter."
+   },
+   "sources": [
+    {
+     "title": "Jalabiya: Egypt's Iconic Kaftan - Egyptian Streets",
+     "url": "https://egyptianstreets.com/2022/02/28/jalabiya-egypts-iconic-kaftan"
+    },
+    {
+     "title": "Mapping the Jalabiya Across the MENA Region - Scene Now",
+     "url": "https://scenenow.com/Styled/Mapping-the-Jalabiya-Across-the-MENA-Region"
+    }
+   ]
+  }
+ ]
+}

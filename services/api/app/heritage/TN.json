@@ -1,0 +1,38 @@
+{
+ "country": "TN",
+ "dresses": [
+  {
+   "key": "jebba",
+   "name": {
+    "ar": "الجبة",
+    "en": "Jebba"
+   },
+   "origin": {
+    "ar": "الجبة هي الرداء الرجالي التقليدي في تونس، ويرى المختصون أن التونسيين لبسوها منذ بدايات العهد الإسلامي، ثم اكتسبت ملامح أندلسية بفضل الموريسكيين الذين استقروا في البلاد. وما زال عدد قليل من الحرفيين يخيطونها يدويًا في أسواق المدن العتيقة، وقد تستغرق الواحدة أكثر من أسبوع.",
+    "en": "The jebba is the traditional men's robe of Tunisia, worn there since the early Islamic era according to specialists, and shaped by Andalusian features brought by Moriscos who settled in the country. A small number of tailors still make it by hand in the markets of the old medinas, and one robe can take more than a week."
+   },
+   "occasions": {
+    "ar": "تُلبس جبة الحرير في المناسبات العائلية والدينية والرسمية، كالأعياد وحفلات الزواج والختان. ويلبسها رجال الدين باستمرار، ويرتديها المسؤولون في المناسبات الدينية، ويحرص كثير من التونسيين على لبسها في اليوم الوطني للباس التقليدي في شهر مارس.",
+    "en": "Silk jebbas are worn for family, religious and official occasions, including religious holidays, weddings and circumcision celebrations. Religious scholars wear it regularly, state officials wear it at religious ceremonies, and many Tunisians put it on for the National Day of Traditional Dress each March."
+   },
+   "how_to_wear": {
+    "ar": "الجبة رداء فضفاض يغطي معظم الجسم ويترك الساعدين والساقين ظاهرة، وتُصنع من الحرير أو الصوف أو الكتان أو القطن، وتُطرَّز حول فتحة العنق. وتُلبس فوق قميص طويل الأكمام وصدرية بلا أكمام تُسمى الفرملة، مع سروال واسع، وتعلو الرأسَ الشاشيةُ الحمراء.",
+    "en": "The loose robe covers most of the body but leaves the forearms and lower legs visible; it is made of silk, wool, linen or cotton, with embroidery around the neck opening. It is worn over a long-sleeved shirt and a sleeveless vest called the farmla, with loose trousers, and topped with the red cap known as the chechia."
+   },
+   "sources": [
+    {
+     "title": "\"الجبة\".. أندلسية السمات تونسية الإبداع (Al Ain News)",
+     "url": "https://al-ain.com/article/clothes-tunisia-traditionnel"
+    },
+    {
+     "title": "الجبة التقليدية تلازم الرجل التونسي عنوان لهويته وأصالته (Annahar)",
+     "url": "https://www.annahar.com/arabic/politics/arabi-world/almaghreb-alarabi/206125/%D8%A7%D9%84%D8%AC%D8%A8%D8%A9-%D8%A7%D9%84%D8%AA%D9%82%D9%84%D9%8A%D8%AF%D9%8A%D8%A9-%D8%AA%D9%84%D8%A7%D8%B2%D9%85-%D8%A7%D9%84%D8%B1%D8%AC%D9%84-%D8%A7%D9%84%D8%AA%D9%88%D9%86%D8%B3%D9%8A-%D8%B9%D9%86%D9%88%D8%A7%D9%86-%D9%84%D9%87%D9%88%D9%8A%D8%AA%D9%87-%D9%88%D8%A3%D8%B5%D8%A7%D9%84%D8%AA%D9%87"
+    },
+    {
+     "title": "Tunisians celebrate their roots in national day dress, in pictures (The National)",
+     "url": "https://thenationalnews.com/mena/2022/03/14/tunisians-celebrate-their-roots-in-national-day-dress-in-pictures"
+    }
+   ]
+  }
+ ]
+}

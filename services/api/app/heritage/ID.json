@@ -1,0 +1,38 @@
+{
+ "country": "ID",
+ "dresses": [
+  {
+   "key": "batik",
+   "name": {
+    "ar": "الباتيك",
+    "en": "Batik"
+   },
+   "origin": {
+    "ar": "الباتيك الإندونيسي تقنية لصباغة القماش القطني والحريري يدويًا باستعمال الشمع العازل، وليس ثوبًا بعينه؛ إذ تُصنع منه الملابس والأقمشة الملفوفة. أدرجته اليونسكو عام 2009 في القائمة التمثيلية للتراث الثقافي غير المادي، وتتوارثه الأسر جيلًا بعد جيل، وتمزج زخارفه تأثيرات عربية وصينية وهندية وأوروبية.",
+    "en": "Indonesian batik is a technique of hand-dyeing cotton and silk with wax resist, rather than a single garment; the cloth is made into clothing and wrapped textiles. UNESCO inscribed it on the Representative List of Intangible Cultural Heritage in 2009; the craft is passed down within families, and its motifs blend Arabic, Chinese, Indian and European influences."
+   },
+   "occasions": {
+    "ar": "يرافق الباتيك حياة الإندونيسيين كلها: يُحمل الرضّع في أوشحة منه، وتُستعمل أنواع خاصة في الأعراس والحمل، ويُكفَّن به الموتى. ويُلبس باتيك الاستعمال اليومي في العمل والجامعات، ويحتفل البلد في الثاني من أكتوبر من كل عام بيوم الباتيك الوطني الذي يرتديه فيه الموظفون الحكوميون.",
+    "en": "Batik accompanies Indonesians through life: babies are carried in batik slings, special kinds mark weddings and pregnancy, and the dead are shrouded in it. Everyday batik is worn in business and academic settings, and on 2 October each year National Batik Day sees civil servants wear it."
+   },
+   "how_to_wear": {
+    "ar": "تُرسم الزخارف بالشمع الساخن بأداة نحاسية صغيرة تُسمّى «تشانتينغ» أو تُطبع بختم نحاسي يُسمّى «تشاب»، ثم يُصبغ القماش ويُزال الشمع بالماء المغلي، ويُكرَّر ذلك لكل لون. وتقليديًا يُلفّ القماش على الجسم دون خياطة، مثل «الكاين بانجانغ» الطويل و«السارونغ» الأنبوبي و«السليندانغ» الذي يُلبس وشاحًا.",
+    "en": "Designs are drawn in hot wax with a small copper tool called a canting or stamped with a copper cap, then the cloth is dyed and the wax removed in boiling water, repeating for each colour. Traditionally the cloth is wrapped unsewn, as the long kain panjang, the tube-shaped sarong or the selendang shawl."
+   },
+   "sources": [
+    {
+     "title": "Indonesian Batik — UNESCO Intangible Cultural Heritage",
+     "url": "https://ich.unesco.org/en/RL/indonesianbatik-00170"
+    },
+    {
+     "title": "Batiks from Indonesia — RISD Museum",
+     "url": "https://risdmuseum.org/node/1618436"
+    },
+    {
+     "title": "President SBY Congratulates the National Batik Day — Cabinet Secretariat of the Republic of Indonesia",
+     "url": "https://setkab.go.id/en/president-sby-congratulates-the-national-batik-day/"
+    }
+   ]
+  }
+ ]
+}

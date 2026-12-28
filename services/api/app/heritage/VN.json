@@ -1,0 +1,34 @@
+{
+ "country": "VN",
+ "dresses": [
+  {
+   "key": "ao-dai",
+   "name": {
+    "ar": "الآو داي",
+    "en": "Ao dai"
+   },
+   "origin": {
+    "en": "The modern ao dai grew out of a five-panel gown worn with trousers, which Lord Nguyen Phuc Khoat asked his subjects to wear in 1744. In the 1930s the artist Nguyen Cat Tuong, known as Le Mur, and later Le Pho reshaped it into a closer-fitting two-panel dress that urban women soon adopted.",
+    "ar": "نشأ الآو داي الحديث من ثوب ذي خمس قطع يُلبَس مع سروال، طلب اللورد نغوين فوك خوات من رعاياه ارتداءه عام 1744. وفي ثلاثينيات القرن العشرين أعاد الفنان نغوين كات تونغ، المعروف بلقب «لو مور»، ثم الفنان لي فو تصميمه ثوبًا من قطعتين أكثر التصاقًا بالجسم، فسرعان ما تبنّته نساء المدن."
+   },
+   "occasions": {
+    "en": "Many Vietnamese women wear the ao dai for Tet, the Lunar New Year, and it is common at weddings, engagement ceremonies, offices and formal events. In many schools female students wear it as a uniform at least one day a week, and performers wear it in traditional arts such as ca tru singing.",
+    "ar": "ترتدي كثير من الفيتناميات الآو داي في عيد «تيت» (رأس السنة القمرية)، وهو شائع في الأعراس وحفلات الخطوبة وأماكن العمل والمناسبات الرسمية. وفي كثير من المدارس ترتديه الطالبات زيًّا مدرسيًا يومًا واحدًا في الأسبوع على الأقل، كما يرتديه المؤدّون في فنون تقليدية مثل غناء «كا ترو»."
+   },
+   "how_to_wear": {
+    "en": "It is a long, fitted tunic with long sleeves and front and back panels that fall to the ankles, split at the sides from the waist down so the panels hang freely. It is worn over trousers, often white, and finer versions are made of silk.",
+    "ar": "هو قميص طويل ضيّق ذو أكمام طويلة، تتدلّى لوحتاه الأمامية والخلفية حتى الكاحلين، ويُشقّ من الجانبين ابتداءً من الخصر لتنسدل اللوحتان بحرية. يُلبَس فوق سروال يكون أبيض في الغالب، وتُصنع أرقى أنواعه من الحرير."
+   },
+   "sources": [
+    {
+     "title": "All about ao dai: Vietnam's national dress - Vietnam National Authority of Tourism",
+     "url": "https://www.vietnam.travel/things-to-do/ao-dai-vietnam"
+    },
+    {
+     "title": "Ao dai - the identity of Vietnamese culture - Vietnam News Agency",
+     "url": "https://vietnam.vnanet.vn/english/ao-dai-the-identity-of-vietnamese-culture/478378.html"
+    }
+   ]
+  }
+ ]
+}

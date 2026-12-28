@@ -1,0 +1,67 @@
+{
+ "country": "MR",
+ "dresses": [
+  {
+   "key": "daraa",
+   "name": {
+    "ar": "الدراعة",
+    "en": "Daraa (men's robe)"
+   },
+   "origin": {
+    "ar": "الدراعة هي الثوب الرجالي التقليدي في موريتانيا، وتُلبس أيضًا في المناطق الصحراوية المجاورة من وادي نون شمالًا إلى نهر النيجر جنوبًا. وتربط الروايات المحلية انتشارها بأواخر القرن السابع عشر وبأمراء الترارزة. وليست زيًّا موحدًا لكل البلاد، إذ لكل مجموعة من سكانها أزياؤها الخاصة.",
+    "en": "The daraa is the traditional men's robe of Mauritania, also worn in neighbouring Saharan areas from Wad Noun in the north to the Niger River in the south. Local accounts link its spread to the late seventeenth century and the emirs of Trarza. It is not a uniform for the whole country, since the country's communities have their own dress."
+   },
+   "occasions": {
+    "ar": "يلبسها كثير من الرجال في حياتهم اليومية وأوقات الراحة وجلسات الشاي، وهي خيار شائع في الأعراس والزيارات العائلية والمناسبات العامة وسهرات الموسيقى التقليدية. ويراها بعضهم واسعة لا تناسب العمل المكتبي، وقد مُنع ارتداؤها أثناء التدريس في المدارس العمومية.",
+    "en": "Many men wear it in daily life, while relaxing and at tea gatherings, and it is a common choice for weddings, family visits, public occasions and evenings of traditional music. Some consider it too loose for office work, and wearing it while teaching in public schools has been restricted."
+   },
+   "how_to_wear": {
+    "ar": "الدراعة ثوب واسع فضفاض، غالبًا أبيض أو أزرق، يُخاط عادة من قماش البازان أو القطن ويُزيَّن بتطريز يدوي قد يستغرق إنجازه بين عشرة أيام وشهر. وكانت تُلبس قديمًا مع اللثام الذي يغطي الوجه ما عدا العينين، خاصة عند هبوب الغبار.",
+    "en": "The daraa is a wide, flowing robe, usually white or blue, often made of bazin or cotton and decorated with hand embroidery that can take from ten days to a month to finish. In dusty weather it was traditionally worn with the litham, a veil covering the face except for the eyes."
+   },
+   "sources": [
+    {
+     "title": "\"الدراعة\" الموريتانية.. ثوب وهوية عابرة للحدود (Al Ain News)",
+     "url": "https://al-ain.com/article/mauritanian-daraa-dress"
+    },
+    {
+     "title": "Sky News Arabia: article on whether Mauritanians are giving up the daraa",
+     "url": "https://www.skynewsarabia.com/varieties/1589348-%D8%B2%D9%85%D9%86-%D8%A7%D9%84%D8%AA%D8%AD%D9%88%D9%84%D8%A7%D8%AA-%D9%8A%D8%AA%D8%AE%D9%84%D9%89-%D8%A7%D9%84%D9%85%D9%88%D8%B1%D9%8A%D8%AA%D8%A7%D9%86%D9%8A%D9%88%D9%86-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B9%D8%A9%D8%9F"
+    },
+    {
+     "title": "Mauritanie: la broderie à la main, un art qui résiste à l'assaut du temps (Le360 Afrique, 2021)",
+     "url": "https://afrique.le360.ma/mauritanie/culture/2021/10/24/35806-video-mauritanie-la-broderie-la-main-un-art-qui-resiste-lassaut-du-temps-et-aux-machines/"
+    }
+   ]
+  },
+  {
+   "key": "melhfa",
+   "name": {
+    "ar": "الملحفة",
+    "en": "Melhfa (women's veil)"
+   },
+   "origin": {
+    "ar": "الملحفة رداء نسائي واسع مستطيل الشكل، تلبسه النساء البيضانيات (المور) في موريتانيا في كل الأوقات مهما كانت مكانتهن أو أعمالهن، وتلبسه أحيانًا نساء من مجموعات أخرى. وكانت تُصنع قديمًا من قطن مصبوغ بالنيلة يُجلب بالمقايضة، ثم انتشرت منذ السبعينيات الأقمشة الملونة والمطبوعة، وصارت مدينة كيهيدي مركزًا للملاحف المصبوغة يدويًا.",
+    "en": "The melhfa is a large rectangular wrap worn by Moorish women in Mauritania at all times, whatever their social position or work, and some women of other communities wear it too. It was once made of indigo-dyed cotton obtained through trade; since the 1970s colourful printed fabrics have spread, and the town of Kaédi became a centre for hand-dyed melhfas."
+   },
+   "occasions": {
+    "ar": "الملحفة لباس يومي وزي للمناسبات معًا، تُلبس في الاحتفالات والأعراس والأعياد، وتختار المرأة قماشها بحسب المناسبة ومكانتها وذوقها. وصارت ملحفة النيلة السادة تُخصَّص غالبًا للمناسبات، كما تُعد الملاحف هدية ثمينة، إذ يُنتظر من الخاطب أن يُهدي منها الكثير لأهل زوجته.",
+    "en": "The melhfa is both everyday wear and festive dress, worn at ceremonies, weddings and holidays, with the fabric chosen to suit the occasion and the wearer's taste. Plain indigo melhfas are now mostly kept for special occasions, and melhfas are prized gifts that a prospective husband is expected to give generously to his future in-laws."
+   },
+   "how_to_wear": {
+    "ar": "الملحفة قطعة قماش يبلغ طولها نحو أربعة أمتار ونصف وعرضها قرابة متر ونصف، مكوّنة من شريطين موصولين. وتُلفّ حول الجسم فتغطيه من الرأس إلى الكاحلين وتترك الوجه والساعدين مكشوفة، ويُربط في طرفيها ثقل صغير يثبّتها، وغالبًا ما تُلبس اليوم فوق ملابس أخرى.",
+    "en": "A melhfa is a cloth about four and a half metres long and one and a half metres wide, made of two joined strips. It is draped to cover the body from head to ankles, leaving the face and lower arms free, with a small weight tied into the loose ends to hold it; today other clothes are often worn underneath."
+   },
+   "sources": [
+    {
+     "title": "West African Indigo Textiles under Influences: The Fouta-Djallon Wrapper and the Mauritanian Melhafa (Annie Ringuedé, Textile Society of America Symposium Proceedings, 2016)",
+     "url": "https://digitalcommons.unl.edu/cgi/viewcontent.cgi?article=1996&amp=&context=tsaconf"
+    },
+    {
+     "title": "Mauritanie: la \"melahfa\", l'incontournable voile qui met en valeur la beauté mauresque (Le360 Afrique, 2021)",
+     "url": "https://afrique.le360.ma/mauritanie/societe/2021/10/04/35620-video-mauritanie-la-melahfa-lincontournable-voile-qui-met-en-valeur-la-beaute-mauresque-35620/"
+    }
+   ]
+  }
+ ]
+}
