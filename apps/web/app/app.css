@@ -421,9 +421,13 @@ select.input-field {
 .tick path { stroke-dasharray: 1; animation: tick 0.35s ease-out backwards; }
 @keyframes tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-.toast { position: fixed; z-index: 20; inset-inline: var(--space-m); inset-block-end: var(--space-l); max-width: 420px; margin: 0 auto; padding: 14px var(--space-m); background: var(--color-primary); color: var(--color-surface); border: 1px solid var(--color-field-border); text-align: center; font-weight: 600; overflow-wrap: anywhere; animation: rise 0.25s ease-out; }
+.toast { position: fixed; z-index: 20; inset-inline: var(--space-m); inset-block-end: var(--space-l); max-width: 420px; margin: 0 auto; padding: 14px var(--space-m); background: var(--color-primary); color: var(--color-surface); border: 1px solid var(--color-field-border); display: flex; align-items: center; justify-content: center; gap: var(--space-m); text-align: center; font-weight: 600; overflow-wrap: anywhere; animation: rise 0.25s ease-out; }
+.toast p { margin: 0; min-width: 0; }
+.toast-undo { flex: none; min-width: 44px; min-height: 44px; margin-block: -10px; padding: 0 var(--space-s); border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.toast-undo:focus-visible { outline: 2px solid var(--color-surface); outline-offset: -2px; }
+.form-status + .link-btn { align-self: flex-start; }
 /* Out of sight but still there, so a screen reader hears the text when it comes. */
-.toast:empty { opacity: 0; pointer-events: none; animation: none; }
+.toast[data-empty] { opacity: 0; pointer-events: none; animation: none; }
 @keyframes rise { from { transform: translateY(16px); } }
 
 /* Dashboard */

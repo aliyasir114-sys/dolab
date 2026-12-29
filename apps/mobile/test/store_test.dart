@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dolab_api/dolab_api.dart';
 import 'package:dolab_mobile/local/pending.dart';
 import 'package:dolab_mobile/local/sqlite_store.dart';
@@ -40,6 +42,35 @@ void main() {
     final items = await store.items();
     expect(items.map((i) => (i.name, i.version)), [('Linen shirt', '0.2')]);
     await store.close();
+  });
+
+  test('a wear taken back goes with the item that came again; earlier wears stay', () async {
+    final folder = Directory.systemTemp.createTempSync('dolab-store-');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final path = '${folder.path}/wardrobe.db';
+    Future<void> apply(SyncPage page) async {
+      final store = await SqliteWardrobeStore.open(databaseFactoryFfi, path);
+      await store.apply(page);
+      await store.close();
+    }
+
+    Future<List<Object?>> wears() async {
+      final db = await databaseFactoryFfi.openDatabase(path);
+      final rows = await db.query('wears', orderBy: 'id');
+      await db.close();
+      return [for (final row in rows) row['id']];
+    }
+
+    await apply(pageOf([
+      change(1, 'wear', {'id': 'w1', 'item_id': 'a', 'worn_on': '2026-12-02'}),
+      change(2, 'wear', {'id': 'w2', 'item_id': 'a', 'worn_on': '2026-12-05'}),
+      change(3, 'item', itemJson('a', 'Shirt', worn: '2026-12-05')),
+    ], 'c3'));
+    expect(await wears(), ['w1', 'w2']);
+    await apply(pageOf([change(4, 'item', itemJson('a', 'Shirt', worn: '2026-12-02'))], 'c4'));
+    expect(await wears(), ['w1']);
+    await apply(pageOf([change(5, 'item', itemJson('a', 'Shirt'))], 'c5'));
+    expect(await wears(), isEmpty);
   });
 
   test('a deleted item takes its photos and wear logs with it; a deleted photo goes alone', () async {

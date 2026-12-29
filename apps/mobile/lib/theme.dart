@@ -17,6 +17,26 @@ class DolabColors {
   static const textDisabled = Color(0xFFA8A8A8);
 }
 
+/// Greys only, between the two DOLAB colours: the website's (apps/web/app/theme.css, app.css).
+class DolabGradients {
+  static const photo = RadialGradient(
+    center: Alignment(0, -0.24),
+    radius: 0.75,
+    colors: [Color(0xFFF5F5F5), Color(0xFFE2E2E2), Color(0xFFCDCDCD)],
+    stops: [0, 0.7, 1],
+  );
+
+  static LinearGradient garment(String tone) => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: switch (tone) {
+          'dark' => const [Color(0xFF4C4C4C), Color(0xFF0C0C0C)],
+          'mid' => const [Color(0xFFA2A2A2), Color(0xFF5A5A5A)],
+          _ => const [Color(0xFFF5F5F5), Color(0xFFC4C4C4)],
+        },
+      );
+}
+
 class DolabSpace {
   static const xs = 4.0;
   static const s = 8.0;
@@ -74,6 +94,18 @@ ThemeData dolabTheme({bool arabic = true}) {
         minimumSize: const Size.fromHeight(48),
         shape: const RoundedRectangleBorder(),
       ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: DolabColors.primary,
+      // This style replaces the theme's, so it names the fonts again.
+      contentTextStyle: TextStyle(
+        fontFamily: arabic ? 'IBMPlexSansArabic' : 'SpaceGrotesk',
+        fontFamilyFallback: const ['IBMPlexSansArabic'],
+        color: DolabColors.background,
+        fontWeight: FontWeight.w600,
+      ),
+      actionTextColor: DolabColors.background,
+      shape: const RoundedRectangleBorder(),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(foregroundColor: DolabColors.textMain, minimumSize: const Size(44, 44)),

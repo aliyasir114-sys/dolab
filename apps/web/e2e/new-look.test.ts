@@ -77,9 +77,18 @@ test("drawings, wearing from the card and the bottom bar on a phone", async () =
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SHOTS}/look-wardrobe-ar.png` });
   await worn.click({ force: true });
+  assert.equal(sent, 1);
+
+  // Taken back from the message, then recorded again: the server has it after a reload.
+  await page.getByRole("button", { name: `${ar.itemPage.undoWear}: ${await card.locator(".item-name").textContent()}` }).click();
+  await page.locator(".toast").getByText(ar.itemPage.wearUndone).waitFor();
+  const again = card.getByRole("button", { name: ar.stylist.wear });
+  assert.ok(await again.evaluate((el) => el === document.activeElement), "the focus goes back to the card");
+  await again.click();
+  await page.locator(".toast").getByText(ar.itemPage.wornToday).waitFor();
   await page.reload();
   await worn.waitFor();
-  assert.equal(sent, 1);
+  assert.equal(sent, 2);
 
   // The bar stays at the bottom of the screen and covers nothing at the end of the page.
   const nav = page.getByRole("navigation", { name: ar.nav.main });
@@ -106,6 +115,15 @@ test("drawings, wearing from the card and the bottom bar on a phone", async () =
   await page.locator("a.item-link").first().click();
   await page.locator(".gallery-main .garment").waitFor();
   await page.screenshot({ path: `${SHOTS}/look-item-en-desktop.png` });
+  // On the item's page: nothing to undo where the day was recorded before; undone after a new one.
+  await page.goto(`${WEB}/en/wardrobe`);
+  await page.locator(".item-card", { has: page.getByRole("button", { name: en.stylist.wear }) }).first().locator("a").click();
+  const count = page.locator("dt", { hasText: en.itemPage.wearCount }).locator("xpath=following-sibling::dd");
+  assert.equal(await count.textContent(), "0");
+  await page.getByRole("button", { name: en.itemPage.wearToday }).click();
+  await page.getByRole("button", { name: en.itemPage.undoWear }).click();
+  await page.getByText(en.itemPage.wearUndone).waitFor();
+  assert.equal(await count.textContent(), "0");
   assert.deepEqual(problems, []);
 });
 

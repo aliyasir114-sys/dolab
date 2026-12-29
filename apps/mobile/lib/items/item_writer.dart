@@ -1,4 +1,5 @@
 import 'package:dolab_api/dolab_api.dart';
+import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
 import '../local/pending.dart';
@@ -37,6 +38,10 @@ class ItemWriter {
   final ApiClient api;
   final Syncer syncer;
   final String Function() _ids;
+
+  /// Counts the wears taken back. "Undo" stays on screen after its page is left, so the
+  /// wardrobe listens here to show the item as it is again.
+  final ValueNotifier<int> undone = ValueNotifier(0);
   final DateTime Function() _now;
 
   /// Add an item, named on the device. Without a connection it is kept on the device
@@ -98,9 +103,18 @@ class ItemWriter {
   }
 
   /// Record that the item was worn today (once a day; available items only: 409 otherwise).
-  Future<void> wear(String itemId) async {
-    await api.send('POST', '/v1/items/$itemId/wear', json: const <String, Object?>{});
+  /// Returns the item as it is now; its [ItemOut.lastWornAt] is the day the server counted.
+  Future<ItemOut> wear(String itemId) async {
+    final answer = await api.send('POST', '/v1/items/$itemId/wear', json: const <String, Object?>{});
     await syncer.pull();
+    return ItemOut.fromJson(answer! as Map<String, dynamic>);
+  }
+
+  /// Take back the wear of [day], the item's latest (409 for an earlier one). Safe to repeat.
+  Future<void> undoWear(String itemId, String day) async {
+    await api.send('DELETE', '/v1/items/$itemId/wear/$day');
+    await syncer.pull();
+    undone.value++;
   }
 
   /// Delete the item, its photos and its history, for good. Gone already counts as done, and
