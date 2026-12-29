@@ -52,18 +52,19 @@ def _mark_read(conversation: Conversation, user: User, up_to: int) -> None:
         conversation.seller_read = max(conversation.seller_read, up_to)
 
 
-def _open_ids(db: Session, conversations: list[Conversation]) -> set[str]:
+def _open_ids(db: Session, conversations: list[Conversation], user: User) -> set[str]:
     """The conversations whose listing can still be written about."""
     listing_ids = {c.listing_id for c in conversations if c.listing_id}
     if not listing_ids:
         return set()
     writable = set(db.scalars(select(Listing.id).where(Listing.id.in_(listing_ids),
-                                                        Listing.review_status.in_(WRITABLE))))
+                                                        Listing.review_status.in_(WRITABLE),
+                                                        Listing.country == user.country)))
     return {c.id for c in conversations if c.listing_id in writable}
 
 
 def _out(db: Session, conversations: list[Conversation], user: User) -> list[ConversationOut]:
-    open_ids = _open_ids(db, conversations)
+    open_ids = _open_ids(db, conversations, user)
     return [ConversationOut(
         id=c.id, listing_id=c.listing_id, title=c.title, role=_side(c, user), open=c.id in open_ids,
         message_count=c.message_count, unread=c.message_count - _read(c, user),
@@ -133,7 +134,7 @@ def start_conversation(body: ConversationStartIn, user: CurrentUser, db: Db) -> 
     message to the one the buyer already has about it. 404 if the listing is not published, 409
     on the person's own listing, or one in another country (other_country; phase 4e)."""
     _lock_user(db, user)
-    listing = db.get(Listing, body.listing_id)
+    listing = db.get(Listing, body.listing_id, with_for_update=True)
     if listing is None or (listing.seller_id != user.id and listing.review_status not in WRITABLE):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "listing not found")
     if listing.seller_id == user.id:
@@ -210,8 +211,10 @@ def send_message(conversation_id: str, body: MessageIn, user: CurrentUser, db: D
     """Write in a conversation. 409 once the listing is no longer published."""
     _lock_user(db, user)
     conversation = _conversation(db, conversation_id, user, lock=True)
-    if conversation.id not in _open_ids(db, [conversation]):
+    listing = db.get(Listing, conversation.listing_id, with_for_update=True) if conversation.listing_id else None
+    if listing is None or listing.review_status not in WRITABLE:
         raise HTTPException(status.HTTP_409_CONFLICT, "the listing has ended; the conversation can only be read")
+    market.require_same_country(user, listing)
     _check_message_limit(db, user)
     message = _add_message(db, conversation, user, body.body)
     db.commit()

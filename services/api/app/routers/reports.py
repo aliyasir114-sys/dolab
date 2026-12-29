@@ -43,6 +43,7 @@ def report_listing(listing_id: str, body: ReportIn, user: CurrentUser, db: Db) -
         raise HTTPException(status.HTTP_404_NOT_FOUND, "listing not found")
     if listing.seller_id == user.id:
         raise HTTPException(status.HTTP_409_CONFLICT, "a seller cannot report their own listing")
+    market.require_same_country(user, listing)
     if db.scalar(select(ListingReport.id).where(ListingReport.listing_id == listing.id,
                                                 ListingReport.reporter_id == user.id)):
         raise HTTPException(status.HTTP_409_CONFLICT, "you have already reported this listing")
