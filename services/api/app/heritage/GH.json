@@ -1,0 +1,13 @@
+{"country": "GH",
+ "dresses": [{"key": "kente",
+  "name": {"ar": "الكينتي", "en": "Kente cloth"},
+  "origin": {"ar": "الكينتي قماش يُنسج على شرائط ضيقة في غانا، نشأ على أيدي نسّاجي الأشانتي ضمن تقاليد البلاط عند شعوب الأكان، وتُعدّ بلدة بونوير من أبرز مراكز نسجه، كما ينسج شعب الإيوي في غانا وتوغو أنماطًا خاصة به. وقد ظل زمنًا طويلًا حكرًا على الملوك وكبار القوم قبل أن يصبح في متناول كل من يقدر على ثمنه.",
+             "en": "Kente is a strip-woven cloth from Ghana, developed by Asante weavers within Akan royal tradition, with the town of Bonwire as a leading weaving centre; Ewe weavers in Ghana and Togo make their own versions. For a long time it was reserved for kings and high-ranking people before becoming available to anyone who could afford it."},
+  "occasions": {"ar": "يُلبس الكينتي في المناسبات الخاصة، ويكثر ظهوره في المهرجانات بجنوب غانا وتوغو، وكذلك في الفعاليات الرسمية والاحتفالية. وفي المهجر يرتديه كثيرون في حفلات التخرج وغيرها من المناسبات التي تكرّم الإنجاز.",
+                "en": "Kente is worn for special occasions and is most often seen at festivals in southern Ghana and Togo, as well as at political and celebratory events. In the diaspora it is also worn at graduations and other ceremonies that honour people's achievements."},
+  "how_to_wear": {"ar": "ينسج الرجال على أنوال أفقية شرائط لا يتجاوز عرضها نحو عشرة سنتيمترات، ثم تُخاط معًا لتكوين قطعة كبيرة من الحرير أو القطن أو الرايون. ويلتف الرجل بالقطعة الكبيرة على طريقة التوغا ويرفع طرفها فوق كتفه اليسرى تاركًا الكتف اليمنى مكشوفة، أما المرأة فتلبس قطعة كبيرة واحدة أو قطعتين أو ثلاثًا أصغر.",
+                  "en": "Men weave narrow strips about ten centimetres wide on horizontal looms and sew them into a large cloth of silk, cotton or rayon. A man wraps the large cloth around his body like a toga with one end over the left shoulder, leaving the right shoulder bare, while women wear one large piece or two or three smaller ones."},
+  "sources": [
+   {"title": "Man's kente (prestige cloth), Asante-Akan, The Metropolitan Museum of Art", "url": "https://metmuseum.org/en/art/collection/search/320678"},
+   {"title": "Kente, Fashion History Timeline, Fashion Institute of Technology (SUNY)", "url": "https://fashionhistory.fitnyc.edu/kente/"},
+   {"title": "Inspired by a spider's web: kente cloth, Smarthistory", "url": "https://smarthistory.org/?p=20488"}]}]}

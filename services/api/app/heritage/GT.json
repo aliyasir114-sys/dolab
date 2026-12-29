@@ -1,0 +1,38 @@
+{
+ "country": "GT",
+ "dresses": [
+  {
+   "key": "huipil-corte",
+   "name": {
+    "ar": "الهويبيل والكورتي",
+    "en": "Huipil and corte"
+   },
+   "origin": {
+    "en": "The traje of Maya women in highland Guatemala centres on the huipil, a blouse whose tradition goes back more than a thousand years, and the corte skirt. Each Maya community has its own designs and colours, so a woman's dress can show her people and often her home town.",
+    "ar": "يقوم الزيّ التقليدي لنساء المايا في مرتفعات غواتيمالا على الهويبيل، وهو قميص نسائي تمتدّ تقاليده لأكثر من ألف عام، وعلى تنّورة الكورتي. ولكلّ مجتمع من مجتمعات المايا نقوشه وألوانه الخاصة، فيدلّ لباس المرأة على شعبها وفي الغالب على بلدتها."
+   },
+   "occasions": {
+    "en": "Many Maya women wear traje every day, while others keep it for special occasions. The finest pieces are made for ceremonies: ritual garments are larger and of the finest materials, wedding huipils may carry silk brocade, and the officers of religious brotherhoods (cofradías) have new garments made each year.",
+    "ar": "ترتدي كثير من نساء المايا هذا الزيّ يوميًا، بينما تخصّصه أخريات للمناسبات. وتُصنع أنفس القطع للاحتفالات، فثياب الطقوس أكبر حجمًا ومن أجود الخامات، وقد تحمل هويبيلات الأعراس نقوشًا منسوجة بالحرير، ويُخاط لأصحاب المناصب في الأخويات الدينية (الكوفراديا) ثياب جديدة كل عام."
+   },
+   "how_to_wear": {
+    "en": "The huipil is made of two or three rectangular panels, often woven on a backstrap loom and sewn together without cutting. It is worn with a cotton corte, usually woven on a treadle loom and sometimes patterned with tie-dyed jaspe threads, a woven belt (faja) and, in many towns, a shawl.",
+    "ar": "يتألّف الهويبيل من قطعتين أو ثلاث قطع مستطيلة تُنسَج غالبًا على نَول الحزام الخلفي وتُخاط معًا من دون قصّ. ويُلبَس مع تنّورة كورتي قطنية تُنسَج عادةً على نَول الدوّاسة، وقد تُزيَّن بخيوط «الخاسبي» المصبوغة بالربط، ومع حزام منسوج (فاخا)، وفي بلدات كثيرة مع شال."
+   },
+   "sources": [
+    {
+     "title": "A Continuous Thread - Expedition Magazine, Penn Museum",
+     "url": "https://www.penn.museum/sites/expedition/a-continuous-thread/"
+    },
+    {
+     "title": "Original slow fashion: Maya huipiles - Minneapolis Institute of Art",
+     "url": "https://new.artsmia.org/hub/sustainability-preservation/original-slow-fashion-maya-huipiles"
+    },
+    {
+     "title": "Gender and the Division of Labor (Pitzer Collection of Mayan Textiles) - Sam Noble Oklahoma Museum of Natural History",
+     "url": "https://samnoblemuseum.ou.edu/collections-and-research/ethnology/mayan-textiles/pitzer-collection-of-mayan-textiles/gender-and-the-sexual-division-of-labor"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{"country": "DO",
+ "dresses": [{"key": "chacabana",
+  "name": {"ar": "الشاكابانا", "en": "Chacabana"},
+  "origin": {"ar": "الشاكابانا قميص رجالي خفيف يُعرف في بلدان أخرى باسم «الغوايابيرا»، ويتنازع أصلَه كلٌّ من الدومينيكان وكوبا والمكسيك. ويرى مؤرّخون دومينيكانيون أنه ظهر في مدينة باني نسخةً أخفّ من القميص العسكري، وأن الجنرال ماكسيمو غوميث حمله إلى كوبا في حرب استقلالها.",
+             "en": "The chacabana is a light men's shirt known elsewhere as the guayabera, and the Dominican Republic, Cuba and Mexico all claim its origin. Dominican historians place its birth in Baní as a cooler take on the military shirt, and say General Máximo Gómez carried it to Cuba during its war of independence."},
+  "occasions": {"ar": "تُعدّ في الدومينيكان بديلًا من البدلة الرسمية، فتُلبس في الحفلات والأعراس والاستقبالات والاجتماعات والعمل، وكذلك في المناسبات الرسمية والاجتماعية. ولم تعد حكرًا على الرجال، إذ تلبسها اليوم النساء والأطفال أيضًا.",
+                "en": "In the Dominican Republic it serves as an alternative to the formal suit, worn to parties, weddings, receptions, meetings and the office, as well as formal and social events. Once only for men, it is now worn by women and children too."},
+  "how_to_wear": {"ar": "تُخاط من أقمشة خفيفة باردة كالكتّان أو القطن، وكانت نسخها الأولى قميصًا بأربعة جيوب يُلبس خارج البنطال، ثم أُضيفت إليها الطيّات المخيطة زينةً. وتتميّز النسخة الدومينيكانية عادةً بلون واحد أو لونين.",
+                  "en": "It is cut from light, cool fabrics such as linen or cotton. Early versions were a four-pocket shirt worn outside the trousers, and sewn pleats were later added as decoration; Dominican versions usually come in one or two colours."},
+  "sources": [
+   {"title": "Las chacabanas, tan dominicanas como el merengue y la bachata - Diario Libre", "url": "https://diariolibre.com/estilos/moda/las-chacabanas-tan-dominicanas-como-el-merengue-y-la-bachata-MB21202538"},
+   {"title": "La chacabana, pieza distintiva que sustituye al traje formal - El Día", "url": "https://eldia.com.do/la-chacabana-pieza-distintiva-que-sustituye-al-traje-formal/"},
+   {"title": "Dominicana buscará reconocimiento internacional de la chacabana - Prensa Latina", "url": "https://www.prensa-latina.cu/2026/05/15/dominicana-buscara-reconocimiento-internacional-de-la-chacabana/"}]}]}

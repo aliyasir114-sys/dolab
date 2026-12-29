@@ -625,6 +625,199 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HeritageAllOut": {
+        "description": "Everything at once, for reading without a connection.",
+        "properties": {
+          "countries": {
+            "items": {
+              "$ref": "#/components/schemas/HeritageCountry"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "countries"
+        ],
+        "title": "HeritageAllOut",
+        "type": "object"
+      },
+      "HeritageCountry": {
+        "additionalProperties": false,
+        "description": "One country's traditional dress (H2), with the sources each entry was written from.",
+        "properties": {
+          "country": {
+            "pattern": "^[A-Z]{2}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "dresses": {
+            "items": {
+              "$ref": "#/components/schemas/HeritageDress"
+            },
+            "minItems": 1,
+            "title": "Dresses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "country",
+          "dresses"
+        ],
+        "title": "HeritageCountry",
+        "type": "object"
+      },
+      "HeritageDress": {
+        "additionalProperties": false,
+        "properties": {
+          "how_to_wear": {
+            "$ref": "#/components/schemas/HeritageText"
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9-]{1,39}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/HeritageText"
+          },
+          "occasions": {
+            "$ref": "#/components/schemas/HeritageText"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/HeritageText"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/HeritageSource"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "origin",
+          "occasions",
+          "how_to_wear",
+          "sources"
+        ],
+        "title": "HeritageDress",
+        "type": "object"
+      },
+      "HeritageIndexOut": {
+        "properties": {
+          "countries": {
+            "items": {
+              "$ref": "#/components/schemas/HeritageSummaryOut"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "countries"
+        ],
+        "title": "HeritageIndexOut",
+        "type": "object"
+      },
+      "HeritageNameOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/HeritageText"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "HeritageNameOut",
+        "type": "object"
+      },
+      "HeritageSource": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 500,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "HeritageSource",
+        "type": "object"
+      },
+      "HeritageSummaryOut": {
+        "description": "A country in the list (H1): its code, which the apps name and sort in the reader's\nlanguage, and the names of its dresses.",
+        "properties": {
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "dresses": {
+            "items": {
+              "$ref": "#/components/schemas/HeritageNameOut"
+            },
+            "title": "Dresses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "country",
+          "dresses"
+        ],
+        "title": "HeritageSummaryOut",
+        "type": "object"
+      },
+      "HeritageText": {
+        "additionalProperties": false,
+        "description": "One text in both languages.",
+        "properties": {
+          "ar": {
+            "maxLength": 1200,
+            "minLength": 1,
+            "title": "Ar",
+            "type": "string"
+          },
+          "en": {
+            "maxLength": 1200,
+            "minLength": 1,
+            "title": "En",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ar",
+          "en"
+        ],
+        "title": "HeritageText",
+        "type": "object"
+      },
       "ItemIn": {
         "properties": {
           "category": {
@@ -4124,6 +4317,117 @@
         "summary": "Donate",
         "tags": [
           "donations"
+        ]
+      }
+    },
+    "/v1/heritage": {
+      "get": {
+        "description": "The countries with heritage entries, by code, each with its dresses' names.",
+        "operationId": "countries_v1_heritage_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeritageIndexOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "304": {
+            "description": "Not modified"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Countries",
+        "tags": [
+          "heritage"
+        ]
+      }
+    },
+    "/v1/heritage/all": {
+      "get": {
+        "description": "Every country with every field, for the Android app to keep for reading offline.",
+        "operationId": "everything_v1_heritage_all_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeritageAllOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "304": {
+            "description": "Not modified"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Everything",
+        "tags": [
+          "heritage"
+        ]
+      }
+    },
+    "/v1/heritage/{country}": {
+      "get": {
+        "description": "One country's dresses (H2): name, origin, occasions and how it is worn, in both languages,\nwith the sources each was written from. 404 for a country with no entry yet.",
+        "operationId": "one_country_v1_heritage__country__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "country",
+            "required": true,
+            "schema": {
+              "title": "Country",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeritageCountry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "304": {
+            "description": "Not modified"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "One Country",
+        "tags": [
+          "heritage"
         ]
       }
     },

@@ -1,0 +1,34 @@
+{
+ "country": "JP",
+ "dresses": [
+  {
+   "key": "kimono",
+   "name": {
+    "ar": "الكيمونو",
+    "en": "Kimono"
+   },
+   "origin": {
+    "en": "The word kimono means \"thing to wear\" and came into common use in the 19th century. Its familiar form grew out of the kosode, a robe worn by the aristocracy from the Kamakura period (1185-1333), and kimono-making flourished during the Edo period (1600-1868).",
+    "ar": "تعني كلمة «كيمونو» «الشيء الذي يُلبَس»، وشاع استعمالها في القرن التاسع عشر. تطوّر شكله المعروف عن «الكوسودي»، وهو رداء ارتدته الطبقة الأرستقراطية منذ فترة كاماكورا (1185-1333)، وازدهرت صناعته في عصر إيدو (1600-1868)."
+   },
+   "occasions": {
+    "en": "Today the kimono is mostly worn for special moments such as Coming-of-Age Day, weddings, graduations, tea ceremonies and children's Shichi-Go-San celebrations. Each event has its type, from the long-sleeved furisode of young unmarried women to the black mofuku for funerals, while the light cotton yukata is worn to summer festivals.",
+    "ar": "يُلبَس الكيمونو اليوم غالبًا في المناسبات الخاصة، مثل يوم بلوغ سن الرشد والأعراس وحفلات التخرج ومراسم الشاي واحتفال «شيتشي-غو-سان» للأطفال. ولكل مناسبة نوعها، من «الفوريسودي» طويل الأكمام للشابات غير المتزوجات إلى «الموفوكو» الأسود للجنازات، أما «اليوكاتا» القطني الخفيف فيُلبَس في مهرجانات الصيف."
+   },
+   "how_to_wear": {
+    "en": "It is put on over inner layers such as the sleeved nagajuban and closed with the left side over the right, because right over left is reserved for dressing the dead. A wide obi sash is tied over it and held with cords and ties, and it is worn with split-toe tabi socks and zori sandals.",
+    "ar": "يُلبَس فوق طبقات داخلية منها «الناغاجوبان» ذو الأكمام، ويُغلَق بوضع الجانب الأيسر فوق الأيمن، لأن وضع الأيمن فوق الأيسر مخصّص لإلباس الموتى. ويُربَط فوقه حزام عريض يُسمّى «أوبي» تثبّته أشرطة وحبال، ويُلبَس معه جوارب «تابي» المشقوقة عند الإصبع الكبير وصنادل «زوري»."
+   },
+   "sources": [
+    {
+     "title": "Kimono (exhibition) - National Gallery of Victoria",
+     "url": "https://ngv.vic.gov.au/exhibition/kimono"
+    },
+    {
+     "title": "Complete Guide to Japanese Kimono - Tokyo Weekender",
+     "url": "https://www.tokyoweekender.com/art_and_culture/fashion/complete-guide-to-japanese-kimono/"
+    }
+   ]
+  }
+ ]
+}

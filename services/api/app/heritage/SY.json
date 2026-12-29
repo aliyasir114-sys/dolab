@@ -1,0 +1,34 @@
+{
+ "country": "SY",
+ "dresses": [
+  {
+   "key": "qalamoun-thob",
+   "name": {
+    "ar": "ثوب القلمون المطرّز",
+    "en": "Qalamoun festive thob"
+   },
+   "origin": {
+    "ar": "كان التطريز من أهم الحرف المنزلية لدى نساء بلاد الشام، وكانت لكل قرية أو منطقة في سوريا أساليبها التي تدل على هويتها. ومن أشهرها أثواب القلمون، وهي منطقة جبلية قرب الحدود اللبنانية تضم قرى مثل تلّ منين وقطيفة، وتعود القطع المحفوظة منها في المتاحف إلى نحو عام 1900.",
+    "en": "Embroidery was a major home craft for women across Greater Syria, and each Syrian village or region had styles that marked its identity. Among the best known are the festive dresses of Qalamoun, a mountainous area near the Lebanese border that includes villages such as Tell Mnin and Quteife; museum examples date from around 1900."
+   },
+   "occasions": {
+    "ar": "كانت هذه الأثواب تُخاط للمناسبات، فتلبسها النساء في الأعياد والأعراس. ويُعتقد أن تنورتها المتّسعة وأكمامها الطويلة المثلثة صُمّمت لتُبرز حركة لابستها في أثناء الرقص.",
+    "en": "These dresses were made for special events and worn by women at festivals and weddings. The museum that holds one notes that the widening skirt and long triangular sleeves were made to enhance the wearer's movements in dance."
+   },
+   "how_to_wear": {
+    "ar": "الثوب أبيض من القطن، تُخاط أكمامه الطويلة المثلثة من أقمشة قطنية مطبوعة مختلفة تنتهي بشراريب ملوّنة. ويتركّز التطريز بالحرير والخيوط المعدنية على التنورة بزخارف كالورود وأشجار السرو وشجرة الحياة، ويُلبس فوق سروال مزخرف.",
+    "en": "The thob is white cotton, with long triangular sleeves cut from different printed cottons and finished with coloured tassels. Embroidery in silk and metal-wrapped thread is concentrated on the skirt, with motifs such as rosettes, cypress trees and the tree of life, and the dress was worn over decorated trousers."
+   },
+   "sources": [
+    {
+     "title": "Festive Dress from Qalamun, ca. 1900 (The Metropolitan Museum of Art, C.I.53.21.4)",
+     "url": "https://metmuseum.org/art/collection/search/86250"
+    },
+    {
+     "title": "Syrian Costumes (Palestinian Heritage Foundation)",
+     "url": "https://palestineheritage.org/syrian_costumes/"
+    }
+   ]
+  }
+ ]
+}

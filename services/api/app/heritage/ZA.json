@@ -1,0 +1,13 @@
+{"country": "ZA",
+ "dresses": [{"key": "ndebele-dress",
+  "name": {"ar": "زيّ نساء الندبيلي", "en": "Ndebele women's dress"},
+  "origin": {"ar": "زيّ نساء شعب الندبيلي في جنوب أفريقيا، في مقاطعات مثل مبومالانغا وغاوتنغ، زيّ زاهي الألوان كثير الخرز، يدلّ على عمر المرأة ومكانتها. والنساء هنّ من يصمّمن الخرز ويصنعنه، وتشبه نقوشه الهندسية الجداريات التي يرسمنها على بيوتهن.",
+             "en": "The dress of Ndebele women in South Africa, in provinces such as Mpumalanga and Gauteng, is bright and heavily beaded, and it shows a woman's age and status. Ndebele women design and make the beadwork themselves, and its geometric patterns echo the murals they paint on their houses."},
+  "occasions": {"ar": "تلبس الفتيات مآزر وتنانير مطرزة بالخرز، وعند التكريس للنضج تُهدي الأم ابنتها مئزرًا خاصًا إيذانًا بدخولها مرحلة الأنوثة. وفي الأعراس تلبس العروس حجابًا وذيلًا طويلًا من الخرز الأبيض، وقد تلبس للمرة الأولى بطانية مطرزة بالخرز.",
+                "en": "Girls wear beaded aprons and skirts, and at initiation a mother gives her daughter a beaded apron that marks her entry into womanhood. At weddings the bride wears a beaded veil and a long train of white beads, and a beaded blanket may be worn for the first time on her wedding day."},
+  "how_to_wear": {"ar": "تضع المرأة المتزوجة على كتفيها بطانية مخططة بالأخضر والأحمر والأزرق والأصفر، وتلبس حول عنقها وساقيها أطواقًا سميكة من العشب المجدول المكسوّ بالخرز، وحلقات من النحاس، وتغطي رأسها بعصابة أو قبعة مطرزة احترامًا لزوجها. وتُلفّ البطانية تحت ذراع وتُثبَّت على الكتف المقابلة.",
+                  "en": "A married woman wears a striped blanket in green, red, blue and yellow over her shoulders, thick beaded hoops of twisted grass around her neck and legs, copper and brass rings, and a beaded headband or cap as a sign of respect for her husband. The blanket is draped under one arm and pinned at the opposite shoulder."},
+  "sources": [
+   {"title": "Ndebele traditional dress, Vuk'uzenzele (South African Government News)", "url": "https://www.vukuzenzele.gov.za/ndebele-traditional-dress"},
+   {"title": "Wearing blanket, unrecorded Ndebele artist, Spencer Museum of Art, University of Kansas", "url": "https://spencerart.ku.edu/art/collections-online/object/34615"},
+   {"title": "Beads Speak: Women and Language in Ndebele Beadwork, Krannert Art Museum, University of Illinois", "url": "https://kam.illinois.edu/resource/beads-speak-women-and-language-ndebele-beadwork-krannert-art-museum-collection"}]}]}

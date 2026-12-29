@@ -12,7 +12,7 @@ export function dirOf(locale: AppLocale): "rtl" | "ltr" {
 
 export const ar = {
   appName: "دولاب",
-  nav: { wardrobe: "دولابي", stylist: "المستشار", market: "السوق", dashboard: "الإحصائيات", profile: "ملفي", main: "التنقل الرئيسي", signOut: "خروج", otherLanguage: "EN", otherLanguageName: "English" },
+  nav: { wardrobe: "دولابي", stylist: "المستشار", market: "السوق", heritage: "التراث", dashboard: "الإحصائيات", profile: "ملفي", main: "التنقل الرئيسي", signOut: "خروج", otherLanguage: "EN", otherLanguageName: "English" },
   common: {
     loading: "جارٍ التحميل…",
     retry: "أعد المحاولة",
@@ -196,6 +196,20 @@ export const ar = {
     unwornNone: "كل قطعك المتاحة لُبست خلال آخر {days}.",
     unwornOff: "التنبيه متوقف. شغّله من ملفك الشخصي.",
     unwornLink: "اعرضها في الدولاب",
+  },
+  heritage: {
+    title: "تراث العالم",
+    intro: "اختر بلداً لتتعرف على أزيائه التقليدية ومناسباتها.",
+    search: "ابحث عن بلد",
+    shown: "{shown} من {total}",
+    none: "لا بلد بهذا الاسم بعد.",
+    more: "تُضاف بلدان أخرى تباعاً.",
+    back: "كل البلدان",
+    origin: "الأصل",
+    occasions: "المناسبات",
+    howToWear: "طريقة الارتداء",
+    sources: "المصادر",
+    notFound: "لا محتوى لهذا البلد بعد.",
   },
   admin: {
     title: "لوحة الإدارة",
@@ -529,7 +543,7 @@ export type Messages = typeof ar;
 
 export const en: Messages = {
   appName: "DOLAB",
-  nav: { wardrobe: "My wardrobe", stylist: "Stylist", market: "Market", dashboard: "Dashboard", profile: "My profile", main: "Main navigation", signOut: "Sign out", otherLanguage: "ع", otherLanguageName: "العربية" },
+  nav: { wardrobe: "My wardrobe", stylist: "Stylist", market: "Market", heritage: "Heritage", dashboard: "Dashboard", profile: "My profile", main: "Main navigation", signOut: "Sign out", otherLanguage: "ع", otherLanguageName: "العربية" },
   common: {
     loading: "Loading…",
     retry: "Try again",
@@ -711,6 +725,20 @@ export const en: Messages = {
     unwornNone: "You have worn every available item in the last {days}.",
     unwornOff: "The alert is off. Turn it on in your profile.",
     unwornLink: "Show them in the wardrobe",
+  },
+  heritage: {
+    title: "World heritage",
+    intro: "Choose a country to learn about its traditional dress and when it is worn.",
+    search: "Search for a country",
+    shown: "{shown} of {total}",
+    none: "No country by that name yet.",
+    more: "More countries are added over time.",
+    back: "All countries",
+    origin: "Origin",
+    occasions: "Occasions",
+    howToWear: "How it is worn",
+    sources: "Sources",
+    notFound: "There is nothing on this country yet.",
   },
   admin: {
     title: "Admin panel",

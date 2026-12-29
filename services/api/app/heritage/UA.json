@@ -1,0 +1,13 @@
+{"country": "UA",
+ "dresses": [{"key": "vyshyvanka",
+  "name": {"ar": "الفيشيفانكا", "en": "Vyshyvanka"},
+  "origin": {"en": "The vyshyvanka is the embroidered shirt or dress at the heart of Ukrainian traditional clothing, with embroidery traditions reaching back to Kyivan Rus. Its patterns and colours differ from region to region, and once could show which village a person came from; today it is also a strong symbol of Ukrainian identity.",
+             "ar": "الفيشيفانكا هي القميص أو الثوب المطرّز الذي يقع في قلب اللباس التقليدي الأوكراني، وتمتدّ تقاليد تطريزه إلى عهد «روس الكييفية». وتختلف نقوشه وألوانه من منطقة إلى أخرى، حتى إنه كان يدلّ أحيانًا على القرية التي ينتمي إليها صاحبه، وهو اليوم رمز قويّ للهوية الأوكرانية."},
+  "occasions": {"en": "Village men and women once wore it every day, with finer shirts kept for holidays. Today it is mostly worn for holidays, weddings, folk festivals and national celebrations, and many Ukrainians wear one on Vyshyvanka Day, the third Thursday of May.",
+                "ar": "كان رجال القرى ونساؤها يلبسونه في الماضي كل يوم، مع الاحتفاظ بقمصان أرقى للأعياد. أما اليوم فيُلبس غالبًا في الأعياد والأعراس والمهرجانات الشعبية والاحتفالات الوطنية، ويرتديه كثير من الأوكرانيين في «يوم الفيشيفانكا» الذي يصادف الخميس الثالث من شهر مايو."},
+  "how_to_wear": {"en": "It is traditionally made of linen, sometimes cotton or hemp, with embroidery on the collar, sleeves and hem in cross-stitch, satin stitch and other stitches, often in red and black. It is the layer worn next to the body: women traditionally added a woven wrap skirt (plakhta) or other skirt and a vest, and men a woven belt.",
+                  "ar": "يُصنع تقليديًا من الكتّان، وأحيانًا من القطن أو القنّب، ويُطرَّز عند الياقة والأكمام والحافة السفلية بغرزة الصليب والغرزة الساتانية وغيرهما، وكثيرًا ما يكون التطريز بالأحمر والأسود. وهو الطبقة الملاصقة للجسم: إذ كانت النساء يلبسن فوقه تنّورة منسوجة ملفوفة تُسمّى «البلاختا» أو تنّورة أخرى مع صدرية، ويشدّ الرجال عليه حزامًا منسوجًا."},
+  "sources": [
+   {"title": "Vyshyvanka: Ukraine's traditional embroidered shirt - The Kyiv Independent", "url": "https://kyivindependent.com/explaining-ukraine/vyshyvanka-traditional-ukrainian-embroidered-shirt"},
+   {"title": "Embroidery / Вишивка - Center for Russian, East European & Eurasian Studies, University of Kansas", "url": "https://crees.ku.edu/ukrainian-emroidery-vyshyanka-and-rushnyk"},
+   {"title": "Get the Ukrainian Look: Ukrainian Folk Dress - National Center of Folk Culture Ivan Honchar Museum (Google Arts & Culture)", "url": "https://artsandculture.google.com/story/OgURhGB0NRK4sQ"}]}]}

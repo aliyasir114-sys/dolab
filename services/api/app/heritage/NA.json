@@ -1,0 +1,38 @@
+{
+ "country": "NA",
+ "dresses": [
+  {
+   "key": "herero-dress",
+   "name": {
+    "ar": "ثوب نساء الهيريرو (أوهوروكوفا) وغطاء الرأس أوتجيكايفا",
+    "en": "Herero women's dress (ohorokova) and otjikaiva headdress"
+   },
+   "origin": {
+    "ar": "يعود هذا الثوب الطويل إلى الفساتين الفيكتورية التي أدخلها المبشرون في القرن التاسع عشر، ولا يُعرف إن كانت نساء الهيريرو قد اتخذنه اختيارًا أم إكراهًا. وبعد الإبادة التي ارتكبها المستعمرون الألمان بحق الهيريرو والناما بين عامي 1904 و1908، صاغ الناجون من هذه الملابس زيًّا خاصًّا بهم صار رمزًا لهويتهم وصمودهم.",
+    "en": "This long dress traces back to Victorian-style dresses brought by missionaries in the 19th century, and it is unclear whether Herero women adopted it by choice or under pressure. After the German colonial genocide of the Herero and Nama in 1904-1908, survivors reshaped it into a dress of their own that now expresses identity and resilience."
+   },
+   "occasions": {
+    "ar": "يُعدّ اللباس اللائق بالمرأة المتزوجة عند الهيريرو، ويدل على استعدادها لتحمّل مسؤوليات البيت، ويُلبس في الأعراس والجنائز وسائر المناسبات الاجتماعية. وتملك معظم الشابات من الهيريرو ثوبًا أو ثوبين منه، وقد وصل اليوم إلى منصات عروض الأزياء العالمية.",
+    "en": "It is regarded as the proper dress of a married Herero woman, signalling readiness to run a household, and is worn to weddings, funerals and other social gatherings. Most young Herero women own one or two, and the dress now also appears on international runways."
+   },
+   "how_to_wear": {
+    "ar": "يتكون من تنورة تصل إلى الأرض تحتها عدة تنانير داخلية، وأكمام متقنة وياقة محتشمة، ويُزيَّن بالشرائط والدانتيل. ويُلبس معه غطاء رأس من القماش نفسه على هيئة قرني بقرة، تذكيرًا بأهمية الماشية عند الهيريرو وبغطاء الرأس الجلدي القديم «إيكوري»، والقاعدة ألا تظهر الساقان.",
+    "en": "It has a floor-length skirt over several petticoats, elaborate sleeves and a modest neckline, trimmed with ribbon and lace. It is worn with a headdress in matching fabric shaped like cattle horns, recalling the importance of cattle and the older leather ekori headdress; the legs should stay covered."
+   },
+   "sources": [
+    {
+     "title": "The Ekori: The story of a German-Namibian interrelationship - SPK Magazin, Prussian Cultural Heritage Foundation",
+     "url": "https://www.spkmagazin.de/en/the-ekori-the-story-of-a-german-namibian-interrelationship"
+    },
+    {
+     "title": "Floor-length and horns: Namibia's Herero dress endures (AFP) - FashionUnited",
+     "url": "https://fashionunited.com/news/fashion/floor-length-and-horns-namibias-herero-dress-endures/2024121963614"
+    },
+    {
+     "title": "The Iconic Herero Dress Deconstructed - The Namibian",
+     "url": "https://www.namibian.com.na/the-iconic-herero-dress-deconstructed"
+    }
+   ]
+  }
+ ]
+}

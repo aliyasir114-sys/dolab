@@ -1,0 +1,71 @@
+{
+ "country": "WS",
+ "dresses": [
+  {
+   "key": "puletasi",
+   "name": {
+    "ar": "البوليتاسي",
+    "en": "Puletasi"
+   },
+   "origin": {
+    "en": "The puletasi is a two-piece dress of a long skirt and a matching blouse, and it is the most popular formal garment for women in Samoa. It is often decorated with printed bands of motifs taken from siapo, the Samoan barkcloth, alongside floral patterns.",
+    "ar": "البوليتاسي ثوب من قطعتين، تنّورة طويلة وبلوزة مطابقة لها، وهو أكثر الأزياء الرسمية شيوعًا بين النساء في ساموا. وكثيرًا ما يُزيَّن بأشرطة مطبوعة بزخارف مستوحاة من «السيابو»، وهو قماش اللحاء الساموي، إلى جانب نقوش الزهور."
+   },
+   "occasions": {
+    "en": "Women wear it for important and formal occasions of many kinds, and it is a common uniform for choirs and school dance groups. A white puletasi is the traditional choice for women at Samoan funerals.",
+    "ar": "تلبسه النساء في المناسبات المهمّة والرسمية على اختلافها، وهو زيّ موحّد شائع لفرق الترانيم ومجموعات الرقص المدرسية. ويُعدّ البوليتاسي الأبيض الخيار التقليدي للنساء في الجنازات الساموية."
+   },
+   "how_to_wear": {
+    "en": "The skirt is traditionally an 'ie lavalava wrap tied at the waist with straps, though modern ones may close with a zip, and the blouse has short or long sleeves. Fabric is often printed by rubbing it over a carved pattern board, and some designs add a matching jacket.",
+    "ar": "التنّورة في الأصل قطعة «إيه لافالافا» تُلفّ وتُربط عند الخصر بأشرطة، وإن كانت بعض التنّورات الحديثة تُغلق بسحّاب، أما البلوزة فبأكمام قصيرة أو طويلة. وكثيرًا ما يُطبع القماش بفركه على لوح نقش خشبي محفور، وتضيف بعض التصاميم سترة مطابقة."
+   },
+   "sources": [
+    {
+     "title": "Puletasi (FE011035), Paula Chan-Cheuk, 1993 - Museum of New Zealand Te Papa Tongarewa",
+     "url": "https://collections.tepapa.govt.nz/object/282851"
+    },
+    {
+     "title": "Puletasi (FE013433), A-Nu-U Limited, 1999 - Museum of New Zealand Te Papa Tongarewa",
+     "url": "https://collections.tepapa.govt.nz/object/1268604"
+    },
+    {
+     "title": "What to wear to Pacific funerals - The Spinoff",
+     "url": "https://thespinoff.co.nz/society/10-08-2023/what-to-wear-to-pacific-funerals"
+    }
+   ]
+  },
+  {
+   "key": "ie-lavalava",
+   "name": {
+    "ar": "الإيه لافالافا",
+    "en": "'Ie lavalava"
+   },
+   "origin": {
+    "en": "The 'ie lavalava is a cloth wrapped around the waist that has been a popular form of dress in Samoa since at least the 1800s. It followed earlier waist garments of siapo barkcloth and plant fibres, and as imported cloth arrived, printed patterns from abroad and Samoan designs influenced each other.",
+    "ar": "الإيه لافالافا قطعة قماش تُلفّ حول الخصر، وهي من الأزياء الشائعة في ساموا منذ القرن التاسع عشر على الأقلّ. وقد خلفت أزياءَ خصر أقدم كانت تُصنع من قماش اللحاء «السيابو» ومن ألياف النباتات، ومع وصول الأقمشة المستوردة تبادلت النقوش الأجنبية المطبوعة والتصاميم الساموية التأثير."
+   },
+   "occasions": {
+    "en": "The 'ie lavalava is widely worn as ordinary clothing. For formal dress men wear the ie faitaga, a skirt-like wrap, to work and to church as a sign of respect, and it is now part of some workplace uniforms; at funerals, white clothing is traditional.",
+    "ar": "تُلبس الإيه لافالافا على نطاق واسع لباسًا عاديًا. أما في اللباس الرسمي فيرتدي الرجال «الإيه فايتاغا»، وهي إزار يشبه التنّورة، في العمل والكنيسة تعبيرًا عن الاحترام، وقد أصبحت جزءًا من الزيّ الموحّد في بعض أماكن العمل، ويُعدّ اللباس الأبيض تقليدًا في الجنازات."
+   },
+   "how_to_wear": {
+    "en": "It is a length of cloth, usually cotton, plain or printed with designs, wrapped around the waist. For formal wear men pair the ie faitaga with a shirt, often with a tie and a jacket or blazer, and leather sandals.",
+    "ar": "هي قطعة من القماش، قطنية في الغالب، سادة أو مطبوعة بالنقوش، تُلفّ حول الخصر. وفي المناسبات الرسمية يلبس الرجال «الإيه فايتاغا» مع قميص، وغالبًا مع ربطة عنق وسترة، وصندل من الجلد."
+   },
+   "sources": [
+    {
+     "title": "'Ie lavalava (FE013041), c. 2010 - Museum of New Zealand Te Papa Tongarewa",
+     "url": "https://collections.tepapa.govt.nz/object/1151647"
+    },
+    {
+     "title": "Pacific attire in the workplace - RNZ Pacific",
+     "url": "https://www.rnz.co.nz/international/pacific-news/563924/pacific"
+    },
+    {
+     "title": "What to wear to Pacific funerals - The Spinoff",
+     "url": "https://thespinoff.co.nz/society/10-08-2023/what-to-wear-to-pacific-funerals"
+    }
+   ]
+  }
+ ]
+}

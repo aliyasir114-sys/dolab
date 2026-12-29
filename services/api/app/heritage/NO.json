@@ -1,0 +1,22 @@
+{"country": "NO",
+ "dresses": [
+  {"key": "bunad",
+   "name": {"ar": "البوناد", "en": "Bunad"},
+   "origin": {
+    "en": "The bunad is not one costume but hundreds of regional ones, often specific to a district or valley, so a bunad can show where its wearer's family comes from. Inspired by older rural folk dress, they were revived and redesigned amid the national romanticism of the 19th century and the push for independence from Sweden, which came in 1905.",
+    "ar": "البوناد ليس زيًّا واحدًا بل مئات الأزياء الإقليمية، كثيرًا ما يخصّ كلٌّ منها منطقة أو واديًا بعينه، فيدلّ البوناد على الموطن الذي تنتمي إليه عائلة مرتديه. استُلهمت هذه الأزياء من الملابس الريفية القديمة، وأُحييت وأُعيد تصميمها في ظل الرومانسية القومية في القرن التاسع عشر والسعي إلى الاستقلال عن السويد الذي تحقّق عام 1905."
+   },
+   "occasions": {
+    "en": "The bunad is above all the dress of 17 May, Norway's Constitution Day, and is also worn to weddings, baptisms, confirmations, graduations and on Christmas Eve. It is seen as a joyful festive garment, so it is not worn to funerals.",
+    "ar": "البوناد قبل كل شيء لباس السابع عشر من مايو، يوم الدستور النرويجي، ويُلبَس أيضًا في الأعراس والتعميد والتثبيت الكنسي وحفلات التخرّج وليلة عيد الميلاد. ويُعَدّ لباسًا احتفاليًا مبهجًا، ولذلك لا يُلبَس في الجنازات."
+   },
+   "how_to_wear": {
+    "en": "A bunad is tailor-made of wool, linen or silk and usually combines a shirt, a vest and a skirt or trousers, with a jacket, apron, shawl or headdress depending on the region. Rich embroidery and silver jewellery, especially the sølje brooch and silver buttons, complete it, and many are handed down in families.",
+    "ar": "يُخاط البوناد حسب المقاس من الصوف أو الكتّان أو الحرير، ويتكوّن عادةً من قميص وصدرية وتنورة أو سروال، مع سترة أو مريلة أو شال أو غطاء رأس بحسب المنطقة. ويكتمل بتطريز غني وحُلي فضية، وأبرزها بروش «سوليه» والأزرار الفضية، وكثير من هذه الأزياء يُتوارَث في العائلات."
+   },
+   "sources": [
+    {"title": "Bunad - Visit Norway", "url": "https://www.visitnorway.com/typically-norwegian/bunad"},
+    {"title": "Bunad - Oslo kommune (City of Oslo)", "url": "https://oslo.kommune.no/english/welcome-to-oslo/norwegian-society/cultural-building-blocks/bunad"},
+    {"title": "The bunad: More than a garment - University of Oslo", "url": "https://www.sv.uio.no/sai/english/research/news-and-events/news/2018/the-bunad-more-than-just-a-garment.html"}
+   ]}
+ ]}

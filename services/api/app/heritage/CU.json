@@ -1,0 +1,38 @@
+{
+ "country": "CU",
+ "dresses": [
+  {
+   "key": "guayabera",
+   "name": {
+    "ar": "الغوايابيرا",
+    "en": "Guayabera"
+   },
+   "origin": {
+    "en": "Cuban tradition places the birth of the guayabera in Sancti Spíritus, on the Yayabo River, where an Andalusian settler's wife is said to have made a loose shirt with pockets for his work in the fields. The exact origin is unproven, but the shirt was well known by the late nineteenth century.",
+    "ar": "تنسب الرواية الكوبية نشأة الغوايابيرا إلى مدينة سانكتي سبيريتوس على ضفاف نهر يايابو، حيث يُقال إنّ زوجة مستوطن أندلسي خاطت له قميصًا فضفاضًا ذا جيوب لعمله في الحقول. والأصل الدقيق غير مُثبَت، لكنّ القميص كان معروفًا على نطاق واسع بحلول أواخر القرن التاسع عشر."
+   },
+   "occasions": {
+    "en": "Once a work shirt, the cool and roomy guayabera became formal wear suited to the tropical heat. In 2010 Cuba made it the official garment for state and diplomatic functions, and it is also worn at business meetings and weddings across Latin America and the Caribbean.",
+    "ar": "كانت الغوايابيرا في الأصل قميص عمل، ثم صارت بفضل خفّتها واتّساعها لباسًا رسميًا يناسب الحرّ الاستوائي. وفي عام 2010 جعلتها كوبا الزيّ الرسمي للمناسبات الحكومية والدبلوماسية، كما تُلبَس في اجتماعات العمل والأعراس في أنحاء أمريكا اللاتينية والكاريبي."
+   },
+   "how_to_wear": {
+    "en": "It is a light, roomy shirt of cotton or linen, usually white or pale, with four front pockets, vertical rows of fine pleats, many small buttons and side vents. Its straight hem is made to be worn untucked over trousers; for state events Cuban officials wear it white with long sleeves.",
+    "ar": "هو قميص خفيف فضفاض من القطن أو الكتّان، أبيض أو فاتح اللون في الغالب، له أربعة جيوب أمامية وصفوف عمودية من الثنيات الدقيقة وأزرار صغيرة كثيرة وفتحات جانبية. وحافّته السفلى المستقيمة مصمَّمة ليُلبَس خارج السروال، ويرتديه المسؤولون الكوبيون في المناسبات الرسمية أبيض بأكمام طويلة."
+   },
+   "sources": [
+    {
+     "title": "A house, some myths and many guayaberas - OnCuba News",
+     "url": "https://oncubanews.com/en/styles-trends/technologies-of-communication-and-media/a-house-some-myths-and-many-guayaberas/"
+    },
+    {
+     "title": "The Guayabera - Museum of Miami (HistoryMiami)",
+     "url": "https://museumofmiami.org/exhibition/the-guayabera/"
+    },
+    {
+     "title": "Cuba makes guayabera shirt its official garment - The Daily Record (Associated Press)",
+     "url": "https://thedailyrecord.com/2010/10/07/cuba-makes-guayabera-shirt-its-official-garment/"
+    }
+   ]
+  }
+ ]
+}

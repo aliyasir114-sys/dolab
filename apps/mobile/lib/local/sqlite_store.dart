@@ -139,6 +139,15 @@ class SqliteWardrobeStore extends WardrobeStore {
   }
 
   @override
+  Future<String?> heritage() async {
+    final rows = await _db.query('meta', columns: ['value'], where: 'key = ?', whereArgs: ['heritage']);
+    return rows.isEmpty ? null : rows.first['value'] as String;
+  }
+
+  @override
+  Future<void> putHeritage(String json) => _put(_db, 'heritage', json);
+
+  @override
   Future<List<ItemOut>> syncedItems() async {
     final rows = await _db.query('items', columns: ['json'], orderBy: 'added_at, id');
     // Filters and search run in Dart, on the items with the pending changes on top: SQLite's

@@ -1,0 +1,38 @@
+{
+ "country": "KH",
+ "dresses": [
+  {
+   "key": "sampot",
+   "name": {
+    "ar": "السامبوت",
+    "en": "Sampot"
+   },
+   "origin": {
+    "en": "The sampot is Cambodia's national garment, and Khmer tradition traces wrapped dress back through the Funan, Chenla and Angkor periods. Apsara dancers carved on Angkor Wat wear a sampot tied at the waist, and Khmer silk weaving, still passed down within families in places such as Takeo province, keeps more than a thousand traditional patterns alive.",
+    "ar": "السامبوت هو اللباس الوطني في كمبوديا، ويعود التقليد الخميري للباس الملفوف إلى عصور فونان وتشنلا وأنغكور. فراقصات «الأبسارا» المنحوتات على جدران أنغكور وات يرتدين سامبوت مربوطًا عند الخصر، وما زال فنّ نسج الحرير الخميري، الذي يتوارثه أفراد الأسر في مناطق مثل إقليم تاكيو، يحفظ أكثر من ألف نقش تقليدي."
+   },
+   "occasions": {
+    "en": "In the countryside men and women still wear simple sampots in daily life, while in cities it is mostly kept for important occasions. Fine silk sampots are worn at weddings and traditional festivities, the sampot chang kben is worn by women on special occasions, and plainer wrapped skirts are common among civil servants and officials.",
+    "ar": "ما زال الرجال والنساء في الريف يرتدون السامبوت البسيط في حياتهم اليومية، أما في المدن فيُخصَّص غالبًا للمناسبات المهمة. ويُلبَس السامبوت الحريري الفاخر في الأعراس والاحتفالات التقليدية، وترتدي النساء «سامبوت تشانغ كبن» في المناسبات الخاصة، كما تشيع التنانير الملفوفة الأبسط بين موظفي الدولة والمسؤولين."
+   },
+   "how_to_wear": {
+    "en": "The sampot is a long rectangle of cloth, usually cotton or silk, wrapped around the lower body like a sarong. For the sampot chang kben, a longer cloth is wrapped at the waist, passed between the legs and held with a belt so it looks like loose trousers; for formal wear women pair silk sampots such as the sampot hol with a blouse.",
+    "ar": "السامبوت قطعة قماش مستطيلة طويلة، من القطن أو الحرير في الغالب، تُلَفّ حول النصف السفلي من الجسم كالإزار. أما «سامبوت تشانغ كبن» فقماش أطول يُلَفّ عند الخصر ويُمرَّر بين الساقين ويُثبَّت بحزام فيبدو كسروال واسع، وفي المناسبات الرسمية تلبس النساء أنواع السامبوت الحريرية مثل «سامبوت هول» مع بلوزة."
+   },
+   "sources": [
+    {
+     "title": "A Guide to Cambodian Traditional Dress - Culture Trip",
+     "url": "https://theculturetrip.com/asia/cambodia/articles/a-guide-to-cambodian-traditional-dress"
+    },
+    {
+     "title": "An Exhibition in Siem Reap Celebrates Cambodia's Tradition of Fine Fabric and Clothes - Cambodianess",
+     "url": "https://cambodianess.com/article/an-exhibition-in-siem-reap-celebrates-cambodias-tradition-of-fine-fabric-and-clothes"
+    },
+    {
+     "title": "Cambodia celebrates traditional heritage as Sampot Bot Gala revives love of Khmer dress - Phnom Penh Post",
+     "url": "https://www.phnompenhpost.com/national/cambodia-celebrates-traditional-heritage-as-sampot-bot-gala-revives-love-of-khmer-dress"
+    }
+   ]
+  }
+ ]
+}

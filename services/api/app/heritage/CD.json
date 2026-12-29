@@ -1,0 +1,38 @@
+{
+ "country": "CD",
+ "dresses": [
+  {
+   "key": "kuba-raffia-skirt",
+   "name": {
+    "ar": "تنورة الرافيا عند شعب الكوبا",
+    "en": "Kuba raffia cloth skirt"
+   },
+   "origin": {
+    "ar": "تُنسج هذه الأقمشة من ألياف نخيل الرافيا في مملكة الكوبا بحوض نهر الكونغو، وهي اتحاد من ثماني عشرة جماعة عرقية حكمه شعب البوشونغ. وقد بلغت المملكة ذروتها في القرن التاسع عشر حين كان البلاط الملكي يستخدم نسّاجين بارعين، وما زال صنع هذه الأقمشة وجمعها مصدرًا للمكانة والثروة.",
+    "en": "These cloths are woven from raffia palm fibre in the Kuba Kingdom of the Congo River basin, a federation of eighteen ethnic groups ruled by the Bushong (Bushoong). At its 19th-century peak the royal court employed master weavers, and making and collecting the cloths brought wealth and prestige."
+   },
+   "occasions": {
+    "ar": "ترتدي نساء الأسرة الملكية وذوات المكانة الرفيعة هذه التنانير في الاحتفالات والطقوس والعروض الراقصة المقنّعة. وكانت الأقمشة تُقدَّم في المهور وتُعدّ مالًا يُتداول، وتُعرض أكفانًا للموتى دلالةً على مكانتهم ومكانة أسرهم.",
+    "en": "Women of the royal household and of high rank wear these skirts in celebrations, rituals and masked dance performances. The cloths were also given in marriage payments, used as a store of wealth, and displayed as funeral shrouds showing the standing of the dead and their family."
+   },
+   "how_to_wear": {
+    "ar": "يزرع الرجال النخيل وينسجون ألواحًا مستطيلة، ثم تطرّزها النساء وتزيّنها بالرقع والوبر المقصوص بنقوش هندسية، وتُخاط الألواح معًا حتى يبلغ طول التنورة عدة أمتار. وتُلفّ حول الجزء الأسفل من الجسم ثلاث أو أربع مرات، وتُثبّت بحزام مزيّن بالخرز والأصداف.",
+    "en": "Men grow the palms and weave rectangular panels, which women embroider, appliqué and decorate with cut pile in geometric designs; the panels are sewn into a skirt several metres long. It is wrapped three or four times around the lower body and held with a belt often decorated with beads and shells."
+   },
+   "sources": [
+    {
+     "title": "Skirt from the Kuba Kingdom - Collection Stories, GW Museum and The Textile Museum",
+     "url": "https://collectionstories.museum.gwu.edu/?p=425"
+    },
+    {
+     "title": "Ncák (women's ceremonial skirt), Kuba peoples - The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/318000"
+    },
+    {
+     "title": "Woman's Ceremonial Overskirt, Kuba peoples, Bushoong group - The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/317995"
+    }
+   ]
+  }
+ ]
+}

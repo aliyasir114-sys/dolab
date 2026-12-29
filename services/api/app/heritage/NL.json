@@ -1,0 +1,22 @@
+{"country": "NL",
+ "dresses": [
+  {"key": "volendam-costume",
+   "name": {"ar": "الزيّ التقليدي لفوليندام", "en": "Volendam Costume (Volendammer Klederdracht)"},
+   "origin": {
+    "en": "The Netherlands has no single national costume: each region, and often each village, had its own dress, which once showed where a person came from. The costume of Volendam, a fishing village north-east of Amsterdam, is the best known, made famous by painters of an artists' colony that settled there around 1900.",
+    "ar": "لا يوجد في هولندا زيّ وطني واحد، فلكل منطقة، بل لكل قرية في كثير من الأحيان، لباسها الخاص الذي كان يدلّ على موطن صاحبه. وأشهر هذه الأزياء زيّ فوليندام، وهي قرية صيد شمال شرق أمستردام، وقد ذاع صيته بفضل رسّامي مستعمرة فنية استقرّت فيها نحو عام 1900."
+   },
+   "occasions": {
+    "en": "Until the mid-20th century nearly everyone in Volendam wore it every day, and women could not enter church without the white cap. As villagers began working elsewhere it gave way to modern clothes; today only a few elderly women wear it daily, while others wear it on special days or for work in tourism.",
+    "ar": "حتى منتصف القرن العشرين كان جميع أهل فوليندام تقريبًا يلبسونه كل يوم، ولم يكن يُسمح للنساء بدخول الكنيسة دون القلنسوة البيضاء. ومع انتقال السكان إلى العمل خارج القرية حلّت محلّه الملابس الحديثة، فلا تلبسه اليوم يوميًا إلا قلّة من المسنّات، بينما يلبسه آخرون في المناسبات الخاصة أو في العمل السياحي."
+   },
+   "how_to_wear": {
+    "en": "The women's costume is crowned by the hul, a tall, pointed white lace cap worn over an under-cap. With it go a black jacket (jak), a small scarf (dasje), an apron (bontje), a long skirt, a close-fitting necklace of red coral beads and black slip-on shoes; the pieces are made by hand.",
+    "ar": "يتوّج زيَّ النساء «الهول»، وهو قلنسوة بيضاء طويلة مدبّبة من الدانتيل تُلبَس فوق قلنسوة داخلية. ويُلبَس معها سترة سوداء تُسمّى «ياك»، ووشاح صغير «داسيه»، ومريلة «بونتيه»، وتنورة طويلة، وعقد من خرز المرجان الأحمر يحيط بالعنق، وحذاء أسود بلا كعب خلفي، وتُصنع قطعه كلها يدويًا."
+   },
+   "sources": [
+    {"title": "In modern Netherlands, one local keeps traditional Dutch dress alive - Reuters (via ThePrint)", "url": "https://theprint.in/world/in-modern-netherlands-one-local-keeps-traditional-dutch-dress-alive/2878233"},
+    {"title": "Traditional costume route - Laag Holland (regional tourism)", "url": "https://www.laagholland.com/en/routes-overview/1675912113/traditional-costume-route"},
+    {"title": "Ons Dorp: zonder klederdracht mocht je in Volendam de kerk niet in - NH Nieuws", "url": "https://www.nhnieuws.nl/nieuws/346762/ons-dorp-zonder-klederdracht-mocht-je-in-volendam-de-kerk-niet-in"}
+   ]}
+ ]}

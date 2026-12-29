@@ -1,0 +1,13 @@
+{"country": "TZ",
+ "dresses": [{"key": "kanga",
+  "name": {"ar": "الكانغا", "en": "Kanga"},
+  "origin": {"ar": "الكانغا قماش قطني مطبوع تلبسه النساء على الساحل السواحيلي في تنزانيا وكينيا، ويُقال إن زنجبار موطنه الأول. تطوّر في القرن التاسع عشر من مناديل ملوّنة كانت تُخاط معًا، ويُرجَّح أن اسمه مأخوذ من الكلمة السواحيلية لطائر الدجاج الحبشي بسبب النقوش المنقّطة على القطع الأولى.",
+             "en": "The kanga is a printed cotton cloth worn by women on the Swahili coast of Tanzania and Kenya, and Zanzibar is said to be its birthplace. It grew in the nineteenth century out of colourful kerchiefs stitched together, and its name probably comes from the Swahili word for guinea fowl, after the spotted patterns of early cloths."},
+  "occasions": {"ar": "تُلبس الكانغا كل يوم، وتُقدَّم هدية، وترافق المرأة في محطات حياتها: يُلفّ بها المولود، وتُهدى للفتاة عند البلوغ، وللعروس كانغا خاصة بالأحمر والأسود والأبيض تُسمّى «كيسوتو»، وتتغطى بها الأرملة في الحداد.",
+                "en": "Kangas are worn every day and given as gifts, and they mark the stages of a woman's life: a newborn may be wrapped in one, girls receive them at puberty, brides wear a red, black and white kisutu, and widows cover themselves with kangas while in mourning."},
+  "how_to_wear": {"ar": "تُباع الكانغا زوجًا من قطعتين مقاس كل منهما نحو متر ونصف في متر، ولكل قطعة إطار مزخرف ونقش أوسط وعبارة سواحيلية مطبوعة تحمل حكمة أو رسالة. تلفّ المرأة إحدى القطعتين حول خصرها وتغطي بالأخرى رأسها أو كتفيها، وتُستعمل أيضًا لحمل الأطفال.",
+                  "en": "Kangas are sold in pairs of pieces about one and a half metres by one metre, each with a patterned border, a central motif and a printed Swahili saying or message. A woman wraps one piece around her waist and uses the other to cover her head or shoulders; kangas also serve as baby slings."},
+  "sources": [
+   {"title": "Kanga's Woven Voices, AramcoWorld", "url": "https://www.aramcoworld.com/articles/2017/kangas-woven-voices"},
+   {"title": "Kanga: A Cloth That Unites, National Museums of Kenya on Google Arts & Culture", "url": "https://artsandculture.google.com/story/UQXRRgiEQNcJLA"},
+   {"title": "How to wear a kanga without causing offence (British Museum curator Chris Spring), Wanderlust", "url": "https://www.wanderlust.co.uk/content/chris-spring-kangas-british-museum"}]}]}

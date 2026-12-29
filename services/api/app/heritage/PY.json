@@ -1,0 +1,13 @@
+{"country": "PY",
+ "dresses": [{"key": "ao-poi",
+  "name": {"ar": "الآو بوئي", "en": "Ao po'i"},
+  "origin": {"ar": "«آو بوئي» كلمة غوارانية تعني «القماش الرقيق»، وهو قماش قطني مطرّز نشأ في القرن التاسع عشر حين أُغلقت حدود باراغواي في عهد خوسيه غاسبار رودريغيث دي فرانسيا وانقطعت المنسوجات المستوردة، فغزلت النساء القطن ونسجنه بأيديهن. وتُعدّ بلدة ياتايتي في إقليم غوايرا مهد هذه الحرفة.",
+             "en": "Ao po'i, Guarani for 'fine cloth', is an embroidered cotton cloth that arose in the nineteenth century, when Paraguay's borders were closed under José Gaspar Rodríguez de Francia and imported textiles ran short, so women spun and wove their own cotton. The town of Yataity in Guairá department is regarded as its cradle."},
+  "occasions": {"ar": "تُخاط منه القمصان والملابس الخفيفة التي تُلبس في الحرّ، ويرتديه راقصو الفولكلور عند أداء رقصة البولكا الوطنية. وتشجّع قوانين ومراسيم حكومية متتالية موظفي الدولة على ارتدائه في المكاتب العامة، ولا سيما يوم الجمعة، تعبيرًا عن الهوية الوطنية.",
+                "en": "It is made into shirts and light clothing for the hot climate, and folk dancers wear it to perform the national polka. A series of laws and decrees encourages public servants to wear it in state offices, especially on Fridays, as a sign of national identity."},
+  "how_to_wear": {"ar": "يُصنع من قطن خالص، كان يُغزل ويُنسج يدويًّا على نَول بسيط، ويُستعمل اليوم كثيرًا القماش الصناعي. وتطرّزه النساء بعدّ الخيوط واحدًا واحدًا ليبقى النقش متناظرًا، بنحو ثلاثين غرزة تقليدية تحمل أسماء غوارانية، كثير منها مستوحى من الطبيعة مثل «إيسيري» أي الجدول.",
+                  "en": "It is pure cotton, traditionally hand-spun and woven on a simple loom, though factory cloth is now widely used. Women embroider it by counting threads so the patterns stay symmetrical, using some thirty traditional stitches with Guarani names, many drawn from nature, such as ysyry, the stream."},
+  "sources": [
+   {"title": "'Fine Cloth' That Tells A Nation's Story: The Enduring Beauty Of Paraguayan Ao Po'i - The Asunción Times", "url": "https://asunciontimes.com/?p=31689"},
+   {"title": "Paraguay insists civil servants must wear clothes made of traditional fabric - MercoPress", "url": "https://en.mercopress.com/2021/12/18/paraguay-insists-civil-servants-must-wear-clothes-made-of-traditional-fabric"},
+   {"title": "Una escuela para perpetuar el arte del ao po'i - ABC Color", "url": "https://www.abc.com.py/edicion-impresa/suplementos/abc-revista/2020/11/15/una-escuela-para-perpetuar-el-arte-del-ao-poi/"}]}]}

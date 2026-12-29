@@ -1,0 +1,38 @@
+{
+ "country": "KM",
+ "dresses": [
+  {
+   "key": "kandu-kofia",
+   "name": {
+    "ar": "الكاندو والكوفية",
+    "en": "Kandu and kofia"
+   },
+   "origin": {
+    "ar": "الكاندو هو اللباس الرئيسي للرجال في جزر القمر، ولا سيما المتزوجين، ويُلبس معه الكوفية، وهي طاقية مطرّزة تُعدّ من أثمن رموز الهوية القمرية. ويكاد تطريز الكوفية يقتصر على النساء، وتنتقل هذه الحرفة من الأم إلى ابنتها.",
+    "en": "The kandu is the main garment of Comorian men, especially married men, and it is worn with the kofia, an embroidered cap regarded as precious to Comorian identity. Kofia are embroidered almost entirely by women, and the craft has long been passed down from mother to daughter."
+   },
+   "occasions": {
+    "ar": "يُلبس الكاندو اليوم في الحياة اليومية وفي المناسبات الكبرى، ويرتبط خاصة بعيد الفطر حين يتزاور الناس بأجمل ثيابهم، والكوفية لا غنى عنها في العيد. ويضيف الرجال الذين أتموا الزواج الكبير معطفًا مطرزًا بخيوط الذهب في الاحتفالات، وينال الوجهاء الكوفية المطرزة بالبسملة في زواجهم الكبير.",
+    "en": "Today the kandu is worn both every day and on major occasions, and is closely tied to Eid al-Fitr, when people visit one another in their finest clothes; the kofia is essential headwear at Eid. Men who have completed the grand mariage add gold-embroidered coats for ceremonies, and notables receive a kofia embroidered with the bismillah at their own grand wedding."
+   },
+   "how_to_wear": {
+    "ar": "تطوّر قماش الكاندو وألوانه مع الزمن، ويُلبس فوقه في الاحتفالات معطف مخيط يدويًا مثل الدراغلا المطرزة بالذهب. أما الكوفية فتُصنع من قماش البفتة أو البوبلين، وتُطرَّز بخيوط الحرير بآيات قرآنية أو بزخارف نباتية وهندسية، ويستغرق صنع الواحدة شهرين على الأقل.",
+    "en": "The kandu's fabrics and colours have changed over time, and for ceremonies it is worn under hand-sewn coats such as the gold-threaded dragla. The kofia is made of bafuta cloth or poplin and embroidered in silk thread with Quranic inscriptions or with floral and geometric patterns; a single cap takes at least two months to make."
+   },
+   "sources": [
+    {
+     "title": "La toilette traditionnelle masculine aux Comores (Nawal Msaïdié, Masiwa Comores)",
+     "url": "https://masiwa-comores.com/?p=5771"
+    },
+    {
+     "title": "Comoros' Prized Muslim Headgear Undercut by Chinese Copies (AFP via Asharq Al-Awsat, 2025)",
+     "url": "https://english.aawsat.com/culture/5125887-comoros%E2%80%99-prized-muslim-headgear-undercut-chinese-copies%C2%A0?page=1"
+    },
+    {
+     "title": "Lavish 'Grand Mariage' weddings celebrate Comoros tradition, society (AFP via Gulf Today, 2025)",
+     "url": "https://www.gulftoday.ae/lifestyle/2025/08/06/lavish-grand-mariage-weddings-celebrate-comoros-tradition-society"
+    }
+   ]
+  }
+ ]
+}

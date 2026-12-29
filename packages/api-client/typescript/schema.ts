@@ -132,6 +132,54 @@ export type HTTPValidationError = {
   detail?: ValidationError[];
 };
 
+/** Everything at once, for reading without a connection. */
+export type HeritageAllOut = {
+  countries: HeritageCountry[];
+  version: string;
+};
+
+/** One country's traditional dress (H2), with the sources each entry was written from. */
+export type HeritageCountry = {
+  country: string;
+  dresses: HeritageDress[];
+};
+
+export type HeritageDress = {
+  how_to_wear: HeritageText;
+  key: string;
+  name: HeritageText;
+  occasions: HeritageText;
+  origin: HeritageText;
+  sources: HeritageSource[];
+};
+
+export type HeritageIndexOut = {
+  countries: HeritageSummaryOut[];
+  version: string;
+};
+
+export type HeritageNameOut = {
+  key: string;
+  name: HeritageText;
+};
+
+export type HeritageSource = {
+  title: string;
+  url: string;
+};
+
+/** A country in the list (H1): its code, which the apps name and sort in the reader's language, and the names of its dresses. */
+export type HeritageSummaryOut = {
+  country: string;
+  dresses: HeritageNameOut[];
+};
+
+/** One text in both languages. */
+export type HeritageText = {
+  ar: string;
+  en: string;
+};
+
 export type ItemIn = {
   category: string;
   color_confidence?: number | null;
@@ -607,6 +655,15 @@ export type Paths = {
   "/v1/donations": {
     get: { answer: DonationOut[] };
     post: { body: DonationIn; answer: DonationOut };
+  };
+  "/v1/heritage": {
+    get: { answer: HeritageIndexOut };
+  };
+  "/v1/heritage/all": {
+    get: { answer: HeritageAllOut };
+  };
+  "/v1/heritage/{country}": {
+    get: { answer: HeritageCountry };
   };
   "/v1/items": {
     get: { query: { status?: "available" | "laundry" | "repair" | "stored" | "for_sale" | "donated" | "lost" | "sold" | null; category?: string | null; color?: string | null; q?: string | null; type?: string | null; colour?: string | null; unworn?: boolean; limit?: number; offset?: number }; answer: ItemOut[] };

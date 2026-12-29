@@ -1,0 +1,38 @@
+{
+ "country": "PK",
+ "dresses": [
+  {
+   "key": "shalwar-kameez",
+   "name": {
+    "ar": "الشلوار قميص",
+    "en": "Shalwar kameez"
+   },
+   "origin": {
+    "ar": "يرى عالم الآثار أحمد حسن داني أن هذا الزي ظهر على الأرجح في عهد الكوشانيين في القرن الثاني الميلادي في مناطق من شمال باكستان الحالية، ثم تبنّته القبائل البشتونية وانتشر في شبه القارة. وفي عام 1973 أُعلن «اللباس الشعبي» في باكستان، وصار يُقدَّم زيًّا وطنيًا منذ أواخر السبعينيات.",
+    "en": "The archaeologist A.H. Dani traced it most likely to Kushan rule in the 2nd century CE, in parts of today's northern Pakistan, from where Pakhtun tribes adopted it and it spread across the subcontinent. In 1973 it was declared the people's dress, and it has been presented as the national dress since the late 1970s."
+   },
+   "occasions": {
+    "ar": "يلبسه الرجال والنساء في باكستان في الحياة اليومية والعمل، وقد فُرض على موظفي الدولة في ثمانينيات القرن العشرين، كما يرتديه كثيرون لصلاة الجمعة. وتُصمَّم منه أطقم فاخرة مطرّزة للأعراس.",
+    "en": "Men and women across Pakistan wear it for daily life and work, it was made required dress for government officials in the 1980s, and many wear it for Friday prayers. Richly embroidered versions are made for weddings."
+   },
+   "how_to_wear": {
+    "ar": "يتكوّن من الشلوار، وهو سروال واسع يضيق عند الكاحلين، ومن القميص (الكميز)، وهو قميص طويل فضفاض يُلبس من فوق الرأس. ويختلف طقم الرجال عن طقم النساء، وتضيف النساء عادةً الدوبتا، وهو وشاح طويل يُسدَل على الرقبة أو يغطّي الرأس.",
+    "en": "It combines the shalwar, loose trousers gathered into narrow cuffs at the ankles, with the kameez, a long, loose tunic pulled on over the head. The men's version differs from the women's, and women usually add a dupatta, a long scarf draped across the neck or over the head."
+   },
+   "sources": [
+    {
+     "title": "Dawn — article on the history of the shalwar kameez as Pakistan's national dress (16 June 2019)",
+     "url": "https://www.dawn.com/news/1488462"
+    },
+    {
+     "title": "Salwar kameez — Infopedia, National Library Board Singapore",
+     "url": "https://eresources.nlb.gov.sg/infopedia/articles/SIP_2013-09-20_164320.html"
+    },
+    {
+     "title": "Salwar-Kameez — Encyclopedia.com",
+     "url": "https://www.encyclopedia.com/fashion/encyclopedias-almanacs-transcripts-and-maps/salwar-kameez"
+    }
+   ]
+  }
+ ]
+}

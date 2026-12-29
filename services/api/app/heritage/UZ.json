@@ -1,0 +1,71 @@
+{
+ "country": "UZ",
+ "dresses": [
+  {
+   "key": "chapan",
+   "name": {
+    "ar": "التشابان",
+    "en": "Chapan"
+   },
+   "origin": {
+    "ar": "التشابان رداء مفتوح من الأمام كان محورًا للّباس في آسيا الوسطى منذ قدوم الجماعات الرحّالة من السهوب الشرقية، وهو أساس الزي الرجالي في أوزبكستان. وفي القرن التاسع عشر صارت الأردية المصنوعة من حرير الإيكات الزاهي، المسمّى «أبر» أي الغيم لنقوشه الضبابية، مصدر فخر محلي.",
+    "en": "The chapan is an open-fronted robe that has been central to Central Asian dress since nomadic groups arrived from the eastern steppes, and it is the base of men's costume in Uzbekistan. In the 19th century robes of bright ikat silk, called abr ('cloud') for their blurred patterns, became a source of local pride."
+   },
+   "occasions": {
+    "ar": "ما زال لباسًا يوميًا في الأرياف، بينما يظهر في المدن غالبًا في الاحتفالات والمناسبات التقليدية. وكان الرجال الأثرياء قديمًا يلبسون عدة أردية فوق بعضها إظهارًا لمكانتهم، ويكون أفخرها من الحرير أو المخمل في الأعلى، وقد يكون هدية من الأمير.",
+    "en": "It is still everyday wear in the countryside, while in cities it appears mostly at festivals and traditional celebrations. Wealthy men once wore several robes at once to show their standing, with the finest silk or velvet one, sometimes a gift from the emir, on top."
+   },
+   "how_to_wear": {
+    "ar": "يُلبس الرداء المبطّن فوق قميص مستقيم (كويلاك) وسروال واسع يضيق عند الكاحل، ويُشدّ بوشاح على الخصر أو بحزام قد تزيّنه صفائح فضية. ويُكمَّل بقلنسوة مطرّزة وجزمة من جلد رقيق، وتُلبس الأردية المحشوّة في الشتاء والأخفّ في الأيام الدافئة.",
+    "en": "The quilted robe goes over a straight shirt (kuylak) and wide trousers that narrow at the ankle, and is tied with a waist scarf or a belt, sometimes set with silver plaques. It is completed by an embroidered skullcap and thin leather boots; padded robes are worn in winter and lighter ones in warm weather."
+   },
+   "sources": [
+    {
+     "title": "Man's Robe (Chapan), 2006.104.3 — RISD Museum",
+     "url": "https://risdmuseum.org/art-design/collection/mans-robe-chapan-20061043"
+    },
+    {
+     "title": "National clothes — Government portal of Uzbekistan (gov.uz)",
+     "url": "https://gov.uz/en/pages/clothes"
+    },
+    {
+     "title": "Asia, Central: History of Dress, by Jasleen Dhamija — Encyclopedia of Clothing and Fashion, Encyclopedia.com",
+     "url": "https://encyclopedia.com/fashion/encyclopedias-almanacs-transcripts-and-maps/asia-central-history-dress"
+    }
+   ]
+  },
+  {
+   "key": "khan-atlas-dress",
+   "name": {
+    "ar": "فستان الخان أطلس",
+    "en": "Khan-atlas dress"
+   },
+   "origin": {
+    "ar": "الأطلس والأدراس قماشان زاهيان من نوع الإيكات، تُصبغ خيوطهما بالربط قبل النسج فتظهر نقوشهما ضبابية، وظلّت مرغيلان في وادي فرغانة مركز صناعتهما. وفي عام 2017 أدرجت اليونسكو جهود مركز مرغيلان لتنمية الحِرف في صون هذه التقنيات، التي تعود إلى أواخر العصور القديمة، ضمن سجلّ ممارسات الصون الجيدة.",
+    "en": "Atlas and adras are vivid ikat fabrics whose threads are tie-dyed before weaving, giving blurred patterns, and Margilan in the Fergana Valley has long been their centre. In 2017 UNESCO added the Margilan Crafts Development Centre's work to safeguard these techniques, which date back to late antiquity, to its Register of Good Safeguarding Practices."
+   },
+   "occasions": {
+    "ar": "ما زالت النساء في الأرياف يلبسن هذا الفستان يوميًا، أما في المدن فيُخصَّص غالبًا للأعياد والاحتفالات، وتُصنع نسخه الاحتفالية من الساتان مع تطريز ذهبي غني. وكانت العرائس يلبسن فساتين مطرّزة بإتقان، وتُعدّ الحليّ الذهبية أو الفضية جزءًا أساسيًا من الزي للنساء من جميع الأعمار.",
+    "en": "In the countryside women still wear the dress every day, while in cities it is mostly kept for festivals and celebrations, with festive versions made of satin and rich gold embroidery. Brides traditionally wore richly embroidered dresses, and gold or silver jewellery is an essential part of the outfit for women of all ages."
+   },
+   "how_to_wear": {
+    "ar": "هو فستان بسيط على هيئة قميص طويل من قماش الخان أطلس، يُلبس فوق سروال تظهر حوافّه المطرّزة تحت الذيل. وتغطّي المرأة رأسها بقلنسوة أو وشاح أو عمامة، وكانت تلبس تقليديًا رداءً أو عباءة فوق الفستان عند الخروج.",
+    "en": "It is a simple, tunic-like dress of khan-atlas fabric, worn over trousers whose embroidered cuffs show below the hem. On the head a woman wears a skullcap, a scarf or a turban, and traditionally she put on a robe or mantle over the dress when going out."
+   },
+   "sources": [
+    {
+     "title": "National clothes — Government portal of Uzbekistan (gov.uz)",
+     "url": "https://gov.uz/en/pages/clothes"
+    },
+    {
+     "title": "Margilan Crafts Development Centre, safeguarding of the atlas and adras making traditional technologies — UNESCO Intangible Cultural Heritage",
+     "url": "https://ich.unesco.org/en/BSP/margilan-crafts-development-centre-safeguarding-of-the-atlas-and-adras-making-traditional-technologies-01254"
+    },
+    {
+     "title": "Asia, Central: History of Dress, by Jasleen Dhamija — Encyclopedia of Clothing and Fashion, Encyclopedia.com",
+     "url": "https://encyclopedia.com/fashion/encyclopedias-almanacs-transcripts-and-maps/asia-central-history-dress"
+    }
+   ]
+  }
+ ]
+}

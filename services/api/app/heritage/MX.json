@@ -1,0 +1,38 @@
+{
+ "country": "MX",
+ "dresses": [
+  {
+   "key": "huipil",
+   "name": {
+    "ar": "الهويبيل",
+    "en": "Huipil"
+   },
+   "origin": {
+    "en": "The huipil is a tunic that Indigenous women in southern Mexico and Central America have worn for more than a thousand years. Many peoples keep their own styles, among them Maya Tzotzil and Tzeltal communities in Chiapas and Zapotec, Mixtec, Triqui and Chinantec communities in Oaxaca.",
+    "ar": "الهويبيل رداء علوي تلبسه نساء الشعوب الأصلية في جنوب المكسيك وأمريكا الوسطى منذ أكثر من ألف عام. ولكثير من هذه الشعوب طرازها الخاص، ومنها مجتمعات التسوتسيل والتسلتال من المايا في ولاية تشياباس، ومجتمعات الزابوتيك والمِكستيك والتريكي والتشينانتيك في ولاية أواكساكا."
+   },
+   "occasions": {
+    "en": "Traditional dress that includes the huipil is still worn in many communities, such as the highlands of Chiapas, and its style changes from one community to another. The most elaborate huipils are ceremonial ones, seen at weddings, burials and fiestas, and some are made to dress statues of saints.",
+    "ar": "ما زال اللباس التقليدي الذي يضمّ الهويبيل يُرتدى في مجتمعات كثيرة، مثل مرتفعات تشياباس، ويختلف طرازه من مجتمع إلى آخر. وأكثر أنواعه زخرفةً هي الهويبيلات الاحتفالية التي تُلبَس في الأعراس والجنازات والأعياد الدينية، ويُصنع بعضها لإلباس تماثيل القدّيسين."
+   },
+   "how_to_wear": {
+    "en": "It is usually made of two or three panels of cotton cloth, often woven on a backstrap loom with patterns added in brocade or embroidery, and sewn together with openings for the head and arms. Long huipils hang loose below the knee, while short ones are tucked into a wrap-around skirt held by a woven sash.",
+    "ar": "يُصنع عادةً من قطعتين أو ثلاث من القماش القطني، تُنسَج غالبًا على نَول الحزام الخلفي وتُزيَّن بالنقش المنسوج أو التطريز، ثم تُخاط معًا مع ترك فتحات للرأس والذراعين. تنسدل الأنواع الطويلة حرّةً إلى ما دون الركبة، أما القصيرة فتُدسّ في تنورة ملفوفة يشدّها حزام منسوج."
+   },
+   "sources": [
+    {
+     "title": "Traditional Mexican dress - Victoria and Albert Museum",
+     "url": "https://www.vam.ac.uk/articles/traditional-mexican-dress"
+    },
+    {
+     "title": "Huipil - The George Washington University Museum and The Textile Museum, Collection Stories",
+     "url": "https://collectionstories.museum.gwu.edu/?p=391"
+    },
+    {
+     "title": "Empowering Threads: Textiles of Jolom Mayaetik - SFO Museum",
+     "url": "https://www.sfomuseum.org/exhibitions/empowering-threads-textiles-jolom-mayaetik/gallery"
+    }
+   ]
+  }
+ ]
+}

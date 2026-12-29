@@ -1,0 +1,16 @@
+{"country": "CL",
+ "dresses": [{"key": "chamanto",
+  "name": {"ar": "الشامانتو وزيّ الواسو", "en": "Chamanto and huaso dress"},
+  "origin": {
+   "en": "The huaso is the traditional horseman of Chile's central valley, a figure rooted in the Spanish riders of colonial times. His finest garment, the chamanto, is a criollo adaptation of Mapuche weaving, and the village of Doñihue near Rancagua is one of the few places that still keeps the craft alive.",
+   "ar": "الواسو هو الفارس التقليدي في الوادي الأوسط بتشيلي، وتعود جذوره إلى الفرسان الإسبان في الحقبة الاستعمارية. وأنفس ما يلبسه هو الشامانتو، وهو تكييف محلّي لفنّ النسيج لدى شعب المابوتشي، وتُعدّ قرية دونيوِه قرب رانكاغوا من الأماكن القليلة التي ما زالت تحافظ على هذه الحرفة."},
+  "occasions": {
+   "en": "Huasos put on the chamanto when they dress up, above all for rodeos and other festivities. The full huaso outfit is also worn for the Fiestas Patrias, Chile's national holidays, and for dancing the cueca, the national dance.",
+   "ar": "يرتدي الواسو الشامانتو حين يتأنّق، ولا سيّما في مسابقات الروديو وسائر الاحتفالات. كما يُلبَس زيّ الواسو الكامل في «الأعياد الوطنية» (فييستاس باترياس)، وعند أداء رقصة الكويكا الوطنية."},
+  "how_to_wear": {
+   "en": "The chamanto is a double-faced mantle woven to order by women weavers, the chamanteras, on a vertical loom with fine threads, in contrasting stripes with motifs such as copihue flowers, vine leaves and birds. It covers the shoulders over a white shirt and short jacket, with fitted trousers, boots and spurs.",
+   "ar": "الشامانتو عباءة ذات وجهين تنسجها حسب الطلب نساء يُعرفن بـ«الشامانتيراس» على نَول عمودي بخيوط رفيعة، في خطوط متباينة الألوان تزيّنها رسوم مثل زهرة الكوبيوي وأوراق الكرمة والطيور. ويُغطّي الكتفين فوق قميص أبيض وسترة قصيرة، مع سروال ضيّق وحذاء طويل ومهاميز."},
+  "sources": [
+   {"title": "Chamantos - Memoria Chilena, Biblioteca Nacional de Chile", "url": "https://www.memoriachilena.gob.cl/602/w3-article-92348.html"},
+   {"title": "El huaso - Memoria Chilena, Biblioteca Nacional de Chile", "url": "https://www.memoriachilena.gob.cl/602/w3-article-91938.html"},
+   {"title": "Vestimentas típicas chilenas: identidad cultural de norte a sur - Marca Chile", "url": "https://www.marcachile.cl/en/vestimentas-tipicas-chilenas-identidad-cultural-de-norte-a-sur/"}]}]}

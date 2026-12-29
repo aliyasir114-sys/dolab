@@ -1,0 +1,34 @@
+{
+ "country": "KR",
+ "dresses": [
+  {
+   "key": "hanbok",
+   "name": {
+    "ar": "الهانبوك",
+    "en": "Hanbok"
+   },
+   "origin": {
+    "en": "Hanbok, meaning \"Korean clothes\", is a name Koreans began using in the late 19th century to set their dress apart from newly arrived Western clothing. Its basic form took shape in the Three Kingdoms period (57 BC-668 AD) and reached its best-known style during the Joseon Dynasty (1392-1910).",
+    "ar": "تعني كلمة «هانبوك» «الملابس الكورية»، وبدأ الكوريون استعمالها في أواخر القرن التاسع عشر لتمييز لباسهم عن الملابس الغربية الوافدة. تشكّلت هيئته الأساسية في عصر الممالك الثلاث (57 ق.م - 668 م)، وبلغ شكله الأشهر في عهد أسرة جوسون (1392-1910)."
+   },
+   "occasions": {
+    "en": "Once everyday dress, hanbok is now worn mainly for ceremonies and celebrations, including a child's first birthday, weddings, funerals and holidays. South Korea marks Hanbok Day on 21 October, and many young people also wear it for outings and photographs.",
+    "ar": "كان الهانبوك لباسًا يوميًا، أما اليوم فيُلبَس أساسًا في المراسم والاحتفالات، ومنها عيد الميلاد الأول للطفل والأعراس والجنازات والأعياد. وتحتفي كوريا الجنوبية بيوم الهانبوك في 21 أكتوبر، كما يرتديه كثير من الشباب في النزهات ولالتقاط الصور."
+   },
+   "how_to_wear": {
+    "en": "Women usually wear a jeogori jacket over a long chima skirt, while men pair the jeogori with baji trousers; the jacket wraps at the front and is tied with a ribbon called the goreum. A long durumagi coat may be worn on top, and the clothes are traditionally made of silk, ramie, hemp or cotton.",
+    "ar": "ترتدي النساء عادةً سترة «جيوغوري» فوق تنورة طويلة تُسمّى «تشيما»، بينما يرتدي الرجال الجيوغوري مع سروال «باجي». تُلفّ السترة من الأمام وتُعقَد بشريط يُسمّى «غوروم»، وقد يُلبَس فوقها معطف طويل يُسمّى «دوروماغي»، وتُخاط هذه الملابس تقليديًا من الحرير أو الرامي أو القنّب أو القطن."
+   },
+   "sources": [
+    {
+     "title": "Hanbok: traditional Korean dress - Victoria and Albert Museum",
+     "url": "https://www.vam.ac.uk/articles/hanbok-traditional-korean-dress"
+    },
+    {
+     "title": "Cover Story - Ministry of Culture, Sports and Tourism (Korea)",
+     "url": "https://www.mcst.go.kr/english/useful/month202503.jsp"
+    }
+   ]
+  }
+ ]
+}

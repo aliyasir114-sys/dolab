@@ -1,0 +1,19 @@
+{"country": "RU",
+ "dresses": [
+  {"key": "sarafan-kokoshnik",
+   "name": {"ar": "السارافان والكوكوشنيك", "en": "Sarafan and kokoshnik"},
+   "origin": {
+    "en": "The sarafan, a long sleeveless dress, became the most common women's garment among peasants of northern and central Russia; the name first described men's clothing before it came to mean women's dress. In southern Russia a shirt with a poneva skirt was more usual, and the sarafan spread there only in the late 19th century.",
+    "ar": "السارافان فستان طويل بلا أكمام، صار أكثر ملابس النساء شيوعًا بين الفلاحين في شمال روسيا ووسطها؛ وكان اسمه يطلَق أولًا على ملابس الرجال قبل أن يقتصر على لباس النساء. أما في جنوب روسيا فكان الأشيع قميص مع تنّورة «بونيفا»، ولم ينتشر السارافان هناك إلا في أواخر القرن التاسع عشر."},
+   "occasions": {
+    "en": "Peasant and merchant women alike wore the sarafan, the difference lying in the fabric and decoration. Rich versions in brocade, with an ornate kokoshnik headdress, were festive and wedding dress, and some regional headdresses were kept for special occasions only.",
+    "ar": "كانت الفلاحات ونساء التجّار على السواء يلبسن السارافان، ويكمن الفرق في القماش والزخرفة. أما النسخ الفاخرة من الديباج، مع غطاء الرأس المزخرف المسمّى «كوكوشنيك»، فكانت لباس الأعياد والأعراس، وبعض أغطية الرأس الإقليمية لم تكن تُلبَس إلا في المناسبات الخاصة."},
+   "how_to_wear": {
+    "en": "The sarafan is worn over a shirt with full, often embroidered sleeves, sometimes with an apron or, in cold weather, a sleeveless jacket called a dushegreya. On the head goes a kokoshnik, a general name for dozens of regional headdresses, which could be stiffened and covered with brocade, pearls or glass, and married women added a veil.",
+    "ar": "يُلبَس السارافان فوق قميص ذي أكمام واسعة كثيرًا ما تكون مطرّزة، وأحيانًا مع مريلة، أو في البرد مع سترة بلا أكمام تُسمّى «دوشيغريا». ويوضع على الرأس الكوكوشنيك، وهو اسم عام لعشرات من أغطية الرأس الإقليمية، قد يُقوّى ويُكسى بالديباج أو اللؤلؤ أو الزجاج، وكانت المتزوّجات يضفن إليه خمارًا."},
+   "sources": [
+    {"title": "Ensemble, Russian, 19th century - The Metropolitan Museum of Art", "url": "https://www.metmuseum.org/art/collection/search/157135"},
+    {"title": "Maiden's Festive Costume, Kostroma Gubernia - The Russian Museum (Virtual Russian Museum)", "url": "https://rusmuseumvrm.ru/data/collections/folk_art/tk-548_549_tk-1682_v-2859_v-6943_tk-1218/index.php?lang=en"},
+    {"title": "Traditional female costumes from all over the Russian Empire (PHOTOS) - Russia Beyond", "url": "https://www.rbth.com/lifestyle/334144-folk-costume-russian-empire/amp"}
+   ]}
+ ]}

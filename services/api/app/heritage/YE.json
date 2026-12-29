@@ -1,0 +1,38 @@
+{
+ "country": "YE",
+ "dresses": [
+  {
+   "key": "futa-jambiya",
+   "name": {
+    "ar": "الفوطة (المعوز) والجنبية",
+    "en": "Futa (maawaz) and jambiya"
+   },
+   "origin": {
+    "ar": "المعوز قطعة قماش تُلف حول الجسم يلبسها الرجال في اليمن منذ أجيال، وتنتشر خاصة في المناطق الساحلية الحارة مثل الحديدة وتعز وعدن وحضرموت. أما الجنبية فخنجر مقوّس يُحمل في الحزام، وكان سلاحًا في الماضي ثم صار رمزًا للرجولة والمكانة الاجتماعية في أنحاء اليمن.",
+    "en": "The maawaz is a wrap-around cloth that Yemeni men have worn for generations, most popular in hot coastal provinces such as Hodeidah, Taiz, Aden and Hadramout. The jambiya is a curved dagger carried in the belt; once a weapon, it has become a largely ceremonial sign of manhood and social standing across Yemen."
+   },
+   "occasions": {
+    "ar": "يُلبس المعوز في الحياة اليومية، ويحمل كثير من الرجال الجنبية يوميًا علامةً على المكانة والأصل العائلي. ويهدي الآباء أبناءهم الجنبية علامةً على بلوغ الرجولة، كأن يكون ذلك في أواخر رمضان، كما تدخل الجنبية في أداء اليمين الرسمي.",
+    "en": "The maawaz is everyday wear, and many men carry a jambiya daily as a mark of status and family background. Fathers give their sons a jambiya as a sign of coming of age, for example near the end of Ramadan, and the dagger also has a part in formal oath-taking."
+   },
+   "how_to_wear": {
+    "ar": "المعوز قماش منسوج يدويًا بعرض متر تقريبًا، يُلف حول الجسم من الوركين إلى الكاحلين، ويُلبس وحده أو يُثبَّت بحزام. وتُحمل الجنبية في غمدها وسط الحزام العريض المطرّز أمام الجسم لا على جانبه، وفي سهل تهامة كثيرًا ما يُستغنى عن الحزام فتُدسّ الجنبية في أعلى الفوطة.",
+    "en": "The maawaz is a hand-woven cloth about a metre wide, wrapped from the hips to the ankles and worn alone or held with a belt. The jambiya sits in its sheath at the front of a broad, often embroidered belt, not at the side; in the Tihama lowlands men often skip the belt and tuck the dagger into the top of the futa."
+   },
+   "sources": [
+    {
+     "title": "Traditional Maawaz weaving in Yemen, in pictures (The National, 2022)",
+     "url": "https://www.thenationalnews.com/gulf-news/2022/02/22/traditional-maawaz-weaving-in-yemen-in-pictures"
+    },
+    {
+     "title": "Cult of the Jambīya: Dagger Wearing in Yemen (Schuyler V. R. Cammann, Expedition Magazine, Penn Museum)",
+     "url": "https://www.penn.museum/sites/expedition/cult-of-the-jambiya/"
+    },
+    {
+     "title": "Ornate Yemeni Knives Mark Status, Masculinity (NPR, 2008)",
+     "url": "https://www.npr.org/2008/09/25/94979969/ornate-yemeni-knives-mark-status-masculinity"
+    }
+   ]
+  }
+ ]
+}

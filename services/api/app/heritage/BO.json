@@ -1,0 +1,38 @@
+{
+ "country": "BO",
+ "dresses": [
+  {
+   "key": "pollera",
+   "name": {
+    "ar": "البوليرا مع القبّعة المستديرة",
+    "en": "Pollera and bowler hat"
+   },
+   "origin": {
+    "en": "The pollera, a full pleated skirt over layered petticoats, is the dress of Indigenous women of the Bolivian highlands, above all Aymara women, who are known as cholitas. Spanish colonial rule imposed the skirt, but the women made it their own with local patterned fabrics, and the bowler hat joined the outfit in the early twentieth century.",
+    "ar": "البوليرا تنّورة واسعة ذات طيّات تُلبس فوق طبقات من التنّورات الداخلية، وهي لباس نساء الشعوب الأصلية في مرتفعات بوليفيا، ولا سيّما نساء الأيمارا اللواتي يُعرفن بـ«التشوليتاس». وقد فرض الحكم الاستعماري الإسباني هذه التنّورة، لكنّ النساء جعلنها جزءًا من هويّتهن بأقمشة محلية مزخرفة، ثم أُضيفت القبّعة المستديرة إلى الزيّ في أوائل القرن العشرين."
+   },
+   "occasions": {
+    "en": "Many cholitas wear it every day, for selling at markets and for farm and other work. The most elaborate outfits, with fine shawls and jewellery, are kept for weddings, parties, dances and festivals such as the Gran Poder in La Paz. Once looked down on, the dress is now worn with pride.",
+    "ar": "ترتديها كثير من التشوليتاس يوميًا في البيع بالأسواق وفي العمل الزراعي وغيره. أما أفخم الأزياء، مع الشالات الراقية والحليّ، فتُخصَّص للأعراس والحفلات والرقصات والمهرجانات مثل مهرجان «غران بودير» في لاباز. وبعد أن كان هذا الزيّ يومًا موضع ازدراء، صار اليوم يُلبس بفخر."
+   },
+   "how_to_wear": {
+    "en": "The bright, tiered pollera is worn over several petticoats that give it volume, with a fringed shawl fastened by a brooch and a small black or brown bowler hat set on top of long black braids. Earrings and other jewellery complete the outfit, and the finest shawls may be of vicuña wool with silk fringes.",
+    "ar": "تُلبس البوليرا الزاهية المتعدّدة الطبقات فوق عدّة تنّورات داخلية تمنحها الانتفاخ، مع شال مهدَّب يُثبَّت بدبّوس، وقبّعة مستديرة صغيرة سوداء أو بنّية توضع فوق ضفائر سوداء طويلة. وتُكمل الأقراطُ وسائرُ الحليّ الزيَّ، وقد تُصنع أرقى الشالات من صوف الفيكونيا بأهداب من الحرير."
+   },
+   "sources": [
+    {
+     "title": "Portraits of Bolivia's Cholitas Celebrate Fashion and Heritage - National Geographic",
+     "url": "https://www.nationalgeographic.com/photography/article/portraits-of-bolivia-s-cholitas-celebrate-fashion-and-heritage"
+    },
+    {
+     "title": "Cholitas: The Revenge of a Generation - ReVista, Harvard Review of Latin America",
+     "url": "https://revista.drclas.harvard.edu/?p=20109"
+    },
+    {
+     "title": "In Bolivia's scrappy highlands, proud Indigenous Cholas take the runway by storm - ABC News (Associated Press)",
+     "url": "https://abcnews.go.com/International/wireStory/bolivias-scrappy-highlands-proud-indigenous-cholas-runway-storm-116332293"
+    }
+   ]
+  }
+ ]
+}

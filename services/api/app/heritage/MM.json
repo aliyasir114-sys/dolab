@@ -1,0 +1,38 @@
+{
+ "country": "MM",
+ "dresses": [
+  {
+   "key": "longyi",
+   "name": {
+    "ar": "اللونجي",
+    "en": "Longyi"
+   },
+   "origin": {
+    "en": "Myanmar's traditional wardrobe goes back to the Konbaung court of the 1750s. The sewn tube longyi spread in the 19th century and under British rule, gradually replacing the paso, a much larger and more regal cloth that men folded at the waist, while the women's htamein, once wrapped in the same way, gained a sewn band at the top.",
+    "ar": "يعود اللباس التقليدي في ميانمار إلى بلاط سلالة كونباونغ في خمسينيات القرن الثامن عشر. وقد انتشر اللونجي الأنبوبي المخيط في القرن التاسع عشر وفي ظلّ الحكم البريطاني، فحلّ تدريجيًا محلّ «الباسو»، وهو قماش أكبر حجمًا وأكثر فخامة كان الرجال يطوونه عند الخصر، أما «الهتامين» النسائي الذي كان يُلَفّ بالطريقة نفسها، فقد أُضيف إليه شريط مخيط في أعلاه."
+   },
+   "occasions": {
+    "en": "The longyi is everyday wear for both men and women, in cities such as Yangon and in villages, at work and as part of school uniforms, and it suits the hot climate. For weddings and ceremonies people choose their finest longyis, often of silk with gold trimming, and the wave-patterned lun-taya acheik silk is still worn on grand occasions.",
+    "ar": "اللونجي لباس يومي للرجال والنساء معًا، في مدن مثل يانغون وفي القرى، وفي العمل، وهو جزء من الزيّ المدرسي، ويلائم المناخ الحار. أما في الأعراس والمراسم فيختار الناس أفخر ما لديهم منه، وكثيرًا ما يكون من الحرير المزيّن بحواشٍ ذهبية، وما زال حرير «لون-تايا أتشيك» ذو النقش المتموّج يُلبَس في المناسبات الكبرى."
+   },
+   "how_to_wear": {
+    "en": "It is a tube of cotton or silk about two metres long with the ends sewn together. Men usually wear checked or striped designs and tie the cloth in a knot at the front, while women, whose longyi is called htamein, choose brighter patterns, pull the cloth tight, fold it around the waist and tuck it in at the hip; it is worn with a shirt or blouse.",
+    "ar": "هو أنبوب من القطن أو الحرير طوله نحو مترين، خِيط طرفاه معًا. يفضّل الرجال عادةً النقوش المربّعة أو المخطّطة ويربطون القماش بعقدة في الأمام، أما النساء، ويُسمّى لونجي المرأة «هتامين»، فيخترن نقوشًا أزهى، ويشددن القماش ويطوينه حول الخصر ويدسسن طرفه عند الورك، ويُلبَس مع قميص أو بلوزة."
+   },
+   "sources": [
+    {
+     "title": "Skirting Modernity: Longyis in Myanmar - Cathay Pacific",
+     "url": "https://www.cathaypacific.com/cx/en_MM/inspiration/travel/skirting-modernity-longyis-myanmar.html"
+    },
+    {
+     "title": "Long can longyi last? - New Mandala",
+     "url": "https://www.newmandala.org/long-can-longyi-last/"
+    },
+    {
+     "title": "All You Need to Know About Myanmar's Traditional Dress Designs - Culture Trip",
+     "url": "https://theculturetrip.com/asia/myanmar/articles/all-you-need-to-know-about-myanmars-traditional-dress-designs"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "country": "DE",
+ "dresses": [
+  {
+   "key": "dirndl",
+   "name": {
+    "ar": "الديرندل",
+    "en": "Dirndl"
+   },
+   "origin": {
+    "en": "The dirndl is a traditional dress of Bavaria and the neighbouring Alpine region, including Austria, rather than of all of Germany. It began in the 19th century as the working dress of farm maids, and around 1930 city women holidaying in the mountains turned it into a fashion.",
+    "ar": "الديرندل لباس تقليدي من بافاريا والمنطقة الألبية المجاورة، ومنها النمسا، وليس لباسًا لألمانيا كلها. بدأ في القرن التاسع عشر لباسَ عملٍ للخادمات في المزارع، ثم صار موضة نحو عام 1930 حين تبنّته نساء المدن اللواتي كنّ يقضين عطلاتهن في الجبال."
+   },
+   "occasions": {
+    "en": "Once worn for field and stable work, the dirndl is now worn at Munich's Oktoberfest and other folk festivals. For traditional occasions such as weddings, a knee-length or longer dirndl is considered appropriate.",
+    "ar": "كان الديرندل يُلبَس قديمًا للعمل في الحقول والإسطبلات، أما اليوم فيُلبَس في مهرجان أكتوبر في ميونخ وفي غيره من المهرجانات الشعبية. وفي المناسبات التقليدية كالأعراس يُستحسَن أن يصل طوله إلى الركبة أو أكثر."
+   },
+   "how_to_wear": {
+    "en": "A fitted bodice and skirt are worn over a blouse, usually white, with an apron tied on top; fine versions use velvet or silk and winter ones flannel. By an unofficial custom, an apron bow on the wearer's left means single and on the right means in a relationship, and a choker or neckerchief often completes it.",
+    "ar": "يتكوّن من صدرية ضيّقة وتنورة تُلبَسان فوق بلوزة بيضاء في الغالب، ويُربَط فوقهما مريلة؛ وتُصنع الأنواع الفاخرة من المخمل أو الحرير، والشتوية من الفانيلا. وبحسب عُرف غير رسمي، تدلّ عقدة المريلة على يسار مرتديتها على أنها عزباء، وعلى يمينها على أنها مرتبطة، وكثيرًا ما تُكمَّل الإطلالة بقلادة قصيرة أو منديل للعنق."
+   },
+   "sources": [
+    {
+     "title": "History of the dirndl - Oktoberfest.de (City of Munich)",
+     "url": "https://www.oktoberfest.de/en/attractions/tradition/history-dirndl"
+    },
+    {
+     "title": "What people wear at the Oktoberfest in Munich - muenchen.de",
+     "url": "https://www.muenchen.de/en/events/oktoberfest/outfit-costumes-dresses-lederhosen"
+    }
+   ]
+  }
+ ]
+}

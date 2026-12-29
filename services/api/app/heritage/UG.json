@@ -1,0 +1,34 @@
+{
+ "country": "UG",
+ "dresses": [
+  {
+   "key": "gomesi",
+   "name": {
+    "ar": "الغوميسي (البوسوتي)",
+    "en": "Gomesi (busuuti)"
+   },
+   "origin": {
+    "ar": "الغوميسي، ويُسمّى أيضًا البوسوتي، ثوب نسائي من مملكة بوغندا في وسط أوغندا، وقد صار يُلبس على نطاق واسع في أنحاء البلاد. يُنسب إلى خيّاط يُدعى غوميس صمّمه زيًّا مدرسيًّا لمدرسة غايازا في مطلع القرن العشرين، واشتهر بعد أن ارتدته زوجة الكاباكا داودي تشوا الثاني عام 1914.",
+    "en": "The gomesi, also called busuuti, is a women's dress of the Buganda kingdom in central Uganda that is now worn widely across the country. It is credited to a tailor named Gomes, who designed it as a uniform for Gayaza school in the early twentieth century; it became popular after Kabaka Daudi Chwa II's wife wore it in 1914."
+   },
+   "occasions": {
+    "ar": "يُلبس في المراسم التقليدية ومنها مراسم الزواج التقليدي، وفي الأعراس والكنيسة والأعياد كعيد الميلاد وعيد الفصح. وتلبسه بعض النساء في حياتهن اليومية وفي العمل أيضًا.",
+    "en": "It is worn for traditional ceremonies, including traditional marriage ceremonies, as well as weddings, church and holidays such as Christmas and Easter. Some women also wear it every day or at work."
+   },
+   "how_to_wear": {
+    "ar": "ثوب يصل إلى الأرض بفتحة عنق مربعة وأكمام قصيرة منفوخة وزرّين عند العنق، ويحتاج إلى خمسة أو ستة أمتار من القطن أو الحرير أو الساتان أو الكتان، وكان بعضه يُصنع قديمًا من قماش لحاء الشجر. يُربط تحته إزار قطني سميك (الكيكويي) ليمنحه شكله، ويُشدّ حول الخصر بحزام عريض (الإكيتامبالا).",
+    "en": "It is a floor-length dress with a square neckline, short puffed sleeves and two buttons at the neck, using five to six metres of cotton, silk, satin or linen; some were once made of barkcloth. A thick cotton wrap (kikooyi) is tied underneath for shape, and a broad sash (ekitambala) is knotted at the waist."
+   },
+   "sources": [
+    {
+     "title": "Gomesi: Uganda dress that is a symbol of respect and dignity - Nation",
+     "url": "https://nation.africa/kenya/life-and-style/culture/gomesi-uganda-dress-that-is-a-symbol-of-respect-and-dignity-4054288"
+    },
+    {
+     "title": "Busuuti, Baganda - Victoria and Albert Museum",
+     "url": "https://collections.vam.ac.uk/item/O1644214/busuuti-baganda"
+    }
+   ]
+  }
+ ]
+}

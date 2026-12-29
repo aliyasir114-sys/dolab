@@ -1,0 +1,12 @@
+{"country": "MA",
+ "dresses": [{"key": "caftan",
+  "name": {"ar": "القفطان", "en": "Caftan"},
+  "origin": {"ar": "القفطان رداء طويل مفتوح من الأمام تُغلقه أزرار، يشترك في صنعه النسّاجون والخيّاطون والحرفيون الذين يصنعون الأزرار والضفائر والتطريز. وصل إلى المغرب قرابة أواخر القرن الحادي عشر متأثرًا بالأندلسيين، وأدرجت اليونسكو القفطان المغربي في قائمة التراث الثقافي غير المادي سنة 2025.",
+             "en": "The caftan is a long tunic with a central opening and buttons, made through the joint work of weavers, tailors and the artisans who make its buttons, braids and embroidery. It reached Morocco around the end of the eleventh century under Andalusian influence, and UNESCO inscribed the Moroccan caftan on its intangible heritage list in 2025."},
+  "occasions": {"ar": "يرتديه الرجال والنساء من مختلف الأعمار في المناسبات الاجتماعية والدينية المهمة، كالأعراس وحفلات تسمية المواليد وطقوس بلوغ سن الرشد والأعياد. وتلبس العروس قفاطين غنية الزخرفة في حفل زفافها، كما يُختار القفطان لحفلات الخطوبة والأعياد الدينية.",
+                "en": "It is worn by people of all genders and ages at important social and religious events, such as weddings, naming ceremonies for newborns, coming-of-age rituals and festivals. Brides wear richly decorated caftans during their wedding celebrations, and caftans are also chosen for engagement parties and religious holidays."},
+  "how_to_wear": {"ar": "يُخاط من أقمشة مثل البروكار والمخمل والحرير، ويُزيَّن يدويًا بالتطريز والخرز والترتر وخيوط الذهب على فتحة العنق والدروز، ويُغلق بأزرار صغيرة معقودة. ويُلبس بحزام مزخرف أو من دونه، أما التكشيطة فتتكون من قطعتين: قفطان مطرز تعلوه طبقة شفافة.",
+                  "en": "It is made of fabrics such as brocade, velvet and silk, decorated by hand with embroidery, beads, sequins and gold thread along the neckline and seams, and fastened with small knotted buttons. It may be worn with or without a decorative belt; the two-piece takchita sets a sheer overlayer over an embroidered caftan."},
+  "sources": [
+   {"title": "Moroccan Caftan: art, traditions and skills, UNESCO Intangible Cultural Heritage", "url": "https://ich.unesco.org/en/RL/moroccan-caftan-art-traditions-and-skills-02077?RL=02077"},
+   {"title": "The Threads of Time (Azizah Alawusa, Fashion Research Collection, Toronto Metropolitan University, 2025)", "url": "https://www.torontomu.ca/content/dam/fashionresearchcollection/research-articles/The-Threads-of-Time.pdf"}]}]}

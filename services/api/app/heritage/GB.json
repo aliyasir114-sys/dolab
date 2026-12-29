@@ -1,0 +1,22 @@
+{"country": "GB",
+ "dresses": [
+  {"key": "kilt",
+   "name": {"ar": "التنورة الاسكتلندية (الكِلت) والترتان", "en": "Kilt and Tartan (Scotland)"},
+   "origin": {
+    "en": "The kilt is the traditional dress of Scotland, one nation of the United Kingdom, rather than of the whole UK. It grew from the belted plaid of the Highlands, a long woollen cloth pleated and belted around the body in the late 16th century, whose lower half became the separate 'little kilt' in the early 18th century.",
+    "ar": "الكِلت هو اللباس التقليدي لاسكتلندا، إحدى أمم المملكة المتحدة، وليس لباسًا للمملكة المتحدة كلها. نشأ من «الرداء المحزوم» في المرتفعات الاسكتلندية، وهو قطعة طويلة من الصوف تُطوى في ثنيات وتُشدّ حول الجسم بحزام منذ أواخر القرن السادس عشر، ثم انفصل نصفها السفلي في أوائل القرن الثامن عشر ليصير «الكِلت الصغير»."
+   },
+   "occasions": {
+    "en": "After the Jacobite defeat at Culloden, Highland dress was restricted by law until 1782; George IV's visit to Edinburgh in 1822 then helped make the kilt Scotland's national dress. Today it is worn at weddings, ceilidhs, Hogmanay and Highland games, by pipers, and by fans on football and rugby match days.",
+    "ar": "بعد هزيمة اليعاقبة في معركة كولودن، قُيّد لبس الزيّ الهايلاندي بالقانون حتى عام 1782، ثم أسهمت زيارة الملك جورج الرابع لإدنبرة عام 1822 في جعل الكِلت لباسًا وطنيًا لاسكتلندا. ويُلبَس اليوم في الأعراس وحفلات «الكيلي» الراقصة واحتفالات رأس السنة «هوغماني» وألعاب المرتفعات، ويلبسه عازفو القِرَب ومشجّعو كرة القدم والرغبي في أيام المباريات."
+   },
+   "how_to_wear": {
+    "en": "The kilt is a length of pleated woollen tartan wrapped around the waist; a tartan's pattern of crossing stripes is called its sett, and many families and clans have their own. It is worn with a sporran (a pouch hanging in front), a heavy kilt pin on the outer apron, and a small knife, the sgian dubh, tucked into the sock.",
+    "ar": "الكِلت قطعة من قماش الترتان الصوفي المطويّ في ثنيات تُلفّ حول الخصر، ويُسمّى نقش الترتان المكوّن من خطوط متقاطعة «السِّت»، ولكثير من العائلات والعشائر نقوشها الخاصة. ويُلبَس معه «السبوران»، وهو جراب يتدلّى من الأمام، ودبوس ثقيل يُثبَّت على الطرف الخارجي، وسكين صغيرة تُسمّى «سكيان دو» تُدسّ في الجورب."
+   },
+   "sources": [
+    {"title": "The Kilt - The Metropolitan Museum of Art (Heilbrunn Timeline of Art History)", "url": "https://www.metmuseum.org/essays/the-kilt"},
+    {"title": "Tartan: the fabric of a nation - National Records of Scotland", "url": "https://nrscotland.gov.uk/research/learning/features/tartan-the-fabric-of-a-nation"},
+    {"title": "Kilts & Tartan - VisitScotland", "url": "https://www.visitscotland.com/things-to-do/culture-history/kilts-tartan"}
+   ]}
+ ]}

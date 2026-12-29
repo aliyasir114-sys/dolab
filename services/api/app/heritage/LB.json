@@ -1,0 +1,38 @@
+{
+ "country": "LB",
+ "dresses": [
+  {
+   "key": "tantour",
+   "name": {
+    "ar": "الطنطور",
+    "en": "Tantour"
+   },
+   "origin": {
+    "ar": "الطنطور غطاء رأس نسائي مخروطي الشكل اشتهر في جبل لبنان، ولبسته خاصةً النساء الموارنة والدرزيات. ويعود إلى عهد الأمراء المعنيين، حين كانت الأميرات يتميّزن به عن عامة الناس، ثم انتشر على نطاق واسع في القرن التاسع عشر.",
+    "en": "The tantour is a tall, cone-shaped women's headdress associated with Mount Lebanon, worn especially by Maronite and Druze women. It dates back to the era of the Ma'n emirs, when princesses wore it to set themselves apart, and it became widespread in the nineteenth century."
+   },
+   "occasions": {
+    "ar": "كان الطنطور علامة على المرأة المتزوجة، وتروي المصادر أن بعض النساء لم يكنّ ينزعنه حتى عند النوم. وقد تراجع لبسه في منتصف القرن التاسع عشر لارتفاع كلفته، ثم أُحيي على المسرح في الستينيات، فظهر في مهرجانات بعلبك الدولية وفي المسرح الغنائي.",
+    "en": "The tantour marked a married woman, and accounts say some women never took it off, even to sleep. It faded from daily use by the mid-nineteenth century because it had become too costly, and was revived on stage in the 1960s, including at the Baalbeck International Festival and in musical theatre."
+   },
+   "how_to_wear": {
+    "ar": "يُصنع الطنطور من الفضة أو النحاس، ويُزيَّن بالنقش البارز كأشجار السرو والطيور، أما طناطير الأميرات فكانت من الذهب المرصّع بالجواهر. ويُثبَّت بسلسلة رفيعة على طاقية تحته، ويتدلى من قمته وشاح أو خمار أبيض حتى الظهر.",
+    "en": "It is made of silver or copper, often with raised decoration such as cypress trees and birds, while princesses' tantours were gold set with jewels. A thin chain fixes it to a cap worn underneath, and a white scarf or veil hangs from its tip down the wearer's back."
+   },
+   "sources": [
+    {
+     "title": "The towering history of the tantour (Rosette Fadel, Al Majalla, 2025)",
+     "url": "https://en.majalla.com/node/325500/culture-social-affairs/towering-history-tantour"
+    },
+    {
+     "title": "Head-ornament (tantour), museum number As1991,01.1, The British Museum",
+     "url": "https://www.britishmuseum.org/collection/object/W_As1991-01-1"
+    },
+    {
+     "title": "Papou Lahoud talks fashion and heritage (Lebanese American University)",
+     "url": "https://www.lau.edu.lb/news-events/news/archive/papou_lahoud_talks_fashion_and/"
+    }
+   ]
+  }
+ ]
+}

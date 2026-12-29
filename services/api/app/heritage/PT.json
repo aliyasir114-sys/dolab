@@ -1,0 +1,18 @@
+{"country": "PT",
+ "dresses": [
+  {"key": "traje-a-vianesa",
+   "name": {"ar": "الزيّ الفياني (ترازي آ فيانيزا)", "en": "Traje à vianesa"},
+   "origin": {
+    "en": "The traje à vianesa belongs to Viana do Castelo and the surrounding Minho region of north-western Portugal, not to the whole country. In the 19th century well-off village women wore it to festivals and to sell at the city market; the city adopted it, and it became a symbol of the region and later of Portugal itself.",
+    "ar": "ينتمي الزيّ الفياني إلى مدينة فيانا دو كاستيلو وإقليم مينيو المحيط بها في شمال غرب البرتغال، لا إلى البلاد كلها. كانت نساء القرى الميسورات يرتدينه في القرن التاسع عشر في الأعياد وعند البيع في سوق المدينة، ثم تبنّته المدينة فصار رمزًا للإقليم، ثم للبرتغال نفسها."},
+   "occasions": {
+    "en": "It is worn at festivals and religious celebrations, above all the Romaria of Nossa Senhora da Agonia in Viana do Castelo, and at parades, official events and when Portugal is represented abroad. A dark, mostly black and dark-blue version is worn by older women and on more sober occasions.",
+    "ar": "يُلبَس في الأعياد والاحتفالات الدينية، وأبرزها مهرجان «سيدة الآلام» (نوسا سنيورا دا أغونيا) في فيانا دو كاستيلو، وكذلك في المسيرات والمناسبات الرسمية وعند تمثيل البرتغال في الخارج. وهناك نسخة داكنة، يغلب عليها الأسود والأزرق الغامق، ترتديها النساء الأكبر سنًّا وفي المناسبات الأكثر وقارًا."},
+   "how_to_wear": {
+    "en": "A white linen blouse with embroidered shoulders is worn under a short embroidered wool bodice, with a mid-calf striped wool skirt, a patterned woven apron, a fringed headscarf, white lace stockings and wooden-soled slippers. Red is the most common base colour, and a beaded heart-shaped pouch, filigree gold earrings and gold necklaces complete it.",
+    "ar": "تُلبَس بلوزة بيضاء من الكتّان مطرّزة عند الكتفين تحت صدرية صوفية قصيرة مطرّزة، مع تنّورة صوفية مخطّطة تصل إلى منتصف الساق، ومريلة منسوجة مزخرفة، ومنديل رأس ذي أهداب، وجوارب بيضاء من الدانتيل، وخُفّين بنعل خشبي. والأحمر هو اللون الأساسي الأكثر شيوعًا، ويكتمل الزيّ بكيس على شكل قلب مزيّن بالخرز، وأقراط ذهبية من الفيليغران، وقلائد ذهبية."},
+   "sources": [
+    {"title": "Traje à Vianesa - Caderno de Especificações (Câmara Municipal de Viana do Castelo / CEARTE)", "url": "https://cearte.pt/public/media.501711554/files/gpao/196_CE_Traje_Vianesa_20191127.pdf"},
+    {"title": "Traje de Viana do Castelo apresentado na Expo 2020 Dubai - Sábado", "url": "https://www.sabado.pt/comunicados-imprensa/detalhe/traje-de-viana-do-castelo-apresentado-na-expo-2020-dubai"}
+   ]}
+ ]}

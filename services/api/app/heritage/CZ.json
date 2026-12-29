@@ -1,0 +1,18 @@
+{"country": "CZ",
+ "dresses": [
+  {"key": "kroj",
+   "name": {"ar": "الكروي (الزيّ الشعبي)", "en": "Kroj (folk costume)"},
+   "origin": {
+    "en": "Kroj is the name for the many regional folk costumes of Bohemia, Moravia and Silesia, each tied to its own region and often to a single town or village. In Moravia, where several clothing traditions meet, the costume of Slovácko in the south-east remained in use the longest, with designs that can change from village to village.",
+    "ar": "الكروي اسم يُطلَق على الأزياء الشعبية الإقليمية الكثيرة في بوهيميا ومورافيا وسيليزيا، ويرتبط كلٌّ منها بمنطقته، وغالبًا ببلدة أو قرية بعينها. وفي مورافيا، حيث تلتقي تقاليد لباس عدة، ظلّ زيّ منطقة سلوفاتسكو في الجنوب الشرقي مستعملًا مدةً أطول من غيره، وقد يتغيّر تصميمه من قرية إلى أخرى."},
+   "occasions": {
+    "en": "Kroje are worn for festivals and celebrations, such as the Ride of the Kings in south-east Moravia, and for weddings, where brides and grooms have their own headwear. Details such as headscarves and embroidery traditionally showed whether a woman was married, and in Haná even her age.",
+    "ar": "تُلبَس الكرويه في المهرجانات والاحتفالات، مثل «موكب الملوك» في جنوب شرق مورافيا، وفي الأعراس حيث يكون للعروس والعريس غطاء رأس خاص بهما. وكانت تفاصيل مثل منديل الرأس والتطريز تدلّ تقليديًا على أن المرأة متزوّجة، بل تدلّ على عمرها في منطقة هانا."},
+   "how_to_wear": {
+    "en": "A women's kroj usually layers a white cotton blouse with starched sleeves and lace over several stiff petticoats, topped with an embroidered vest of wool, silk or velvet, a skirt of brocade, wool or indigo blueprint cloth, and an apron. Married women tie a headscarf in their town's own style; some festive costumes take over half an hour to put on.",
+    "ar": "يتألّف الكروي النسائي عادةً من بلوزة قطنية بيضاء ذات أكمام منشّاة ودانتيل، تُلبَس فوق عدة تنّورات داخلية مقوّاة، ويعلوها صدرية مطرّزة من الصوف أو الحرير أو المخمل، وتنّورة من الديباج أو الصوف أو قماش «مودروتيسك» المصبوغ بالنيلة، ومريلة. وتربط المتزوّجات منديل الرأس بطريقة خاصة ببلدتهن، وبعض الأزياء الاحتفالية يستغرق ارتداؤها أكثر من نصف ساعة."},
+   "sources": [
+    {"title": "Folk Dress in Moravia - National Institute of Folk Culture (NÚLK), Strážnice", "url": "https://www.nulk.cz/en/2024/10/11/folk-dress-in-moravia/"},
+    {"title": "Presentation of Czech Traditional Folk Clothing - Embassy of the Czech Republic in Washington, D.C.", "url": "https://mzv.gov.cz/washington/en/culture_events/news/presentation_of_czech_traditional_folk.html"}
+   ]}
+ ]}

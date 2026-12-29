@@ -1,0 +1,30 @@
+{
+ "country": "SS",
+ "dresses": [
+  {
+   "key": "lawa",
+   "name": {
+    "ar": "اللاوا",
+    "en": "Lawa"
+   },
+   "origin": {
+    "ar": "اللاوا قطعة قماش تقليدية كانت في الأصل زيًّا خاصًّا بشعب الشُّلك (التشولو) في ولاية أعالي النيل، ثم انتشرت تدريجيًّا بين جماعات أخرى في جنوب السودان من دون توجيه حكومي حتى صارت رمزًا ثقافيًّا يعتز به كثيرون في البلاد.",
+    "en": "The lawa is a traditional cloth that was once worn only by the Shilluk (Chollo) people of Upper Nile State. It spread gradually to other communities in South Sudan, without any government direction, and is now seen by many as a shared cultural symbol."
+   },
+   "occasions": {
+    "ar": "تُلبس اللاوا في الأعراس والمهرجانات الشعبية والمناسبات الرسمية، وتُهدى تكريمًا للشخصيات المهمة والضيوف الأجانب. كما صارت جماعات أخرى تقدّم قطعًا منها للعريس وأهله.",
+    "en": "The lawa is worn at weddings, popular festivals and official events. It is also given as a formal gift to honour important figures and foreign visitors, and other communities have adopted the custom of presenting lawa pieces to a groom and his family."
+   },
+   "how_to_wear": {
+    "ar": "يضعها الرجال على الكتف الأيسر ليبقى الذراع الأيمن حرًّا، ولها حجم صغير للعمل اليومي وآخر كبير للمناسبات واستقبال الضيوف. وتدل ألوانها على الجنس والمكانة والمناسبة؛ فالنساء يفضّلن الوردي الزاهي، والسلاطين وزعماء مملكة الشلك يلبسون الأحمر الفاتح الممزوج بالبنفسجي، والأبيض لون المراسم الرسمية.",
+    "en": "Men drape it over the left shoulder, leaving the right arm free. A small lawa is used for daily work and a large one for formal events and receiving guests. Colours signal gender, status and occasion: women favour bright pink, Shilluk sultans and leaders wear light red mixed with purple, and white is used for official ceremonies."
+   },
+   "sources": [
+    {
+     "title": "اللاوا.. من تراث للشلك إلى رمز وطني في جنوب السودان - الجزيرة نت",
+     "url": "https://www.aljazeera.net/culture/2025/10/7/اللاوا-من-زي-تقليدي-للشلك-إلى-رمز"
+    }
+   ]
+  }
+ ]
+}
