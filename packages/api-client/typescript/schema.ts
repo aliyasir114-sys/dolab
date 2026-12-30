@@ -8,6 +8,11 @@ export type AccountPatch = {
   unworn_days?: number | null;
 };
 
+/** An admin makes an account a designer, or an individual again (M1, H3; notice #219). The store type is not set from here. */
+export type AccountTypeIn = {
+  account_type: "designer" | "individual";
+};
+
 /** The admin panel's counts (X1; phase 4f). Numbers only: nothing about any one person. The "today" counts are for the admin's own day, in their time zone. */
 export type AdminOverviewOut = {
   approved_today: number;
@@ -31,6 +36,7 @@ export type AdminStatusOut = {
 
 /** One account in the admin panel's list: who it is and how much it holds, never what (no item, photo, message or order). */
 export type AdminUserOut = {
+  account_type: string;
   country?: string | null;
   created_at: string;
   email: string;
@@ -96,6 +102,37 @@ export type DashboardOut = {
   unworn_items?: number;
   usage_ratio: number | null;
   worn_this_month: number;
+};
+
+/** A design made from an item in the designer's own wardrobe (H3; notice #219): its photos are the item's. country is a country of the heritage content and dress_key, if given, one of its dresses. Plain text; no link field. */
+export type DesignIn = {
+  country: string;
+  description?: string | null;
+  dress_key?: string | null;
+  item_id: string;
+  title: string;
+};
+
+/** A design in the "Heritage Renewed" corner (H3; notice #219). Others see only published designs, and nothing about the designer but mine=false: an account has no public name, and its email address is never shown (as with a listing's seller). On the designer's own designs (mine=true) item_id, review_status and reject_reason are filled; a reviewer sees them too. published_at is when a reviewer approved it. */
+export type DesignOut = {
+  country: string;
+  created_at: string;
+  description: string | null;
+  dress_key: string | null;
+  id: string;
+  item_id?: string | null;
+  mine: boolean;
+  photos: ListingPhotoOut[];
+  published_at: string | null;
+  reject_reason?: string | null;
+  review_status?: "waiting" | "published" | "rejected" | null;
+  title: string;
+};
+
+/** Whether this account may publish designs (an admin made it a designer) and whether it reviews them (a market reviewer or an admin). The corner does not depend on the market being open. */
+export type DesignStatusOut = {
+  designer: boolean;
+  reviewer: boolean;
 };
 
 /** A suggested outfit turned down (S5), by its id from GET /outfits/today. */
@@ -478,7 +515,7 @@ export type ResetPasswordIn = {
   token: string;
 };
 
-/** A reviewer's content review (M3, step 3). A rejection says why; the seller sees it. */
+/** A reviewer's content review (M3, step 3), or of a design (H3; notice #219). A rejection says why; the seller or the designer sees it. */
 export type ReviewIn = {
   reason?: string | null;
   result: "approve" | "reject";
@@ -600,6 +637,12 @@ export type Paths = {
   "/v1/admin": {
     get: { answer: AdminStatusOut };
   };
+  "/v1/admin/designs": {
+    get: { answer: DesignOut[] };
+  };
+  "/v1/admin/designs/{design_id}": {
+    post: { body: ReviewIn; answer: DesignOut };
+  };
   "/v1/admin/overview": {
     get: { answer: AdminOverviewOut };
   };
@@ -617,6 +660,9 @@ export type Paths = {
   };
   "/v1/admin/users": {
     get: { query: { q?: string | null; offset?: number; limit?: number }; answer: AdminUserOut[] };
+  };
+  "/v1/admin/users/{user_id}/account-type": {
+    put: { body: AccountTypeIn; answer: AdminUserOut };
   };
   "/v1/auth/login": {
     post: { body: LoginIn; answer: TokenOut };
@@ -651,6 +697,20 @@ export type Paths = {
   };
   "/v1/conversations/{conversation_id}/read": {
     post: { body: ReadIn; answer: ConversationOut };
+  };
+  "/v1/designs": {
+    get: { query: { country?: string | null; offset?: number; limit?: number }; answer: DesignOut[] };
+    post: { body: DesignIn; answer: DesignOut };
+  };
+  "/v1/designs/mine": {
+    get: { answer: DesignOut[] };
+  };
+  "/v1/designs/status": {
+    get: { answer: DesignStatusOut };
+  };
+  "/v1/designs/{design_id}": {
+    get: { answer: DesignOut };
+    delete: { answer: void };
   };
   "/v1/donations": {
     get: { answer: DonationOut[] };

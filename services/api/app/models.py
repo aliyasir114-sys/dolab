@@ -404,6 +404,57 @@ class ListingReport(Base):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+# A design's steps (PRD H3; notice #219): waiting for a reviewer, then published or rejected.
+DESIGN_STATUSES = ("waiting", "published", "rejected")
+# Steps in which a design holds its item: one item backs at most one such design.
+DESIGN_ACTIVE = ("waiting", "published")
+
+
+class Design(Base):
+    """A design in the "Heritage Renewed" corner (PRD H3; phase 7, notice #219): a designer's
+    piece inspired by a country's traditional dress, shown with the photos of an item in the
+    designer's own wardrobe, the way a listing is (M5). Only accounts an admin made designers
+    (M1, account_type "designer") publish one, and a reviewer approves it before anyone else sees
+    it. country is a country of the heritage content (app/heritage) and dress_key, if given, one
+    of its dresses. The item's status does not change. One waiting or published design per item,
+    by a partial unique index. Plain text only, and no link of any kind.
+
+    The designer withdraws a design by deleting its row: nothing else goes with it (the photos are
+    the item's), so it is not a deletion the ledger records. Removed with the item or the account
+    by the foreign keys' ON DELETE CASCADE; a deleted reviewer's account leaves the design with no
+    reviewer (ON DELETE SET NULL)."""
+
+    __tablename__ = "designs"
+    __table_args__ = (
+        Index("uq_designs_active_item", "item_id", unique=True,
+              postgresql_where=text("review_status IN ('waiting', 'published')"),
+              sqlite_where=text("review_status IN ('waiting', 'published')")),
+        Index("ix_designs_status_reviewed", "review_status", "reviewed_at"),
+        Index("ix_designs_country_status_reviewed", "country", "review_status", "reviewed_at"),
+        CheckConstraint(COUNTRY_CHECK, name="country"),
+        CheckConstraint("review_status IN ('waiting', 'published', 'rejected')", name="review_status"),
+    )
+
+    id: Mapped[str] = mapped_column(_ID, primary_key=True, default=new_id)
+    designer_id: Mapped[str] = mapped_column(_ID, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    item_id: Mapped[str] = mapped_column(_ID, ForeignKey("items.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(80))
+    description: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    # An ISO 3166-1 alpha-2 code of a country in the heritage content, and optionally one of its
+    # dresses' keys, both checked when the design is made.
+    country: Mapped[str] = mapped_column(String(2))
+    dress_key: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    # waiting, published or rejected (DESIGN_STATUSES).
+    review_status: Mapped[str] = mapped_column(String(10))
+    reject_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    # When a reviewer approved or rejected it; a published design's publication time.
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reviewer_id: Mapped[str | None] = mapped_column(_ID, ForeignKey("users.id", ondelete="SET NULL"), index=True,
+                                                    nullable=True)
+
+
 class ItemPhoto(Base):
     """A private photo of an item. Files are reached only through short-lived signed URLs."""
 
