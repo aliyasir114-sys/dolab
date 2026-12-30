@@ -58,6 +58,24 @@
         "title": "AccountPatch",
         "type": "object"
       },
+      "AccountTypeIn": {
+        "description": "An admin makes an account a designer, or an individual again (M1, H3; notice #219). The\nstore type is not set from here.",
+        "properties": {
+          "account_type": {
+            "enum": [
+              "designer",
+              "individual"
+            ],
+            "title": "Account Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_type"
+        ],
+        "title": "AccountTypeIn",
+        "type": "object"
+      },
       "AdminOverviewOut": {
         "description": "The admin panel's counts (X1; phase 4f). Numbers only: nothing about any one person.\nThe \"today\" counts are for the admin's own day, in their time zone.",
         "properties": {
@@ -150,6 +168,10 @@
       "AdminUserOut": {
         "description": "One account in the admin panel's list: who it is and how much it holds, never what (no\nitem, photo, message or order).",
         "properties": {
+          "account_type": {
+            "title": "Account Type",
+            "type": "string"
+          },
           "country": {
             "anyOf": [
               {
@@ -196,6 +218,7 @@
           "email",
           "created_at",
           "locale",
+          "account_type",
           "items",
           "listings",
           "open_reports"
@@ -477,6 +500,193 @@
           "usage_ratio"
         ],
         "title": "DashboardOut",
+        "type": "object"
+      },
+      "DesignIn": {
+        "description": "A design made from an item in the designer's own wardrobe (H3; notice #219): its photos are\nthe item's. country is a country of the heritage content and dress_key, if given, one of its\ndresses. Plain text; no link field.",
+        "properties": {
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "dress_key": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dress Key"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "title",
+          "country"
+        ],
+        "title": "DesignIn",
+        "type": "object"
+      },
+      "DesignOut": {
+        "description": "A design in the \"Heritage Renewed\" corner (H3; notice #219). Others see only published\ndesigns, and nothing about the designer but mine=false: an account has no public name, and\nits email address is never shown (as with a listing's seller). On the designer's own designs\n(mine=true) item_id, review_status and reject_reason are filled; a reviewer sees them too.\npublished_at is when a reviewer approved it.",
+        "properties": {
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "dress_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dress Key"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/ListingPhotoOut"
+            },
+            "title": "Photos",
+            "type": "array"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "reject_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reject Reason"
+          },
+          "review_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "waiting",
+                  "published",
+                  "rejected"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Status"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "country",
+          "dress_key",
+          "photos",
+          "created_at",
+          "published_at",
+          "mine"
+        ],
+        "title": "DesignOut",
+        "type": "object"
+      },
+      "DesignStatusOut": {
+        "description": "Whether this account may publish designs (an admin made it a designer) and whether it\nreviews them (a market reviewer or an admin). The corner does not depend on the market being\nopen.",
+        "properties": {
+          "designer": {
+            "title": "Designer",
+            "type": "boolean"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "designer",
+          "reviewer"
+        ],
+        "title": "DesignStatusOut",
         "type": "object"
       },
       "DismissIn": {
@@ -2734,7 +2944,7 @@
         "type": "object"
       },
       "ReviewIn": {
-        "description": "A reviewer's content review (M3, step 3). A rejection says why; the seller sees it.",
+        "description": "A reviewer's content review (M3, step 3), or of a design (H3; notice #219). A rejection\nsays why; the seller or the designer sees it.",
         "properties": {
           "reason": {
             "anyOf": [
@@ -3371,6 +3581,95 @@
         ]
       }
     },
+    "/v1/admin/designs": {
+      "get": {
+        "description": "Designs waiting for a reviewer, oldest first.",
+        "operationId": "waiting_designs_v1_admin_designs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DesignOut"
+                  },
+                  "title": "Response Waiting Designs V1 Admin Designs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Waiting Designs",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
+    "/v1/admin/designs/{design_id}": {
+      "post": {
+        "description": "Approve a design, which publishes it, or reject it with a reason its designer sees. 409\nunless it is waiting.",
+        "operationId": "review_design_v1_admin_designs__design_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "design_id",
+            "required": true,
+            "schema": {
+              "title": "Design Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review Design",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
     "/v1/admin/overview": {
       "get": {
         "operationId": "overview_v1_admin_overview_get",
@@ -3653,6 +3952,64 @@
           }
         ],
         "summary": "Users",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/users/{user_id}/account-type": {
+      "put": {
+        "description": "Make an account a designer, who may then publish designs in the \"Heritage Renewed\" corner,\nor an individual again (M1, H3; notice #219). The designs an account already has stay as they\nare: it can still see and withdraw them, and a reviewer can still review them. 404 for an\nunknown account.",
+        "operationId": "set_account_type_v1_admin_users__user_id__account_type_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountTypeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Account Type",
         "tags": [
           "admin"
         ]
@@ -4242,6 +4599,279 @@
         "summary": "Mark Read",
         "tags": [
           "market"
+        ]
+      }
+    },
+    "/v1/designs": {
+      "get": {
+        "description": "Published designs, newest first (by when they were approved), from every country or from\none. X-Total-Count gives the number found.",
+        "operationId": "published_designs_v1_designs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DesignOut"
+                  },
+                  "title": "Response Published Designs V1 Designs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Published Designs",
+        "tags": [
+          "designs"
+        ]
+      },
+      "post": {
+        "description": "Publish a design from an item in the designer's own wardrobe; it waits for a reviewer.\n403 designer_only unless an admin made the account a designer; 404 for an item that is not\ntheirs; 409 item_has_design while the item backs another waiting or published design.",
+        "operationId": "create_design_v1_designs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Design",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
+    "/v1/designs/mine": {
+      "get": {
+        "description": "The person's own designs in every step, newest first, with the reason of a rejection. Kept\nfor an account that is no longer a designer, so it can still see and withdraw them.",
+        "operationId": "my_designs_v1_designs_mine_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DesignOut"
+                  },
+                  "title": "Response My Designs V1 Designs Mine Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Designs",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
+    "/v1/designs/status": {
+      "get": {
+        "description": "Whether this account publishes designs and whether it reviews them, so the apps know what\nto show. Answers 200 for everyone signed in.",
+        "operationId": "design_status_v1_designs_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Design Status",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
+    "/v1/designs/{design_id}": {
+      "delete": {
+        "description": "The designer withdraws one of their designs in any step: its row is deleted. The photos are\nthe item's and stay with it, so nothing else goes and the deletion ledger is not involved.",
+        "operationId": "withdraw_design_v1_designs__design_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "design_id",
+            "required": true,
+            "schema": {
+              "title": "Design Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Design",
+        "tags": [
+          "designs"
+        ]
+      },
+      "get": {
+        "description": "A published design, or one of the person's own in any step, or any design for a reviewer;\n404 otherwise, so nobody learns of a design they may not see.",
+        "operationId": "get_design_v1_designs__design_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "design_id",
+            "required": true,
+            "schema": {
+              "title": "Design Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Design",
+        "tags": [
+          "designs"
         ]
       }
     },
@@ -4906,7 +5536,7 @@
         ]
       },
       "post": {
-        "description": "Attach a photo to one of the user's items.\n\nThe file is checked by its real content, re-encoded (which removes location and device\ndata), and stored privately together with a thumbnail. 409 item_listed while the item has an open\nmarket listing: its photos are what buyers see, and a new one would not have been reviewed.",
+        "description": "Attach a photo to one of the user's items.\n\nThe file is checked by its real content, re-encoded (which removes location and device\ndata), and stored privately together with a thumbnail. 409 item_listed while the item has an open\nmarket listing: its photos are what buyers see, and a new one would not have been reviewed.\n409 item_in_design, for the same reason, while the item backs a waiting or published design\n(H3; notice #219).",
         "operationId": "upload_photo_v1_items__item_id__photos_post",
         "parameters": [
           {

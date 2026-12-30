@@ -14,8 +14,8 @@ def create_app() -> FastAPI:
 
     from .db import engine, is_sqlite
     from .export import Cleaner
-    from .routers import (admin, auth, conversations, dashboard, donations, heritage, items, listings, market_status,
-                          orders, outfits, photos, reports, reviews, sync)
+    from .routers import (admin, auth, conversations, dashboard, designs, donations, heritage, items, listings,
+                          market_status, orders, outfits, photos, reports, reviews, sync)
     from .sqlite_schema import ensure_sqlite_schema
 
     @asynccontextmanager
@@ -52,8 +52,10 @@ def create_app() -> FastAPI:
         )
     # All endpoints live under /v1 so the contract can change later without breaking old clients.
     for module in (auth, items, photos, donations, dashboard, outfits, market_status, listings, conversations, orders,
-                   reports, reviews, admin, heritage, sync):
+                   reports, reviews, admin, heritage, designs, sync):
         app.include_router(module.router, prefix="/v1")
+    # The designers' corner's review queue (PRD H3; notice #219), under /admin like the market's.
+    app.include_router(designs.review_router, prefix="/v1")
 
     @app.get("/health", tags=["meta"])
     def health() -> dict[str, str | int]:

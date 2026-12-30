@@ -514,7 +514,8 @@ class ListingOut(BaseModel):
 
 
 class ReviewIn(BaseModel):
-    """A reviewer's content review (M3, step 3). A rejection says why; the seller sees it."""
+    """A reviewer's content review (M3, step 3), or of a design (H3; notice #219). A rejection
+    says why; the seller or the designer sees it."""
 
     result: Literal["approve", "reject"]
     reason: str | None = Field(default=None, max_length=200)
@@ -734,6 +735,68 @@ class AdminUserOut(BaseModel):
     created_at: datetime
     country: str | None = None
     locale: str
+    # individual, store or designer (M1). An admin makes an account a designer (H3; notice #219).
+    account_type: str
     items: int
     listings: int
     open_reports: int
+
+
+class AccountTypeIn(BaseModel):
+    """An admin makes an account a designer, or an individual again (M1, H3; notice #219). The
+    store type is not set from here."""
+    account_type: Literal["designer", "individual"]
+
+
+DesignStatus = Literal["waiting", "published", "rejected"]
+
+
+class DesignIn(BaseModel):
+    """A design made from an item in the designer's own wardrobe (H3; notice #219): its photos are
+    the item's. country is a country of the heritage content and dress_key, if given, one of its
+    dresses. Plain text; no link field."""
+
+    item_id: str
+    title: str = Field(min_length=1, max_length=80)
+    description: str | None = Field(default=None, max_length=1000)
+    country: str
+    dress_key: str | None = Field(default=None, max_length=40)
+
+    _country = field_validator("country")(_clean_country)
+
+    @field_validator("title", "description", "dress_key", mode="before")
+    @classmethod
+    def _strip(cls, value: object) -> object:
+        # Surrounding spaces go; a blank title is then refused, a blank description or dress is none.
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
+
+
+class DesignOut(BaseModel):
+    """A design in the "Heritage Renewed" corner (H3; notice #219). Others see only published
+    designs, and nothing about the designer but mine=false: an account has no public name, and
+    its email address is never shown (as with a listing's seller). On the designer's own designs
+    (mine=true) item_id, review_status and reject_reason are filled; a reviewer sees them too.
+    published_at is when a reviewer approved it."""
+
+    id: str
+    title: str
+    description: str | None
+    country: str
+    dress_key: str | None
+    photos: list[ListingPhotoOut]
+    created_at: datetime
+    published_at: datetime | None
+    mine: bool
+    item_id: str | None = None
+    review_status: DesignStatus | None = None
+    reject_reason: str | None = None
+
+
+class DesignStatusOut(BaseModel):
+    """Whether this account may publish designs (an admin made it a designer) and whether it
+    reviews them (a market reviewer or an admin). The corner does not depend on the market being
+    open."""
+    designer: bool
+    reviewer: bool

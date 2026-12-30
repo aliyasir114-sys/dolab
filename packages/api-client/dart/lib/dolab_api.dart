@@ -36,6 +36,25 @@ class AccountPatch {
       };
 }
 
+/// An admin makes an account a designer, or an individual again (M1, H3; notice #219)
+/// The store type is not set from here.
+class AccountTypeIn {
+  const AccountTypeIn({
+    required this.accountType,
+  });
+
+  /// JSON `account_type`.
+  final String accountType;
+
+  factory AccountTypeIn.fromJson(Map<String, dynamic> json) => AccountTypeIn(
+        accountType: json["account_type"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "account_type": accountType,
+      };
+}
+
 /// The admin panel's counts (X1; phase 4f)
 /// Numbers only: nothing about any one person
 /// The "today" counts are for the admin's own day, in their time zone.
@@ -132,6 +151,7 @@ class AdminStatusOut {
 /// One account in the admin panel's list: who it is and how much it holds, never what (no item, photo, message or order).
 class AdminUserOut {
   const AdminUserOut({
+    required this.accountType,
     this.country,
     required this.createdAt,
     required this.email,
@@ -142,6 +162,8 @@ class AdminUserOut {
     required this.openReports,
   });
 
+  /// JSON `account_type`.
+  final String accountType;
   /// JSON `country`.
   final String? country;
   /// JSON `created_at`.
@@ -160,6 +182,7 @@ class AdminUserOut {
   final int openReports;
 
   factory AdminUserOut.fromJson(Map<String, dynamic> json) => AdminUserOut(
+        accountType: json["account_type"] as String,
         country: json["country"] == null ? null : json["country"] as String,
         createdAt: DateTime.parse(json["created_at"] as String),
         email: json["email"] as String,
@@ -171,6 +194,7 @@ class AdminUserOut {
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
+        "account_type": accountType,
         if (country != null) "country": country!,
         "created_at": createdAt.toIso8601String(),
         "email": email,
@@ -435,6 +459,146 @@ class DashboardOut {
         if (unwornItems != null) "unworn_items": unwornItems!,
         if (usageRatio != null) "usage_ratio": usageRatio!,
         "worn_this_month": wornThisMonth,
+      };
+}
+
+/// A design made from an item in the designer's own wardrobe (H3; notice #219): its photos are the item's
+/// country is a country of the heritage content and dress_key, if given, one of its dresses
+/// Plain text; no link field.
+class DesignIn {
+  const DesignIn({
+    required this.country,
+    this.description,
+    this.dressKey,
+    required this.itemId,
+    required this.title,
+  });
+
+  /// JSON `country`.
+  final String country;
+  /// JSON `description`.
+  final String? description;
+  /// JSON `dress_key`.
+  final String? dressKey;
+  /// JSON `item_id`.
+  final String itemId;
+  /// JSON `title`.
+  final String title;
+
+  factory DesignIn.fromJson(Map<String, dynamic> json) => DesignIn(
+        country: json["country"] as String,
+        description: json["description"] == null ? null : json["description"] as String,
+        dressKey: json["dress_key"] == null ? null : json["dress_key"] as String,
+        itemId: json["item_id"] as String,
+        title: json["title"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "country": country,
+        if (description != null) "description": description!,
+        if (dressKey != null) "dress_key": dressKey!,
+        "item_id": itemId,
+        "title": title,
+      };
+}
+
+/// A design in the "Heritage Renewed" corner (H3; notice #219)
+/// Others see only published designs, and nothing about the designer but mine=false: an account has no public name, and its email address is never shown (as with a listing's seller)
+/// On the designer's own designs (mine=true) item_id, review_status and reject_reason are filled; a reviewer sees them too
+/// published_at is when a reviewer approved it.
+class DesignOut {
+  const DesignOut({
+    required this.country,
+    required this.createdAt,
+    required this.description,
+    required this.dressKey,
+    required this.id,
+    this.itemId,
+    required this.mine,
+    required this.photos,
+    required this.publishedAt,
+    this.rejectReason,
+    this.reviewStatus,
+    required this.title,
+  });
+
+  /// JSON `country`.
+  final String country;
+  /// JSON `created_at`.
+  final DateTime createdAt;
+  /// JSON `description`.
+  final String? description;
+  /// JSON `dress_key`.
+  final String? dressKey;
+  /// JSON `id`.
+  final String id;
+  /// JSON `item_id`.
+  final String? itemId;
+  /// JSON `mine`.
+  final bool mine;
+  /// JSON `photos`.
+  final List<ListingPhotoOut> photos;
+  /// JSON `published_at`.
+  final DateTime? publishedAt;
+  /// JSON `reject_reason`.
+  final String? rejectReason;
+  /// JSON `review_status`.
+  final String? reviewStatus;
+  /// JSON `title`.
+  final String title;
+
+  factory DesignOut.fromJson(Map<String, dynamic> json) => DesignOut(
+        country: json["country"] as String,
+        createdAt: DateTime.parse(json["created_at"] as String),
+        description: json["description"] == null ? null : json["description"] as String,
+        dressKey: json["dress_key"] == null ? null : json["dress_key"] as String,
+        id: json["id"] as String,
+        itemId: json["item_id"] == null ? null : json["item_id"] as String,
+        mine: json["mine"] as bool,
+        photos: (json["photos"] as List<dynamic>).map((e) => ListingPhotoOut.fromJson(e as Map<String, dynamic>)).toList(),
+        publishedAt: json["published_at"] == null ? null : DateTime.parse(json["published_at"] as String),
+        rejectReason: json["reject_reason"] == null ? null : json["reject_reason"] as String,
+        reviewStatus: json["review_status"] == null ? null : json["review_status"] as String,
+        title: json["title"] as String,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "country": country,
+        "created_at": createdAt.toIso8601String(),
+        if (description != null) "description": description!,
+        if (dressKey != null) "dress_key": dressKey!,
+        "id": id,
+        if (itemId != null) "item_id": itemId!,
+        "mine": mine,
+        "photos": photos.map((e) => e.toJson()).toList(),
+        if (publishedAt != null) "published_at": publishedAt!.toIso8601String(),
+        if (rejectReason != null) "reject_reason": rejectReason!,
+        if (reviewStatus != null) "review_status": reviewStatus!,
+        "title": title,
+      };
+}
+
+/// Whether this account may publish designs (an admin made it a designer) and whether it reviews them (a market reviewer or an admin)
+/// The corner does not depend on the market being open.
+class DesignStatusOut {
+  const DesignStatusOut({
+    required this.designer,
+    required this.reviewer,
+  });
+
+  /// JSON `designer`.
+  final bool designer;
+  /// JSON `reviewer`.
+  final bool reviewer;
+
+  factory DesignStatusOut.fromJson(Map<String, dynamic> json) => DesignStatusOut(
+        designer: json["designer"] as bool,
+        reviewer: json["reviewer"] as bool,
+      );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        "designer": designer,
+        "reviewer": reviewer,
       };
 }
 
@@ -2116,8 +2280,8 @@ class ResetPasswordIn {
       };
 }
 
-/// A reviewer's content review (M3, step 3)
-/// A rejection says why; the seller sees it.
+/// A reviewer's content review (M3, step 3), or of a design (H3; notice #219)
+/// A rejection says why; the seller or the designer sees it.
 class ReviewIn {
   const ReviewIn({
     this.reason,

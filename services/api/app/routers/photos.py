@@ -5,7 +5,7 @@ from .. import clock, idempotency, sync
 from ..config import settings
 from ..deps import CurrentUser, Db
 from ..media import VARIANTS, InvalidImage, process_image, signature_is_valid, signed_path
-from ..models import ItemPhoto, new_id
+from ..models import DESIGN_ACTIVE, Design, ItemPhoto, new_id
 from ..photo_analysis import analyze
 from ..schemas import PhotoAnalysisOut, PhotoOut, SuggestedColor
 from ..deletion import delete_with_ledger
@@ -43,6 +43,8 @@ def upload_photo(item_id: str, file: UploadFile, request: Request, user: Current
     The file is checked by its real content, re-encoded (which removes location and device
     data), and stored privately together with a thumbnail. 409 item_listed while the item has an open
     market listing: its photos are what buyers see, and a new one would not have been reviewed.
+    409 item_in_design, for the same reason, while the item backs a waiting or published design
+    (H3; notice #219).
     """
     # Lock the item so two uploads at once cannot both pass the per-item photo limit.
     key = idempotency.key_from(request)
@@ -61,6 +63,11 @@ def upload_photo(item_id: str, file: UploadFile, request: Request, user: Current
         raise HTTPException(status.HTTP_409_CONFLICT,
                             {"code": "item_listed",
                              "message": "withdraw the item's listing before adding photos; they are reviewed with it"})
+    if db.scalar(select(Design.id).where(Design.item_id == item.id, Design.review_status.in_(DESIGN_ACTIVE))
+                 .limit(1)) is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            {"code": "item_in_design",
+                             "message": "withdraw the item's design before adding photos; they are reviewed with it"})
     count = db.scalar(select(func.count()).select_from(ItemPhoto).where(ItemPhoto.item_id == item.id))
     if count >= MAX_PHOTOS_PER_ITEM:
         raise HTTPException(status.HTTP_409_CONFLICT, f"an item can have at most {MAX_PHOTOS_PER_ITEM} photos")

@@ -131,10 +131,9 @@ def seller_ratings(db: Session, seller_ids: set[str]) -> dict[str, tuple[Decimal
             for seller, average, count in rows}
 
 
-def listings_out(db: Session, listings: list[Listing], viewer: User, *, full: bool = False) -> list[ListingOut]:
-    """Listings as API answers, with signed links to their item's photos. The seller's own
-    fields are filled for the seller, and for a reviewer when full=True."""
-    item_ids = [listing.item_id for listing in listings if listing.item_id]
+def item_photos(db: Session, item_ids: list[str]) -> dict[str, list[ListingPhotoOut]]:
+    """Signed links to the photos of these items, oldest first, by item: what a listing or a
+    design (H3; notice #219) shows."""
     photos: dict[str, list[ListingPhotoOut]] = {}
     if item_ids:
         rows = db.scalars(select(ItemPhoto).where(ItemPhoto.item_id.in_(item_ids))
@@ -142,6 +141,13 @@ def listings_out(db: Session, listings: list[Listing], viewer: User, *, full: bo
         for photo in rows:
             photos.setdefault(photo.item_id, []).append(
                 ListingPhotoOut(url=signed_path(photo.id, "original"), thumb_url=signed_path(photo.id, "thumb")))
+    return photos
+
+
+def listings_out(db: Session, listings: list[Listing], viewer: User, *, full: bool = False) -> list[ListingOut]:
+    """Listings as API answers, with signed links to their item's photos. The seller's own
+    fields are filled for the seller, and for a reviewer when full=True."""
+    photos = item_photos(db, [listing.item_id for listing in listings if listing.item_id])
     ratings = seller_ratings(db, {listing.seller_id for listing in listings})
     listing_ids = [listing.id for listing in listings]
     reported = set(db.scalars(select(ListingReport.listing_id).where(

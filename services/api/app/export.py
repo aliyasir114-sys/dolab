@@ -53,8 +53,9 @@ from starlette.responses import FileResponse
 from . import clock
 from .config import settings
 from .db import SessionLocal, is_sqlite
-from .models import (Conversation, ConversationMessage, Donation, DonationItem, Item, ItemPhoto, ItemStatusChange,
-                     Listing, ListingReport, Order, OutfitDismissal, Profile, SellerRating, User, WearLog)
+from .models import (Conversation, ConversationMessage, Design, Donation, DonationItem, Item, ItemPhoto,
+                     ItemStatusChange, Listing, ListingReport, Order, OutfitDismissal, Profile, SellerRating, User,
+                     WearLog)
 from .schemas import ItemOut, ProfileBody, UserOut
 from .storage import Storage, storage as default_storage
 
@@ -165,6 +166,13 @@ def write_export_json(db: Session, user: User, write: Callable[[str], None]) -> 
           lambda r: {"listing_id": r.listing_id, "reason": r.reason, "details": r.details, "status": r.status,
                      "created_at": r.created_at.isoformat(),
                      "decided_at": r.decided_at.isoformat() if r.decided_at else None})
+    # The person's designs in the "Heritage Renewed" corner in every step (H3; notice #219), with
+    # the reason of a rejection; never who reviewed them.
+    array("designs", select(Design).where(Design.designer_id == user.id).order_by(Design.created_at, Design.id),
+          lambda d: {"id": d.id, "item_id": d.item_id, "title": d.title, "description": d.description,
+                     "country": d.country, "dress_key": d.dress_key, "review_status": d.review_status,
+                     "reject_reason": d.reject_reason, "created_at": d.created_at.isoformat(),
+                     "reviewed_at": d.reviewed_at.isoformat() if d.reviewed_at else None})
     # In the JSON export, photo files are downloaded through the signed links on each item's
     # photo list; the ZIP export carries the files themselves.
     array("photos", select(ItemPhoto).where(ItemPhoto.user_id == user.id).order_by(ItemPhoto.created_at, ItemPhoto.id),

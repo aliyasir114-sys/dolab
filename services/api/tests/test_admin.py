@@ -74,7 +74,8 @@ def test_the_list_of_accounts_says_how_much_each_holds_not_what(client, signup, 
     assert found["seller@example.com"]["open_reports"] == 1
     assert found["seller@example.com"]["country"] == "SS"
     assert found["buyer@example.com"]["country"] is None
-    assert set(rows[0]) == {"id", "email", "created_at", "country", "locale", "items", "listings", "open_reports"}
+    assert set(rows[0]) == {"id", "email", "created_at", "country", "locale", "account_type", "items", "listings",
+                            "open_reports"}
     assert item_id not in answer.text and listing_id not in answer.text
 
     narrowed = client.get("/admin/users", params={"q": " BUYER "}, headers=admin)

@@ -96,6 +96,10 @@ TABLES = {
     # decided, never deleted by the API. Both go with the accounts (and reports with the listing).
     "seller_ratings": {APP: {"SELECT", "INSERT", "UPDATE", "DELETE"}},
     "listing_reports": {APP: {"SELECT", "INSERT", "UPDATE"}},
+    # Migration 0023 (PRD H3, notice #219): designs are added and reviewed by the API, and deleted
+    # when their designer withdraws one (no file goes with the row); they go with the item or the
+    # account.
+    "designs": {APP: _FULL},
     # Migration bookkeeping: owner only.
     "alembic_version": {},
 }
